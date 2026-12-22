@@ -1,16 +1,16 @@
 class_name ClimbControls
 extends Node
-## Lets a [PlatformerController2D] climb ladders, walls and ledges with the character's own
-## climbing animations.
+## Lets a [FighterController] climb ladders, walls and ledges with the character's own climbing
+## animations.
 ##
-## Put it beside the character, under the body. Moving about without climbing is left to the
-## controller. While climbing, the animation says where the body goes and nothing is in its way.
+## Put it beside the character, under the body. While climbing, the animation says where the body
+## goes and nothing is in its way.
 ##
-## Hold up to climb: at a ladder, or while steering into a wall or toward a ledge. Let go to
-## hold still on a ladder or a ledge and to slide down a wall. Down climbs down, also from the
-## top of a ladder. Jump leaves.
+## Hold up to climb: at a ladder, or while steering into a wall or toward a ledge. In the air,
+## steering into a wall is enough to catch it. Let go of up to hold still on a ladder and to slide
+## down a wall. Down climbs down, also from the top of a ladder. Jump jumps off.
 
-enum State { NONE, LADDER, WALL, SLIDE, HANG, PULL_UP, CLIMB_OVER, KICK_OFF }
+enum State { NONE, LADDER, WALL, SLIDE, HANG, PULL_UP, KICK_OFF }
 
 const LADDER_UP: StringName = &"ladder_up"
 const LADDER_DOWN: StringName = &"ladder_down"
@@ -25,20 +25,35 @@ const LEDGE_HEIGHTS: Vector2 = Vector2(70.0, 245.0)
 const LADDER_RUNG_GAP: float = 16.0
 ## How far up a wall without an edge is climbed at most in one go, in pixels.
 const WALL_LOOKAHEAD: float = 800.0
-## A wall is at least this high, in the same measure.
+## A wall is at least this high, in hundredths of a leg length.
 const WALL_HEIGHT: float = 150.0
-## Rising faster than this, in pixels per second, a body does not grab anything.
+## Rising faster than this, in pixels per second, a body does not catch a wall or ledge yet.
 const FASTEST_RISE: float = 60.0
+## Fastest speed that is carried into a climb, in pixels per second.
+const FASTEST_ENTRY: float = 220.0
+## Time to take on the first pose, coming from anywhere and from another part of the climb.
+const GRAB_TIME: float = 0.1
+const LINK_TIME: float = 0.07
+## Time to go back to standing or falling after a climb.
+const FADE_TIME: float = 0.14
 
 @export var character: ProceduralCharacter2D
 ## When false, buttons are ignored, as if none were pressed.
 @export var input_enabled: bool = true
-## How fast the climbing animations play, and with them the climbing. 1 is as drawn.
-@export_range(0.5, 4.0, 0.05) var climb_speed: float = 1.0
 ## How far away a ladder, wall or edge can be grabbed, in pixels from the middle of the body.
 @export var reach: float = 26.0
 ## Time after letting go before anything can be grabbed again.
-@export_range(0.0, 1.0, 0.01, "suffix:s") var regrab_time: float = 0.25
+@export_range(0.0, 1.0, 0.01, "suffix:s") var regrab_time: float = 0.2
+## How long a jump off a wall gets away from it before the player steers again.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var kick_time: float = 0.16
+
+@export_group("Speed")
+## How much faster than drawn the climbing plays on ladders and walls.
+@export_range(0.5, 6.0, 0.05) var climb_rate: float = 3.0
+## The same for getting over an edge.
+@export_range(0.5, 6.0, 0.05) var pull_rate: float = 2.2
+## The same for sliding down a wall.
+@export_range(0.5, 6.0, 0.05) var slide_rate: float = 2.0
 
 @export_group("Input actions")
 @export var up_action: StringName = &"climb_up"
@@ -51,26 +66,26 @@ var state: State = State.NONE
 var side: float = 1.0
 ## The ladder being climbed.
 var ladder: Rect2 = Rect2()
-## Rung the feet were at when the clip started, counted from the bottom.
+## Rung the feet were at when the move started, counted from the bottom.
 var rung: int = 0
-## 1 while the ladder clip goes up, -1 while it goes down.
+## 1 while the ladder move goes up, -1 while it goes down.
 var way: int = 1
 ## The edge at the top of a wall or ladder, or INF if there is nothing to get onto.
 var edge: Vector2 = Vector2.INF
 ## The face of the wall.
 var face: float = 0.0
-## Where the body was grabbed, and where the clip takes it from there.
-var grabbed_at: Vector2 = Vector2.ZERO
-var anchor: Vector2 = Vector2.ZERO
+## Where the body was when the move started.
+var start: Vector2 = Vector2.ZERO
 
-var _clip: ActionClip
+var _move: ClimbMove
 var _finder: ClimbFinder
 var _mask: int = 0
+var _is_paused: bool = false
 var _regrab_left: float = 0.0
 ## True from a climb until up is let go, so that one press does not start the next climb.
 var _is_up_used: bool = false
 
-@onready var _body: PlatformerController2D = get_parent() as PlatformerController2D
+@onready var _body: FighterController = get_parent() as FighterController
 
 
 func _ready() -> void:
@@ -92,9 +107,10 @@ func _ready() -> void:
 	if character == null:
 		character = ProceduralCharacter2D.find_near(self)
 	if _body == null or character == null:
-		push_warning("%s: needs a PlatformerController2D with a character." % name)
+		push_warning("%s: needs a FighterController with a character." % name)
 		set_physics_process(false)
 		return
+	_body.climbing = self
 	_mask = _body.collision_mask
 	_finder = ClimbFinder.new(_body)
 	character.rebuilt.connect(let_go)
@@ -104,14 +120,13 @@ func _physics_process(delta: float) -> void:
 	_regrab_left -= delta
 	_is_up_used = _is_up_used and _held(up_action)
 	if state == State.NONE:
-		if _regrab_left <= 0.0 and character.can_act():
+		if _regrab_left <= 0.0 and character.can_act() and character.definition != null:
 			_look_for_hold()
-	elif character.get_action() != _clip or not character.is_action_moving_body():
-		_on_clip_left()
+	elif character.get_action() != _move.clip or not character.is_action_moving_body():
+		_on_move_over()
 	else:
+		_is_paused = false
 		_climb(delta)
-	if state != State.NONE:
-		_ease_to_anchor(delta)
 
 
 ## Returns whether the body is on a ladder, wall or ledge.
@@ -119,43 +134,58 @@ func is_climbing() -> bool:
 	return state != State.NONE
 
 
-## Lets go of whatever is being climbed.
-func let_go() -> void:
+## Returns the speed that takes the body to where the climb has it after [param delta] seconds.
+func plan_velocity(delta: float) -> Vector2:
+	if _is_paused:
+		return Vector2.ZERO
+	var time: float = character.get_action_time() + delta
+	if state == State.HANG and time > _move.clip.loop_to:
+		time -= _move.clip.loop_to - _move.clip.loop_from
+	return (start + _to_world(_move.place_at(time)) - _body.global_position) / delta
+
+
+## Lets go of whatever is being climbed and goes on at [param speed].
+func let_go(speed: Vector2 = Vector2.ZERO) -> void:
 	if state == State.NONE:
 		return
-	if character.get_action() == _clip:
+	if character.get_action() == _move.clip:
 		character.stop_action()
 	_end()
+	_body.velocity = speed
 
 
 func _look_for_hold() -> void:
-	if character.definition == null:
-		return
 	var on_floor: bool = _body.is_on_floor()
-	var starts_up: bool = _just_pressed(up_action) or (_held(up_action) and not on_floor)
-	if on_floor and _just_pressed(down_action) and _grab_ladder_top():
-		return
-	if not starts_up or _is_up_used or (not on_floor and _body.velocity.y < -FASTEST_RISE):
-		return
-	if _grab_ladder():
-		return
+	var wants_up: bool = _held(up_action) and not _is_up_used
 	var steering: float = signf(_body.get_move_direction())
-	if steering != 0.0 and not _grab_ledge(steering, on_floor):
-		_grab_wall(steering)
+	if on_floor:
+		if _just_pressed(down_action) and _grab_ladder(-1):
+			return
+		if not _just_pressed(up_action):
+			return
+	if wants_up and _grab_ladder(1):
+		return
+	if steering == 0.0 or _body.velocity.y < -FASTEST_RISE:
+		return
+	if not on_floor and _is_ladder_on_wall(steering) and _grab_ladder(1):
+		return
+	if not _grab_ledge(steering, on_floor, wants_up):
+		_grab_wall(steering, wants_up)
 
 
 func _climb(delta: float) -> void:
-	if state == State.KICK_OFF or state == State.PULL_UP:
+	var time: float = character.get_action_time()
+	if state == State.KICK_OFF:
+		return
+	if state == State.PULL_UP or time > _pull_time():
+		_get_over(time)
 		return
 	if _just_pressed(leave_action):
-		_leap_off()
+		_jump_off()
 		return
 	match state:
 		State.LADDER:
-			_climb_ladder(delta)
-		State.CLIMB_OVER:
-			if _has_arrived():
-				_step_on_ladder(-1)
+			_climb_ladder(time, delta)
 		State.WALL:
 			_climb_wall()
 		State.SLIDE:
@@ -165,96 +195,94 @@ func _climb(delta: float) -> void:
 
 
 #region Ladders
-func _grab_ladder() -> bool:
+## Gets on a ladder to go up for 1, or down over its top for -1.
+func _grab_ladder(new_way: int) -> bool:
 	var found: Rect2 = _finder.find_ladder(reach, LADDER_SLACK)
 	var feet: Vector2 = _body.global_position
-	if not found.has_area() or feet.y < found.position.y + LADDER_SLACK * 2.0:
+	var is_on_top: bool = feet.y <= found.position.y + LADDER_SLACK * 2.0
+	if not found.has_area() or is_on_top != (new_way < 0):
 		return false
 	if not _has_clips([LADDER_UP, LADDER_DOWN, LEDGE_CLIMB]):
 		return false
 	ladder = found
-	side = _side_of_ladder(signf(found.get_center().x - feet.x))
-	rung = clampi(roundi((found.end.y - feet.y) / _rung_gap()), 0, _top_rung())
-	_step_on_ladder(1)
-	return true
-
-
-## Climbs down over the edge at the top of a ladder.
-func _grab_ladder_top() -> bool:
-	var found: Rect2 = _finder.find_ladder(reach, LADDER_SLACK)
-	var feet: Vector2 = _body.global_position
-	if not found.has_area() or feet.y > found.position.y + LADDER_SLACK:
-		return false
-	if not _has_clips([LADDER_UP, LADDER_DOWN, LEDGE_CLIMB]):
-		return false
-	ladder = found
-	side = _side_of_ladder(signf(feet.x - found.get_center().x))
-	rung = _top_rung()
-	var source: ActionClip = _source(LEDGE_CLIMB)
-	var down: ActionClip = _ladder_steps(-1, 1)
-	var below: float = (_rung_place(rung).y - ladder.position.y) / _unit()
-	var start: Vector2 = _ladder_edge() + _to_world(ClimbClips.stand(source))
-	_play(State.CLIMB_OVER, ClimbClips.climb_over(source, down, below), start)
-	return true
-
-
-## Climbs on from the rung the feet are at, up for 1 and down for -1.
-func _step_on_ladder(new_way: int) -> void:
-	way = new_way
-	var count: int = _top_rung() - rung if way > 0 else rung
-	if count > 0:
-		_play(State.LADDER, _ladder_steps(way, count), _rung_place(rung))
-	elif way > 0:
-		_pull_up(_ladder_edge())
+	var ahead: float = signf(found.get_center().x - feet.x) * new_way
+	side = _side_of_ladder(ahead if ahead != 0.0 else float(character.get_facing()))
+	edge = _ladder_edge()
+	if new_way < 0:
+		rung = _top_rung()
 	else:
+		# The next rung up, so that the body is on its way at once.
+		var height: float = (ladder.end.y - feet.y) / _rung_gap()
+		rung = clampi(ceili(height + 0.25), 0, _top_rung())
+	_step_on_ladder(new_way, new_way < 0, GRAB_TIME)
+	return true
+
+
+## Returns whether there is a ladder in front of a wall on the [param toward] side.
+func _is_ladder_on_wall(toward: float) -> bool:
+	var found: Rect2 = _finder.find_ladder(reach, LADDER_SLACK)
+	var ahead: float = (found.get_center().x - _body.global_position.x) * toward
+	if not found.has_area() or ahead < 0.0:
+		return false
+	return not is_nan(_finder.find_wall(toward, reach + found.size.x, WALL_HEIGHT * _unit()))
+
+
+## Climbs on from the rung the feet are at, up for 1 and down for -1. With [param from_top], it
+## gets down over the edge first.
+func _step_on_ladder(new_way: int, from_top: bool, lead: float) -> void:
+	way = new_way
+	var source: ActionClip = _source(LADDER_UP if way > 0 else LADDER_DOWN)
+	var move: ClimbMove = _start_move(source)
+	if from_top:
+		ClimbClips.add_climb_over(move, _source(LEDGE_CLIMB), _to_clip(edge), pull_rate, lead)
+		lead = LINK_TIME
+	var count: int = _top_rung() - rung if way > 0 else rung
+	var stretch: float = _rung_gap() / _unit() / ClimbClips.RUNG
+	var place: Vector2 = _to_clip(_rung_place(rung))
+	ClimbClips.add_steps(move, source, place, count, rung % 2 == 0, stretch, climb_rate, lead)
+	if way > 0 and _can_get_off():
+		lead = LINK_TIME if count > 0 else lead
+		ClimbClips.add_pull_up(move, _source(LEDGE_CLIMB), _to_clip(edge), pull_rate, lead)
+	elif move.clip.keys.is_empty():
 		let_go()
-
-
-func _climb_ladder(delta: float) -> void:
-	var duration: float = ClimbClips.step_time(_source(LADDER_UP if way > 0 else LADDER_DOWN))
-	var climbed: float = (character.get_action_time() - ClimbClips.LEAD) / duration
-	var next: float = climbed + delta * _clip.speed / duration
-	# Only between two steps are both hands and feet on a rung.
-	var is_between: bool = climbed >= 0.0 and (floorf(next) > floorf(climbed) or climbed == 0.0)
-	is_between = is_between or _has_arrived()
-	if not is_between:
 		return
+	_play(State.LADDER if count > 0 else State.PULL_UP, move)
+
+
+func _climb_ladder(time: float, delta: float) -> void:
 	var wanted: int = int(_held(up_action)) - int(_held(down_action))
-	var here: int = rung + way * roundi(climbed)
-	var is_last: bool = _has_arrived() or here == (_top_rung() if way > 0 else 0)
-	if wanted == way and not is_last:
+	# Only between two steps are both hands and feet on a rung.
+	var passed: int = -1
+	for index: int in _move.rests.size():
+		var rest: float = _move.rests[index]
+		if time <= rest and time + delta > rest:
+			passed = index
+	if passed < 0:
 		return
-	if is_last:
-		here = _top_rung() if way > 0 else 0
+	var is_last: bool = passed == _move.rests.size() - 1
 	if is_last and way < 0 and wanted <= 0:
 		let_go()
-		return
-	if wanted == 0 or (is_last and wanted == way and not _can_get_off()):
+	elif wanted == -way:
+		rung += way * passed
+		_step_on_ladder(wanted, false, LINK_TIME)
+	elif wanted == 0 or (is_last and is_inf(_move.free_from)):
+		_is_paused = true
 		character.pause_action(delta * 1.5)
-		return
-	rung = here
-	_step_on_ladder(wanted)
 
 
 func _can_get_off() -> bool:
-	var place: Vector2 = _ladder_edge() + _to_world(ClimbClips.stand(_source(LEDGE_CLIMB)))
-	return _finder.has_floor(place) and _finder.has_room(place)
+	return _finder.has_floor(_stand_on(edge)) and _finder.has_room(_stand_on(edge))
 
 
 ## Returns the side to climb a ladder toward: the one with a floor at the top, and
 ## [param wanted] if both or none have.
 func _side_of_ladder(wanted: float) -> float:
-	var first: float = wanted if wanted != 0.0 else float(character.get_facing())
-	for choice: float in [first, -first]:
+	for choice: float in [wanted, -wanted]:
 		side = choice
+		edge = _ladder_edge()
 		if _can_get_off():
 			return choice
-	return first
-
-
-func _ladder_steps(new_way: int, count: int) -> ActionClip:
-	var source: ActionClip = _source(LADDER_UP if new_way > 0 else LADDER_DOWN)
-	return ClimbClips.steps(source, count, rung % 2 == 0, _rung_gap() / _unit() / ClimbClips.RUNG)
+	return wanted
 
 
 ## Returns the highest rung for the feet, from where the hands hold the last one.
@@ -287,7 +315,7 @@ func _ladder_edge() -> Vector2:
 
 
 #region Walls and ledges
-func _grab_wall(steering: float) -> bool:
+func _grab_wall(steering: float, wants_up: bool) -> bool:
 	if not _has_clips([WALL_CLIMB, WALL_SLIDE, LEDGE_CLIMB]):
 		return false
 	var found: float = _finder.find_wall(steering, reach, WALL_HEIGHT * _unit())
@@ -297,167 +325,189 @@ func _grab_wall(steering: float) -> bool:
 	face = found
 	var top: float = _finder.find_wall_top(face, side)
 	edge = Vector2(face, _body.global_position.y - top) if top > 0.0 else Vector2.INF
-	if edge != Vector2.INF and not _has_room_on(edge):
+	if edge != Vector2.INF and not _finder.has_room(_stand_on(edge)):
 		edge = Vector2.INF
-	return _climb_up_wall()
+	return _climb_up_wall(GRAB_TIME) if wants_up else _start_slide(GRAB_TIME)
 
 
-func _climb_up_wall() -> bool:
+func _climb_up_wall(lead: float) -> bool:
 	var source: ActionClip = _source(WALL_CLIMB)
 	var step: float = ClimbClips.step_height(source)
 	var feet: float = _body.global_position.y
 	# Without an edge to reach, it goes on as far as the head has room.
-	var most: float = _finder.room_above(WALL_LOOKAHEAD) / _unit()
+	var count: int = floori(_finder.room_above(WALL_LOOKAHEAD) / _unit() / step)
 	var stretch: float = 1.0
-	var count: int = floori(most / step)
 	if edge != Vector2.INF:
 		var height: float = (feet - edge.y) / _unit() - ClimbClips.HAND_HEIGHT
-		count = roundi(height / step)
-		if count > 0:
-			stretch = height / (count * step)
-		else:
-			_pull_up(edge)
-			return true
-	if count <= 0:
+		count = maxi(roundi(height / step), 0)
+		stretch = height / (count * step) if count > 0 else 1.0
+	if count == 0 and edge == Vector2.INF:
 		return false
+	var move: ClimbMove = _start_move(source)
 	var place: Vector2 = Vector2(face - side * ClimbClips.FACE_AHEAD * _unit(), feet)
-	_play(State.WALL, ClimbClips.steps(source, count, true, stretch), place)
+	ClimbClips.add_steps(move, source, _to_clip(place), count, true, stretch, climb_rate, lead)
+	if edge != Vector2.INF:
+		lead = LINK_TIME if count > 0 else lead
+		ClimbClips.add_pull_up(move, _source(LEDGE_CLIMB), _to_clip(edge), pull_rate, lead)
+	_play(State.WALL if count > 0 else State.PULL_UP, move)
 	return true
 
 
 func _climb_wall() -> void:
 	if _is_steering_away():
 		let_go()
-	elif not _held(up_action):
-		_start_slide()
-	elif _has_arrived():
-		if edge != Vector2.INF:
-			_pull_up(edge)
-		else:
-			_start_slide()
+	elif not _held(up_action) or _has_arrived():
+		_start_slide(LINK_TIME)
 
 
-func _start_slide() -> void:
+func _start_slide(lead: float) -> bool:
 	var source: ActionClip = _source(WALL_SLIDE)
 	var feet: float = _body.global_position.y
-	var distance: float = _finder.wall_below(
-		face, side, _finder.floor_below(ClimbFinder.TALLEST_WALL)
-	)
+	var floor_depth: float = _finder.floor_below(ClimbFinder.TALLEST_WALL)
+	var distance: float = _finder.wall_below(face, side, floor_depth)
 	if distance < LADDER_SLACK:
 		let_go()
-		return
+		return false
+	var move: ClimbMove = _start_move(source)
 	var place: Vector2 = Vector2(face - side * ClimbClips.slide_ahead(source) * _unit(), feet)
-	_play(State.SLIDE, ClimbClips.slide(source, distance / _unit()), place)
+	ClimbClips.add_slide(move, source, _to_clip(place), distance / _unit(), slide_rate, lead)
+	_play(State.SLIDE, move)
+	return true
 
 
 func _slide_down() -> void:
 	if _is_steering_away() or _has_arrived():
 		let_go()
-	elif _held(up_action) and not _climb_up_wall():
-		return
+	elif _held(up_action) and not _is_up_used:
+		_climb_up_wall(LINK_TIME)
 
 
-func _grab_ledge(steering: float, on_floor: bool) -> bool:
+func _grab_ledge(steering: float, on_floor: bool, wants_up: bool) -> bool:
 	if not _has_clips([LEDGE_CLIMB]):
 		return false
 	var heights: Vector2 = LEDGE_HEIGHTS * _unit()
 	var found: Vector2 = _finder.find_ledge(steering, reach, heights.x, heights.y)
-	if found == Vector2.INF or not _has_room_on(found, steering):
+	if found == Vector2.INF or not _finder.has_room(_stand_on(found, steering)):
 		return false
-	# From the floor, platforms are for jumping onto; only solid blocks are climbed.
-	if (
-		on_floor
-		and is_nan(_finder.find_wall(steering, reach, _body.global_position.y - found.y - 6.0))
-	):
+	var height: float = _body.global_position.y - found.y
+	# Platforms are for jumping onto. They are only climbed in the air and with up held.
+	var is_solid: bool = not is_nan(_finder.find_wall(steering, reach, height - 6.0))
+	if not is_solid and (on_floor or not wants_up):
 		return false
 	side = steering
 	edge = found
-	if (_body.global_position.y - edge.y) / _unit() < ClimbClips.HAND_HEIGHT:
-		_pull_up(edge)
+	if wants_up or height / _unit() < ClimbClips.HAND_HEIGHT:
+		_pull_up(GRAB_TIME)
 		return true
 	var source: ActionClip = _source(LEDGE_CLIMB)
-	_play(State.HANG, ClimbClips.hang(source), edge + _to_world(ClimbClips.hang_start(source)))
+	var move: ClimbMove = _start_move(source)
+	ClimbClips.add_hang(move, source, _to_clip(edge), GRAB_TIME)
+	_play(State.HANG, move)
 	return true
 
 
-func _pull_up(onto: Vector2) -> void:
-	edge = onto
+func _pull_up(lead: float) -> void:
 	var source: ActionClip = _source(LEDGE_CLIMB)
-	var below: float = (_body.global_position.y - onto.y) / _unit()
-	var start: Vector2 = onto + _to_world(ClimbClips.pull_up_start(source, below))
-	_play(State.PULL_UP, ClimbClips.pull_up(source, below), start)
+	var move: ClimbMove = _start_move(source)
+	ClimbClips.add_pull_up(move, source, _to_clip(edge), pull_rate, lead)
+	_play(State.PULL_UP, move)
 
 
 func _hang() -> void:
 	if _held(down_action) or _is_steering_away():
 		let_go()
-	elif _held(up_action) and character.get_action_time() > _clip.loop_from:
-		_pull_up(edge)
+	elif _held(up_action):
+		_pull_up(LINK_TIME)
 
 
-func _has_room_on(place: Vector2, toward: float = side) -> bool:
+## Goes on with walking, running or jumping as soon as the feet are over the edge.
+func _get_over(time: float) -> void:
+	if time < _move.free_from:
+		return
+	var steering: float = _body.get_move_direction()
+	if _just_pressed(leave_action):
+		let_go(Vector2(steering * _run_speed(), 0.0))
+		_body.jump()
+	elif steering != 0.0:
+		let_go(Vector2(steering * _run_speed(), 0.0))
+
+
+func _stand_on(place: Vector2, toward: float = side) -> Vector2:
 	var stand: Vector2 = ClimbClips.stand(_source(LEDGE_CLIMB)) * _unit()
-	return _finder.has_room(place + Vector2(stand.x * toward, stand.y))
+	return place + Vector2(stand.x * toward, stand.y)
 
 
 #endregion
 
 
 #region Leaving
-func _leap_off() -> void:
+func _jump_off() -> void:
 	if state == State.WALL or state == State.SLIDE:
-		_play(State.KICK_OFF, ClimbClips.kick_off(_source(WALL_SLIDE)), _body.global_position)
+		var move: ClimbMove = _start_move(_source(WALL_SLIDE))
+		ClimbClips.add_kick(move, _source(WALL_SLIDE), pull_rate, LINK_TIME * 0.5)
+		_play(State.KICK_OFF, move)
 		return
 	var steering: float = _body.get_move_direction()
-	let_go()
-	_body.velocity.x = steering * _body.movement.walk_speed
+	let_go(Vector2(steering * _body.movement.run_speed, 0.0))
 	_body.jump()
 
 
-## Called once the clip has played to its end, or something else took its place.
-func _on_clip_left() -> void:
-	var kicked_off: bool = state == State.KICK_OFF and character.get_action() == _clip
+## Called once the move has come to its end, or something else took its place.
+func _on_move_over() -> void:
+	var kicked_off: bool = state == State.KICK_OFF and character.get_action() == _move.clip
 	_end()
+	_body.velocity = Vector2.ZERO
 	if kicked_off:
 		_body.velocity.x = -side * _body.movement.run_speed
+		_body.force_direction(-side, kick_time)
 		_body.jump()
 
 
 func _end() -> void:
 	state = State.NONE
-	_clip = null
+	_move = null
+	_is_paused = false
 	_regrab_left = regrab_time
 	_is_up_used = true
 	_body.collision_mask = _mask
-	_body.velocity = Vector2.ZERO
 
 
 #endregion
 
 
-func _play(new_state: State, clip: ActionClip, place: Vector2) -> void:
+## Returns a move that goes on from where the body is and how fast it moves.
+func _start_move(source: ActionClip) -> ClimbMove:
+	start = _body.global_position
+	var speed: Vector2 = _body.velocity.limit_length(FASTEST_ENTRY) / _unit()
+	return ClimbMove.new(source, Vector2(speed.x * side, speed.y))
+
+
+func _play(new_state: State, move: ClimbMove) -> void:
 	state = new_state
-	_clip = clip
-	_clip.speed *= climb_speed
-	grabbed_at = _body.global_position
-	anchor = place
+	_move = move
+	# At the end of a pull-up or kick the controller takes over. The others wait there.
+	var goes_on: bool = state == State.KICK_OFF or not is_inf(move.free_from)
+	move.finish(not goes_on, FADE_TIME)
 	# The body passes edges and one-way floors that its box would catch on.
 	_body.collision_mask = 0
-	character.play_action(_clip, side)
+	character.play_action(move.clip, side)
 
 
-## Brings the body to where the clip starts, while it takes on the first pose.
-func _ease_to_anchor(delta: float) -> void:
-	var time: float = character.get_action_time()
-	if time < _clip.lead_in():
-		var share: float = smoothstep(0.0, _clip.lead_in(), time + delta * _clip.speed)
-		_body.global_position = grabbed_at.lerp(anchor, share)
+## Returns when the way up is over and the pull-up starts.
+func _pull_time() -> float:
+	if is_inf(_move.free_from) or _move.rests.is_empty():
+		return INF
+	return _move.rests[-1]
 
 
 ## Returns whether the last pose is reached within this frame.
 func _has_arrived() -> bool:
-	var next: float = character.get_action_time() + get_physics_process_delta_time() * _clip.speed
-	return next >= ClimbClips.end_time(_clip)
+	return character.get_action_time() + get_physics_process_delta_time() >= _move.end()
+
+
+func _run_speed() -> float:
+	var running: bool = _held(_body.run_action)
+	return _body.movement.run_speed if running else _body.movement.walk_speed
 
 
 func _has_clips(ids: Array[StringName]) -> bool:
@@ -475,6 +525,12 @@ func _unit() -> float:
 
 func _to_world(place: Vector2) -> Vector2:
 	return Vector2(place.x * side, place.y) * _unit()
+
+
+## Returns [param place] as it is seen from where the move starts, the way clips measure it.
+func _to_clip(place: Vector2) -> Vector2:
+	var away: Vector2 = (place - _body.global_position) / _unit()
+	return Vector2(away.x * side, away.y)
 
 
 func _is_steering_away() -> bool:

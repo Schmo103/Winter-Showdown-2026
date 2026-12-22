@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://single_player_demo/single_player_demo.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://map/bell_gate/bell_gate.tscn" id="2_map"]
-[ext_resource type="Script" path="res://addons/character_designer/runtime/controller/platformer_controller_2d.gd" id="3_player"]
+[ext_resource type="Script" path="res://climbing/fighter_controller.gd" id="3_player"]
 [ext_resource type="Resource" path="res://single_player_demo/demo_movement.tres" id="4_move"]
 [ext_resource type="Script" path="res://addons/character_designer/runtime/procedural_character_2d.gd" id="5_char"]
 [ext_resource type="Resource" path="res://characters/wanderer.tres" id="6_wanderer"]
