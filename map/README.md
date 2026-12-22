@@ -22,7 +22,7 @@ The tall pines on the cliffs are sprites in `Backdrop/Cliffs`, so they can be mo
 
 ## Wind
 
-Everything leans and swings with the gusts in `bell_gate/wind.gdshaderinc`, which blow to the left. The bell, clapper, banner and trees each have an amount to set on their material. The cloud, smoke and snow directions are set on their own.
+Everything leans and swings with the gusts in `bell_gate/wind.gdshaderinc`, which blow to the left. The bell, clapper, banner and trees each have an amount to set on their material. The cloud, smoke and snow directions are set on their own. Each tall pine also has `along` (its x, for the gusts) and `phase` (how far out of step it sways) under Instance Shader Parameters, so give a copied pine its own.
 
 ## Foreground
 

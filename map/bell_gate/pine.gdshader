@@ -10,9 +10,15 @@ uniform float pace = 1.5;
 uniform vec3 air : source_color = vec3(0.17, 0.22, 0.25);
 uniform float haze : hint_range(0.0, 1.0) = 0.2;
 
+// Which of the pines this is: where along the hills it stands, for the gusts, and how far out
+// of step with the others it sways. Set for each tree. Don't work these out from where the
+// tree is in the world: the backdrop trails the camera, so that changes with every step and
+// jump, and the trees shake.
+instance uniform float along = 0.0;
+instance uniform float phase = 0.0;
+
 void vertex() {
-	vec2 foot = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xy;
-	VERTEX.x += -VERTEX.y * amount * lean(foot.x, TIME, pace, foot.y * 0.7 + foot.x * 0.05);
+	VERTEX.x += -VERTEX.y * amount * lean(along, TIME, pace, phase);
 }
 
 void fragment() {

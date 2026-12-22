@@ -250,6 +250,8 @@ distance = 0.3
 
 [node name="Pine0" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=125142750]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -1010.0
+instance_shader_parameters/phase = 1.22
 position = Vector2(-1010, -267.2)
 scale = Vector2(0.491453, 0.491453)
 texture = ExtResource("11_bevxr")
@@ -258,6 +260,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine1" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=280068593]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -900.0
+instance_shader_parameters/phase = 5.18
 position = Vector2(-900, -197.6)
 scale = Vector2(0.53418803, 0.53418803)
 texture = ExtResource("11_bevxr")
@@ -266,6 +270,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine2" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1005108080]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -815.0
+instance_shader_parameters/phase = 2.82
 position = Vector2(-815, -144.2)
 scale = Vector2(0.5105634, 0.5105634)
 texture = ExtResource("12_1jiut")
@@ -274,6 +280,8 @@ offset = Vector2(-176, -552)
 
 [node name="Pine3" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1978879059]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -742.0
+instance_shader_parameters/phase = 2.95
 position = Vector2(-742, -86.4)
 scale = Vector2(0.50213677, 0.50213677)
 texture = ExtResource("11_bevxr")
@@ -282,6 +290,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine4" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1699641290]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -676.0
+instance_shader_parameters/phase = 1.79
 position = Vector2(-676, -83.8)
 scale = Vector2(0.50955415, 0.50955415)
 texture = ExtResource("13_6si8o")
@@ -290,6 +300,8 @@ offset = Vector2(-168, -612)
 
 [node name="Pine5" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1671894621]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -622.0
+instance_shader_parameters/phase = 2.35
 position = Vector2(-622, -68.9)
 scale = Vector2(0.48076922, 0.48076922)
 texture = ExtResource("11_bevxr")
@@ -298,6 +310,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine6" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1428128538]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -572.0
+instance_shader_parameters/phase = 5.73
 position = Vector2(-572, -49.7)
 scale = Vector2(0.43803418, 0.43803418)
 texture = ExtResource("11_bevxr")
@@ -306,6 +320,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine7" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1049931467]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 590.0
+instance_shader_parameters/phase = 4.62
 position = Vector2(590, -53.5)
 scale = Vector2(0.43803418, 0.43803418)
 texture = ExtResource("11_bevxr")
@@ -314,6 +330,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine8" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=787421024]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 636.0
+instance_shader_parameters/phase = 5.43
 position = Vector2(636, -64.6)
 scale = Vector2(0.4594017, 0.4594017)
 texture = ExtResource("11_bevxr")
@@ -322,6 +340,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine9" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1015702427]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 684.0
+instance_shader_parameters/phase = 4.33
 position = Vector2(684, -69.6)
 scale = Vector2(0.47965115, 0.47965115)
 texture = ExtResource("14_qfs3n")
@@ -330,6 +350,8 @@ offset = Vector2(-156, -672)
 
 [node name="Pine10" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=980899113]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 748.0
+instance_shader_parameters/phase = 0.58
 position = Vector2(748, -88.5)
 scale = Vector2(0.52350426, 0.52350426)
 texture = ExtResource("11_bevxr")
@@ -338,6 +360,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine11" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1624729578]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 820.0
+instance_shader_parameters/phase = 5.83
 position = Vector2(820, -140)
 scale = Vector2(0.477707, 0.477707)
 texture = ExtResource("13_6si8o")
@@ -346,6 +370,8 @@ offset = Vector2(-168, -612)
 
 [node name="Pine12" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=987753953]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 905.0
+instance_shader_parameters/phase = 2.66
 position = Vector2(905, -186.5)
 scale = Vector2(0.51282054, 0.51282054)
 texture = ExtResource("11_bevxr")
@@ -354,6 +380,8 @@ offset = Vector2(-164, -452)
 
 [node name="Pine13" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=679073258]
 material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 1010.0
+instance_shader_parameters/phase = 0.74
 position = Vector2(1010, -250.6)
 scale = Vector2(0.45774648, 0.45774648)
 texture = ExtResource("12_1jiut")
