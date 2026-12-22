@@ -8,7 +8,7 @@ extends Camera2D
 ## Where it looks, seen from the feet of the target.
 @export var offset_from_target: Vector2 = Vector2(0.0, -95.0)
 ## The middle of the view stays inside this area.
-@export var bounds: Rect2 = Rect2(-300.0, -420.0, 600.0, 330.0)
+@export var bounds: Rect2 = Rect2(-550.0, -420.0, 1100.0, 330.0)
 ## How quickly it catches up. Higher is stiffer.
 @export_range(0.5, 30.0, 0.5) var stiffness: float = 7.0
 

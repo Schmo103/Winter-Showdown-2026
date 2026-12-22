@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://characters/wanderer.tres" id="6_wanderer"]
 [ext_resource type="Script" path="res://addons/character_designer/runtime/combat/combat_controls.gd" id="7_combat"]
 [ext_resource type="Script" path="res://single_player_demo/follow_camera.gd" id="8_camera"]
+[ext_resource type="Script" path="res://climbing/climb_controls.gd" id="10_climb"]
 [ext_resource type="Script" path="res://single_player_demo/animation_panel.gd" id="9_panel"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="style_heavy_ink"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/cel.tres" id="style_cel"]
@@ -51,6 +52,9 @@ definition = ExtResource("6_wanderer")
 [node name="CombatControls" type="Node" parent="Player"]
 script = ExtResource("7_combat")
 
+[node name="ClimbControls" type="Node" parent="Player"]
+script = ExtResource("10_climb")
+
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
 physics_interpolation_mode = 2
 position = Vector2(-300, -95)
@@ -64,16 +68,17 @@ target = NodePath("../Player")
 offset_left = 20.0
 offset_top = 14.0
 offset_right = 1030.0
-offset_bottom = 60.0
+offset_bottom = 82.0
 text = "Mouse: face    Left click: attack    Middle click or R: heavy attack    Hold right click: guard    Q: roll    E: dash, or backstep while going backward
-A/D: move    Shift: run    Space: jump (hold for higher)    S: fall faster    Hold Ctrl or C: crouch, or slide while running    F: kick    G: throw"
+A/D: move    Shift: run    Space: jump (hold for higher)    S: fall faster    Hold Ctrl or C: crouch, or slide while running    F: kick    G: throw
+Hold W: climb a ladder, or a wall or ledge while moving toward it    S: climb down    Space: let go"
 label_settings = SubResource("LabelSettings_text")
 
 [node name="CharacterName" type="Label" parent="Interface"]
 offset_left = 20.0
-offset_top = 62.0
+offset_top = 86.0
 offset_right = 1030.0
-offset_bottom = 84.0
+offset_bottom = 108.0
 text = "Character"
 label_settings = SubResource("LabelSettings_text")
 
