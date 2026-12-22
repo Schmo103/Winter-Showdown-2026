@@ -2,6 +2,10 @@
 
 `bell_gate/bell_gate.tscn` is a ruined bell gate on a snowy crag. Instance it, and it brings its own collision, spawn points, backdrop and snowfall. The floor is at y = 0, the side ledges at -80 and the arch at -160, for fighters that jump 95 high; ledges and arch can be jumped through from below. Everything solid is on physics layer 1.
 
+At the ends stand two towers, solid and not one-way, for climbing. The right one is 176 high. The left one is 208 high with a step at 128. Outside them the floor goes on to x = -700 and 700.
+
+Ladders are `Area2D`s in the group `ladder`, under `Ladders`. Each area reaches from the foot of its ladder to the surface it leads to. The pictures, `ladder_gate` and `ladder_tower`, are nearly side-on with rungs 16 apart, like the addon's climbing clips, so ladder heights go in steps of 16.
+
 It is drawn behind the fighters. The backdrop follows whichever `Camera2D` is current and has room for a zoom of 0.8 or closer in a 1280 x 720 view.
 
 ## Backdrop
