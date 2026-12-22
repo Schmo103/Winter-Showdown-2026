@@ -228,12 +228,12 @@ def paint_cliff(name, spec):
     left, top, w, h = spec["area"]
     shape = (int(h * s), int(w * s))
     y, x = np.mgrid[0 : shape[0], 0 : shape[1]].astype(np.float32) / s
-    bend_x = (fbm(shape, (60 * s, 60 * s), rng, 5) - 0.5) * 44
-    bend_y = (fbm(shape, (60 * s, 60 * s), rng, 5) - 0.5) * 44
+    bend_x = (fbm(shape, (60 * s, 60 * s), rng, 5) - 0.5) * 18
+    bend_y = (fbm(shape, (60 * s, 60 * s), rng, 5) - 0.5) * 18
     wx, wy = np.clip(x + bend_x, 0, None), np.clip(y + bend_y, 0, None)
-    big, relief, seeds_x, seeds_y = facets(wx, wy, (116, 74), 0.30, rng)
-    _, chips, _, _ = facets(wx, wy, (44, 30), 0.34, rng)
-    relief = relief + chips * 0.55 + fbm(shape, (24 * s, 14 * s), rng, 5, 0.6, True) * 5
+    big, relief, seeds_x, seeds_y = facets(wx, wy, (84, 62), 0.30, rng)
+    _, chips, _, _ = facets(wx, wy, (32, 24), 0.34, rng)
+    relief = relief + chips * 0.55 + fbm(shape, (15 * s, 14 * s), rng, 5, 0.6, True) * 3.5
     relief += value_noise(shape, (300 * s, 120 * s), rng) * 26
 
     # Whole stones are in or out, so the outline is as angular as the rest.
@@ -258,7 +258,7 @@ def paint_cliff(name, spec):
     light = light - dark * 0.55 + streaks * 0.13
 
     cuts = np.percentile(light[solid], spec["cuts"])
-    tone = ndimage.median_filter(np.digitize(light, cuts), size=(9, 8))
+    tone = ndimage.median_filter(np.digitize(light, cuts), size=(6, 5))
     # Snow settles on edges that are level for a while, and hangs over them unevenly.
     k = int(3 * s)
     step = ndimage.uniform_filter1d(np.roll(relief, -k, 0) - np.roll(relief, k, 0), int(17 * s), axis=1)
@@ -276,9 +276,9 @@ def paint_cliff(name, spec):
     snow_tone = np.where(lip, np.clip(tone + 2, 2, 4), np.clip(tone, 0, 1))
     color = np.where(snow[..., None], white[snow_tone], rock[tone])
 
-    stains = value_noise(shape, (9 * s, 7 * s), rng) - 0.5
+    stains = value_noise(shape, (5 * s, 4 * s), rng) - 0.5
     color = color * (1 + (stains * 0.18 + streaks * 0.24)[..., None])
-    stroke = np.abs(((x + y * 0.45) * 0.42 + value_noise(shape, (8 * s, 8 * s), rng) * 0.35) % 1 - 0.5) * 2
+    stroke = np.abs(((x + y * 0.45) * 0.55 + value_noise(shape, (5 * s, 5 * s), rng) * 0.35) % 1 - 0.5) * 2
     hatch = (stroke < 0.5 * np.exp(-(((light - cuts[0]) / 0.10) ** 2))) & ~snow
     # Ink in the joints, heavier under a stone than beside it.
     edge = np.zeros(shape, np.float32)
@@ -389,7 +389,7 @@ LAYERS = {
 
 # The rock the arena stands on. The outline is half its width at each height.
 CRAG = {
-    "seed": 19, "scale": 1.6, "area": (-780, 20, 1560, 560),
+    "seed": 19, "scale": 2.0, "area": (-780, 20, 1560, 560),
     "outline": [(0, 625), (90, 600), (160, 560), (240, 525), (330, 520), (430, 545), (580, 610)],
     "rock": [(.075, .08, .10), (.17, .18, .205), (.285, .295, .315), (.43, .425, .41), (.62, .58, .51)],
     "white": [(.27, .31, .39), (.42, .46, .54), (.60, .63, .67), (.78, .77, .74), (.93, .88, .78)],

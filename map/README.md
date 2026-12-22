@@ -4,7 +4,7 @@
 
 At the ends stand two towers, solid and not one-way, for climbing. The right one is 176 high. The left one is 208 high with a step at 128. Outside them the floor goes on to x = -700 and 700.
 
-Ladders are `Area2D`s in the group `ladder`, under `Ladders`. Each area reaches from the foot of its ladder to the surface it leads to. The pictures, `ladder_gate` and `ladder_tower`, are nearly side-on with rungs 16 apart, like the addon's climbing clips, so ladder heights go in steps of 16.
+Ladders are `Area2D`s in the group `ladder`, under `Ladders`. Each area reaches from the foot of its ladder to the surface it leads to. The pictures, `ladder_gate` and `ladder_tower`, are seen a little from the side, with rungs 16 apart, like the addon's climbing clips, so ladder heights go in steps of 16.
 
 It is drawn behind the fighters. The backdrop follows whichever `Camera2D` is current and has room for a zoom of 0.8 or closer in a 1280 x 720 view.
 
@@ -33,5 +33,7 @@ Each file in `bell_gate/pieces` is a drawing made of Character Designer parts, i
 The pines on the hills are pieces too: bake `pine_1` to `pine_4`, then repaint `valley`.
 
 The fire basket burns with three small shaders, `fire`, `smoke` and `glow`, and an `Embers` particle node. Their colors, size and speed are settings on each material. `drawings_per_second` sets how choppy the fire looks.
+
+Show the pictures at the size they were made, never scaled or stretched, or their lines and grain stop matching the rest. To resize something, change its piece and make its picture again. Stones are about 29 high, and rows are added from the bottom up, because each stone is shaded by the ones after it.
 
 `styles` holds Heavy Ink with its rounding widened for stonework.
