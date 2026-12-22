@@ -1,0 +1,23 @@
+class_name FighterMovement
+extends PlatformerMovement
+## How a [FighterController] moves: everything the addon's movement has, plus the ground slide.
+
+@export_group("Slide")
+## Speed at the start of a slide, compared to the speed the fighter comes in with.
+@export_range(0.5, 2.0, 0.05) var slide_boost: float = 1.2
+## How fast a slide slows down. Lower slides further.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s²") var slide_friction: float = 230.0
+## The fighter stays down in the slide until it is slower than this, while crouch is held.
+@export_range(0.0, 1000.0, 5.0, "suffix:px/s") var slide_end_speed: float = 130.0
+
+## True while a slide still carries the body. [FighterController] sets it just for its own step.
+var is_coasting: bool = false
+
+
+func next_speed(
+	speed: float, input: float, running: bool, on_floor: bool, at_apex: bool, delta: float
+) -> float:
+	var next: float = super(speed, input, running, on_floor, at_apex, delta)
+	if is_coasting and input * speed >= 0.0 and absf(next) < absf(speed):
+		return move_toward(speed, next, slide_friction * delta)
+	return next

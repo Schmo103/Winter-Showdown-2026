@@ -6,7 +6,7 @@ extends Node
 ## Put it beside the character, under the body. While climbing, the animation says where the body
 ## goes and nothing is in its way.
 ##
-## Hold up to climb: at a ladder, or while steering into a wall or toward a ledge. Without up, the
+## Hold up to climb: at a ladder, a wall, or a ledge while in the air. Without up, the
 ## body goes past them. A tap of up at a ledge hangs from it. Let go of up to hold still on a ladder
 ## and to slide down a wall. Down climbs down, also from the top of a ladder. Jump jumps off.
 
@@ -29,6 +29,8 @@ const WALL_LOOKAHEAD: float = 800.0
 const WALL_HEIGHT: float = 150.0
 ## Fastest speed that is carried into a climb, in pixels per second.
 const FASTEST_ENTRY: float = 220.0
+## Speed at which the body is pulled to what it grabs from further away, in pixels per second.
+const SNAP_SPEED: float = 380.0
 ## Time to take on the first pose, coming from anywhere and from another part of the climb.
 const GRAB_TIME: float = 0.1
 ## Up let go within this time after grabbing a ledge hangs from it.
@@ -42,6 +44,8 @@ const FADE_TIME: float = 0.14
 @export var input_enabled: bool = true
 ## How far away a ladder, wall or edge can be grabbed, in pixels from the middle of the body.
 @export var reach: float = 26.0
+## The same for a wall, whether its edge is ahead of the body or already behind it.
+@export var wall_reach: float = 60.0
 ## The same for a ledge.
 @export var ledge_reach: float = 38.0
 ## How far the edge of a platform can be behind the middle of the body.
@@ -94,6 +98,9 @@ var _regrab_left: float = 0.0
 var _is_up_used: bool = false
 ## True from grabbing a ledge until it is clear whether the body hangs there or gets over it.
 var _can_hang: bool = false
+## The way the player steered into the climb, until they steer differently. A wall can be on the
+## other side.
+var _entry_steering: float = 0.0
 
 @onready var _body: FighterController = get_parent() as FighterController
 
@@ -129,6 +136,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_regrab_left -= delta
 	_is_up_used = _is_up_used and _held(up_action)
+	if signf(_body.get_move_direction()) != _entry_steering:
+		_entry_steering = 0.0
 	if state == State.NONE:
 		if character.can_act() and character.definition != null:
 			_look_for_hold()
@@ -171,8 +180,15 @@ func _look_for_hold() -> void:
 	if not _held(up_action) or _is_up_used or _regrab_left > 0.0 or _grab_ladder(1):
 		return
 	var steering: float = signf(_body.get_move_direction())
-	if steering != 0.0 and not _grab_ledge(steering, on_floor):
-		_grab_wall(steering)
+	if steering == 0.0:
+		var toward: float = _side_of_nearest_wall()
+		if not _grab_ledge(toward, on_floor):
+			_grab_wall(toward, wall_reach)
+	elif not _grab_ledge(steering, on_floor) and not _grab_wall(steering, wall_reach):
+		# On the way out from in front of a tower, its other edge is the one that comes next.
+		_grab_wall(-steering, 0.0)
+	if is_climbing():
+		_entry_steering = steering
 
 
 func _climb(delta: float) -> void:
@@ -312,10 +328,24 @@ func _ladder_edge() -> Vector2:
 
 
 #region Walls and ledges
-func _grab_wall(steering: float) -> bool:
+## Returns the side of the nearest wall in reach, or the side the character faces.
+func _side_of_nearest_wall() -> float:
+	var nearest: float = INF
+	var best: float = float(character.get_facing())
+	for toward: float in [best, -best]:
+		var found: float = _finder.find_wall(toward, wall_reach, WALL_HEIGHT * _unit(), wall_reach)
+		var away: float = absf(found - _body.global_position.x)
+		if not is_nan(found) and away < nearest:
+			nearest = away
+			best = toward
+	return best
+
+
+## Climbs the wall whose face is up to [param ahead] in front of the body, or behind it.
+func _grab_wall(steering: float, ahead: float) -> bool:
 	if not _has_clips([WALL_CLIMB, WALL_SLIDE, LEDGE_CLIMB]):
 		return false
-	var found: float = _finder.find_wall(steering, reach, WALL_HEIGHT * _unit())
+	var found: float = _finder.find_wall(steering, ahead, WALL_HEIGHT * _unit(), wall_reach)
 	if is_nan(found):
 		return false
 	side = steering
@@ -324,7 +354,7 @@ func _grab_wall(steering: float) -> bool:
 	edge = Vector2(face, _body.global_position.y - top) if top > 0.0 else Vector2.INF
 	if edge != Vector2.INF and not _finder.has_room(_stand_on(edge)):
 		edge = Vector2.INF
-	return _climb_up_wall(GRAB_TIME)
+	return _climb_up_wall(_time_to(face - side * ClimbClips.FACE_AHEAD * _unit()))
 
 
 func _climb_up_wall(lead: float) -> bool:
@@ -394,7 +424,7 @@ func _grab_ledge(steering: float, on_floor: bool) -> bool:
 		return false
 	side = steering
 	edge = found
-	_pull_up(GRAB_TIME)
+	_pull_up(_time_to(edge.x - side * ClimbClips.FACE_AHEAD * _unit()))
 	# The feet need room below the edge.
 	var hang_depth: float = edge.y - ClimbClips.LIP.y * _unit() - _body.global_position.y
 	_can_hang = not on_floor and hang_depth < _finder.floor_below(ClimbFinder.TALLEST_WALL)
@@ -543,7 +573,14 @@ func _to_clip(place: Vector2) -> Vector2:
 	return Vector2(away.x * side, away.y)
 
 
+## Returns how long the body takes to get to [param x] from where it is.
+func _time_to(x: float) -> float:
+	return maxf(GRAB_TIME, absf(x - _body.global_position.x) / SNAP_SPEED)
+
+
 func _is_steering_away() -> bool:
+	if _entry_steering != 0.0:
+		return false
 	return _body.get_move_direction() * side < 0.0
 
 

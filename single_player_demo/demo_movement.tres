@@ -1,12 +1,15 @@
-[gd_resource type="Resource" script_class="PlatformerMovement" format=3]
+[gd_resource type="Resource" script_class="FighterMovement" format=3]
 
-[ext_resource type="Script" path="res://addons/character_designer/data/movement/platformer_movement.gd" id="1_move"]
+[ext_resource type="Script" path="res://climbing/fighter_movement.gd" id="1_move"]
 
 [resource]
-resource_name = "Default movement at half size"
+resource_name = "Fighter movement"
 script = ExtResource("1_move")
-walk_speed = 110.0
-run_speed = 215.0
+walk_speed = 130.0
+run_speed = 275.0
+ground_accel_time = 0.07
+turn_boost = 2.5
+air_accel_time = 0.12
 jump_height = 95.0
 max_fall_speed = 500.0
 apex_speed = 55.0

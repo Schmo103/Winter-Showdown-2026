@@ -15,8 +15,7 @@ const WALL_STEP: float = 8.0
 const TALLEST_WALL: float = 1600.0
 ## Height above the feet of the lowest place where a wall is felt.
 const FOOT_ROOM: float = 6.0
-## How far a face can be behind the middle of the body and still be grabbed. Without a wall in the
-## way, a body is soon a little past it.
+## How far an edge can be behind the middle of the body and still be found.
 const PAST_FACE: float = 16.0
 ## Height of the head above the feet.
 const HEAD_HEIGHT: float = 95.0
@@ -52,11 +51,12 @@ func find_ladder(reach: float, slack: float) -> Rect2:
 
 
 ## Returns the x of an upright solid face within [param reach] on the [param side], between the
-## feet and [param height] above them, or NAN.
-func find_wall(side: float, reach: float, height: float) -> float:
+## feet and [param height] above them, or NAN. The face can also be up to [param past] behind the
+## middle of the body.
+func find_wall(side: float, reach: float, height: float, past: float = PAST_FACE) -> float:
 	var face: float = NAN
 	for share: float in [0.0, 0.5, 1.0]:
-		var hit: Dictionary = _feel(side, lerpf(FOOT_ROOM, height, share), reach, false)
+		var hit: Dictionary = _feel(side, lerpf(FOOT_ROOM, height, share), reach, false, past)
 		if hit.is_empty() or _is_covered(hit["position"] as Vector2, side):
 			return NAN
 		face = (hit["position"] as Vector2).x
@@ -66,9 +66,10 @@ func find_wall(side: float, reach: float, height: float) -> float:
 ## Returns how high above the feet the face at [param face] ends, or 0 if it does not.
 func find_wall_top(face: float, side: float) -> float:
 	var reach: float = (face - body.global_position.x) * side + 2.0
+	var past: float = 4.0 - reach
 	var height: float = FOOT_ROOM
 	while height < TALLEST_WALL:
-		if _feel(side, height + WALL_STEP, reach, false).is_empty():
+		if _feel(side, height + WALL_STEP, reach, false, past).is_empty():
 			var top: Dictionary = _floor_at(face + side * 2.0, height + WALL_STEP + 1.0, 0.0)
 			return body.global_position.y - (top["position"] as Vector2).y if top else 0.0
 		height += WALL_STEP
@@ -112,8 +113,9 @@ func room_above(most: float) -> float:
 ## Returns how far the face at [param face] goes on below the feet, up to [param most].
 func wall_below(face: float, side: float, most: float) -> float:
 	var reach: float = (face - body.global_position.x) * side + 2.0
+	var past: float = 4.0 - reach
 	var depth: float = 0.0
-	while depth < most and not _feel(side, -depth - 1.0, reach, false).is_empty():
+	while depth < most and not _feel(side, -depth - 1.0, reach, false, past).is_empty():
 		depth += WALL_STEP
 	return minf(depth, most)
 
@@ -155,9 +157,11 @@ func _place_of(area: Area2D) -> Rect2:
 
 
 ## Feels for an upright face [param height] above the feet.
-func _feel(side: float, height: float, reach: float, with_one_way: bool) -> Dictionary:
+func _feel(
+	side: float, height: float, reach: float, with_one_way: bool, past: float = PAST_FACE
+) -> Dictionary:
 	var from: Vector2 = body.global_position - Vector2(0.0, height)
-	var back: Vector2 = Vector2(side * PAST_FACE, 0.0)
+	var back: Vector2 = Vector2(side * past, 0.0)
 	var hit: Dictionary = _cast(from - back, from + Vector2(side * reach, 0.0), with_one_way)
 	if hit and (hit["normal"] as Vector2).x * -side < STRAIGHT:
 		return {}

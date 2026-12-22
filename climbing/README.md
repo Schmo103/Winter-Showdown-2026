@@ -2,7 +2,7 @@
 
 `ClimbControls` lets a fighter climb ladders, walls and ledges with the Character Designer's climbing animations. Put it beside the character, under a `FighterController`, which is the addon's platformer controller plus sprinting backward, dropping through platforms and room for climbing. W and Up are not jump there.
 
-- W, Up or stick up: climb. Walls and ledges also need the fighter to steer toward them.
+- W, Up or stick up: climb the nearest ladder, wall or, in the air, ledge. A wall is grabbed from up to 60 px to either side of its edge (`wall_reach`), so also from in front of a tower, and the fighter moves over to it.
 - Without W, the fighter walks, runs and jumps past ladders and towers.
 - Tap W at a ledge in the air: hang from it, where the feet have room. W pulls up, S lets go. `ledge_reach` and `ledge_slack` say how close it has to be.
 - Let go of W: hold still on a ladder, slide down a wall.
@@ -11,6 +11,10 @@
 - Steering or jumping goes on as soon as the feet are over an edge.
 
 `climb_rate`, `pull_rate` and `slide_rate` say how much faster than drawn the climbing, the pull-up over an edge and the wall slide play.
+
+## Movement
+
+Speeds, jump and slide are in a `FighterMovement` resource, the Movement of the fighter. The demo's is `single_player_demo/demo_movement.tres`. A slide starts at the fighter's speed times `slide_boost` and slows down by `slide_friction`. The fighter stays down until `slide_end_speed` while crouch is held, and a jump breaks it off with its speed.
 
 ## Making something climbable
 
