@@ -4,10 +4,22 @@
 
 It is drawn behind the fighters. The backdrop follows whichever `Camera2D` is current and has room for a zoom of 0.8 or closer in a 1280 x 720 view.
 
-## Changing the art
+## Backdrop
+
+From back to front: the sky, two mountain ranges, a wooded valley, and dark cliffs with pines at the sides. Each is a `BackdropLayer`; its `distance` sets how much it trails the camera.
+
+The sky is a shader, `bell_gate/sky.gdshader`. Its colors, sun, wind and cloud cover are settings on the material of `Backdrop/Sky/Air`.
+
+The land is painted by a script, which needs numpy, scipy and pillow. Peaks, colors, snow, mist and trees are in its `LAYERS` table. Name the layers to repaint, or none for all:
+
+    python map/tools/paint_mountains.py valley cliffs
+
+## Foreground
 
 Each file in `bell_gate/pieces` is a drawing made of Character Designer parts, in the addon's Heavy Ink shader. The game does not load them; it shows the pictures in `bell_gate/textures`. After changing a piece or its colors, make its picture again (this needs the addon and a window, not `--headless`):
 
     godot -s res://map/tools/bake.gd -- bell arch
 
-`styles` holds Heavy Ink with its rounding widened for stonework, and a calmer one for the backdrop.
+The pines on the hills are pieces too: bake `pines/pine_1` to `pines/pine_4`, then repaint `valley` and `cliffs`.
+
+`styles` holds Heavy Ink with its rounding widened for stonework.

@@ -12,10 +12,7 @@ const TEXTURES: String = "res://map/bell_gate/textures/%s.png"
 const SHRINK: Shader = preload("res://map/tools/bake_shrink.gdshader")
 ## Pieces are drawn at this many times the picture's size and then shrunk, for clean edges.
 const OVERSAMPLING: int = 2
-const AIR: Color = Color(0.66, 0.68, 0.72)
-## The sky is darker overhead and has a last warm light at the horizon.
-const SKY_TOP: Color = Color(0.36, 0.40, 0.48)
-const SKY_HORIZON: Color = Color(0.86, 0.77, 0.63)
+const AIR: Color = Color(0.60, 0.65, 0.67)
 
 ## What part of each piece is in the picture, in its own pixels. The scene counts on it.
 const AREAS: Dictionary[String, Rect2] = {
@@ -36,16 +33,15 @@ const AREAS: Dictionary[String, Rect2] = {
 	"graves": Rect2(-84, -76, 168, 88),
 	"dead_tree": Rect2(-130, -190, 260, 206),
 	"fallen_blade": Rect2(-34, -104, 68, 116),
-	"mountains": Rect2(-900, -380, 1800, 580),
-	"ruins": Rect2(-900, -250, 1800, 560),
-	"sky": Rect2(-900, -560, 1800, 660),
+	"pines/pine_1": Rect2(-84, -306, 168, 314),
+	"pines/pine_2": Rect2(-88, -276, 176, 284),
+	"pines/pine_3": Rect2(-78, -336, 156, 344),
+	"pines/pine_4": Rect2(-82, -226, 164, 234),
 }
-## Picture pixels per piece pixel, where it is not 2.
-const SCALES: Dictionary[String, float] = {"mountains": 1.5, "ruins": 1.5, "sky": 1.0}
+## Picture pixels per piece pixel.
+const SCALE: float = 2.0
 ## How much air is in front of far things, at the top and at the bottom of the picture.
 const HAZE: Dictionary[String, Vector2] = {
-	"mountains": Vector2(0.5, 0.95),
-	"ruins": Vector2(0.38, 0.8),
 	"dead_tree": Vector2(0.16, 0.16),
 	"statue": Vector2(0.12, 0.12),
 	"plinth": Vector2(0.12, 0.12),
@@ -55,8 +51,7 @@ const HAZE: Dictionary[String, Vector2] = {
 	"ledge_right": Vector2(0.05, 0.05),
 	"arch": Vector2(0.05, 0.05),
 	"bell": Vector2(0.12, 0.12),
-	"crag": Vector2(0.0, 0.45),
-	"sky": Vector2(0.5, 0.8),
+	"crag": Vector2(0.0, 0.30),
 }
 
 
@@ -70,12 +65,12 @@ func _initialize() -> void:
 
 func _bake(piece: String) -> void:
 	var area: Rect2 = AREAS[piece]
-	var size: Vector2i = Vector2i(area.size * SCALES.get(piece, 2.0))
+	var size: Vector2i = Vector2i(area.size * SCALE)
 	var zoom: float = float(size.x * OVERSAMPLING) / area.size.x
 
 	var drawing: SubViewport = _add_viewport(size * OVERSAMPLING)
 	var character: ProceduralCharacter2D = ProceduralCharacter2D.new()
-	character.definition = load(PIECES % piece)
+	character.definition = load(PIECES % piece.get_file())
 	character.scale = Vector2.ONE * zoom
 	character.position = -area.position * zoom
 	drawing.add_child(character)
@@ -94,8 +89,7 @@ func _bake(piece: String) -> void:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SHRINK
 	var haze: Vector2 = HAZE.get(piece, Vector2.ZERO)
-	material.set_shader_parameter(&"top_air", SKY_TOP if piece == "sky" else AIR)
-	material.set_shader_parameter(&"bottom_air", SKY_HORIZON if piece == "sky" else AIR)
+	material.set_shader_parameter(&"air", AIR)
 	material.set_shader_parameter(&"air_at_top", haze.x)
 	material.set_shader_parameter(&"air_at_bottom", haze.y)
 	picture.material = material
