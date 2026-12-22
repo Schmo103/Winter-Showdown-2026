@@ -67,7 +67,7 @@ func _act(delta: float) -> void:
 	if mode != Mode.GUARD and clip != null and clip.kind == ActionClip.Kind.DEFENSE:
 		character.stop_action()
 	if mode == Mode.GUARD and clip == null:
-		_play_one(ActionClip.Kind.DEFENSE)
+		_raise_guard()
 	if mode != Mode.FIGHT or clip != null:
 		return
 	var gap: float = opponent.global_position.x - global_position.x
@@ -77,14 +77,20 @@ func _act(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = attack_pause
-		_play_one(ActionClip.Kind.ATTACK)
+		_attack()
 
 
-func _play_one(kind: ActionClip.Kind) -> void:
+func _raise_guard() -> void:
 	var known: Array[ActionClip] = character.definition.get_shield_actions()
-	if kind == ActionClip.Kind.ATTACK:
-		known.clear()
 	known.append_array(character.definition.get_weapon_actions())
-	known = known.filter(func(clip: ActionClip) -> bool: return clip.kind == kind)
+	for clip: ActionClip in known:
+		if clip.kind == ActionClip.Kind.DEFENSE:
+			character.play_action(clip)
+			return
+
+
+func _attack() -> void:
+	var kind: AttackBook.Kind = AttackBook.Kind.values().pick_random()
+	var known: Array[ActionClip] = body.rules.attacks.find_clips(character.definition, kind)
 	if not known.is_empty():
-		character.play_action(known.pick_random() if kind == ActionClip.Kind.ATTACK else known[0])
+		character.play_action(known[0])

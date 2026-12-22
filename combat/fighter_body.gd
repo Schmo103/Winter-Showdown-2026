@@ -215,7 +215,7 @@ func _block(blow: Blow) -> void:
 	var on_shield: bool = blow.on == Blow.On.SHIELD
 	var outcome: Vitals.Outcome = Vitals.Outcome.new()
 	if on_shield:
-		outcome = vitals.block(blow)
+		outcome = vitals.block(blow, rules)
 		character.mark_shield(_armor_mark(blow), blow.point, blow.direction, 5.0)
 		_push_shield(blow)
 	else:

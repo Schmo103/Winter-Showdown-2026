@@ -2,6 +2,16 @@
 
 Open `combat/combat_demo.tscn` and press F6. It is the single player demo with a dummy to kill. H puts the dummy back whole, J makes it stand, guard or fight back, K gives it the next character's look, and L gives it a shield or takes that away.
 
+## Three attacks
+
+Every weapon has a slash (left click), an overhead (scroll up or R) and a thrust (scroll down or V), and all of them go toward the mouse. On a gamepad they are X, Y and the left trigger. One flick of the wheel is one attack.
+
+- A **slash** is quick, costs little stamina and sweeps through a wide arc.
+- An **overhead** takes longer to raise and costs twice the stamina. It does more damage, pushes harder and breaks armor and shields about twice as fast.
+- A **thrust** reaches furthest in a straight line and gets more of its damage through armor.
+
+Pressing the same button again during a blow goes on to the next blow in its list, for weapons that have more than one. Which clips a weapon uses is in `attack_book.tres`. Weapons without a thrust of their own borrow one from another weapon. A flail has no point, so it whirls instead. What each kind does is under "Three attacks" in `combat_rules.gd`, and its stamina in `fighting_stamina.tres`.
+
 ## How a blow works
 
 `BlowFinder` follows the weapon through everything it passed since the last tick and compares it with the bones of every `FighterBody`. It uses no physics shapes. Of the body parts the weapon touches, the one nearest to the line from the shoulder to the mouse takes the blow.

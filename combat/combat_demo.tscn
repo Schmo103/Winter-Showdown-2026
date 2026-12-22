@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://combat/splatter.gd" id="7_blood"]
 [ext_resource type="Script" path="res://combat/combat_demo.gd" id="8_fight"]
 [ext_resource type="Script" path="res://combat/vitals_view.gd" id="9_view"]
+[ext_resource type="Script" path="res://combat/attack_controls.gd" id="10_ctrl"]
+[ext_resource type="Resource" path="res://combat/fighting_stamina.tres" id="11_stam"]
+[ext_resource type="Script" path="res://combat/attacks_view.gd" id="12_attacks"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_text"]
 font_size = 14
@@ -17,8 +20,15 @@ outline_color = Color(0.05, 0.06, 0.1, 0.85)
 
 [node name="CombatDemo" instance=ExtResource("1_demo")]
 
+[node name="Player" parent="." index="1"]
+stamina_rules = ExtResource("11_stam")
+
 [node name="Character" parent="Player" index="1"]
 script = ExtResource("2_char")
+rules = ExtResource("3_rules")
+
+[node name="CombatControls" parent="Player" index="2"]
+script = ExtResource("10_ctrl")
 rules = ExtResource("3_rules")
 
 [node name="Body" type="Node" parent="Player" index="4" node_paths=PackedStringArray("character")]
@@ -43,6 +53,12 @@ player = NodePath("../Player")
 dummy = NodePath("../Dummy")
 splatter = NodePath("../Splatter")
 log_label = NodePath("../Interface/CombatLog")
+
+[node name="Help" parent="Interface" index="0"]
+text = "Mouse: face and aim    Hold right click: guard    Q: roll    E: dash, or backstep while going backward
+A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
+Space + S while running: slide    Space again in the air: roll    F: kick    G: throw
+Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
 
 [node name="PlayerVitals" type="Label" parent="Interface" index="4" node_paths=PackedStringArray("body")]
 offset_left = 20.0
@@ -75,3 +91,13 @@ offset_bottom = -14.0
 grow_vertical = 0
 label_settings = SubResource("LabelSettings_text")
 vertical_alignment = 2
+
+[node name="Attacks" type="HBoxContainer" parent="Interface" index="7" node_paths=PackedStringArray("character")]
+offset_left = 290.0
+offset_top = 138.0
+offset_right = 900.0
+offset_bottom = 160.0
+script = ExtResource("12_attacks")
+character = NodePath("../../Player/Character")
+rules = ExtResource("3_rules")
+label_settings = SubResource("LabelSettings_text")

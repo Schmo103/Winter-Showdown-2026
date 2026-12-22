@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FightingStaminaRules" format=3]
+
+[ext_resource type="Resource" path="res://combat/attack_book.tres" id="1_j7ql1"]
+[ext_resource type="Script" path="res://combat/fighting_stamina_rules.gd" id="2_2in6g"]
+
+[resource]
+script = ExtResource("2_2in6g")
+attacks = ExtResource("1_j7ql1")
+breath = 50.0
+tired_walk = 0.7
+tired_climb = 0.35

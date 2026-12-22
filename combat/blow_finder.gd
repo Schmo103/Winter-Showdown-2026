@@ -25,6 +25,8 @@ const REACH: float = 5.0
 ## how wide those are.
 const SHIELD_ROOM: float = 3.0
 const PARRY_ROOM: float = 5.0
+## Slower than this into a shield or a weapon, in pixels per second, is no blow yet.
+const SLOWEST_PARRY: float = 200.0
 const WALL_MASK: int = 1
 ## Speed that a weapon passes on to the one it hits.
 const PASSED_ON: float = 0.35
@@ -155,8 +157,8 @@ func _find_guard(
 			if contact == null or (best != null and best.share <= contact.share):
 				continue
 			var touch: Touch = _touch_at(contact, clip, from, to, target.get_velocity(), delta)
-			if touch.blow.direction.dot(contact.normal) >= 0.0:
-				# On its way out.
+			if touch.blow.speed * touch.blow.directness() < SLOWEST_PARRY:
+				# On its way out, or only leaning on it.
 				continue
 			touch.blow.on = on
 			touch.blow.zone = BodyZone.Id.FAR_FOREARM
@@ -335,14 +337,17 @@ func _measure(
 	blow.clip = clip
 	blow.speed = velocity.length()
 	blow.direction = velocity.normalized() if velocity != Vector2.ZERO else axis
-	var power: float = rules.speed_share(blow.speed)
+	blow.kind = rules.attacks.kind_of(clip)
+	var power: float = rules.speed_share(blow.speed) * rules.kind_damage[blow.kind]
 	# An edge cuts across its length. A point stabs along it.
 	var along: float = maxf(blow.direction.dot(axis), 0.0)
 	var is_stab: bool = along > 0.7 and share > 0.5
 	blow.stab = weapon.stab * power * along if is_stab else 0.0
 	blow.cut = 0.0 if is_stab else weapon.cut * power * absf(blow.direction.cross(axis))
 	blow.blunt = weapon.blunt * power
-	blow.push = rules.push * weapon.weight * power
+	blow.push = (
+		rules.push * weapon.weight * rules.speed_share(blow.speed) * rules.kind_push[blow.kind]
+	)
 	var to_rig: Transform2D = body.character.get_rig_root().global_transform.affine_inverse()
 	touch.blade = blade
 	touch.grip_speed = to_rig.basis_xform(to[0] - from[0]) / delta

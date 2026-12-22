@@ -8,6 +8,7 @@ enum On { BODY, SHIELD, WEAPON }
 var on: On = On.BODY
 var attacker: FighterBody
 var clip: ActionClip
+var kind: AttackBook.Kind = AttackBook.Kind.SLASH
 ## See [enum BodyZone.Id].
 var zone: int
 ## Where it landed, in world space, and which way the weapon went there.

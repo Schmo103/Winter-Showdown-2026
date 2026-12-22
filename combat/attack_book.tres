@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="AttackBook" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_h1vo0"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/uppercut.tres" id="2_qe2eu"]
+[ext_resource type="Script" path="res://combat/attack_set.gd" id="3_f8fhp"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/jab.tres" id="4_lhc1c"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/cross.tres" id="5_3osed"]
+[ext_resource type="Script" path="res://combat/attack_book.gd" id="6_vpimr"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_cut.tres" id="7_hjgm5"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_rising.tres" id="8_7pnhs"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sabre/sabre_backhand.tres" id="9_m2nlk"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_thrust.tres" id="10_magqx"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sabre/sabre_moulinet.tres" id="11_kah4y"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_wrath.tres" id="12_alwev"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_sweep.tres" id="13_dcjvr"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_plunge.tres" id="14_qobea"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_chop.tres" id="15_hew64"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_cleave.tres" id="16_x4no2"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_hook.tres" id="17_iom3j"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/mace/mace_smash.tres" id="18_lgvg3"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/mace/mace_swing.tres" id="19_i4hgb"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/war_hammer/hammer_slam.tres" id="20_gh21p"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/war_hammer/hammer_upswing.tres" id="21_xpsb4"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_crush.tres" id="22_wak2e"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_sweep.tres" id="23_slpub"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_whirl.tres" id="24_f3ahe"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/spear/spear_sweep.tres" id="25_mkhvt"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/spear/spear_thrust.tres" id="26_ufi4q"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/spear/spear_lunge.tres" id="27_yseeu"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/scythe/scythe_reap.tres" id="28_cvlyc"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/scythe/scythe_harvest.tres" id="29_jrua4"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_cross.tres" id="30_yhbsn"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_star.tres" id="31_tq2ti"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_rise.tres" id="32_w5juf"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_windmill.tres" id="33_jlnxj"]
+
+[sub_resource type="Resource" id="Resource_62d3w"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("4_lhc1c")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("2_qe2eu")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("5_3osed")])
+
+[sub_resource type="Resource" id="Resource_lswon"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("8_7pnhs"), ExtResource("9_m2nlk")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("7_hjgm5")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("10_magqx")])
+overhead_windup = 0.1
+
+[sub_resource type="Resource" id="Resource_vnpni"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("9_m2nlk"), ExtResource("8_7pnhs")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("11_kah4y")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("10_magqx")])
+
+[sub_resource type="Resource" id="Resource_mj2id"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("13_dcjvr")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("12_alwev")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("14_qobea")])
+
+[sub_resource type="Resource" id="Resource_g23ov"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("17_iom3j")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("15_hew64"), ExtResource("16_x4no2")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("10_magqx")])
+overhead_windup = 0.08
+
+[sub_resource type="Resource" id="Resource_sx78u"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("19_i4hgb")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("18_lgvg3")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("10_magqx")])
+
+[sub_resource type="Resource" id="Resource_xolgj"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("21_xpsb4")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("20_gh21p")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("14_qobea")])
+
+[sub_resource type="Resource" id="Resource_f2tho"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("23_slpub")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("22_wak2e")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("24_f3ahe")])
+thrust_name = "whirl (no point to thrust)"
+
+[sub_resource type="Resource" id="Resource_k2dlv"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("13_dcjvr")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("25_mkhvt")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("26_ufi4q"), ExtResource("27_yseeu")])
+
+[sub_resource type="Resource" id="Resource_cn7fi"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("29_jrua4")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("28_cvlyc")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("14_qobea")])
+
+[sub_resource type="Resource" id="Resource_4p0du"]
+script = ExtResource("3_f8fhp")
+slash = Array[ExtResource("1_h1vo0")]([ExtResource("32_w5juf"), ExtResource("33_jlnxj")])
+overhead = Array[ExtResource("1_h1vo0")]([ExtResource("30_yhbsn"), ExtResource("31_tq2ti")])
+thrust = Array[ExtResource("1_h1vo0")]([ExtResource("14_qobea")])
+
+[resource]
+script = ExtResource("6_vpimr")
+weapons = Dictionary[StringName, ExtResource("3_f8fhp")]({
+&"axe": SubResource("Resource_g23ov"),
+&"flail": SubResource("Resource_f2tho"),
+&"greatsword": SubResource("Resource_mj2id"),
+&"mace": SubResource("Resource_sx78u"),
+&"sabre": SubResource("Resource_vnpni"),
+&"scythe": SubResource("Resource_cn7fi"),
+&"spear": SubResource("Resource_k2dlv"),
+&"sword": SubResource("Resource_lswon"),
+&"twinblade": SubResource("Resource_4p0du"),
+&"war_hammer": SubResource("Resource_xolgj")
+})
+bare_hands = SubResource("Resource_62d3w")

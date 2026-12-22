@@ -13,11 +13,22 @@ extends Resource
 @export var speed_limits: Vector2 = Vector2(0.25, 1.9)
 ## Damage of each weapon, by the file name of its WeaponStyle.
 @export var weapons: Dictionary[StringName, WeaponDamage] = {}
+## The slash, overhead and thrust of each weapon.
+@export var attacks: AttackBook
 ## Fists, feet, shields and weapons that are not listed.
 @export var unarmed: WeaponDamage
 ## Share of the damage that health loses, for each [enum BodyZone.Id].
 @export var health_shares: PackedFloat32Array = [1.7, 1.0, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6]
 
+@export_group("Three attacks")
+## What a slash, an overhead and a thrust do to the damage.
+@export var kind_damage: Vector3 = Vector3(1.0, 1.2, 1.1)
+## What they do to how fast armor and shields wear down.
+@export var kind_wear: Vector3 = Vector3(0.8, 1.7, 0.7)
+## What they do to the share that armor stops. Below 1, more gets through.
+@export var kind_stopped: Vector3 = Vector3(1.0, 0.9, 0.72)
+## What they do to how hard whoever is hit is pushed.
+@export var kind_push: Vector3 = Vector3(1.0, 1.3, 0.8)
 @export_group("Losing limbs")
 ## Cutting damage a zone takes before it comes off, for each [enum BodyZone.Id]. 0 never does.
 @export var limb_strengths: PackedFloat32Array = [
