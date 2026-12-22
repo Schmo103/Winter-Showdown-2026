@@ -17,13 +17,13 @@ const AIR: Color = Color(0.60, 0.65, 0.67)
 ## What part of each piece is in the picture, in its own pixels. The scene counts on it.
 const AREAS: Dictionary[String, Rect2] = {
 	"terrace": Rect2(-464, -10, 928, 112),
-	"pier": Rect2(-42, -204, 84, 212),
+	"pier": Rect2(-42, -64, 84, 72),
 	"arch": Rect2(-156, -310, 312, 170),
 	"bell_beam": Rect2(-84, -242, 168, 30),
 	"bell": Rect2(-40, -228, 80, 74),
 	"clapper": Rect2(-10, -210, 20, 58),
-	"ledge_left": Rect2(-352, -266, 244, 240),
-	"ledge_right": Rect2(96, -162, 256, 178),
+	"ledge_left": Rect2(-352, -152, 250, 156),
+	"ledge_right": Rect2(96, -92, 256, 108),
 	"banner": Rect2(-38, -12, 76, 134),
 	"brazier": Rect2(-36, -76, 72, 84),
 	"statue": Rect2(-48, -112, 96, 120),

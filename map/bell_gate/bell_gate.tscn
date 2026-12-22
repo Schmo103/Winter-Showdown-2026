@@ -163,61 +163,61 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="BellGate" type="Node2D" unique_id=2122036549]
+[node name="BellGate" type="Node2D" unique_id=1800156727]
 texture_filter = 4
 
-[node name="Backdrop" type="Node2D" parent="." unique_id=273822629]
+[node name="Backdrop" type="Node2D" parent="." unique_id=293393055]
 
-[node name="Sky" type="Node2D" parent="Backdrop" unique_id=119130742]
+[node name="Sky" type="Node2D" parent="Backdrop" unique_id=544039982]
 script = ExtResource("1_38jr0")
 distance = 0.95
 
-[node name="Air" type="Polygon2D" parent="Backdrop/Sky" unique_id=2036395463]
+[node name="Air" type="Polygon2D" parent="Backdrop/Sky" unique_id=540111065]
 material = SubResource("ShaderMaterial_mfek5")
 polygon = PackedVector2Array(-1500, -1500, 1500, -1500, 1500, 700, -1500, 700)
 
-[node name="RangeFar" type="Node2D" parent="Backdrop" unique_id=1097516492]
+[node name="RangeFar" type="Node2D" parent="Backdrop" unique_id=1874954210]
 script = ExtResource("1_38jr0")
 distance = 0.86
 
-[node name="Picture" type="Sprite2D" parent="Backdrop/RangeFar" unique_id=87004102]
+[node name="Picture" type="Sprite2D" parent="Backdrop/RangeFar" unique_id=1230356703]
 position = Vector2(-1000, -400)
 scale = Vector2(0.6666667, 0.6666667)
 texture = ExtResource("4_gu20a")
 centered = false
 
-[node name="RangeNear" type="Node2D" parent="Backdrop" unique_id=1679494214]
+[node name="RangeNear" type="Node2D" parent="Backdrop" unique_id=2020775124]
 script = ExtResource("1_38jr0")
 distance = 0.72
 
-[node name="Picture" type="Sprite2D" parent="Backdrop/RangeNear" unique_id=1910372739]
+[node name="Picture" type="Sprite2D" parent="Backdrop/RangeNear" unique_id=654921444]
 position = Vector2(-1000, -430)
 scale = Vector2(0.6666667, 0.6666667)
 texture = ExtResource("5_7hq0a")
 centered = false
 
-[node name="Valley" type="Node2D" parent="Backdrop" unique_id=86560766]
+[node name="Valley" type="Node2D" parent="Backdrop" unique_id=1094756736]
 script = ExtResource("1_38jr0")
 distance = 0.52
 
-[node name="Picture" type="Sprite2D" parent="Backdrop/Valley" unique_id=778795024]
+[node name="Picture" type="Sprite2D" parent="Backdrop/Valley" unique_id=1691724240]
 position = Vector2(-1050, -290)
 scale = Vector2(0.6666667, 0.6666667)
 texture = ExtResource("6_my3x5")
 centered = false
 
-[node name="Trees" type="Sprite2D" parent="Backdrop/Valley" unique_id=207733953]
+[node name="Trees" type="Sprite2D" parent="Backdrop/Valley" unique_id=1546092407]
 material = SubResource("ShaderMaterial_nsns3")
 position = Vector2(-1050, -290)
 scale = Vector2(0.6666667, 0.6666667)
 texture = ExtResource("9_jt0xn")
 centered = false
 
-[node name="Cliffs" type="Node2D" parent="Backdrop" unique_id=1466769954]
+[node name="Cliffs" type="Node2D" parent="Backdrop" unique_id=891714489]
 script = ExtResource("1_38jr0")
 distance = 0.3
 
-[node name="Pine0" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=718020452]
+[node name="Pine0" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=773017500]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(-1010, -267.2)
 scale = Vector2(0.36624205, 0.36624205)
@@ -225,7 +225,7 @@ texture = ExtResource("11_jdcac")
 centered = false
 offset = Vector2(-168, -612)
 
-[node name="Pine1" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=958115183]
+[node name="Pine1" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=649525486]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(-900, -197.6)
 scale = Vector2(0.44014084, 0.44014084)
@@ -233,7 +233,7 @@ texture = ExtResource("12_mjx2i")
 centered = false
 offset = Vector2(-176, -552)
 
-[node name="Pine2" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1249394911]
+[node name="Pine2" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1351333405]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(-815, -144.2)
 scale = Vector2(0.42151162, 0.42151162)
@@ -241,7 +241,7 @@ texture = ExtResource("13_pxar0")
 centered = false
 offset = Vector2(-156, -672)
 
-[node name="Pine3" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=62857278]
+[node name="Pine3" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1522413938]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(-742, -86.4)
 scale = Vector2(0.50213677, 0.50213677)
@@ -249,7 +249,7 @@ texture = ExtResource("14_4ckn8")
 centered = false
 offset = Vector2(-164, -452)
 
-[node name="Pine4" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=456046181]
+[node name="Pine4" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=2031184643]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(-676, -83.8)
 scale = Vector2(0.4651163, 0.4651163)
@@ -257,7 +257,7 @@ texture = ExtResource("13_pxar0")
 centered = false
 offset = Vector2(-156, -672)
 
-[node name="Pine5" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1355794917]
+[node name="Pine5" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1879635160]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(-622, -68.9)
 scale = Vector2(0.39612675, 0.39612675)
@@ -265,7 +265,7 @@ texture = ExtResource("12_mjx2i")
 centered = false
 offset = Vector2(-176, -552)
 
-[node name="Pine6" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1127053363]
+[node name="Pine6" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=720126064]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(-572, -49.7)
 scale = Vector2(0.2388535, 0.2388535)
@@ -273,7 +273,7 @@ texture = ExtResource("11_jdcac")
 centered = false
 offset = Vector2(-168, -612)
 
-[node name="Pine7" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1216664549]
+[node name="Pine7" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=509888774]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(590, -53.5)
 scale = Vector2(0.2991453, 0.2991453)
@@ -281,7 +281,7 @@ texture = ExtResource("14_4ckn8")
 centered = false
 offset = Vector2(-164, -452)
 
-[node name="Pine8" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=629435573]
+[node name="Pine8" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1512113106]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(636, -64.6)
 scale = Vector2(0.3785211, 0.3785211)
@@ -289,7 +289,7 @@ texture = ExtResource("12_mjx2i")
 centered = false
 offset = Vector2(-176, -552)
 
-[node name="Pine9" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=511094296]
+[node name="Pine9" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1889755020]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(684, -69.6)
 scale = Vector2(0.47965115, 0.47965115)
@@ -297,7 +297,7 @@ texture = ExtResource("13_pxar0")
 centered = false
 offset = Vector2(-156, -672)
 
-[node name="Pine10" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=2080237661]
+[node name="Pine10" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1019796422]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(748, -88.5)
 scale = Vector2(0.3901274, 0.3901274)
@@ -305,7 +305,7 @@ texture = ExtResource("11_jdcac")
 centered = false
 offset = Vector2(-168, -612)
 
-[node name="Pine11" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=235907383]
+[node name="Pine11" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1081473494]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(820, -140)
 scale = Vector2(0.52816904, 0.52816904)
@@ -313,7 +313,7 @@ texture = ExtResource("12_mjx2i")
 centered = false
 offset = Vector2(-176, -552)
 
-[node name="Pine12" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=750929680]
+[node name="Pine12" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=260407420]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(905, -186.5)
 scale = Vector2(0.3488372, 0.3488372)
@@ -321,7 +321,7 @@ texture = ExtResource("13_pxar0")
 centered = false
 offset = Vector2(-156, -672)
 
-[node name="Pine13" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=231895823]
+[node name="Pine13" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=2024697409]
 material = SubResource("ShaderMaterial_cdb0q")
 position = Vector2(1010, -250.6)
 scale = Vector2(0.5555556, 0.5555556)
@@ -329,150 +329,154 @@ texture = ExtResource("14_4ckn8")
 centered = false
 offset = Vector2(-164, -452)
 
-[node name="Picture" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1952543230]
+[node name="Picture" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1537894645]
 position = Vector2(-1200, -440)
 scale = Vector2(0.6666667, 0.6666667)
 texture = ExtResource("15_bevxr")
 centered = false
 
-[node name="Scenery" type="Node2D" parent="." unique_id=1581444540]
+[node name="Scenery" type="Node2D" parent="." unique_id=792354300]
 
-[node name="DeadTree" type="Sprite2D" parent="Scenery" unique_id=1188617823]
+[node name="DeadTree" type="Sprite2D" parent="Scenery" unique_id=1250303257]
 material = SubResource("ShaderMaterial_a5h3r")
-position = Vector2(420, 3)
+position = Vector2(426, 3)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("17_6si8o")
 centered = false
 offset = Vector2(-260, -380)
 
-[node name="Plinth" type="Sprite2D" parent="Scenery" unique_id=762850234]
+[node name="Plinth" type="Sprite2D" parent="Scenery" unique_id=1812879178]
 position = Vector2(-385, 3)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("18_qfs3n")
 centered = false
 offset = Vector2(-112, -92)
 
-[node name="Statue" type="Sprite2D" parent="Scenery" unique_id=693111703]
+[node name="Statue" type="Sprite2D" parent="Scenery" unique_id=669339216]
 position = Vector2(-385, -33)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("19_n0ltr")
 centered = false
 offset = Vector2(-96, -224)
 
-[node name="Graves" type="Sprite2D" parent="Scenery" unique_id=520709128]
-position = Vector2(222, 3)
-scale = Vector2(0.5, 0.5)
+[node name="Graves" type="Sprite2D" parent="Scenery" unique_id=653344783]
+position = Vector2(248, 3)
+scale = Vector2(0.35, 0.35)
 texture = ExtResource("20_4fefc")
 centered = false
 offset = Vector2(-168, -152)
 
-[node name="FallenBlade" type="Sprite2D" parent="Scenery" unique_id=937358982]
-position = Vector2(-262, 3)
+[node name="FallenBlade" type="Sprite2D" parent="Scenery" unique_id=324185174]
+position = Vector2(-270, -74)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("21_ue7ty")
 centered = false
 offset = Vector2(-68, -208)
 
-[node name="Smoke" type="Polygon2D" parent="Scenery" unique_id=1987865446]
+[node name="Smoke" type="Polygon2D" parent="Scenery" unique_id=395208620]
 material = SubResource("ShaderMaterial_h0ktt")
-position = Vector2(362, -92)
+position = Vector2(384, -92)
 polygon = PackedVector2Array(-150, -250, 80, -250, 80, 2, -150, 2)
 
-[node name="Fire" type="Polygon2D" parent="Scenery" unique_id=2000851997]
+[node name="Fire" type="Polygon2D" parent="Scenery" unique_id=244647427]
 material = SubResource("ShaderMaterial_0jv75")
-position = Vector2(362, -59)
+position = Vector2(384, -59)
 polygon = PackedVector2Array(-34, -76, 34, -76, 34, 10, -34, 10)
 
-[node name="Brazier" type="Sprite2D" parent="Scenery" unique_id=1253731876]
-position = Vector2(362, 3)
+[node name="Brazier" type="Sprite2D" parent="Scenery" unique_id=2087543520]
+position = Vector2(384, 3)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("24_g2vhw")
 centered = false
 offset = Vector2(-72, -152)
 
-[node name="Gate" type="Node2D" parent="." unique_id=643445997]
+[node name="Gate" type="Node2D" parent="." unique_id=11769738]
 
-[node name="LedgeLeft" type="Sprite2D" parent="Gate" unique_id=1088574281]
+[node name="LedgeLeft" type="Sprite2D" parent="Gate" unique_id=1323167294]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("25_utl31")
 centered = false
-offset = Vector2(-704, -532)
+offset = Vector2(-704, -304)
 
-[node name="LedgeRight" type="Sprite2D" parent="Gate" unique_id=155389963]
+[node name="LedgeRight" type="Sprite2D" parent="Gate" unique_id=545795228]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("26_h5twg")
 centered = false
-offset = Vector2(192, -324)
+offset = Vector2(192, -184)
 
-[node name="PierLeft" type="Sprite2D" parent="Gate" unique_id=1300074960]
+[node name="PierLeft" type="Sprite2D" parent="Gate" unique_id=729931133]
 position = Vector2(-98, 3)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("27_p1vjc")
 centered = false
-offset = Vector2(-84, -408)
+offset = Vector2(-84, -128)
 
-[node name="PierRight" type="Sprite2D" parent="Gate" unique_id=1357267758]
+[node name="PierRight" type="Sprite2D" parent="Gate" unique_id=2041375695]
 position = Vector2(98, 3)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("27_p1vjc")
 centered = false
-offset = Vector2(-84, -408)
+offset = Vector2(-84, -128)
 
-[node name="Clapper" type="Sprite2D" parent="Gate" unique_id=471321586]
+[node name="Clapper" type="Sprite2D" parent="Gate" unique_id=1741839177]
 material = SubResource("ShaderMaterial_ksmgj")
-scale = Vector2(0.5, 0.5)
+position = Vector2(0, 30)
+scale = Vector2(0.31, 0.31)
 texture = ExtResource("29_8o7a4")
 centered = false
 offset = Vector2(-20, -420)
 
-[node name="Bell" type="Sprite2D" parent="Gate" unique_id=254968224]
+[node name="Bell" type="Sprite2D" parent="Gate" unique_id=551820346]
 material = SubResource("ShaderMaterial_nojqx")
-scale = Vector2(0.5, 0.5)
+position = Vector2(0, 30)
+scale = Vector2(0.31, 0.31)
 texture = ExtResource("30_2silc")
 centered = false
 offset = Vector2(-80, -456)
 
-[node name="BellBeam" type="Sprite2D" parent="Gate" unique_id=407354523]
-scale = Vector2(0.5, 0.5)
+[node name="BellBeam" type="Sprite2D" parent="Gate" unique_id=1253015626]
+position = Vector2(0, 52)
+scale = Vector2(0.4, 0.35)
 texture = ExtResource("31_8ab2e")
 centered = false
 offset = Vector2(-168, -484)
 
-[node name="Arch" type="Sprite2D" parent="Gate" unique_id=1134783911]
+[node name="Arch" type="Sprite2D" parent="Gate" unique_id=1389011103]
+position = Vector2(0, 140)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("32_j0kyl")
 centered = false
 offset = Vector2(-312, -620)
 
-[node name="Banner" type="Sprite2D" parent="Gate" unique_id=832971538]
+[node name="Banner" type="Sprite2D" parent="Gate" unique_id=985072767]
 material = SubResource("ShaderMaterial_kl1et")
-position = Vector2(98, -176)
-scale = Vector2(0.4, 0.4)
+position = Vector2(98, -114)
+scale = Vector2(0.375, 0.375)
 texture = ExtResource("33_mk3hq")
 centered = false
 offset = Vector2(-76, -24)
 
-[node name="Ground" type="Node2D" parent="." unique_id=1590976856]
+[node name="Ground" type="Node2D" parent="." unique_id=1272463291]
 
-[node name="Crag" type="Sprite2D" parent="Ground" unique_id=983992485]
+[node name="Crag" type="Sprite2D" parent="Ground" unique_id=2132567416]
 position = Vector2(-520, 20)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("34_cdtwk")
 centered = false
 
-[node name="Terrace" type="Sprite2D" parent="Ground" unique_id=298386125]
+[node name="Terrace" type="Sprite2D" parent="Ground" unique_id=292717069]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("35_rsrjn")
 centered = false
 offset = Vector2(-928, -20)
 
-[node name="Firelight" type="Polygon2D" parent="." unique_id=622943027]
+[node name="Firelight" type="Polygon2D" parent="." unique_id=454764156]
 material = SubResource("ShaderMaterial_egt1k")
-position = Vector2(362, -78)
+position = Vector2(384, -78)
 polygon = PackedVector2Array(-215, -215, 215, -215, 215, 215, -215, 215)
 
-[node name="Embers" type="CPUParticles2D" parent="." unique_id=109551611]
-position = Vector2(362, -72)
+[node name="Embers" type="CPUParticles2D" parent="." unique_id=107008259]
+position = Vector2(384, -72)
 amount = 12
 lifetime = 1.7
 preprocess = 1.7
@@ -488,50 +492,50 @@ angular_velocity_max = 200.0
 scale_amount_max = 2.2
 color_ramp = SubResource("Gradient_tpjkh")
 
-[node name="Solid" type="Node2D" parent="." unique_id=134257745]
+[node name="Solid" type="Node2D" parent="." unique_id=1452556313]
 
-[node name="Floor" type="StaticBody2D" parent="Solid" unique_id=1322360632]
+[node name="Floor" type="StaticBody2D" parent="Solid" unique_id=427275937]
 
-[node name="Shape" type="CollisionShape2D" parent="Solid/Floor" unique_id=1095941554]
+[node name="Shape" type="CollisionShape2D" parent="Solid/Floor" unique_id=633493619]
 position = Vector2(0, 46)
 shape = SubResource("RectangleShape2D_p6b17")
 
-[node name="LedgeLeft" type="StaticBody2D" parent="Solid" unique_id=1446030380]
+[node name="LedgeLeft" type="StaticBody2D" parent="Solid" unique_id=1713644657]
 
-[node name="Shape" type="CollisionShape2D" parent="Solid/LedgeLeft" unique_id=1422987781]
-position = Vector2(-228, -144)
+[node name="Shape" type="CollisionShape2D" parent="Solid/LedgeLeft" unique_id=1858230630]
+position = Vector2(-228, -74)
 shape = SubResource("RectangleShape2D_vy7l3")
 one_way_collision = true
 
-[node name="LedgeRight" type="StaticBody2D" parent="Solid" unique_id=1273733485]
+[node name="LedgeRight" type="StaticBody2D" parent="Solid" unique_id=166585425]
 
-[node name="Shape" type="CollisionShape2D" parent="Solid/LedgeRight" unique_id=1873897508]
-position = Vector2(229, -144)
+[node name="Shape" type="CollisionShape2D" parent="Solid/LedgeRight" unique_id=1146695174]
+position = Vector2(229, -74)
 shape = SubResource("RectangleShape2D_tdduo")
 one_way_collision = true
 
-[node name="ArchTop" type="StaticBody2D" parent="Solid" unique_id=219659351]
+[node name="ArchTop" type="StaticBody2D" parent="Solid" unique_id=489085547]
 
-[node name="Shape" type="CollisionShape2D" parent="Solid/ArchTop" unique_id=1631318305]
-position = Vector2(0, -294)
+[node name="Shape" type="CollisionShape2D" parent="Solid/ArchTop" unique_id=1617017993]
+position = Vector2(0, -154)
 shape = SubResource("RectangleShape2D_xwi3c")
 one_way_collision = true
 
-[node name="Spawns" type="Node2D" parent="." unique_id=146984546]
+[node name="Spawns" type="Node2D" parent="." unique_id=2140622283]
 
-[node name="Spawn1" type="Marker2D" parent="Spawns" unique_id=538203901]
+[node name="Spawn1" type="Marker2D" parent="Spawns" unique_id=316732867]
 position = Vector2(-300, 0)
 
-[node name="Spawn2" type="Marker2D" parent="Spawns" unique_id=772639375]
+[node name="Spawn2" type="Marker2D" parent="Spawns" unique_id=341121154]
 position = Vector2(300, 0)
 
-[node name="Spawn3" type="Marker2D" parent="Spawns" unique_id=1183792938]
-position = Vector2(-228, -150)
+[node name="Spawn3" type="Marker2D" parent="Spawns" unique_id=518510641]
+position = Vector2(-228, -80)
 
-[node name="Spawn4" type="Marker2D" parent="Spawns" unique_id=370760264]
-position = Vector2(228, -150)
+[node name="Spawn4" type="Marker2D" parent="Spawns" unique_id=2087639398]
+position = Vector2(228, -80)
 
-[node name="Snowfall" type="CPUParticles2D" parent="." unique_id=833407281]
+[node name="Snowfall" type="CPUParticles2D" parent="." unique_id=571487398]
 position = Vector2(120, -620)
 amount = 70
 texture = SubResource("GradientTexture2D_md1mx")
