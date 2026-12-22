@@ -1,0 +1,57 @@
+class_name LobbyMode
+extends NetworkMode
+
+var lobby_manager : LobbyManager
+var lobby : Lobby
+
+var lan_broadcast : bool = false
+
+var default_port : int
+
+func _init() -> void:
+	id = "lobby"
+	tag_list.append("lobby")
+
+
+func open() -> void:
+	super()
+	default_port = Network.port #save default port for later
+	lobby = Main.main.lobby_scene.instantiate()
+	lobby.is_master = true
+	add_node(lobby)
+	lobby_manager = Main.main.lobby_manager_scene.instantiate()
+	add_node(lobby_manager)
+	
+	Main.output("Opening lobby mode")
+
+
+func close() -> void:
+	Network.port = default_port #restore default port
+	lobby_manager.close_peer()
+	free_node(lobby_manager)
+	free_node(lobby)
+	Network.close_peer()
+	super()
+	Main.output("Closing lobby mode")
+	
+	
+func launch_server() -> void:
+	Network.port = lobby.stats.lobby_port
+	Network.max_clients = lobby.stats.max_members
+	#WebRTC only when a WebRTC dedicated server launched this lobby (and said so): P2P and LAN lobbies are ENet, whatever the configuration says
+	var webrtc : bool = Main.get_arg_option_parameter("--transport").to_lower() == "webrtc"
+	Network.transport = NetworkManager.Transport.WEBRTC if webrtc else NetworkManager.Transport.ENET
+	Network.initiate_server()
+	if lan_broadcast and not webrtc:
+		Network.server_browser.broadcast_data["type"] = "lobby"
+		Network.server_browser.broadcast_data["port"] = Network.port
+		Network.server_browser.broadcast_data["server_name"] = lobby.stats.name
+		Network.server_browser.start_broadcast()
+	
+	
+func get_game() -> Node:
+	if lobby.game_manager.has_method("get_game"):
+		return lobby.game_manager.get_game()
+	else:
+		Main.output("CRITICAL ERROR: Get game returned null")
+		return null
