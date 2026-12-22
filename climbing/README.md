@@ -14,7 +14,7 @@
 
 ## Movement
 
-Speeds, jump and slide are in a `FighterMovement` resource, the Movement of the fighter. The demo's is `single_player_demo/demo_movement.tres`. A slide starts at the fighter's speed times `slide_boost` and slows down by `slide_friction`. The fighter stays down until `slide_end_speed` while crouch is held, and a jump breaks it off with its speed.
+Speeds, jump and slide are in a `FighterMovement` resource, the Movement of the fighter. The demo's is `single_player_demo/demo_movement.tres`. A slide starts at the fighter's speed times `slide_boost` and slows down by `slide_friction`. The fighter stays down until `slide_end_speed` while crouch is held, and a jump breaks it off with its speed. Dashes and backsteps go `dodge_rate` times as far as drawn, and they and rolls keep the speed of a run.
 
 - Space and S together while running, in either order: slide. S alone still drops through a platform.
 - Space again in the air: roll, `air_rolls` times until the fighter lands or climbs.

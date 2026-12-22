@@ -1,0 +1,250 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_key"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_clip"]
+
+[sub_resource type="Resource" id="key_1"]
+script = ExtResource("1_key")
+time = 0.06
+hips = Vector2(5.5, -5.1)
+torso = 56
+head = 70
+chest_turn = 0.15
+spin = 18
+near_arm = Vector2(48, 66)
+far_arm = Vector2(56, 68)
+weapon_angle = 60
+weapon_tilt = 34
+near_foot = Vector2(43.5, -47.1)
+near_foot_pitch = 40
+far_foot = Vector2(51.5, -51.1)
+far_foot_pitch = 36
+travel = Vector2(24, 0)
+
+[sub_resource type="Resource" id="key_2"]
+script = ExtResource("1_key")
+time = 0.09
+hips = Vector2(15.7, -17.5)
+torso = 69
+head = 98
+chest_turn = 0.12
+spin = 50
+near_arm = Vector2(37.3, 60.5)
+far_arm = Vector2(44.4, 62.5)
+weapon_angle = 59.8
+weapon_tilt = 46.6
+near_foot = Vector2(60, -66.5)
+near_foot_pitch = 36.5
+far_foot = Vector2(68, -70.5)
+far_foot_pitch = 34.2
+travel = Vector2(27.6, 0)
+
+[sub_resource type="Resource" id="key_3"]
+script = ExtResource("1_key")
+time = 0.12
+hips = Vector2(36, -24.1)
+torso = 82
+head = 126
+chest_turn = 0.07
+spin = 89.1
+near_arm = Vector2(21.9, 52.8)
+far_arm = Vector2(27.9, 54.8)
+weapon_angle = 59.4
+weapon_tilt = 64.2
+near_foot = Vector2(93.7, -80.1)
+near_foot_pitch = 31
+far_foot = Vector2(101.7, -84.1)
+far_foot_pitch = 30.9
+travel = Vector2(37.7, 0)
+
+[sub_resource type="Resource" id="key_4"]
+script = ExtResource("1_key")
+time = 0.15
+hips = Vector2(49.5, -13.6)
+torso = 81.9
+head = 125.6
+chest_turn = 0.02
+spin = 128
+near_arm = Vector2(19.1, 52)
+far_arm = Vector2(25.5, 54)
+weapon_angle = 58.8
+weapon_tilt = 65.9
+near_foot = Vector2(123.8, -69.6)
+near_foot_pitch = 28.9
+far_foot = Vector2(131.7, -73.5)
+far_foot_pitch = 28.5
+travel = Vector2(53.2, 0)
+
+[sub_resource type="Resource" id="key_5"]
+script = ExtResource("1_key")
+time = 0.18
+hips = Vector2(53.4, 3.8)
+torso = 81.7
+head = 124.5
+chest_turn = -0.01
+spin = 166.7
+near_arm = Vector2(17.9, 52)
+far_arm = Vector2(24.9, 54)
+weapon_angle = 58.3
+weapon_tilt = 65.5
+near_foot = Vector2(148.4, -52.2)
+near_foot_pitch = 27.3
+far_foot = Vector2(156.1, -55.9)
+far_foot_pitch = 26.2
+travel = Vector2(72.8, 0)
+
+[sub_resource type="Resource" id="key_6"]
+script = ExtResource("1_key")
+time = 0.21
+hips = Vector2(46.4, 20)
+torso = 81.4
+head = 122.6
+chest_turn = -0.03
+spin = 204.4
+near_arm = Vector2(16.9, 52)
+far_arm = Vector2(24.4, 54)
+weapon_angle = 57.9
+weapon_tilt = 64.8
+near_foot = Vector2(164.9, -36)
+near_foot_pitch = 26
+far_foot = Vector2(172.4, -39.3)
+far_foot_pitch = 24
+travel = Vector2(95.5, 0)
+
+[sub_resource type="Resource" id="key_7"]
+script = ExtResource("1_key")
+time = 0.24
+hips = Vector2(31.8, 28.6)
+torso = 81
+head = 120.2
+chest_turn = -0.04
+spin = 240.6
+near_arm = Vector2(16.3, 52)
+far_arm = Vector2(24.1, 54)
+weapon_angle = 57.6
+weapon_tilt = 63.8
+near_foot = Vector2(175.6, -27.4)
+near_foot_pitch = 24.9
+far_foot = Vector2(183, -30.3)
+far_foot_pitch = 21.8
+travel = Vector2(120.1, 0)
+
+[sub_resource type="Resource" id="key_8"]
+script = ExtResource("1_key")
+time = 0.27
+hips = Vector2(16.2, 27.4)
+torso = 80.4
+head = 117.1
+chest_turn = -0.06
+spin = 274.1
+near_arm = Vector2(16, 52)
+far_arm = Vector2(24, 54)
+weapon_angle = 57.3
+weapon_tilt = 62.5
+near_foot = Vector2(185.6, -28.6)
+near_foot_pitch = 24.2
+far_foot = Vector2(193.4, -30.9)
+far_foot_pitch = 19.8
+travel = Vector2(145.5, 0)
+
+[sub_resource type="Resource" id="key_9"]
+script = ExtResource("1_key")
+time = 0.3
+hips = Vector2(4.7, 19.4)
+torso = 78.8
+head = 107.2
+chest_turn = -0.08
+spin = 304
+near_arm = Vector2(19.5, 54.4)
+far_arm = Vector2(29.3, 57.3)
+weapon_angle = 57
+weapon_tilt = 58
+near_foot = Vector2(198.7, -34.6)
+near_foot_pitch = 24
+far_foot = Vector2(207.7, -36.5)
+far_foot_pitch = 18
+travel = Vector2(170.4, 0)
+
+[sub_resource type="Resource" id="key_10"]
+script = ExtResource("1_key")
+time = 0.33
+hips = Vector2(-0.4, 8.9)
+torso = 66.5
+head = 79.6
+chest_turn = -0.09
+spin = 329.7
+near_arm = Vector2(32.3, 63.5)
+far_arm = Vector2(48.5, 69.4)
+weapon_angle = 56.7
+weapon_tilt = 44.3
+near_foot = Vector2(214.6, -37)
+near_foot_pitch = 24.9
+far_foot = Vector2(226.9, -39.7)
+far_foot_pitch = 16.1
+travel = Vector2(193.9, 0)
+
+[sub_resource type="Resource" id="key_11"]
+script = ExtResource("1_key")
+time = 0.36
+hips = Vector2(-0.6, 4.5)
+torso = 50.3
+head = 54
+chest_turn = -0.1
+spin = 346.3
+near_arm = Vector2(43, 72.4)
+far_arm = Vector2(64.6, 80.4)
+weapon_angle = 56.4
+weapon_tilt = 28.2
+near_foot = Vector2(231.5, -32)
+near_foot_pitch = 27.2
+far_foot = Vector2(248.1, -35.8)
+far_foot_pitch = 14.1
+travel = Vector2(214.7, 0)
+
+[sub_resource type="Resource" id="key_12"]
+script = ExtResource("1_key")
+time = 0.41
+hips = Vector2(-0, 3.9)
+torso = 28.9
+head = 23.8
+chest_turn = -0.1
+spin = 360
+near_arm = Vector2(39.8, 77.8)
+far_arm = Vector2(63.5, 84.6)
+weapon_angle = 56.1
+weapon_tilt = 10
+near_foot = Vector2(242, -19.9)
+near_foot_pitch = 31.7
+far_foot = Vector2(271, -25)
+far_foot_pitch = 11.2
+travel = Vector2(240.3, 0)
+
+[sub_resource type="Resource" id="key_13"]
+script = ExtResource("1_key")
+time = 0.46
+hips = Vector2(0, 2)
+torso = 16
+head = 8
+chest_turn = -0.04
+spin = 360
+near_arm = Vector2(34, 80)
+far_arm = Vector2(60, 86)
+weapon_angle = 56
+weapon_tilt = 0
+near_foot = Vector2(236, -14)
+near_foot_pitch = 34
+far_foot = Vector2(276, -20)
+far_foot_pitch = 10
+travel = Vector2(250, 0)
+
+[resource]
+script = ExtResource("2_clip")
+id = &"air_roll"
+display_name = "Air roll"
+kind = 2
+length = 0.6
+next_from = 0.36
+keys = Array[ExtResource("1_key")]([SubResource("key_1"), SubResource("key_2"), SubResource("key_3"), SubResource("key_4"), SubResource("key_5"), SubResource("key_6"), SubResource("key_7"), SubResource("key_8"), SubResource("key_9"), SubResource("key_10"), SubResource("key_11"), SubResource("key_12"), SubResource("key_13")])
+legs = 0
+follow_through = 0.0
+works_in_air = true

@@ -12,6 +12,8 @@ const DROP_TIME: float = 0.25
 const FOOTPRINT: Vector2 = Vector2(22.0, 6.0)
 const SLIDE_CLIP: StringName = &"slide"
 const ROLL_CLIP: StringName = &"roll"
+const AIR_ROLL_CLIP: StringName = &"air_roll"
+const DODGE_CLIPS: Array[StringName] = [ROLL_CLIP, &"dash", &"backstep"]
 ## Jump and down count as pressed together within this time, in seconds.
 const TOGETHER: float = 0.08
 ## A runner who presses down only drops through a platform after this time, in case jump follows.
@@ -122,22 +124,19 @@ func _read_jump(delta: float) -> void:
 			_pressed(move_down_action) and _is_sprinting() and _can_act() and _play(SLIDE_CLIP)
 		)
 	elif _coyote_left <= 0.0 and _air_rolls_left > 0 and _can_act() and not _is_landing():
-		_is_jump_taken = _play(ROLL_CLIP, (movement as FighterMovement).air_roll_rate)
+		_is_jump_taken = _play(ROLL_CLIP)
 		_air_rolls_left -= int(_is_jump_taken)
 	if _is_jump_taken:
 		_down_wait = INF
 
 
 ## Plays the clip called [param id] the way the body goes, if the character has it.
-func _play(id: StringName, rate: float = 1.0) -> bool:
+func _play(id: StringName) -> bool:
 	var clip: ActionClip = null
 	if character != null and character.definition != null:
 		clip = character.definition.find_action(id)
 	if clip == null:
 		return false
-	if rate != 1.0:
-		clip = clip.duplicate() as ActionClip
-		clip.speed *= rate
 	var side: float = _axis()
 	character.play_action(clip, side if side != 0.0 else signf(velocity.x))
 	return true
@@ -194,7 +193,10 @@ func _is_sliding() -> bool:
 func _move_with_clip(delta: float, on_floor: bool) -> void:
 	super(delta, on_floor)
 	var rules: FighterMovement = movement as FighterMovement
-	if rules == null or not _is_sliding():
+	if rules == null:
+		return
+	if not _is_sliding():
+		_dodge(rules, delta, on_floor)
 		return
 	var planned: float = velocity.x
 	if not _was_sliding:
@@ -208,6 +210,22 @@ func _move_with_clip(delta: float, on_floor: bool) -> void:
 	var is_down: bool = character.get_action_time() >= SLIDE_DOWN
 	if is_down and absf(_slide_speed) > rules.slide_end_speed:
 		character.pause_action(delta * 0.5)
+
+
+## Makes a roll, dash or backstep as fast as [param rules] say, or as the body already was.
+func _dodge(rules: FighterMovement, delta: float, on_floor: bool) -> void:
+	var clip: ActionClip = character.get_action()
+	if not on_floor or not clip.id in DODGE_CLIPS:
+		return
+	var way: float = signf(velocity.x)
+	if way == 0.0 and _axis() * _speed_before >= 0.0:
+		# The clip is still drawing up for it.
+		way = signf(_speed_before)
+	var planned: float = absf(velocity.x)
+	if clip.id != ROLL_CLIP:
+		planned *= rules.dodge_rate
+	var kept: float = _speed_before * way - rules.slide_friction * delta
+	velocity.x = way * maxf(planned, minf(kept, rules.run_speed))
 
 
 func _can_drop() -> bool:

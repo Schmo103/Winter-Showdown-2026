@@ -10,7 +10,7 @@ extends Camera2D
 ## The middle of the view stays inside this area.
 @export var bounds: Rect2 = Rect2(-550.0, -420.0, 1100.0, 330.0)
 ## How quickly it catches up. Higher is stiffer.
-@export_range(0.5, 30.0, 0.5) var stiffness: float = 7.0
+@export_range(0.5, 30.0, 0.5) var stiffness: float = 10.0
 
 ## Where the target stood in the last two physics steps.
 var _last_feet: Vector2 = Vector2.ZERO
