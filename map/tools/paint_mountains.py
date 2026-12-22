@@ -1,4 +1,4 @@
-"""Paints the mountain layers behind the Bell Gate arena.
+"""Paints the land of the Bell Gate map: the mountain layers and the crag under the floor.
 
 Every layer is a small landscape: a height map, seen from the side and lit by a low sun on the
 right. The light is cut into a few flat tones with brushed edges, hatching and ink lines, the
@@ -163,20 +163,26 @@ def paint(name, spec):
     far = z / depth
     color, alpha = plant(spec, color, alpha, seen, height, rng)
 
-    # Air: thicker with distance, and pooling at the foot of the slopes.
+    amount = np.clip(spec["haze"] + far * spec["haze_far"], 0, 1)
+    color = in_mist(spec, color, amount, y + top, streaks, rng)
+    save(name, color, alpha)
+
+
+def in_mist(spec, color, amount, y, streaks, rng):
+    """Sinks a picture into the air, by amount, and into the mist that pools further down."""
     air_top, air_low = np.array(spec["air"][0]), np.array(spec["air"][1])
-    down = np.clip((y + top - spec["mist"][0]) / (spec["mist"][1] - spec["mist"][0]), 0, 1)
-    wisps = fbm(z.shape, (34, 150), rng, 4) - 0.5
+    down = np.clip((y - spec["mist"][0]) / (spec["mist"][1] - spec["mist"][0]), 0, 1)
+    wisps = fbm(y.shape, (34, 150), rng, 4) - 0.5
     pool = np.clip(down + wisps * 0.7 * np.clip(down * 4, 0, 1), 0, 1)
     pool = pool * pool * (3 - 2 * pool)
     # A few flat steps, so the mist looks painted too.
-    steps = pool * 7 + streaks * 0.9
-    pool = pool * 0.35 + np.clip(np.round(steps) / 7, 0, 1) * 0.65
-    amount = np.clip(spec["haze"] + far * spec["haze_far"], 0, 1)
-    amount = amount + (spec["mist_most"] - amount) * np.where(pool * spec["mist_most"] > 0, pool, 0)
+    pool = pool * 0.35 + np.clip(np.round(pool * 7 + streaks * 0.9) / 7, 0, 1) * 0.65
+    amount = amount + (spec["mist_most"] - amount) * pool
     air = air_top + (air_low - air_top) * down[..., None]
-    color = color * (1 - amount[..., None]) + air * amount[..., None]
+    return color * (1 - amount[..., None]) + air * amount[..., None]
 
+
+def save(name, color, alpha):
     soft_edge = ndimage.gaussian_filter(alpha, 0.55)
     # Keep the color of the land under the softened edge.
     index = ndimage.distance_transform_edt(alpha < 0.5, return_distances=False, return_indices=True)
@@ -184,6 +190,99 @@ def paint(name, spec):
     picture = np.dstack([np.clip(color, 0, 1), np.clip(soft_edge, 0, 1)])
     Image.fromarray((picture * 255 + 0.5).astype(np.uint8), "RGBA").save(OUT / f"{name}.png")
     print(name, picture.shape[1], "x", picture.shape[0])
+
+
+def facets(x, y, cell, tilt, rng):
+    """Splits the plane into angular stones. Returns each pixel's stone, and how far out it is."""
+    rows, cols = int(y.max() / cell[0]) + 3, int(x.max() / cell[1]) + 3
+    grid = np.mgrid[-1 : rows - 1, -1 : cols - 1].astype(np.float32)
+    seed_y = (grid[0] + 0.5 + rng.uniform(-0.42, 0.42, grid[0].shape)) * cell[0]
+    seed_x = (grid[1] + 0.5 + rng.uniform(-0.42, 0.42, grid[0].shape)) * cell[1]
+    near_y, near_x = (y / cell[0]).astype(int) + 1, (x / cell[1]).astype(int) + 1
+    best, stone = np.full(x.shape, np.inf, np.float32), np.zeros(x.shape, np.int32)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            r, c = np.clip(near_y + dy, 0, rows - 1), np.clip(near_x + dx, 0, cols - 1)
+            far = np.abs(y - seed_y[r, c]) / cell[0] + np.abs(x - seed_x[r, c]) / cell[1] * 1.15
+            closer = far < best
+            best, stone = np.where(closer, far, best), np.where(closer, r * cols + c, stone)
+    count = rows * cols
+    lean_x, lean_y = rng.normal(0, tilt, count), rng.normal(-tilt * 0.15, tilt * 0.8, count)
+    out = rng.random(count) * cell[1] * 0.42
+    ox, oy = x - seed_x.ravel()[stone], y - seed_y.ravel()[stone]
+    height = out[stone] + lean_x[stone] * ox + lean_y[stone] * oy
+    return stone, height, seed_x.ravel(), seed_y.ravel()
+
+
+def paint_cliff(name, spec):
+    """A rock face seen head on: big angular stones, broken into smaller ones, with snowy tops."""
+    rng = np.random.default_rng(spec["seed"])
+    s = spec["scale"]
+    left, top, w, h = spec["area"]
+    shape = (int(h * s), int(w * s))
+    y, x = np.mgrid[0 : shape[0], 0 : shape[1]].astype(np.float32) / s
+    bend_x = (fbm(shape, (60 * s, 60 * s), rng, 5) - 0.5) * 44
+    bend_y = (fbm(shape, (60 * s, 60 * s), rng, 5) - 0.5) * 44
+    wx, wy = np.clip(x + bend_x, 0, None), np.clip(y + bend_y, 0, None)
+    big, relief, seeds_x, seeds_y = facets(wx, wy, (116, 74), 0.30, rng)
+    _, chips, _, _ = facets(wx, wy, (44, 30), 0.34, rng)
+    relief = relief + chips * 0.55 + fbm(shape, (24 * s, 14 * s), rng, 5, 0.6, True) * 5
+    relief += value_noise(shape, (300 * s, 120 * s), rng) * 26
+
+    # Whole stones are in or out, so the outline is as angular as the rest.
+    down = seeds_y + top
+    reach = np.interp(down, [p[0] for p in spec["outline"]], [p[1] for p in spec["outline"]])
+    stands = np.abs(seeds_x + left) < reach + rng.uniform(-16, 16, down.size)
+    solid = ndimage.binary_fill_holes(stands[big])
+    solid = ndimage.binary_opening(solid, iterations=int(3 * s))
+    relief = np.where(solid, relief, -60)
+
+    dy, dx = np.gradient(ndimage.gaussian_filter(relief, 1.3 * s), 1 / s)
+    fy, fx = np.gradient(ndimage.gaussian_filter(relief, 0.5 * s), 1 / s)
+    normal = np.stack([-(dx * 0.75 + fx * 0.25), dy * 0.75 + fy * 0.25, np.full(shape, 0.8)], -1)
+    normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
+    light = normal @ (SUN / np.linalg.norm(SUN))
+    # Shadows of the stones to the upper right.
+    dark = np.zeros(shape, np.float32)
+    for i in range(1, 13):
+        rise = np.roll(relief, (int(i * 1.5 * s), int(-i * 1.9 * s)), (0, 1)) - relief - i * 2.3
+        dark = np.maximum(dark, np.clip(rise / 5, 0, 1) * (1 - i / 16))
+    streaks = brushed(shape, rng)
+    light = light - dark * 0.55 + streaks * 0.13
+
+    cuts = np.percentile(light[solid], spec["cuts"])
+    tone = ndimage.median_filter(np.digitize(light, cuts), size=(9, 8))
+    # Snow settles on edges that are level for a while, and hangs over them unevenly.
+    k = int(3 * s)
+    step = ndimage.uniform_filter1d(np.roll(relief, -k, 0) - np.roll(relief, k, 0), int(17 * s), axis=1)
+    edge = step + (fbm(shape, (40 * s, 70 * s), rng, 3) - 0.5) * 12 > spec["snow_above"]
+    names, count = ndimage.label(edge)
+    wide = [part[1].stop - part[1].start > 24 * s for part in ndimage.find_objects(names)]
+    edge = np.array([False] + wide)[names]
+    hang = 2 + 11 * value_noise(shape, (300 * s, 7 * s), rng) ** 2 + 4 * value_noise(shape, (90 * s, 30 * s), rng)
+    snow = edge.copy()
+    for i in range(1, int(15 * s)):
+        snow[i:] |= edge[:-i] & (hang[i:] * s > i)
+    snow = ndimage.median_filter(snow.astype(np.uint8), size=(5, 7)).astype(bool) & solid
+    rock, white = np.array(spec["rock"], np.float32), np.array(spec["white"], np.float32)
+    lip = ndimage.binary_erosion(snow, np.ones((int(3 * s), 1)), origin=(int(-1.4 * s), 0))
+    snow_tone = np.where(lip, np.clip(tone + 2, 2, 4), np.clip(tone, 0, 1))
+    color = np.where(snow[..., None], white[snow_tone], rock[tone])
+
+    stains = value_noise(shape, (9 * s, 7 * s), rng) - 0.5
+    color = color * (1 + (stains * 0.18 + streaks * 0.24)[..., None])
+    stroke = np.abs(((x + y * 0.45) * 0.42 + value_noise(shape, (8 * s, 8 * s), rng) * 0.35) % 1 - 0.5) * 2
+    hatch = (stroke < 0.5 * np.exp(-(((light - cuts[0]) / 0.10) ** 2))) & ~snow
+    # Ink in the joints, heavier under a stone than beside it.
+    edge = np.zeros(shape, np.float32)
+    for oy, ox, weight in ((-2, 0, 1.0), (-1, 0, 1.0), (0, 1, 0.8), (-1, 1, 1.0), (0, -1, 0.45), (1, 0, 0.35)):
+        beyond = np.roll(relief, (-oy, -ox), (0, 1)) - relief
+        edge = np.maximum(edge, np.clip((beyond - 3.0) / 5, 0, 1) * weight)
+    rim = solid & ~ndimage.binary_erosion(solid, iterations=max(1, int(0.7 * s)))
+    ink = np.clip(np.maximum(np.maximum(hatch * 0.7, edge * 0.95 * ~lip), rim * 0.95), 0, 1)[..., None]
+    color = color * (1 - ink) + INK * ink
+    color = in_mist(spec, color, np.zeros(shape), y + top, streaks, rng)
+    save(name, color, solid.astype(np.float32))
 
 
 def plant(spec, color, alpha, seen, height, rng):
@@ -289,6 +388,16 @@ LAYERS = {
 }
 
 
+# The rock the arena stands on. The outline is half its width at each height.
+CRAG = {
+    "seed": 19, "scale": 2.0, "area": (-520, 20, 1040, 560),
+    "outline": [(0, 385), (100, 372), (170, 318), (250, 312), (330, 352), (430, 398), (580, 450)],
+    "rock": [(.075, .08, .10), (.17, .18, .205), (.285, .295, .315), (.43, .425, .41), (.62, .58, .51)],
+    "white": [(.27, .31, .39), (.42, .46, .54), (.60, .63, .67), (.78, .77, .74), (.93, .88, .78)],
+    "cuts": (24, 54, 82, 95), "snow_above": 9.5,
+    "mist": (210, 540), "mist_most": 0.88, "air": ((.42, .50, .54), (.58, .64, .66)),
+}
+
 
 def paint_sky_noise():
     """Noise that repeats without a seam, so the sky shader needs only a few lookups."""
@@ -310,5 +419,7 @@ def paint_sky_noise():
 if __name__ == "__main__":
     if len(sys.argv) == 1 or "sky_noise" in sys.argv:
         paint_sky_noise()
+    if len(sys.argv) == 1 or "crag" in sys.argv:
+        paint_cliff("crag", CRAG)
     for layer in [name for name in sys.argv[1:] if name in LAYERS] or (LAYERS if len(sys.argv) == 1 else []):
         paint(layer, LAYERS[layer])

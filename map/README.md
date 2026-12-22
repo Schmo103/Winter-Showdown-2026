@@ -10,7 +10,7 @@ From back to front: the sky, two mountain ranges, a wooded valley, and dark clif
 
 The sky is a shader, `bell_gate/sky.gdshader`. Its colors, sun, wind and cloud cover are settings on the material of `Backdrop/Sky/Air`.
 
-The land is painted by a script, which needs numpy, scipy and pillow. Peaks, colors, snow, mist and trees are in its `LAYERS` table. Name the layers to repaint, or none for all:
+The land, and the crag under the floor, are painted by a script, which needs numpy, scipy and pillow. Peaks, colors, snow, mist and trees are in its `LAYERS` and `CRAG` tables. Name the layers to repaint, or none for all:
 
     python map/tools/paint_mountains.py valley cliffs
 
@@ -21,5 +21,7 @@ Each file in `bell_gate/pieces` is a drawing made of Character Designer parts, i
     godot -s res://map/tools/bake.gd -- bell arch
 
 The pines on the hills are pieces too: bake `pines/pine_1` to `pines/pine_4`, then repaint `valley` and `cliffs`.
+
+The fire basket burns with three small shaders, `fire`, `smoke` and `glow`, and an `Embers` particle node. Their colors, size and speed are settings on each material. `drawings_per_second` sets how choppy the fire looks.
 
 `styles` holds Heavy Ink with its rounding widened for stonework.
