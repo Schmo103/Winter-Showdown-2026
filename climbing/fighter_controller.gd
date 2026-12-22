@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	_was_climbing = _is_climbing()
 	if movement is FighterMovement:
 		(movement as FighterMovement).is_coasting = false
-		(movement as FighterMovement).run_share = 1.0
+		(movement as FighterMovement).vigor = 1.0
 
 
 ## A fighter who is out of breath waits with everything that costs stamina.
@@ -141,7 +141,8 @@ func _tire(delta: float) -> void:
 	if is_guarding and stamina.is_out_of_breath:
 		character.stop_action()
 	if movement is FighterMovement:
-		(movement as FighterMovement).run_share = stamina.vigor
+		(movement as FighterMovement).vigor = stamina.vigor
+		(movement as FighterMovement).tired_walk = stamina_rules.tired_walk
 
 
 ## Down gets onto a ladder from its top, or drops through a platform.

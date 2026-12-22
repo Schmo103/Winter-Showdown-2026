@@ -33,8 +33,10 @@ extends Resource
 @export_range(0.0, 200.0, 1.0) var dash: float = 20.0
 
 @export_group("Out of breath")
-## Time in which a run slows down to a walk, and speeds up again later.
+## Time in which the fighter slows down, and speeds up again later.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var ease_time: float = 0.35
+## How fast a tired fighter walks, compared to a fresh one. They cannot run.
+@export_range(0.1, 1.0, 0.05) var tired_walk: float = 0.8
 ## How fast a tired fighter climbs, compared to a fresh one. They never fall off.
 @export_range(0.1, 1.0, 0.05) var tired_climb: float = 0.45
 

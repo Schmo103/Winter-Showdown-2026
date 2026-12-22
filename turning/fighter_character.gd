@@ -1,7 +1,8 @@
 @tool
 class_name FighterCharacter
 extends ProceduralCharacter2D
-## The addon's character with what this game adds to its motion: a [TurnLayer] and its own rolls.
+## The addon's character with what this game adds to its motion: a [TurnLayer], its own
+## rolls and faster moves.
 
 ## Smooths turning around. Empty turns the drawing around at once.
 @export var turn_layer: TurnLayer = TurnLayer.new()
@@ -9,10 +10,12 @@ extends ProceduralCharacter2D
 @export var ground_roll: ActionClip = preload("res://rolling/roll.tres")
 ## The same for a roll that starts in the air.
 @export var air_roll: ActionClip = preload("res://rolling/air_roll.tres")
+## How many times faster than drawn a move plays, by the id of its clip. Its hit comes sooner too.
+@export var action_rates: Dictionary[StringName, float] = {&"kick": 1.7}
 
 
 func play_action(clip: ActionClip, direction: float = 0.0) -> void:
-	super(_own_roll(clip), direction)
+	super(_at_own_rate(_own_roll(clip)), direction)
 
 
 func animate(delta: float) -> void:
@@ -27,6 +30,15 @@ func _own_roll(clip: ActionClip) -> ActionClip:
 		return clip
 	var roll: ActionClip = ground_roll if _context.input.on_floor else air_roll
 	return roll if roll != null else clip
+
+
+func _at_own_rate(clip: ActionClip) -> ActionClip:
+	if clip == null or not action_rates.has(clip.id):
+		return clip
+	# A copy, because every character shares the saved clip.
+	var faster: ActionClip = clip.duplicate() as ActionClip
+	faster.speed *= action_rates[clip.id]
+	return faster
 
 
 ## Slides, rolls and dashes go further than they were drawn. Their feet are placed on the ground

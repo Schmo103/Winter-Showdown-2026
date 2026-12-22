@@ -4,3 +4,7 @@
 
 [resource]
 script = ExtResource("1_rules")
+refill_delay = 0.6
+breath = 50.0
+tired_walk = 0.7
+tired_climb = 0.35
