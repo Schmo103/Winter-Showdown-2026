@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_qmqgn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_rm8kw"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="3_fa8pa"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="4_k0lol"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="5_vsjcx"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="6_lmnxg"]
+[ext_resource type="Script" path="res://addons/character_designer/data/references/reference_image.gd" id="7_4yk6o"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="8_pln6e"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/rig_definition.gd" id="9_si0jx"]
+[ext_resource type="Script" path="res://addons/character_designer/data/character_definition.gd" id="10_shmt1"]
+[ext_resource type="Resource" path="res://map/styles/heavy_ink_scenery.tres" id="11_5mmdr"]
+
+[sub_resource type="Resource" id="Resource_tmuga"]
+script = ExtResource("3_fa8pa")
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.051, 0.047, 0.063, 1),
+&"ember": Color(0.91, 0.541, 0.204, 1),
+&"ember_light": Color(1, 0.851, 0.541, 1),
+&"ember_shade": Color(0.659, 0.251, 0.118, 1),
+&"outline": Color(0.051, 0.047, 0.063, 1)
+})
+
+[sub_resource type="Resource" id="Resource_jy4kp"]
+resource_name = "Flame"
+script = ExtResource("6_lmnxg")
+points = PackedVector2Array(-10.45, 5, -19, -7, -15.6, -17, -17.6, -32.350002, -8, -21, -5.4500003, -39.350002, 0.85, -53, 3.45, -35, 6.85, -25, 15.35, -41.9, 14.8, -20, 19, -8, 10.45, 5)
+smoothing = 2
+color_slot = &"ember_shade"
+outline_width = 0.8
+bone_name = &"root"
+
+[sub_resource type="Resource" id="Resource_2li2d"]
+script = ExtResource("5_vsjcx")
+points = PackedVector2Array(-8, 0, -8.3, -12, -7.15, -17.9)
+smoothing = 2
+color_slot = &"ember_light"
+line_width = 1.6
+taper_start = 0.3
+taper_end = 0.8
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_dcqd4"]
+script = ExtResource("5_vsjcx")
+points = PackedVector2Array(-1, 0, -1.0500001, -12, 1, -24)
+smoothing = 2
+color_slot = &"ember_light"
+line_width = 1.6
+taper_start = 0.3
+taper_end = 0.8
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_hx3w4"]
+script = ExtResource("5_vsjcx")
+points = PackedVector2Array(6, 0, 3.3, -12, 8, -24)
+smoothing = 2
+color_slot = &"ember_light"
+line_width = 1.6
+taper_start = 0.3
+taper_end = 0.8
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_xwfog"]
+resource_name = "Flame"
+script = ExtResource("6_lmnxg")
+points = PackedVector2Array(-7.75, 5, -14.05, -5.6, -11.55, -13.6, -12.8, -22.85, -5.9, -16.800001, -3.8, -30.25, 1.1, -42.4, 2.75, -28, 5.05, -20, 11.7, -37.2, 10.95, -16, 14.05, -6.4, 7.75, 5)
+smoothing = 2
+color_slot = &"ember"
+details = Array[ExtResource("5_vsjcx")]([SubResource("Resource_2li2d"), SubResource("Resource_dcqd4"), SubResource("Resource_hx3w4")])
+outline_width = 0.8
+bone_name = &"root"
+flush = true
+
+[sub_resource type="Resource" id="Resource_2hi2w"]
+resource_name = "Flame"
+script = ExtResource("6_lmnxg")
+points = PackedVector2Array(-4.4, 5, -8, -3.65, -6.55, -8.85, -6.8, -12.55, -3.3500001, -10.900001, -1.7, -18.2, 1.4, -27.550001, 1.9, -18.2, 2.8500001, -13, 7.2000003, -18.9, 6.2000003, -10.400001, 8, -4.15, 4.4, 5)
+smoothing = 2
+color_slot = &"ember_light"
+outline_width = 0.8
+bone_name = &"root"
+flush = true
+
+[sub_resource type="Resource" id="Resource_b3wm3"]
+resource_name = "Spark"
+script = ExtResource("6_lmnxg")
+points = PackedVector2Array(-13.75, -60.100002, -12.45, -63.5, -11.05, -60.5)
+smoothing = 0
+color_slot = &"ember"
+outline_width = 0.8
+bone_name = &"root"
+
+[sub_resource type="Resource" id="Resource_ebfky"]
+resource_name = "Spark"
+script = ExtResource("6_lmnxg")
+points = PackedVector2Array(9.25, -60.3, 10.55, -63.7, 11.95, -60.7)
+smoothing = 0
+color_slot = &"ember"
+outline_width = 0.8
+bone_name = &"root"
+
+[sub_resource type="Resource" id="Resource_ihd7c"]
+resource_name = "Spark"
+script = ExtResource("6_lmnxg")
+points = PackedVector2Array(12.35, -59.45, 13.650001, -62.850002, 15.05, -59.850002)
+smoothing = 0
+color_slot = &"ember"
+outline_width = 0.8
+bone_name = &"root"
+
+[sub_resource type="Resource" id="Resource_yvm2q"]
+script = ExtResource("8_pln6e")
+name = &"root"
+
+[sub_resource type="Resource" id="Resource_ieawb"]
+script = ExtResource("9_si0jx")
+bones = Array[ExtResource("8_pln6e")]([SubResource("Resource_yvm2q")])
+body = &"root"
+
+[resource]
+script = ExtResource("10_shmt1")
+display_name = "Flame 1"
+rig = SubResource("Resource_ieawb")
+parts = Array[ExtResource("4_k0lol")]([SubResource("Resource_jy4kp"), SubResource("Resource_xwfog"), SubResource("Resource_2hi2w"), SubResource("Resource_b3wm3"), SubResource("Resource_ebfky"), SubResource("Resource_ihd7c")])
+palette = SubResource("Resource_tmuga")
+style = ExtResource("11_5mmdr")
