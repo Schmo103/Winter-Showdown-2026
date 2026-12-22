@@ -1,6 +1,7 @@
 class_name FighterMovement
 extends PlatformerMovement
-## How a [FighterController] moves: everything the addon's movement has, plus the ground slide.
+## How a [FighterController] moves: everything the addon's movement has, plus the ground slide and
+## the roll in the air.
 
 @export_group("Slide")
 ## Speed at the start of a slide, compared to the speed the fighter comes in with.
@@ -9,6 +10,12 @@ extends PlatformerMovement
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s²") var slide_friction: float = 230.0
 ## The fighter stays down in the slide until it is slower than this, while crouch is held.
 @export_range(0.0, 1000.0, 5.0, "suffix:px/s") var slide_end_speed: float = 130.0
+
+@export_group("Air roll")
+## How often a fighter can roll in the air before touching the ground or climbing again.
+@export_range(0, 10, 1) var air_rolls: int = 1
+## How much faster than on the ground a roll in the air plays, so that it is over before landing.
+@export_range(0.5, 3.0, 0.05) var air_roll_rate: float = 1.5
 
 ## True while a slide still carries the body. [FighterController] sets it just for its own step.
 var is_coasting: bool = false

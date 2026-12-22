@@ -148,7 +148,7 @@ func _button_hint(clip: ActionClip) -> String:
 	if clip.kind == ActionClip.Kind.DEFENSE:
 		return "  (%s)" % _name_button(controls.guard_action)
 	if clip.id == CombatControls.SLIDE_CLIP:
-		return "  (run + %s)" % _name_button(controls.crouch_action)
+		return "  (run + Space + S)"
 	if clip.id == CombatControls.BACKSTEP_CLIP:
 		return "  (backward + %s)" % _name_button(controls.dash_action)
 	if clip.id == CombatControls.CROUCH_CLIP:

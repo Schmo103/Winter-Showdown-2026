@@ -16,6 +16,9 @@
 
 Speeds, jump and slide are in a `FighterMovement` resource, the Movement of the fighter. The demo's is `single_player_demo/demo_movement.tres`. A slide starts at the fighter's speed times `slide_boost` and slows down by `slide_friction`. The fighter stays down until `slide_end_speed` while crouch is held, and a jump breaks it off with its speed.
 
+- Space and S together while running, in either order: slide. S alone still drops through a platform.
+- Space again in the air: roll, `air_rolls` times until the fighter lands or climbs.
+
 ## Making something climbable
 
 - **Ladder:** an `Area2D` in the group `ladder` with one rectangle, from the floor it stands on up to exactly the floor it leads to. Rungs are 16 px apart, counted from the bottom, and the ladder should be at least 112 px high.

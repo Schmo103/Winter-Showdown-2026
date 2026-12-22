@@ -153,6 +153,13 @@ func is_climbing() -> bool:
 	return state != State.NONE
 
 
+## Gets down onto a ladder from its top, if there is one. [FighterController] calls it.
+func climb_down() -> bool:
+	if is_climbing() or not input_enabled or character.definition == null:
+		return false
+	return _grab_ladder(-1)
+
+
 ## Returns the speed that takes the body to where the climb has it after [param delta] seconds.
 func plan_velocity(delta: float) -> Vector2:
 	if _is_paused:
@@ -175,8 +182,6 @@ func let_go(speed: Vector2 = Vector2.ZERO) -> void:
 
 func _look_for_hold() -> void:
 	var on_floor: bool = _body.is_on_floor()
-	if on_floor and _just_pressed(down_action) and _grab_ladder(-1):
-		return
 	if not _held(up_action) or _is_up_used or _regrab_left > 0.0 or _grab_ladder(1):
 		return
 	var steering: float = signf(_body.get_move_direction())
