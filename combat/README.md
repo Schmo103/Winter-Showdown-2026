@@ -1,0 +1,32 @@
+# Combat
+
+Open `combat/combat_demo.tscn` and press F6. It is the single player demo with a dummy to kill. H puts the dummy back whole, J makes it stand, guard or fight back, and K gives it the next character's look.
+
+## How a blow works
+
+`BlowFinder` follows the weapon through everything it passed since the last tick and compares it with the bones of every `FighterBody`. It uses no physics shapes. Of the body parts the weapon touches, the one nearest to the line from the shoulder to the mouse takes the blow.
+
+Damage is the weapon's `cut`, `stab` and `blunt`, scaled by how fast the weapon went at the spot where it landed, less the speed of whoever it hit. The tip of a full swing hurts most. An edge that moves across its length cuts, a point that moves along its length stabs.
+
+`Vitals` then works out what that does:
+
+- **Armor** is read from the drawing: whatever is drawn in steel, iron, brass, bone, wood or leather protects the part it is on. A blow that lands in a gap ignores it. Armor stops most of a cut, less of a stab and half of a blunt blow, and wears down. It cracks at half its strength and falls off when it is used up.
+- **Limbs** come off after enough cutting in one place, if the last cut is heavy enough. Without the weapon arm there are no weapon attacks. Losing the head or a leg kills.
+- **Bleeding** takes health for a few seconds after a wound.
+- **Guards** stop blows from the front, except to the shins. A shield breaks after a while.
+
+Every number is in `combat_rules.tres`.
+
+## Giving it to a fighter
+
+Under the `CharacterBody2D`: a `DamageableCharacter` instead of a `ProceduralCharacter2D`, a `FighterBody` and a `BlowFinder`. `dummy/dummy.tscn` has all three. Put one `Splatter` in the level for blood and sparks.
+
+## For online play
+
+`Vitals` is plain numbers that change only in `take`, `block` and `step`, so a rollback can store and restore them. Hits depend on the pose, so they need the same pose on both sides. Marks, blood, loose pieces and the limp body are only for show.
+
+`BlowFinder` and `FighterBody` still run in `_physics_process`, so they have to be called from the rollback tick instead.
+
+## When the addon is updated
+
+`damageable_character.gd` and `loose_piece.gd` use private members of the addon's character and part renderers, because it has no way to repaint or hide one part. Check those two first. The addon itself is unchanged.

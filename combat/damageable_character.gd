@@ -1,0 +1,487 @@
+@tool
+class_name DamageableCharacter
+extends FighterCharacter
+## A fighter's drawing that shows what was done to it: wounds, scratched and broken armor, and
+## limbs that are gone.
+##
+## It works on a copy of the [CharacterDefinition], so saved characters never change. What
+## counts as armor is read from the drawing: every part in one of the colors in
+## [member CombatRules.materials]. The part lowest down on each bone is the body itself and
+## stays, however it is colored. Everything over it comes off when the armor breaks.
+##
+## The addon has no way to change a single part of a built character, so this reaches into
+## [member _layers] and the renderers. Look here first if an update of the addon breaks it.
+
+## Most marks kept on one part. The oldest go first.
+const MOST_DETAILS: int = 22
+## How far from the drawn edge of a plate still counts as on it, in character pixels.
+const PLATE_EDGE: float = 1.0
+## Parts under each other that one mark is drawn on.
+const MARKED_PARTS: int = 3
+## How much stronger armor of several layers is than its strongest one.
+const LAYERED: float = 1.2
+## Things worn at the waist are no armor.
+const NO_ARMOR_GROUPS: Array[StringName] = [&"waist", &"weapon", &"shield", &"back"]
+const STUMP_NEAR_DEPTH: int = 9
+
+@export var rules: CombatRules
+
+## How much damage the armor of each zone takes, 0 where there is none.
+var armor_strengths: PackedFloat32Array = []
+## Bends the body when it is hit.
+var hit_layer: HitLayer
+
+var _saved: CharacterDefinition
+var _own: CharacterDefinition
+var _renderers: Dictionary[BodyPart, Node2D] = {}
+## The parts of each zone, front to back.
+var _zone_parts: Array[Array] = []
+## What comes off when the armor of a zone breaks, and the armor that is sewn on.
+var _plates: Array[Array] = []
+var _mail: Array[Array] = []
+## Parts that are hidden until they are needed: bare limbs under armor, and stumps.
+var _under: Dictionary[int, BodyPart] = {}
+var _stumps: Dictionary[int, BodyPart] = {}
+var _gone: Dictionary[BodyPart, bool] = {}
+## Number of details each part had to begin with.
+var _painted: Dictionary[BodyPart, int] = {}
+var _rest: Dictionary[StringName, Transform2D] = {}
+
+
+func _init() -> void:
+	super()
+	# A scene that gives an inherited character this script keeps the connections of the script
+	# it had before.
+	for connection: Dictionary in get_incoming_connections():
+		(connection["signal"] as Signal).disconnect(connection["callable"])
+
+
+## Heals everything and puts every part back.
+func restore() -> void:
+	_rebuild()
+
+
+## Returns whether [param point], in world space, is on the armor of [param zone] and not in a gap.
+func is_on_armor(zone: int, point: Vector2) -> bool:
+	var place: Vector2 = _to_bone(zone, point)
+	for part: BodyPart in _plates[zone] + _mail[zone]:
+		if _gone.has(part):
+			continue
+		if _covers(part, zone, place):
+			return true
+		for step: int in 4:
+			if _covers(part, zone, place + Vector2.from_angle(TAU * step / 4.0) * PLATE_EDGE):
+				return true
+	return false
+
+
+## Draws what [param kind], a method of [DamageMarks], leaves on [param zone] at
+## [param point], going [param way]. With [param on_plate] only on its armor.
+func mark(
+	zone: int, kind: StringName, point: Vector2, way: Vector2, size: float, on_plate: bool = false
+) -> void:
+	var parts: Array = _zone_parts[zone]
+	if on_plate:
+		parts = parts.filter(func(part: BodyPart) -> bool: return _is_armor(part, zone))
+	_mark_parts(parts, zone, _marks_at(BodyZone.all()[zone].bone, point, way, size), kind)
+
+
+## Smears blood along the weapon at [param point].
+func mark_weapon(point: Vector2) -> void:
+	if _action_layer == null or get_bone(_action_layer.item_bone) == null:
+		return
+	var bone: StringName = _action_layer.item_bone
+	var parts: Array = _own.parts.filter(
+		func(part: BodyPart) -> bool: return part.bone_name == bone and part is ShapePart
+	)
+	var blade: Vector2 = definition.rig.find_bone(bone).tip
+	var along: Vector2 = get_bone(bone).global_transform.basis_xform(blade)
+	_paint(parts, bone, _marks_at(bone, point, along, 7.0), &"smear")
+
+
+## Marks the shield at [param point].
+func mark_shield(kind: StringName, point: Vector2, way: Vector2, size: float) -> void:
+	if _shield_layer == null or get_bone(_shield_layer.shield_bone) == null:
+		return
+	var bone: StringName = _shield_layer.shield_bone
+	var parts: Array = _own.parts.filter(
+		func(part: BodyPart) -> bool: return part.bone_name == bone and part is ShapePart
+	)
+	parts.reverse()
+	_paint(parts, bone, _marks_at(bone, point, way, size), kind)
+
+
+## Takes the plates off [param zone] and returns them.
+func take_plates(zone: int) -> Array[BodyPart]:
+	var taken: Array[BodyPart] = _take(_plates[zone])
+	if not taken.is_empty() and _under.has(zone):
+		_show(_under[zone], true)
+	return taken
+
+
+## Takes the whole limb from [param zone] on off, and returns its parts. What the hand
+## holds goes with it.
+func take_limb(zone: int) -> Array[BodyPart]:
+	var bones: Array[StringName] = get_bones_from(BodyZone.all()[zone].bone)
+	var shown: Array = _own.parts.filter(
+		func(part: BodyPart) -> bool: return bones.has(part.bone_name) and _is_shown(part)
+	)
+	var taken: Array[BodyPart] = _take(shown)
+	for other: int in _stumps:
+		# A stump further down goes with the limb it is on.
+		if bones.has(_stumps[other].bone_name):
+			_show(_stumps[other], false)
+	if _stumps.has(zone):
+		_show(_stumps[zone], true)
+	var zone_info: BodyZone = BodyZone.all()[zone]
+	taken.append(_create_stump(zone_info.bone, zone_info.start, zone_info, 1.0, 40))
+	return taken
+
+
+## Takes the weapon out of the hand and returns its parts.
+func take_weapon() -> Array[BodyPart]:
+	return _take_on(_item_bones)
+
+
+func take_shield() -> Array[BodyPart]:
+	var bones: Array[StringName] = []
+	if _shield_layer != null:
+		bones.append(_shield_layer.shield_bone)
+	return _take_on(bones)
+
+
+func has_shield() -> bool:
+	return definition != null and definition.shield != null
+
+
+## Returns [param bone] and every bone that hangs on it.
+func get_bones_from(bone: StringName) -> Array[StringName]:
+	var found: Array[StringName] = [bone]
+	for other: BoneDefinition in _context.bones_parent_first:
+		if found.has(other.parent_name):
+			found.append(other.name)
+	return found
+
+
+## Returns the bones that [param bone] hangs on, nearest first.
+func get_parents_of(bone: StringName) -> Array[StringName]:
+	var found: Array[StringName] = []
+	var step: BoneDefinition = definition.rig.find_bone(bone)
+	while step != null and not step.is_root():
+		step = definition.rig.find_bone(step.parent_name)
+		if step != null and not step.is_root():
+			found.append(step.name)
+	return found
+
+
+func _rebuild() -> void:
+	_renderers.clear()
+	_gone.clear()
+	_painted.clear()
+	if Engine.is_editor_hint() or definition == null or definition.rig == null or rules == null:
+		super()
+		return
+	if definition != _own:
+		_saved = definition
+	hit_layer = HitLayer.new()
+	_own = _copy(_saved)
+	_rest = RigKinematics.global_transforms(_own.rig.bones_parent_first(), null)
+	_sort_parts()
+	_find_armor()
+	_add_stumps()
+	definition = _own
+	super()
+
+
+## Returns a copy of [param saved] that shares everything but what damage changes.
+func _copy(saved: CharacterDefinition) -> CharacterDefinition:
+	var copy: CharacterDefinition = saved.duplicate()
+	copy.palette = saved.palette.duplicate()
+	copy.palette.colors = saved.palette.colors.merged(DamageMarks.COLORS, true)
+	copy.disabled_actions = saved.disabled_actions.duplicate()
+	copy.own_layers = saved.own_layers + ([hit_layer] as Array[MotionLayer])
+	var parts: Array[BodyPart] = []
+	for part: BodyPart in saved.parts:
+		if part == null:
+			continue
+		var twin: BodyPart = part.duplicate()
+		if twin is FilledPart:
+			(twin as FilledPart).details = (part as FilledPart).details.duplicate()
+			_painted[twin] = (twin as FilledPart).details.size()
+		parts.append(twin)
+	copy.parts = parts
+	return copy
+
+
+func _sort_parts() -> void:
+	_zone_parts.clear()
+	var order: Dictionary[BodyPart, int] = {}
+	for index: int in _own.parts.size():
+		order[_own.parts[index]] = _own.parts[index].z_index * 1000 + index
+	for zone: BodyZone in BodyZone.all():
+		var bones: Array[StringName] = [zone.bone]
+		if zone.id == BodyZone.Id.TORSO:
+			bones.append(&"hips")
+		elif BodyZone.is_leg(zone.id):
+			bones.append(StringName(String(zone.bone).replace("shin", "foot")))
+		var parts: Array = _own.parts.filter(
+			func(part: BodyPart) -> bool: return bones.has(part.bone_name) and part is FilledPart
+		)
+		parts.sort_custom(func(a: BodyPart, b: BodyPart) -> bool: return order[a] > order[b])
+		_zone_parts.append(parts)
+
+
+func _find_armor() -> void:
+	_plates.clear()
+	_mail.clear()
+	_under.clear()
+	armor_strengths.resize(BodyZone.COUNT)
+	for zone: BodyZone in BodyZone.all():
+		var plates: Array[BodyPart] = []
+		var mail: Array[BodyPart] = []
+		var strength: float = 0.0
+		var from_behind: Array = _zone_parts[zone.id].duplicate()
+		from_behind.reverse()
+		var body: FilledPart = null
+		var is_below_plate: bool = false
+		for part: FilledPart in from_behind:
+			if part.flush and body != null:
+				# Buckles and trims go with what they lie on.
+				if is_below_plate:
+					plates.append(part)
+				continue
+			is_below_plate = false
+			var is_metal: bool = rules.materials.has(part.color_slot)
+			is_metal = is_metal and not NO_ARMOR_GROUPS.has(part.group) and part.visible
+			if is_metal:
+				strength = maxf(strength, rules.materials[part.color_slot])
+			if body == null and not part is ClothPart:
+				body = part
+				if is_metal:
+					mail.append(part)
+			elif is_metal:
+				plates.append(part)
+				is_below_plate = true
+		if zone.id == BodyZone.Id.HEAD:
+			# A bare skull or beak is a face, not a helmet.
+			var face: Array[BodyPart] = plates.filter(
+				func(part: BodyPart) -> bool: return part.group == &"head"
+			)
+			for part: BodyPart in face:
+				plates.erase(part)
+			mail = mail.filter(func(part: BodyPart) -> bool: return part.group != &"head")
+			strength = 0.0
+			for part: BodyPart in plates:
+				strength = maxf(strength, rules.materials.get((part as FilledPart).color_slot, 0.0))
+		if plates.size() + mail.size() > 1:
+			strength *= LAYERED
+		_plates.append(plates)
+		_mail.append(mail)
+		armor_strengths[zone.id] = strength
+		if body != null and not plates.is_empty():
+			_add_bare_limb(zone, body, plates)
+
+
+## Adds a limb to show once [param plates] are gone, where nothing else is drawn under them.
+func _add_bare_limb(zone: BodyZone, body: FilledPart, plates: Array[BodyPart]) -> void:
+	if zone.id <= BodyZone.Id.TORSO:
+		return
+	var middle: Vector2 = zone.start.lerp(zone.end, 0.4)
+	for part: BodyPart in _zone_parts[zone.id]:
+		if not plates.has(part) and _covers(part, zone.id, middle):
+			return
+	var width: float = zone.radius * 0.68
+	var length: float = zone.end.y
+	var limb: ShapePart = ShapePart.new()
+	limb.bone_name = zone.bone
+	limb.z_index = body.z_index
+	limb.points = [
+		Vector2(-width, -2.0),
+		Vector2(width * 0.9, -2.0),
+		Vector2(width * 1.05, length * 0.3),
+		Vector2(width * 0.65, length * 0.78),
+		Vector2(-width * 0.6, length * 0.78),
+		Vector2(-width * 1.1, length * 0.35),
+	]
+	limb.color_slot = &"skin" if _own.palette.colors.has(&"skin") else body.color_slot
+	limb.shade_slot = &""
+	limb.outline_width = 0.0
+	limb.hidden_in_shadow = body.hidden_in_shadow
+	limb.visible = false
+	var fold: PartDetail = PartDetail.new()
+	fold.points = [Vector2(-width, 1.0), Vector2(-width * 0.2, length * 0.3), Vector2(-width * 0.5, length * 0.8), Vector2(-width * 1.4, length * 0.5)]
+	fold.color_slot = StringName(limb.color_slot + "_shade")
+	if _own.palette.colors.has(fold.color_slot):
+		limb.details.append(fold)
+	_painted.set(limb, limb.details.size())
+	_under[zone.id] = limb
+	_own.parts.append(limb)
+	_zone_parts[zone.id].append(limb)
+
+
+func _add_stumps() -> void:
+	_stumps.clear()
+	for zone: BodyZone in BodyZone.all():
+		var bone: BoneDefinition = _own.rig.find_bone(zone.bone)
+		if zone.id == BodyZone.Id.TORSO or bone == null:
+			continue
+		var depth: int = STUMP_NEAR_DEPTH
+		for part: BodyPart in _zone_parts[zone.id]:
+			depth = mini(depth, part.z_index)
+		var stump: BodyPart = _create_stump(bone.parent_name, bone.rest_position, zone, -1.0, depth + 1)
+		stump.visible = false
+		_stumps[zone.id] = stump
+		_own.parts.append(stump)
+
+
+## Returns the cut end of a limb, on [param bone] at [param place]. [param end] is 1 for the
+## limb that came off and -1 for what it came off from.
+func _create_stump(
+	bone: StringName, place: Vector2, zone: BodyZone, end: float, depth: int
+) -> ShapePart:
+	var out: Vector2 = zone.start.direction_to(zone.end) * -end
+	var marks: DamageMarks = DamageMarks.new(place, out, Vector2.DOWN, zone.radius)
+	var stump: ShapePart = ShapePart.new()
+	stump.bone_name = bone
+	stump.z_index = depth
+	stump.points = marks.spot(place, zone.radius * 0.75, zone.radius * 0.85)
+	stump.smoothing = 1
+	stump.color_slot = DamageMarks.GORE
+	stump.outline_width = 0.0
+	stump.details = marks.stump()
+	return stump
+
+
+func _create_posed_renderer(
+	part: BodyPart,
+	built: CharacterDefinition,
+	rest: Dictionary[StringName, Transform2D],
+	style: ArtStyle
+) -> PosedPartRenderer:
+	var renderer: PosedPartRenderer = super(part, built, rest, style)
+	if renderer != null:
+		_renderers[part] = renderer
+	return renderer
+
+
+func _create_renderer(part: BodyPart, palette: Palette, style: ArtStyle) -> Node2D:
+	var renderer: Node2D = super(part, palette, style)
+	if renderer != null:
+		_renderers[part] = renderer
+	return renderer
+
+
+func _is_shown(part: BodyPart) -> bool:
+	return _renderers.has(part) and _renderers[part].visible
+
+
+func _show(part: BodyPart, on: bool) -> void:
+	var renderer: Node2D = _renderers.get(part)
+	if renderer == null:
+		return
+	renderer.visible = on
+	if renderer is ClothPartRenderer and (renderer as ClothPartRenderer).get_front() != null:
+		(renderer as ClothPartRenderer).get_front().visible = on
+
+
+func _take(parts: Array) -> Array[BodyPart]:
+	var taken: Array[BodyPart] = []
+	for part: BodyPart in parts:
+		if _gone.has(part):
+			continue
+		_gone[part] = true
+		_show(part, false)
+		var piece: BodyPart = part.duplicate()
+		piece.visible = true
+		if piece is FilledPart:
+			(piece as FilledPart).details = (part as FilledPart).details.duplicate()
+		taken.append(piece)
+	return taken
+
+
+func _take_on(bones: Array[StringName]) -> Array[BodyPart]:
+	return _take(
+		_own.parts.filter(func(part: BodyPart) -> bool: return bones.has(part.bone_name))
+	)
+
+
+func _is_armor(part: BodyPart, zone: int) -> bool:
+	return _plates[zone].has(part) or _mail[zone].has(part)
+
+
+func _to_bone(zone: int, point: Vector2) -> Vector2:
+	return get_bone(BodyZone.all()[zone].bone).global_transform.affine_inverse() * point
+
+
+## Returns whether [param part] is drawn at [param place], in the space of the zone's bone.
+func _covers(part: BodyPart, zone: int, place: Vector2) -> bool:
+	var spot: Vector2 = _to_part(part, BodyZone.all()[zone].bone) * place
+	if part is ClothPart:
+		return Rect2(0.0, 0.0, 1.0, 1.0).has_point((part as ClothPart).share_at(spot))
+	return part is ShapePart and Geometry2D.is_point_in_polygon(spot, (part as ShapePart).points)
+
+
+## Leads from the space of [param bone] to that of [param part], with the body at rest.
+func _to_part(part: BodyPart, bone: StringName) -> Transform2D:
+	var place: Transform2D = _rest[part.bone_name] * Transform2D(part.rotation, part.offset)
+	return place.affine_inverse() * _rest[bone]
+
+
+func _marks_at(bone: StringName, point: Vector2, way: Vector2, size: float) -> DamageMarks:
+	var to_bone: Transform2D = get_bone(bone).global_transform.affine_inverse()
+	return DamageMarks.new(
+		to_bone * point, to_bone.basis_xform(way), to_bone.basis_xform(Vector2.DOWN), size
+	)
+
+
+func _mark_parts(parts: Array, zone: int, marks: DamageMarks, kind: StringName) -> void:
+	var seen: Array = parts.filter(
+		func(part: BodyPart) -> bool: return not part.flush and _is_shown(part)
+	)
+	var hit: Array = []
+	for reach: float in [0.0, 0.6, -0.6, 1.1, -1.1]:
+		for part: BodyPart in seen:
+			if not hit.has(part) and _covers(part, zone, marks.place + marks.way * marks.size * reach):
+				hit.append(part)
+	if hit.is_empty() and not seen.is_empty():
+		hit.append(seen[-1])
+	_paint(hit.slice(0, MARKED_PARTS), BodyZone.all()[zone].bone, marks, kind)
+
+
+## Paints one mark on all of [param parts]. It is made in the space of [param bone].
+func _paint(parts: Array, bone: StringName, marks: DamageMarks, kind: StringName) -> void:
+	var details: Array[PartDetail] = marks.call(kind)
+	for part: FilledPart in parts:
+		if not _is_shown(part):
+			continue
+		var to_part: Transform2D = _to_part(part, bone)
+		for detail: PartDetail in details:
+			var own: PartDetail = detail.duplicate()
+			own.points = to_part * detail.points
+			if part is ClothPart:
+				var shares: PackedVector2Array = []
+				for point: Vector2 in own.points:
+					shares.append((part as ClothPart).share_at(point))
+				own.points = shares
+			# Appending does not tell the definition, which would build everything again.
+			part.details.append(own)
+		while part.details.size() > _painted.get(part, 0) + MOST_DETAILS:
+			part.details.remove_at(_painted.get(part, 0))
+		_repaint(part)
+
+
+## Paints one part again, with the details it has now.
+func _repaint(part: FilledPart) -> void:
+	var renderer: Node2D = _renderers.get(part)
+	if renderer == null:
+		return
+	var style: ArtStyle = style_override if style_override != null else _own.style
+	if renderer is BendPartRenderer:
+		(renderer as BendPartRenderer)._painter.setup(part, _own.palette, style)
+		(renderer as BendPartRenderer)._paint = null
+	elif renderer is ClothPartRenderer:
+		(renderer as ClothPartRenderer)._painter.setup(part, _own.palette, style)
+		(renderer as ClothPartRenderer)._pieces.clear()
+	elif renderer is ShapePartRenderer:
+		(renderer as ShapePartRenderer)._painter.setup(part, _own.palette, style)
+	renderer.queue_redraw()

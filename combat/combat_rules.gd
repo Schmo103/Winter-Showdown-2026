@@ -1,0 +1,74 @@
+class_name CombatRules
+extends Resource
+## Every number of the fighting: health, armor, limbs, weapons and how blows push.
+
+@export_range(1.0, 1000.0, 1.0) var health: float = 100.0
+
+@export_group("Blows")
+## Speed of the weapon where it lands, in pixels per second, at which it does the damage listed.
+@export_range(50.0, 5000.0, 10.0, "suffix:px/s") var reference_speed: float = 1400.0
+## How much speed matters. 1 is in step with the speed, 2 with its square, as energy is.
+@export_range(0.0, 3.0, 0.05) var speed_power: float = 1.2
+## The least and the most that speed changes the damage.
+@export var speed_limits: Vector2 = Vector2(0.25, 1.9)
+## Damage of each weapon, by the file name of its WeaponStyle.
+@export var weapons: Dictionary[StringName, WeaponDamage] = {}
+## Fists, feet, shields and weapons that are not listed.
+@export var unarmed: WeaponDamage
+## Share of the damage that health loses, for each [enum BodyZone.Id].
+@export var health_shares: PackedFloat32Array = [1.7, 1.0, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6]
+
+@export_group("Losing limbs")
+## Cutting damage a zone takes before it comes off, for each [enum BodyZone.Id]. 0 never does.
+@export var limb_strengths: PackedFloat32Array = [
+	42.0, 0.0, 38.0, 38.0, 32.0, 32.0, 56.0, 56.0, 44.0, 44.0
+]
+## Share of that which is enough for the blow that kills.
+@export_range(0.0, 1.0, 0.01) var killing_share: float = 0.6
+## Only a cut at least this heavy takes a limb off.
+@export_range(0.0, 200.0, 0.5) var severing_cut: float = 13.0
+
+@export_group("Armor")
+## How much damage a piece of each material takes before it breaks. By palette slot: whatever a
+## character has drawn in these colors is armor.
+@export var materials: Dictionary[StringName, float] = {
+	&"steel": 55.0, &"brass": 50.0, &"iron": 40.0, &"bone": 28.0, &"wood": 30.0, &"leather": 14.0
+}
+## Share of a cut, a stab and a blunt blow that whole armor stops.
+@export var stops: Vector3 = Vector3(0.92, 0.7, 0.5)
+@export_range(1.0, 500.0, 1.0) var shield_strength: float = 110.0
+
+@export_group("Bleeding")
+## Health lost per second for each point of cut or stab damage, right after the wound.
+@export_range(0.0, 1.0, 0.005) var bleeding: float = 0.05
+## Share of the bleeding that is left after a second.
+@export_range(0.0, 1.0, 0.01) var bleeding_kept: float = 0.62
+## Added when a limb comes off.
+@export_range(0.0, 100.0, 0.5) var stump_bleeding: float = 6.0
+
+@export_group("Pushing")
+## Speed that a weapon of weight 1 at the reference speed gives a fighter it hits.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var push: float = 150.0
+## A push at least this strong makes the fighter stagger.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var stagger_push: float = 270.0
+## How fast a push wears off.
+@export_range(0.0, 10000.0, 10.0, "suffix:px/s²") var push_friction: float = 900.0
+## How long both fighters are held still when a blow lands.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var hit_pause: float = 0.06
+## Share of the push that gets through a guard.
+@export_range(0.0, 1.0, 0.01) var guarded_push: float = 0.7
+## Stamina a guard costs for each point of damage it stops.
+@export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.6
+
+
+func damage_of(definition: CharacterDefinition, clip: ActionClip) -> WeaponDamage:
+	var style: WeaponStyle = definition.weapon
+	if style == null or clip.moves_shield or clip.strikes_with != ActionClip.Striker.WEAPON:
+		return unarmed
+	return weapons.get(StringName(style.resource_path.get_file().get_basename()), unarmed)
+
+
+## Returns what [param speed] does to the damage.
+func speed_share(speed: float) -> float:
+	var share: float = pow(speed / reference_speed, speed_power)
+	return clampf(share, speed_limits.x, speed_limits.y)

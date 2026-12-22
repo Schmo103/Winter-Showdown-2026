@@ -1,0 +1,109 @@
+class_name CombatDemo
+extends Node
+## Lets the player of the single player demo fight a [Dummy]. Its scene is the demo's with
+## this added.
+##
+## H puts the dummy back whole, J changes what it does, and K gives it the next character's look.
+
+## How long a dead player lies there, in seconds.
+const DOWN_TIME: float = 3.0
+const LOG_LINES: int = 6
+
+@export var player: FighterController
+@export var dummy: Dummy
+@export var splatter: Splatter
+@export var log_label: Label
+## What the dummy can look like. Any saved character works.
+@export_dir var looks_folder: String = "res://characters"
+
+var _log: PackedStringArray = []
+var _looks: Array[CharacterDefinition] = []
+var _look: int = 0
+
+@onready var _demo: Node = get_parent()
+@onready var _body: FighterBody = player.get_node("Body")
+@onready var _controls: CombatControls = player.get_node("CombatControls")
+
+
+func _ready() -> void:
+	_looks.append(dummy.character.definition)
+	for file: String in DirAccess.get_files_at(looks_folder):
+		var path: String = looks_folder.path_join(file.trim_suffix(".remap"))
+		if path.get_extension() == "tres":
+			_looks.append(load(path) as CharacterDefinition)
+	_body.was_hit.connect(_on_hit.bind("You"))
+	dummy.body.was_hit.connect(_on_hit.bind("Dummy"))
+	_body.died.connect(_on_player_died)
+	_body.restored.connect(_let_play.bind(true))
+	_show_log()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+	match key.keycode:
+		KEY_H:
+			dummy.get_up()
+			_clean_up()
+		KEY_J:
+			dummy.mode = (dummy.mode + 1) % Dummy.Mode.size() as Dummy.Mode
+			_show_log()
+		KEY_K:
+			_look = (_look + 1) % _looks.size()
+			dummy.character.definition = _looks[_look]
+			_show_log()
+
+
+func _clean_up() -> void:
+	splatter.clear()
+	for piece: Node in get_tree().get_nodes_in_group(LoosePiece.GROUP):
+		piece.queue_free()
+
+
+func _on_player_died() -> void:
+	_let_play(false)
+	await get_tree().create_timer(DOWN_TIME, true, true).timeout
+	if _body.is_dead():
+		_demo.call(&"_return_to_start")
+		_body.restore()
+
+
+## Hands the fighter to the player, or takes it away.
+func _let_play(on: bool) -> void:
+	if not on and player.climbing != null and player.climbing.is_climbing():
+		player.climbing.let_go()
+	player.velocity = Vector2.ZERO
+	player.set_physics_process(on)
+	_controls.input_enabled = on
+	_controls.reset()
+
+
+func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String) -> void:
+	var line: String = "%s: %s at %d px/s" % [who, BodyZone.all()[blow.zone].label, roundi(blow.speed)]
+	if was_blocked:
+		line += ", blocked %d" % roundi(outcome.stopped)
+		if outcome.armor_broke:
+			line += ", the shield broke"
+	else:
+		line += ", %.1f damage" % outcome.health_lost
+		if outcome.stopped > 0.0:
+			line += ", armor stopped %.1f" % outcome.stopped
+		if outcome.armor_broke:
+			line += ", armor broke"
+		if outcome.severed:
+			line += ", came off"
+		if outcome.died:
+			line += ", killed"
+	_log.append(line)
+	if _log.size() > LOG_LINES:
+		_log.remove_at(0)
+	_show_log()
+
+
+func _show_log() -> void:
+	log_label.text = (
+		"\n".join(_log)
+		+ "\nDummy (%s) %s.    H: put it back whole    J: stand, guard or fight back    K: next look"
+		% [_looks[_look].display_name, Dummy.MODE_NAMES[dummy.mode]]
+	)
