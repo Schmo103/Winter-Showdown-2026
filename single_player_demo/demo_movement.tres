@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlatformerMovement" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/movement/platformer_movement.gd" id="1_move"]
+
+[resource]
+resource_name = "Default movement at half size"
+script = ExtResource("1_move")
+walk_speed = 110.0
+run_speed = 215.0
+jump_height = 95.0
+max_fall_speed = 500.0
+apex_speed = 55.0
+fast_fall_max_speed = 700.0
+glide_fall_speed = 60.0
+corner_correction = 5.0
