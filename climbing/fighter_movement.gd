@@ -26,20 +26,24 @@ extends PlatformerMovement
 
 ## True while a slide still carries the body. [FighterController] sets it just for its own step.
 var is_coasting: bool = false
-## How much of the difference between walking and running a tired fighter still has, from 0 to 1.
-## [FighterController] sets it just for its own step.
-var run_share: float = 1.0
+## From 1 for a fresh fighter to 0 for a tired one, who only walks, at [member tired_walk] of the
+## usual speed. [FighterController] sets both just for its own step.
+var vigor: float = 1.0
+var tired_walk: float = 1.0
 
 
 func next_speed(
 	speed: float, input: float, running: bool, on_floor: bool, at_apex: bool, delta: float
 ) -> float:
-	var fresh_speed: float = run_speed
-	run_speed = lerpf(walk_speed, fresh_speed, run_share)
+	var fresh_walk: float = walk_speed
+	var fresh_run: float = run_speed
+	walk_speed = fresh_walk * lerpf(tired_walk, 1.0, vigor)
+	run_speed = lerpf(fresh_walk * tired_walk, fresh_run, vigor)
 	var next: float = super(speed, input, running, on_floor, at_apex, delta)
-	run_speed = fresh_speed
+	walk_speed = fresh_walk
+	run_speed = fresh_run
 	if on_floor and input * speed > 0.0 and absf(next) < absf(speed):
-		var rate: float = (fresh_speed - walk_speed) / maxf(slow_down_time, 0.001)
+		var rate: float = (fresh_run - fresh_walk) / maxf(slow_down_time, 0.001)
 		next = move_toward(speed, next, rate * delta)
 	if is_coasting and input * speed >= 0.0 and absf(next) < absf(speed):
 		return move_toward(speed, next, slide_friction * delta)

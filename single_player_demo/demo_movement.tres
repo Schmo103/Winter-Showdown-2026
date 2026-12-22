@@ -5,8 +5,8 @@
 [resource]
 resource_name = "Fighter movement"
 script = ExtResource("1_move")
-walk_speed = 175.0
-run_speed = 370.0
+walk_speed = 155.0
+run_speed = 330.0
 ground_accel_time = 0.055
 ground_decel_time = 0.05
 turn_boost = 3.0
@@ -20,6 +20,6 @@ fast_fall_max_speed = 900.0
 glide_fall_speed = 75.0
 corner_correction = 6.0
 slide_boost = 1.15
-slide_friction = 350.0
-slide_end_speed = 170.0
-dodge_rate = 1.5
+slide_friction = 300.0
+slide_end_speed = 150.0
+dodge_rate = 1.35
