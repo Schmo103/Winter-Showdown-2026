@@ -23,7 +23,7 @@ colors = Dictionary[StringName, Color]({
 
 [sub_resource type="Resource" id="Resource_hxssm"]
 script = ExtResource("5_ooiml")
-points = PackedVector2Array(2, -174, 2.2, -172.35, 2.55, -169.6, 2.8500001, -167.40001, 3.2, -164.65001, 3.4, -163)
+points = PackedVector2Array(1.5, -72.25, 1.7, -71, 1.95, -68.9, 2.15, -67.200005, 2.4, -65.15, 2.6000001, -63.9)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.9
@@ -34,7 +34,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_onnia"]
 resource_name = "Clapper"
 script = ExtResource("6_olv4e")
-points = PackedVector2Array(-1.6, -205, 1.6, -205, 5.5, -163, 2, -158, -3, -158, -5, -163)
+points = PackedVector2Array(-1.2, -95.8, 1.2, -95.8, 4.2000003, -63.9, 1.5, -60.100002, -2.3, -60.100002, -3.8, -63.9)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_ooiml")]([SubResource("Resource_hxssm")])

@@ -33,14 +33,14 @@ colors = Dictionary[StringName, Color]({
 
 [sub_resource type="Resource" id="Resource_h2rnp"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-20, 2, -17, 46.25, -13, 120, -21, 120, -21, 60)
+points = PackedVector2Array(-16, 1.6, -13.6, 37, -10.400001, 96, -16.800001, 96, -16.800001, 48)
 smoothing = 0
 color_slot = &"cloth_shade"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_3w1rn"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-19, 4, -18, 45, -16.6, 99.55)
+points = PackedVector2Array(-15.2, 3.2, -14.400001, 36, -13.25, 79.65)
 smoothing = 0
 color_slot = &"deep"
 line_width = 2.2
@@ -50,7 +50,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_2qt3j"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-12, 6, -10.95, 36, -12, 74)
+points = PackedVector2Array(-9.6, 4.8, -8.75, 28.800001, -9.6, 59.2)
 smoothing = 0
 color_slot = &"cloth_light"
 line_width = 1.3
@@ -60,14 +60,14 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_j68si"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-9, 2, -6.9, 37.55, 0, 120, -10, 120, -10, 60)
+points = PackedVector2Array(-7.2000003, 1.6, -5.5, 30.050001, 0, 96, -8, 96, -8, 48)
 smoothing = 0
 color_slot = &"cloth_shade"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_1lew2"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-8, 4, -7.75, 45, -8.3, 104)
+points = PackedVector2Array(-6.4, 3.2, -6.2000003, 36, -6.65, 83.200005)
 smoothing = 0
 color_slot = &"deep"
 line_width = 2.2
@@ -77,7 +77,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_nwch2"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(1, 6, 3, 36, 1, 74)
+points = PackedVector2Array(0.8, 4.8, 2.4, 28.800001, 0.8, 59.2)
 smoothing = 0
 color_slot = &"cloth_light"
 line_width = 1.3
@@ -87,14 +87,14 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_nt7ac"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(3, 2, 5.4, 35.4, 10, 120, 2, 120, 2, 60)
+points = PackedVector2Array(2.4, 1.6, 4.3, 28.35, 8, 96, 1.6, 96, 1.6, 48)
 smoothing = 0
 color_slot = &"cloth_shade"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_f3noy"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(4, 4, 4.35, 45, 4.1, 96.6)
+points = PackedVector2Array(3.2, 3.2, 3.5, 36, 3.3, 77.3)
 smoothing = 0
 color_slot = &"deep"
 line_width = 2.2
@@ -104,7 +104,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_basnb"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(11, 6, 12.8, 36, 11, 74)
+points = PackedVector2Array(8.8, 4.8, 10.25, 28.800001, 8.8, 59.2)
 smoothing = 0
 color_slot = &"cloth_light"
 line_width = 1.3
@@ -114,14 +114,14 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_a8uxh"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(13, 2, 14.8, 47.75, 21, 120, 12, 120, 12, 60)
+points = PackedVector2Array(10.400001, 1.6, 11.85, 38.2, 16.800001, 96, 9.6, 96, 9.6, 48)
 smoothing = 0
 color_slot = &"cloth_shade"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_5gsae"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(14, 4, 14.1, 45, 15.900001, 94.25)
+points = PackedVector2Array(11.2, 3.2, 11.3, 36, 12.7, 75.4)
 smoothing = 0
 color_slot = &"deep"
 line_width = 2.2
@@ -131,7 +131,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_v5nw4"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-2, 25, 2, 25, 7, 31, 8, 43, 13, 50, -13, 50, -8, 43, -7, 31)
+points = PackedVector2Array(-1.6, 20, 1.6, 20, 5.6, 24.800001, 6.4, 34.4, 10.400001, 40, -10.400001, 40, -6.4, 34.4, -5.6, 24.800001)
 smoothing = 0
 color_slot = &"gold"
 opacity = 0.92
@@ -139,21 +139,21 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_66mdi"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-2, 25, -3, 40, -5, 50, -13, 50, -8, 43, -7, 31)
+points = PackedVector2Array(-1.6, 20, -2.4, 32, -4, 40, -10.400001, 40, -6.4, 34.4, -5.6, 24.800001)
 smoothing = 0
 color_slot = &"gold_shade"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_lhcy3"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-3, 52, 3, 52, 1, 57, -1, 57)
+points = PackedVector2Array(-2.4, 41.600002, 2.4, 41.600002, 0.8, 45.600002, -0.8, 45.600002)
 smoothing = 0
 color_slot = &"gold"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_6ywwr"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-11, 48, -7.7000003, 48, -2.2, 48, 2.2, 48, 7.7000003, 48, 11, 48)
+points = PackedVector2Array(-8.8, 38.4, -6.15, 38.4, -1.75, 38.4, 1.75, 38.4, 6.15, 38.4, 8.8, 38.4)
 smoothing = 0
 color_slot = &"deep"
 line_width = 0.9
@@ -163,7 +163,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_wbsrj"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(7.9, 25.95, 6.1, 28.95, 3.15, 33.95, 0.8, 38, -2.2, 43, -3.95, 46)
+points = PackedVector2Array(6.3, 20.75, 4.9, 23.15, 2.5, 27.2, 0.6, 30.4, -1.75, 34.4, -3.15, 36.8)
 smoothing = 0
 color_slot = &"cloth"
 line_width = 1.2
@@ -173,7 +173,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_hxhfv"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(2.25, 30.2, 3.05, 32.55, 4.35, 36.5, 5.4, 39.7, 6.7000003, 43.65, 7.5, 46)
+points = PackedVector2Array(1.8000001, 24.15, 2.4, 26.050001, 3.5, 29.2, 4.3, 31.75, 5.4, 34.9, 6, 36.8)
 smoothing = 0
 color_slot = &"cloth"
 line_width = 1.2
@@ -183,7 +183,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_2713x"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(6.85, 31.15, 5.5, 33.4, 3.25, 37.100002, 1.45, 40.05, -0.8, 43.75, -2.15, 46)
+points = PackedVector2Array(5.5, 24.9, 4.4, 26.7, 2.6000001, 29.65, 1.15, 32.05, -0.65000004, 35, -1.7, 36.8)
 smoothing = 0
 color_slot = &"cloth"
 line_width = 1.2
@@ -193,7 +193,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_1cri8"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(7.8, 26.6, 6, 29.5, 2.95, 34.350002, 0.5, 38.25, -2.55, 43.100002, -4.4, 46)
+points = PackedVector2Array(6.25, 21.300001, 4.8, 23.6, 2.3500001, 27.5, 0.4, 30.6, -2.05, 34.45, -3.5, 36.8)
 smoothing = 0
 color_slot = &"cloth"
 line_width = 1.2
@@ -203,7 +203,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_e6jp8"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(5.35, 26.15, 4.15, 29.15, 2.15, 34.100002, 0.6, 38.05, -1.4, 43, -2.6000001, 46)
+points = PackedVector2Array(4.3, 20.95, 3.3500001, 23.300001, 1.75, 27.300001, 0.45000002, 30.45, -1.15, 34.4, -2.1000001, 36.8)
 smoothing = 0
 color_slot = &"cloth"
 line_width = 1.2
@@ -213,21 +213,21 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_52ftx"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(6, 67, 11, 65, 12, 71, 9, 76, 7, 72)
+points = PackedVector2Array(4.8, 53.600002, 8.8, 52, 9.6, 56.8, 7.2000003, 60.8, 5.6, 57.600002)
 smoothing = 0
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_hsixa"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-13, 61, -8, 59, -7, 65, -10, 70, -12, 66)
+points = PackedVector2Array(-10.400001, 48.8, -6.4, 47.2, -5.6, 52, -8, 56, -9.6, 52.8)
 smoothing = 0
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_ew7ee"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(0, 79, 5, 77, 6, 83, 3, 88, 1, 84)
+points = PackedVector2Array(0, 63.2, 4, 61.600002, 4.8, 66.4, 2.4, 70.4, 0.8, 67.200005)
 smoothing = 0
 color_slot = &"deep"
 pressures = PackedFloat32Array()
@@ -235,7 +235,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_sp80q"]
 resource_name = "Banner"
 script = ExtResource("6_4872f")
-points = PackedVector2Array(-20, 3.2, -7.9500003, 2.65, 6.15, 3, 20.2, 3.45, 20.800001, 12.7, 21, 30.2, 18.6, 33.65, 22.5, 39.7, 20, 61.850002, 20.65, 84.05, 17.15, 96.85, 12.85, 88.1, 9.150001, 108.05, 4.25, 95.75, 0.8, 115.700005, -4.4500003, 99.450005, -7.7000003, 110.700005, -11.95, 92.1, -17.5, 101, -20.550001, 79.5, -20.45, 68.15, -19.050001, 56.05, -21.65, 37.9, -21.550001, 22.35)
+points = PackedVector2Array(-16, 2.55, -6.4, 2.1000001, 4.9500003, 2.4, 16.15, 2.75, 16.65, 10.150001, 16.800001, 24.15, 14.85, 26.95, 18, 31.75, 16, 49.5, 16.550001, 67.25, 13.75, 77.5, 10.25, 70.450005, 7.3, 86.450005, 3.4, 76.6, 0.65000004, 92.55, -3.55, 79.55, -6.15, 88.55, -9.55, 73.700005, -14, 80.8, -16.45, 63.600002, -16.35, 54.55, -15.25, 44.850002, -17.300001, 30.300001, -17.25, 17.9)
 smoothing = 0
 color_slot = &"cloth"
 details = Array[ExtResource("5_kdkyj")]([SubResource("Resource_h2rnp"), SubResource("Resource_3w1rn"), SubResource("Resource_2qt3j"), SubResource("Resource_j68si"), SubResource("Resource_1lew2"), SubResource("Resource_nwch2"), SubResource("Resource_nt7ac"), SubResource("Resource_f3noy"), SubResource("Resource_basnb"), SubResource("Resource_a8uxh"), SubResource("Resource_5gsae"), SubResource("Resource_v5nw4"), SubResource("Resource_66mdi"), SubResource("Resource_lhcy3"), SubResource("Resource_6ywwr"), SubResource("Resource_wbsrj"), SubResource("Resource_hxhfv"), SubResource("Resource_2713x"), SubResource("Resource_1cri8"), SubResource("Resource_e6jp8"), SubResource("Resource_52ftx"), SubResource("Resource_hsixa"), SubResource("Resource_ew7ee")])
@@ -244,14 +244,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_wiave"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-28.1, 3, -28.1, 0.6, -16.2, 1.0500001, -2.7, 0.5, 10.8, 1.2, 28.1, 0.7, 28.1, 3)
+points = PackedVector2Array(-22.45, 2.4, -22.45, 0.5, -12.95, 0.85, -2.15, 0.4, 8.650001, 0.95, 22.45, 0.55, 22.45, 2.4)
 smoothing = 0
 color_slot = &"wood_shade"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_hyiuf"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-7.25, -3, 28.1, -3, 28.1, -1, 16.2, -1.5, 5.4, -1)
+points = PackedVector2Array(-5.8, -2.4, 22.45, -2.4, 22.45, -0.8, 12.95, -1.2, 4.3, -0.8)
 smoothing = 0
 color_slot = &"wood_light"
 opacity = 0.6
@@ -259,7 +259,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_vult2"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-18.4, 1.7, -13.900001, 1.95, -9.400001, 1.5500001)
+points = PackedVector2Array(-14.7, 1.35, -11.1, 1.5500001, -7.5, 1.25)
 smoothing = 0
 color_slot = &"wood_light"
 line_width = 0.53459126
@@ -269,7 +269,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_33mau"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-4.2000003, -0.6, -0.4, -0.7, 3.3500001, -0.45000002)
+points = PackedVector2Array(-3.3500001, -0.5, -0.35, -0.55, 2.7, -0.35)
 smoothing = 0
 color_slot = &"deep"
 line_width = 0.6971743
@@ -279,7 +279,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_wqr8w"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-21.45, -0.7, -16.35, -0.8, -11.2, -0.6)
+points = PackedVector2Array(-17.15, -0.55, -13.05, -0.65000004, -9, -0.5)
 smoothing = 0
 color_slot = &"deep"
 line_width = 0.86947596
@@ -289,7 +289,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_frqdd"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-26.85, -0.05, -23.75, 0.4, -18.9, 0.1)
+points = PackedVector2Array(-21.45, 0, -19, 0.3, -15.1, 0.1)
 smoothing = 0
 color_slot = &"deep"
 line_width = 1.3
@@ -299,7 +299,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_vns55"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(25.95, 0.45000002, 23.75, 0.3, 18.9, -0.2)
+points = PackedVector2Array(20.75, 0.35, 19, 0.25, 15.1, -0.2)
 smoothing = 0
 color_slot = &"deep"
 line_width = 1.3
@@ -310,7 +310,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_lrojf"]
 resource_name = "Beam"
 script = ExtResource("6_4872f")
-points = PackedVector2Array(-26.9, -2.45, -12.400001, -2.7, -0.5, -1.95, 9.95, -1.95, 26.5, -2.45, 25.75, 0.15, 27.35, 2.7, 16, 2.7, 3.2, 2.45, 1.2, 0.90000004, -0.15, 2.45, -10.650001, 2.05, -26.65, 1.95, -26.9, -0.45000002)
+points = PackedVector2Array(-21.5, -1.95, -9.900001, -2.15, -0.4, -1.5500001, 7.9500003, -1.5500001, 21.2, -1.95, 20.6, 0.1, 21.9, 2.15, 12.8, 2.15, 2.55, 1.95, 0.95, 0.7, -0.15, 1.95, -8.5, 1.65, -21.35, 1.5500001, -21.5, -0.35)
 smoothing = 0
 color_slot = &"wood"
 details = Array[ExtResource("5_kdkyj")]([SubResource("Resource_wiave"), SubResource("Resource_hyiuf"), SubResource("Resource_vult2"), SubResource("Resource_33mau"), SubResource("Resource_wqr8w"), SubResource("Resource_frqdd"), SubResource("Resource_vns55")])
@@ -319,7 +319,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_41xtv"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-26, -2, -26, -1.4, -26, -0.4, -26, 0.4, -26, 1.4, -26, 2)
+points = PackedVector2Array(-20.800001, -1.6, -20.800001, -1.1, -20.800001, -0.3, -20.800001, 0.3, -20.800001, 1.1, -20.800001, 1.6)
 smoothing = 0
 color_slot = &"gold_light"
 line_width = 1.0
@@ -330,7 +330,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_x3v20"]
 resource_name = "Knob"
 script = ExtResource("6_4872f")
-points = PackedVector2Array(-30, -3.4, -24, -3.4, -23.6, 3.4, -30.4, 3.4)
+points = PackedVector2Array(-24, -2.7, -19.2, -2.7, -18.9, 2.7, -24.300001, 2.7)
 smoothing = 1
 color_slot = &"gold"
 details = Array[ExtResource("5_kdkyj")]([SubResource("Resource_41xtv")])
@@ -339,7 +339,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_8nv5p"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(28, -2, 28, -1.4, 28, -0.4, 28, 0.4, 28, 1.4, 28, 2)
+points = PackedVector2Array(22.4, -1.6, 22.4, -1.1, 22.4, -0.3, 22.4, 0.3, 22.4, 1.1, 22.4, 1.6)
 smoothing = 0
 color_slot = &"gold_light"
 line_width = 1.0
@@ -350,7 +350,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_rr5j1"]
 resource_name = "Knob"
 script = ExtResource("6_4872f")
-points = PackedVector2Array(24, -3.4, 30, -3.4, 30.4, 3.4, 23.6, 3.4)
+points = PackedVector2Array(19.2, -2.7, 24, -2.7, 24.300001, 2.7, 18.9, 2.7)
 smoothing = 1
 color_slot = &"gold"
 details = Array[ExtResource("5_kdkyj")]([SubResource("Resource_8nv5p")])
@@ -359,14 +359,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_vkjbb"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(21, 3.8500001, 7.8, 5.65, 3.5, 5.05, -3.55, 3, -11.7, 5.3, -16.1, 3.8500001, -14.900001, -1.3000001, -10.5, -0.15, -2.3500001, -2.3, 4.7000003, -0.85, 9, -0.05, 22.2, -1.1)
+points = PackedVector2Array(16.800001, 3.05, 6.25, 4.5, 2.8, 4.05, -2.8500001, 2.4, -9.35, 4.25, -12.85, 3.1000001, -11.900001, -1.0500001, -8.400001, -0.1, -1.9, -1.8000001, 3.75, -0.7, 7.2000003, -0.05, 17.75, -0.90000004)
 smoothing = 1
 color_slot = &"snow_shade"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_7yddu"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(-20, -7.5, 7.55, -7.5, 3.7, -2.95, -6.2000003, -2.55, -14.5, -3.1000001)
+points = PackedVector2Array(-16, -6, 6.05, -6, 2.95, -2.4, -4.9500003, -2.05, -11.6, -2.5)
 smoothing = 1
 color_slot = &"snow_light"
 opacity = 0.85
@@ -374,7 +374,7 @@ pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_dbqy2"]
 script = ExtResource("5_kdkyj")
-points = PackedVector2Array(7.55, -2.4, 13.55, -2, 18.7, -2.2)
+points = PackedVector2Array(6.05, -1.9, 10.85, -1.6, 15.1, -1.75)
 smoothing = 0
 color_slot = &"snow_shade"
 line_width = 0.8
@@ -385,7 +385,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_allto"]
 resource_name = "Snow"
 script = ExtResource("6_4872f")
-points = PackedVector2Array(-26, 0.15, -14.55, -3, 3.2, -4.15, 21.5, -1.85, 26, -0.5, 21, -0.15, 7.8, 1.65, 3.5, 1.0500001, -3.55, -1, -11.7, 1.3000001, -16.1, -0.15)
+points = PackedVector2Array(-20.800001, 0.15, -11.650001, -2.4, 2.55, -3.3500001, 17.2, -1.5, 20.800001, -0.4, 16.800001, -0.15, 6.25, 1.3000001, 2.8, 0.85, -2.8500001, -0.8, -9.35, 1.0500001, -12.85, -0.1)
 smoothing = 2
 color_slot = &"snow"
 details = Array[ExtResource("5_kdkyj")]([SubResource("Resource_vkjbb"), SubResource("Resource_7yddu"), SubResource("Resource_dbqy2")])
