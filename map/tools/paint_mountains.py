@@ -16,7 +16,6 @@ from PIL import Image
 from scipy import ndimage
 
 OUT = Path("map/bell_gate/textures")
-PINES = OUT / "pines"
 # Picture pixels per map pixel.
 SCALE = 1.5
 INK = np.array([0.045, 0.04, 0.055])
@@ -161,15 +160,23 @@ def paint(name, spec):
 
     alpha = solid.astype(np.float32)
     far = z / depth
-    color, alpha = plant(spec, color, alpha, seen, height, rng)
+    trees = plant(spec, seen, height, rng) if "pines" in spec else None
 
     amount = np.clip(spec["haze"] + far * spec["haze_far"], 0, 1)
-    color = in_mist(spec, color, amount, y + top, streaks, rng)
-    save(name, color, alpha)
+    amount, air = mist(spec, amount, y + top, streaks, rng)
+    save(name, color * (1 - amount) + air * amount, alpha)
+    if trees is not None:
+        # Trees get a picture of their own, so that the wind can move them, and a map of how
+        # far each spot swings (red) and when (green). See trees.gdshader.
+        picture, sway = trees
+        color = picture[..., :3] * (1 - amount) + air * amount
+        save(f"{name}_trees", color, picture[..., 3])
+        small = Image.fromarray((sway * 255).astype(np.uint8), "RGB")
+        small.resize((small.width // 2, small.height // 2), Image.BOX).save(OUT / f"{name}_sway.png")
 
 
-def in_mist(spec, color, amount, y, streaks, rng):
-    """Sinks a picture into the air, by amount, and into the mist that pools further down."""
+def mist(spec, amount, y, streaks, rng):
+    """Returns how much air covers each spot, with the mist that pools further down, and its color."""
     air_top, air_low = np.array(spec["air"][0]), np.array(spec["air"][1])
     down = np.clip((y - spec["mist"][0]) / (spec["mist"][1] - spec["mist"][0]), 0, 1)
     wisps = fbm(y.shape, (34, 150), rng, 4) - 0.5
@@ -179,7 +186,7 @@ def in_mist(spec, color, amount, y, streaks, rng):
     pool = pool * 0.35 + np.clip(np.round(pool * 7 + streaks * 0.9) / 7, 0, 1) * 0.65
     amount = amount + (spec["mist_most"] - amount) * pool
     air = air_top + (air_low - air_top) * down[..., None]
-    return color * (1 - amount[..., None]) + air * amount[..., None]
+    return amount[..., None], air
 
 
 def save(name, color, alpha):
@@ -281,61 +288,56 @@ def paint_cliff(name, spec):
     rim = solid & ~ndimage.binary_erosion(solid, iterations=max(1, int(0.7 * s)))
     ink = np.clip(np.maximum(np.maximum(hatch * 0.7, edge * 0.95 * ~lip), rim * 0.95), 0, 1)[..., None]
     color = color * (1 - ink) + INK * ink
-    color = in_mist(spec, color, np.zeros(shape), y + top, streaks, rng)
-    save(name, color, solid.astype(np.float32))
+    amount, air = mist(spec, np.zeros(shape), y + top, streaks, rng)
+    save(name, color * (1 - amount) + air * amount, solid.astype(np.float32))
 
 
-def plant(spec, color, alpha, seen, height, rng):
-    """Stands pines on the slopes, the farthest first."""
-    count, stand = spec.get("pines", 0), spec.get("stand", [])
-    if not count and not stand:
-        return color, alpha
+def plant(spec, seen, height, rng):
+    """Stands pines on the slopes, the farthest first. Returns their picture and sway map."""
     s = SCALE
     depth, width = height.shape
-    trees = [Image.open(p).convert("RGBA") for p in sorted(PINES.glob("*.png"))]
+    kinds = [Image.open(p).convert("RGBA") for p in sorted(OUT.glob("pine_*.png"))]
     raised = height + np.arange(depth)[:, None] * spec["tilt"]
     skyline = np.maximum.accumulate(raised, axis=0)
     slope = np.abs(np.gradient(ndimage.gaussian_filter(height, 5), axis=1))
     clumps = value_noise(height.shape, (60 * s, 110 * s), rng)
+    low, high = spec["pine_size"]
     spots = []
-    while len(spots) < count:
+    while len(spots) < spec["pines"]:
         z, x = rng.integers(2, depth - 2), rng.integers(0, width)
         hidden = skyline[z, x] - raised[z, x]
         if hidden < 26 * s and slope[z, x] < 1.5 and clumps[z, x] > rng.uniform(0.3, 0.62):
-            low, high = spec["pine_size"]
             size = (high + (low - high) * z / depth) * rng.uniform(0.62, 1.15)
-            spots.append((z, x, raised[z, x], size))
-    for x, size in stand:
-        x = int((x - spec["area"][0]) * s)
-        z = int(np.argmax(raised[:, x]))
-        spots.append((z, x, raised[z, x], size))
-    canvas = Image.fromarray((np.dstack([np.clip(color, 0, 1), alpha]) * 255).astype(np.uint8), "RGBA")
+            spots.append((z, x, raised[z, x], size * s))
+    canvas = Image.new("RGBA", (width, seen.shape[0]))
+    sway = np.zeros((seen.shape[0], width, 3), np.float32)
     top = -spec["area"][1] * s
     for z, x, level, size in sorted(spots, reverse=True):
-        size *= s
-        tree = trees[rng.integers(len(trees))]
+        tree = kinds[rng.integers(len(kinds))]
         tree = tree.resize((max(3, int(tree.width * size / tree.height)), int(size)), Image.LANCZOS)
         data = np.asarray(tree).astype(np.float32)
         # Far trees are fainter than near ones.
         fade = z / depth * 0.45
         data[..., :3] = data[..., :3] * (1 - fade) + np.array(spec["rock"][2]) * 255 * fade
-        tree = Image.fromarray(data.astype(np.uint8), "RGBA")
-        spot = (int(x - tree.width / 2), int(top - level - size + 5 * s))
+        left, up = int(x - tree.width / 2), int(top - level - size + 5 * s)
         # Slopes in front of the tree cover its foot.
-        mask = np.asarray(tree)[..., 3].copy()
         ys, xs = np.mgrid[0 : tree.height, 0 : tree.width]
-        ys, xs = ys + spot[1], xs + spot[0]
+        ys, xs = ys + up, xs + left
         inside = (ys >= 0) & (ys < seen.shape[0]) & (xs >= 0) & (xs < width)
-        front = np.zeros(mask.shape, bool)
-        front[inside] = (seen[ys[inside], xs[inside]] >= 0) & (seen[ys[inside], xs[inside]] < z - 3)
-        mask[front] = 0
-        canvas.paste(tree.convert("RGB"), spot, Image.fromarray(mask))
-    data = np.asarray(canvas).astype(np.float32) / 255
-    # Pasting does not add opacity over the sky, so it is worked out from the trees again.
-    grown = alpha.copy()
-    changed = np.abs(data[..., :3] - np.clip(color, 0, 1)).sum(-1) > 0.02
-    grown[changed] = 1
-    return data[..., :3], grown
+        front = np.zeros(inside.shape, bool)
+        nearest = seen[ys[inside], xs[inside]]
+        front[inside] = (nearest >= 0) & (nearest < z - 3)
+        data[front, 3] = 0
+        layer = Image.new("RGBA", canvas.size)
+        layer.paste(Image.fromarray(data.astype(np.uint8), "RGBA"), (left, up))
+        box = (max(left, 0), max(up, 0), min(left + tree.width, width), min(up + tree.height, seen.shape[0]))
+        canvas.paste(Image.alpha_composite(canvas.crop(box), layer.crop(box)), box)
+        rows = np.arange(box[1], box[3])
+        swing = np.clip((up + size - rows) / size, 0, 1) ** 1.5 * size / (high * 1.15 * s)
+        side = 3
+        sway[box[1] : box[3], max(box[0] - side, 0) : box[2] + side, 0] = swing[:, None]
+        sway[box[1] : box[3], max(box[0] - side, 0) : box[2] + side, 1] = rng.random()
+    return np.asarray(canvas).astype(np.float32) / 255, sway
 
 
 # Tones run from the deepest shadow to the brightest light.
@@ -375,15 +377,12 @@ LAYERS = {
     },
     # Dark cliffs that close the view on both sides.
     "cliffs": {
-        "seed": 8, "area": (-1200, -600, 2400, 1140), "depth": 300, "tilt": 0.25, "rough": 80, "scree": 700,
+        "seed": 8, "area": (-1200, -440, 2400, 980), "depth": 300, "tilt": 0.25, "rough": 80, "scree": 700,
         "peaks": [(-1130, 170, 330, 470), (-840, 110, 90, 270), (1120, 180, 300, 480), (850, 110, 60, 260)],
         "rock": [(.07, .10, .13), (.11, .15, .19), (.17, .22, .25), (.38, .35, .30), (.62, .52, .38)],
         "white": [(.20, .27, .34), (.28, .36, .42), (.40, .47, .51), (.74, .65, .52), (.95, .84, .66)],
         "cuts": (30, 72, 94, 98.6), "snow": 0.10, "haze": 0.03, "haze_far": 0.12, "mist": (60, 520), "mist_most": 0.80,
         "air": ((.42, .50, .54), (.58, .64, .66)),
-        # Single pines on the crest: x and size.
-        "stand": [(-1010, 230), (-900, 250), (-815, 290), (-742, 235), (-676, 320), (-622, 225), (-572, 150),
-                  (590, 140), (636, 215), (684, 330), (748, 245), (820, 300), (905, 240), (1010, 260)],
     },
 }
 

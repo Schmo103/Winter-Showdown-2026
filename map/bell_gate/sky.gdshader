@@ -5,7 +5,7 @@ render_mode unshaded;
 
 // Red and green are cloudy noise, blue is streaks. All three repeat without a seam.
 uniform sampler2D noise : repeat_enable, filter_linear;
-uniform vec2 wind = vec2(9.0, 0.6);
+uniform vec2 wind = vec2(-9.0, 0.6);
 
 group_uniforms shape;
 // Where the sun stands, in map pixels.

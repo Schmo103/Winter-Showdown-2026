@@ -19,7 +19,9 @@ const AREAS: Dictionary[String, Rect2] = {
 	"terrace": Rect2(-464, -10, 928, 112),
 	"pier": Rect2(-42, -204, 84, 212),
 	"arch": Rect2(-156, -310, 312, 170),
-	"bell": Rect2(-84, -242, 168, 92),
+	"bell_beam": Rect2(-84, -242, 168, 30),
+	"bell": Rect2(-40, -228, 80, 74),
+	"clapper": Rect2(-10, -210, 20, 58),
 	"ledge_left": Rect2(-352, -266, 244, 240),
 	"ledge_right": Rect2(96, -162, 256, 178),
 	"banner": Rect2(-38, -12, 76, 134),
@@ -29,10 +31,10 @@ const AREAS: Dictionary[String, Rect2] = {
 	"graves": Rect2(-84, -76, 168, 88),
 	"dead_tree": Rect2(-130, -190, 260, 206),
 	"fallen_blade": Rect2(-34, -104, 68, 116),
-	"pines/pine_1": Rect2(-84, -306, 168, 314),
-	"pines/pine_2": Rect2(-88, -276, 176, 284),
-	"pines/pine_3": Rect2(-78, -336, 156, 344),
-	"pines/pine_4": Rect2(-82, -226, 164, 234),
+	"pine_1": Rect2(-84, -306, 168, 314),
+	"pine_2": Rect2(-88, -276, 176, 284),
+	"pine_3": Rect2(-78, -336, 156, 344),
+	"pine_4": Rect2(-82, -226, 164, 234),
 }
 ## Picture pixels per piece pixel.
 const SCALE: float = 2.0
@@ -46,7 +48,9 @@ const HAZE: Dictionary[String, Vector2] = {
 	"ledge_left": Vector2(0.05, 0.05),
 	"ledge_right": Vector2(0.05, 0.05),
 	"arch": Vector2(0.05, 0.05),
+	"bell_beam": Vector2(0.12, 0.12),
 	"bell": Vector2(0.12, 0.12),
+	"clapper": Vector2(0.12, 0.12),
 }
 
 
@@ -65,7 +69,7 @@ func _bake(piece: String) -> void:
 
 	var drawing: SubViewport = _add_viewport(size * OVERSAMPLING)
 	var character: ProceduralCharacter2D = ProceduralCharacter2D.new()
-	character.definition = load(PIECES % piece.get_file())
+	character.definition = load(PIECES % piece)
 	character.scale = Vector2.ONE * zoom
 	character.position = -area.position * zoom
 	drawing.add_child(character)

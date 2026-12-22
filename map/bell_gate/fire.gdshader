@@ -29,6 +29,9 @@ void fragment() {
 	// A round foot that narrows upward, torn into tongues by the noise.
 	float body = 1.0 - abs(x) / (0.62 + 0.36 * smoothstep(-0.05, 0.22, y) - 0.62 * up);
 	float heat = body * 0.95 - up * 0.62 + (big * 0.6 + small * 0.6 - 0.56) * (0.25 + 1.75 * up);
+	// The tips cool to a point before the top of the shape cuts them off.
+	float tip = max(y - 0.55, 0.0);
+	heat -= tip * tip * 2.7;
 	heat = min(heat, min((y + 0.10) * 7.0, (1.2 - y) * 2.5));
 	float streak = (texture(noise, at / vec2(26.0, 90.0)).g - 0.5) * 0.12;
 	vec3 color = mix(ink, outer, step(0.07, heat));

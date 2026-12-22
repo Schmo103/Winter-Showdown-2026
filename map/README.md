@@ -14,13 +14,19 @@ The land, and the crag under the floor, are painted by a script, which needs num
 
     python map/tools/paint_mountains.py valley cliffs
 
+The tall pines on the cliffs are sprites in `Backdrop/Cliffs`, so they can be moved by hand.
+
+## Wind
+
+Everything leans and swings with the gusts in `bell_gate/wind.gdshaderinc`, which blow to the left. The bell, clapper, banner and trees each have an amount to set on their material. The cloud, smoke and snow directions are set on their own.
+
 ## Foreground
 
 Each file in `bell_gate/pieces` is a drawing made of Character Designer parts, in the addon's Heavy Ink shader. The game does not load them; it shows the pictures in `bell_gate/textures`. After changing a piece or its colors, make its picture again (this needs the addon and a window, not `--headless`):
 
     godot -s res://map/tools/bake.gd -- bell arch
 
-The pines on the hills are pieces too: bake `pines/pine_1` to `pines/pine_4`, then repaint `valley` and `cliffs`.
+The pines on the hills are pieces too: bake `pine_1` to `pine_4`, then repaint `valley`.
 
 The fire basket burns with three small shaders, `fire`, `smoke` and `glow`, and an `Embers` particle node. Their colors, size and speed are settings on each material. `drawings_per_second` sets how choppy the fire looks.
 
