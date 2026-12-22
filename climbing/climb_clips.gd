@@ -15,6 +15,8 @@ const FACE_AHEAD: float = 46.0
 const LIP: Vector2 = Vector2(46.0, -290.0)
 ## From this moment of the ledge clip on, the body pulls itself up.
 const PULL_FROM: float = 1.6
+## The hanging part of the ledge clip.
+const HANG_FROM: float = 0.52
 ## The sliding part of the wall slide clip, and the part that kicks off.
 const SLIDE_FROM: float = 0.5
 const SLIDE_TO: float = 1.3
@@ -85,6 +87,19 @@ static func add_climb_over(
 		if number > 0:
 			gap = (poses[number - 1].time - poses[number].time) / rate
 		move.add(poses[number], gap, LIP, edge)
+
+
+## Adds the hanging part of [param source], the ledge clip. It goes on until something else
+## starts.
+static func add_hang(move: ClimbMove, source: ActionClip, edge: Vector2, lead: float) -> void:
+	var poses: Array[ActionKey] = _between(source, HANG_FROM, source.loop_to)
+	for number: int in poses.size():
+		var gap: float = lead if number == 0 else poses[number].time - poses[number - 1].time
+		move.add(poses[number], gap, LIP, edge)
+		if is_equal_approx(poses[number].time, source.loop_from):
+			move.clip.loop_from = move.end()
+	move.clip.loop_to = move.end()
+	move.clip.loops = true
 
 
 ## Adds the sliding part of [param source], the wall slide clip, from [param place] to

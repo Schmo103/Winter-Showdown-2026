@@ -7,10 +7,10 @@ extends Node
 ## goes and nothing is in its way.
 ##
 ## Hold up to climb: at a ladder, or while steering into a wall or toward a ledge. Without up, the
-## body goes past them. Let go of up to hold still on a ladder and to slide down a wall. Down climbs
-## down, also from the top of a ladder. Jump jumps off.
+## body goes past them. A tap of up at a ledge hangs from it. Let go of up to hold still on a ladder
+## and to slide down a wall. Down climbs down, also from the top of a ladder. Jump jumps off.
 
-enum State { NONE, LADDER, WALL, SLIDE, PULL_UP, KICK_OFF }
+enum State { NONE, LADDER, WALL, SLIDE, HANG, PULL_UP, KICK_OFF }
 
 const LADDER_UP: StringName = &"ladder_up"
 const LADDER_DOWN: StringName = &"ladder_down"
@@ -20,7 +20,7 @@ const LEDGE_CLIMB: StringName = &"ledge_climb"
 ## How far the feet may be above or below the end of a ladder to use it.
 const LADDER_SLACK: float = 4.0
 ## The lowest and highest ledge to pull up onto, in hundredths of a leg length above the feet.
-const LEDGE_HEIGHTS: Vector2 = Vector2(70.0, 245.0)
+const LEDGE_HEIGHTS: Vector2 = Vector2(45.0, 280.0)
 ## Pixels between two rungs. A ladder that is no multiple of it gets slightly closer or wider ones.
 const LADDER_RUNG_GAP: float = 16.0
 ## How far up a wall without an edge is climbed at most in one go, in pixels.
@@ -31,6 +31,8 @@ const WALL_HEIGHT: float = 150.0
 const FASTEST_ENTRY: float = 220.0
 ## Time to take on the first pose, coming from anywhere and from another part of the climb.
 const GRAB_TIME: float = 0.1
+## Up let go within this time after grabbing a ledge hangs from it.
+const TAP_TIME: float = 0.2
 const LINK_TIME: float = 0.07
 ## Time to go back to standing or falling after a climb.
 const FADE_TIME: float = 0.14
@@ -40,6 +42,10 @@ const FADE_TIME: float = 0.14
 @export var input_enabled: bool = true
 ## How far away a ladder, wall or edge can be grabbed, in pixels from the middle of the body.
 @export var reach: float = 26.0
+## The same for a ledge.
+@export var ledge_reach: float = 38.0
+## How far the edge of a platform can be behind the middle of the body.
+@export var ledge_slack: float = 8.0
 ## The same for getting down onto a ladder from its top.
 @export var top_reach: float = 40.0
 ## Layers with walls that can be climbed, but that the body walks past.
@@ -86,6 +92,8 @@ var _is_paused: bool = false
 var _regrab_left: float = 0.0
 ## True from a climb until up is let go, so that one press does not start the next climb.
 var _is_up_used: bool = false
+## True from grabbing a ledge until it is clear whether the body hangs there or gets over it.
+var _can_hang: bool = false
 
 @onready var _body: FighterController = get_parent() as FighterController
 
@@ -141,6 +149,8 @@ func plan_velocity(delta: float) -> Vector2:
 	if _is_paused:
 		return Vector2.ZERO
 	var time: float = character.get_action_time() + delta
+	if state == State.HANG and time > _move.clip.loop_to:
+		time -= _move.clip.loop_to - _move.clip.loop_from
 	return (start + _to_world(_move.place_at(time)) - _body.global_position) / delta
 
 
@@ -182,6 +192,8 @@ func _climb(delta: float) -> void:
 			_climb_wall()
 		State.SLIDE:
 			_slide_down()
+		State.HANG:
+			_hang()
 
 
 #region Ladders
@@ -371,26 +383,52 @@ func _grab_ledge(steering: float, on_floor: bool) -> bool:
 	if not _has_clips([LEDGE_CLIMB]):
 		return false
 	var heights: Vector2 = LEDGE_HEIGHTS * _unit()
-	var found: Vector2 = _finder.find_ledge(steering, reach, heights.x, heights.y)
+	var found: Vector2 = _finder.find_ledge(steering, ledge_reach, heights.x, heights.y)
 	if found == Vector2.INF or not _finder.has_room(_stand_on(found, steering)):
 		return false
 	var height: float = _body.global_position.y - found.y
 	# Platforms are for jumping onto. They are only climbed in the air, and not from under them.
-	var is_solid: bool = not is_nan(_finder.find_wall(steering, reach, height - 6.0))
-	var is_ahead: bool = (found.x - _body.global_position.x) * steering >= 0.0
+	var is_solid: bool = not is_nan(_finder.find_wall(steering, ledge_reach, height - 6.0))
+	var is_ahead: bool = (found.x - _body.global_position.x) * steering >= -ledge_slack
 	if not is_solid and (on_floor or not is_ahead):
 		return false
 	side = steering
 	edge = found
+	_pull_up(GRAB_TIME)
+	# The feet need room below the edge.
+	var hang_depth: float = edge.y - ClimbClips.LIP.y * _unit() - _body.global_position.y
+	_can_hang = not on_floor and hang_depth < _finder.floor_below(ClimbFinder.TALLEST_WALL)
+	return true
+
+
+func _pull_up(lead: float) -> void:
 	var source: ActionClip = _source(LEDGE_CLIMB)
 	var move: ClimbMove = _start_move(source)
-	ClimbClips.add_pull_up(move, source, _to_clip(edge), pull_rate, GRAB_TIME)
+	ClimbClips.add_pull_up(move, source, _to_clip(edge), pull_rate, lead)
 	_play(State.PULL_UP, move)
-	return true
+
+
+func _start_hang() -> void:
+	var source: ActionClip = _source(LEDGE_CLIMB)
+	var move: ClimbMove = _start_move(source)
+	ClimbClips.add_hang(move, source, _to_clip(edge), GRAB_TIME)
+	_play(State.HANG, move)
+
+
+func _hang() -> void:
+	if _held(down_action) or _is_steering_away():
+		let_go()
+	elif _held(up_action):
+		_pull_up(LINK_TIME)
 
 
 ## Goes on with walking, running or jumping as soon as the feet are over the edge.
 func _get_over(time: float) -> void:
+	_can_hang = _can_hang and time < TAP_TIME
+	if _can_hang and not _held(up_action):
+		_can_hang = false
+		_start_hang()
+		return
 	if time < _move.free_from:
 		return
 	var steering: float = _body.get_move_direction()
@@ -436,6 +474,7 @@ func _on_move_over() -> void:
 
 func _end() -> void:
 	state = State.NONE
+	_can_hang = false
 	_move = null
 	_is_paused = false
 	_regrab_left = regrab_time

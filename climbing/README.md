@@ -4,6 +4,7 @@
 
 - W, Up or stick up: climb. Walls and ledges also need the fighter to steer toward them.
 - Without W, the fighter walks, runs and jumps past ladders and towers.
+- Tap W at a ledge in the air: hang from it, where the feet have room. W pulls up, S lets go. `ledge_reach` and `ledge_slack` say how close it has to be.
 - Let go of W: hold still on a ladder, slide down a wall.
 - S: climb down, also from the top of a ladder, up to 40 px to either side of it (`top_reach`). On any other one-way platform, drop through it.
 - Space: jump off, the way the fighter steers. On a wall, away from it.

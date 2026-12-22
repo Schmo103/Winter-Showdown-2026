@@ -69,7 +69,9 @@ func end_place() -> Vector2:
 func place_at(time: float) -> Vector2:
 	if time >= end():
 		return _places[-1]
-	var index: int = maxi(_times.bsearch(time, false) - 1, 0)
+	# The times are kept less exactly than [param time], so just before the end the search can
+	# already find the last one.
+	var index: int = clampi(_times.bsearch(time, false) - 1, 0, _times.size() - 2)
 	var span: float = _times[index + 1] - _times[index]
 	return Vector2(
 		ActionCurve.cubic_interpolate_slopes(
