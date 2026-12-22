@@ -17,10 +17,16 @@ const KICK: StringName = &"kick"
 ## How much the mouse aims blows. At 1 they go right where it is. At 0 each goes the way it is
 ## drawn and the mouse only decides which way the fighter faces.
 @export_range(0.0, 1.0, 0.01) var mouse_aim: float = 1.0
+## Seconds from the button to the start of the strike, for a thrust, an overhead, an underhand
+## and a kick. The same for every character, times [member AttackSet.heft].
+@export var start_times: Vector4 = Vector4(0.11, 0.2, 0.13, 0.15)
+## Seconds from the end of the strike until the next blow can start.
+@export var end_times: Vector4 = Vector4(0.07, 0.12, 0.09, 0.15)
 
 var _kinds: Dictionary[StringName, Kind] = {}
 ## The clips as they are played, for the drawn ones that need changing.
-var _prepared: Dictionary[ActionClip, ActionClip] = {}
+var _prepared: Dictionary[ActionClip, Dictionary] = {}
+var _made: Dictionary[ActionClip, bool] = {}
 
 
 ## Returns the attacks of [param definition], whatever it holds. Null for an unknown weapon.
@@ -35,16 +41,16 @@ func find_set(definition: CharacterDefinition) -> AttackSet:
 ## lost the arm for it.
 func find_attack(definition: CharacterDefinition, kind: Kind) -> ActionClip:
 	if kind == Kind.KICK:
-		return prepare(definition.find_action(KICK))
+		return prepare(definition.find_action(KICK), kind)
 	var known: AttackSet = find_set(definition)
 	if known == null or not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
 		return null
 	match kind:
 		Kind.OVERHEAD:
-			return prepare(_own(definition, known.overhead), known.overhead_windup)
+			return prepare(_own(definition, known.overhead), kind, known.heft)
 		Kind.UNDERHAND:
-			return prepare(_own(definition, known.underhand), 0.0, known.underhand_rate)
-	return prepare(_own(definition, known.thrust), 0.0, known.thrust_rate)
+			return prepare(_own(definition, known.underhand), kind, known.heft)
+	return prepare(_own(definition, known.thrust), kind, known.heft)
 
 
 ## Returns how [param definition] blocks now, with its shield if it has one. Null if it cannot.
@@ -69,33 +75,51 @@ func kind_of(clip: ActionClip) -> Kind:
 	return _kinds.get(clip.id, Kind.THRUST) if clip != null else Kind.THRUST
 
 
-## Returns [param clip] so that the mouse aims it as much as [member mouse_aim] says, starting
-## [param windup] seconds later than drawn and going [param rate] times as fast. The same clip
-## always gives the same copy.
-func prepare(clip: ActionClip, windup: float = 0.0, rate: float = 1.0) -> ActionClip:
+## Returns [param clip] so that the mouse aims it as much as [member mouse_aim] says. A blow of
+## [param kind] starts and ends in the times above, times [param heft]; the strike itself stays
+## as it was drawn. The same clip always gives the same copy.
+func prepare(clip: ActionClip, kind: int = -1, heft: float = 1.0) -> ActionClip:
 	if clip == null:
 		return clip
-	if _prepared.has(clip):
-		return _prepared[clip]
+	if _made.has(clip):
+		return clip
+	var known: Dictionary = _prepared.get_or_add(clip, {})
+	var key: Vector2 = Vector2(kind, heft)
+	if known.has(key):
+		return known[key]
 	# A copy, because every character shares the saved clip.
 	var changed: ActionClip = clip.duplicate() as ActionClip
-	var keys: Array[ActionKey] = []
-	for key: ActionKey in clip.keys:
-		var later: ActionKey = key.duplicate() as ActionKey
-		later.time += windup
-		keys.append(later)
-	changed.keys = keys
 	# A block is not turned. [AimLayer] moves it up and down.
 	var is_blow: bool = clip.kind == ActionClip.Kind.ATTACK
 	changed.aiming = clip.aiming * mouse_aim if is_blow else 0.0
-	changed.speed *= rate
-	changed.length += windup
-	changed.next_from += windup
-	changed.strike_from += windup
-	changed.strike_to += windup
-	_prepared[clip] = changed
-	_prepared[changed] = changed
+	if is_blow and kind >= 0 and clip.strikes():
+		_retime(clip, changed, start_times[kind] * heft, end_times[kind] * heft)
+	known[key] = changed
+	_made[changed] = true
 	return changed
+
+
+## Makes what comes before and after the strike of [param clip] last [param start] and
+## [param end] seconds.
+func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) -> void:
+	var free_from: float = clip.next_from if clip.next_from > 0.0 else clip.length
+	var first: float = start / clip.strike_from
+	var last: float = end / maxf(free_from - clip.strike_to, 0.01)
+	var moved: Callable = func(time: float) -> float:
+		var time_left: float = maxf(time - clip.strike_to, 0.0) * last
+		var strike: float = clampf(time, clip.strike_from, clip.strike_to) - clip.strike_from
+		return minf(time, clip.strike_from) * first + strike / clip.speed + time_left
+	var keys: Array[ActionKey] = []
+	for key: ActionKey in clip.keys:
+		var other: ActionKey = key.duplicate() as ActionKey
+		other.time = moved.call(key.time)
+		keys.append(other)
+	changed.keys = keys
+	changed.speed = 1.0
+	changed.length = moved.call(clip.length)
+	changed.next_from = moved.call(free_from)
+	changed.strike_from = start
+	changed.strike_to = moved.call(clip.strike_to)
 
 
 func _own(definition: CharacterDefinition, clip: ActionClip) -> ActionClip:

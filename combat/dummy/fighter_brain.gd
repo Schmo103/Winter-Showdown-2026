@@ -16,6 +16,8 @@ enum Plan { WATCH, GO_IN, BACK_OFF }
 const NO_BLOW: int = -1
 ## Nearer than this it makes room before it strikes, in character pixels.
 const CLOSEST: float = 30.0
+## How near to its goal the mouse has to be before it strikes, in pixels.
+const ON_TARGET: float = 6.0
 ## Parts it aims at: the head, the chest, the thigh and the shin that is in front.
 const TARGETS: Array[int] = [
 	BodyZone.Id.HEAD, BodyZone.Id.TORSO, BodyZone.Id.NEAR_THIGH, BodyZone.Id.NEAR_SHIN
@@ -33,7 +35,7 @@ class Sight:
 	var clip: ActionClip
 	var clip_time: float
 	var is_guarding: bool
-	var guard_height: float
+	var stance: GuardStance.Id
 	## Can do nothing: parried, kicked open, or lying down.
 	var is_helpless: bool
 	var is_untouchable: bool
@@ -50,18 +52,17 @@ class Sight:
 ## The least and the most time between two attacks.
 @export var attack_pause: Vector2 = Vector2(0.35, 1.0)
 ## How long it holds a blow back, ready to strike. It does not when it punishes a mistake.
-@export_range(0.0, 1.0, 0.01, "suffix:s") var tell: float = 0.1
+@export_range(0.0, 1.0, 0.01, "suffix:s") var tell: float = 0.16
 ## How often it goes on with another blow after one that hit, and how many in a row at most.
 @export_range(0.0, 1.0, 0.01) var follow_up_share: float = 0.6
 @export var longest_series: int = 3
-## How often it aims somewhere else at the last moment when it sees a block in the way.
-@export_range(0.0, 1.0, 0.01) var feint_share: float = 0.5
 @export_group("Defending")
 ## How often it blocks, parries and steps back from a blow, when it attacks and when it
 ## defends itself. What is missing to 1 is how often it does nothing.
 @export var attacker_answers: Vector3 = Vector3(0.45, 0.1, 0.2)
 @export var defender_answers: Vector3 = Vector3(0.58, 0.2, 0.1)
-## How far its block is off, up or down, on average.
+## How far its mouse is off, up or down, on average, while it blocks. Near a border that is the wrong
+## stance.
 @export_range(0.0, 100.0, 0.5, "suffix:px") var block_error: float = 8.0
 ## How often it steps back from a kick that it sees.
 @export_range(0.0, 1.0, 0.01) var dodge_kick_share: float = 0.65
@@ -93,16 +94,15 @@ var _target: int = BodyZone.Id.TORSO
 var _error: float = 0.0
 var _last_blow: int = NO_BLOW
 var _in_a_row: int = 0
-var _checked_aim: bool = false
 ## The blow of the opponent that it answers.
 var _watched: ActionClip
 var _watched_time: float = 0.0
 var _answer: Answer = Answer.NONE
 var _punishes: bool = false
 var _is_resting: bool = false
-## How often the opponent blocks, how high, and how high they usually strike.
+## How often the opponent blocks, how often in each stance, and how high they usually strike.
 var _their_blocking: float = 0.3
-var _their_guard: float = 62.0
+var _their_stances: PackedFloat32Array = [0.25, 0.5, 0.25]
 var _their_aim: float = 62.0
 
 
@@ -147,7 +147,6 @@ func think(delta: float, energy: float) -> void:
 		_move_mouse(sight.place - Vector2(0.0, 60.0), delta)
 		return
 	if _is_striking():
-		_guide_blow(sight, delta)
 		return
 	_notice_blow(sight)
 	if _watched != null and gap < _reach_of(other) + 25.0 and _answer != Answer.NONE:
@@ -182,13 +181,13 @@ func _look(delta: float) -> Sight:
 	var now: Sight = Sight.new()
 	var character: DamageableCharacter = other.character
 	now.place = character.global_position
-	now.look = character.motion.look_target
+	now.look = other.get_aim()
 	if not character.motion.has_look_target:
 		now.look = now.place - Vector2(0.0, _their_aim)
 	now.clip = character.get_action()
 	now.clip_time = character.get_action_time()
 	now.is_guarding = other.is_guarding()
-	now.guard_height = other.guard_height
+	now.stance = other.stance
 	now.is_untouchable = other.is_down() and other.down <= 0.0
 	now.is_helpless = not now.is_untouchable and (other.is_staggered() or other.is_down())
 	_seen.append(now)
@@ -203,7 +202,9 @@ func _learn(sight: Sight, delta: float) -> void:
 		_their_blocking = lerpf(_their_blocking, 0.0, delta * 0.15)
 	if sight.is_guarding:
 		_their_blocking = lerpf(_their_blocking, 1.0, delta * 0.5)
-		_their_guard = lerpf(_their_guard, sight.guard_height, delta * 1.5)
+		for stance: int in _their_stances.size():
+			var now: float = 1.0 if stance == sight.stance else 0.0
+			_their_stances[stance] = lerpf(_their_stances[stance], now, delta * 0.8)
 
 
 ## Sees a new blow coming and decides once what to do about it.
@@ -314,25 +315,14 @@ func _go_for(sight: Sight, gap: float, delta: float) -> void:
 		# Chest to chest there is no room to swing.
 		walk = -1.0
 		return
+	if mouse.distance_to(_target_place(sight)) > ON_TARGET:
+		# The blow goes where the mouse is when it starts.
+		return
 	blow = _next_blow
 	_last_blow = _next_blow
 	_next_blow = NO_BLOW
-	_checked_aim = false
 	_plan = Plan.WATCH if is_attacker else Plan.BACK_OFF
 	_wait = randf_range(attack_pause.x, attack_pause.y)
-
-
-## Moves the mouse with the target while a blow is on its way. Seeing a block there, it may
-## still go for something else.
-func _guide_blow(sight: Sight, delta: float) -> void:
-	var clip: ActionClip = body.character.get_action()
-	var is_early: bool = body.character.get_action_time() < clip.strike_from * 0.9
-	var is_kick: bool = body.rules.attacks.kind_of(clip) == AttackBook.Kind.KICK
-	if is_early and not is_kick and not _checked_aim and sight.is_guarding:
-		_checked_aim = true
-		if _blocked_share(sight, _target) > 0.5 and randf() < feint_share:
-			_target = _least_covered(sight)
-	_move_mouse(_target_place(sight), delta, 1.3)
 
 
 ## Returns whether the opponent is open and near enough to get there in time.
@@ -401,28 +391,10 @@ func _choose(sight: Sight, gap: float) -> void:
 func _blocked_share(sight: Sight, zone: int) -> float:
 	if sight.is_helpless:
 		return 0.0
-	var room: float = body.rules.weapon_cover
-	if other.get_guard_side() == Blow.On.SHIELD:
-		room = body.rules.shield_cover
-	var height: float = _height_of(other.get_zone_place(zone), sight.place)
+	var needed: GuardStance.Id = other.get_stance_for(zone, other.get_zone_place(zone))
 	if sight.is_guarding:
-		return 1.0 if absf(height - sight.guard_height) < room + 3.0 else 0.15
-	return _their_blocking * (0.8 if absf(height - _their_guard) < room else 0.3)
-
-
-func _least_covered(sight: Sight) -> int:
-	var best: int = _target
-	var most: float = -INF
-	for zone: int in TARGETS:
-		if not other.vitals.has(zone):
-			continue
-		var away: float = absf(
-			_height_of(other.get_zone_place(zone), sight.place) - sight.guard_height
-		)
-		if away > most:
-			most = away
-			best = zone
-	return best
+		return 1.0 if needed == sight.stance else 0.1
+	return _their_blocking * _their_stances[needed]
 
 
 ## An overhead comes down on the head and an underhand comes up from the legs.

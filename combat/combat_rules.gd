@@ -10,7 +10,7 @@ extends Resource
 ## How much speed matters. 1 is in step with the speed, 2 with its square, as energy is.
 @export_range(0.0, 3.0, 0.05) var speed_power: float = 1.2
 ## The least and the most that speed changes the damage.
-@export var speed_limits: Vector2 = Vector2(0.25, 1.9)
+@export var speed_limits: Vector2 = Vector2(0.7, 1.3)
 ## Damage of each weapon, by the file name of its WeaponStyle.
 @export var weapons: Dictionary[StringName, WeaponDamage] = {}
 ## The thrust, overhead, underhand and guards of each weapon.
@@ -20,6 +20,9 @@ extends Resource
 ## Share of the damage that health loses, for each [enum BodyZone.Id].
 @export var health_shares: PackedFloat32Array = [1.7, 1.0, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6]
 
+@export_group("Being hit")
+## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var flinch_time: float = 0.2
 @export_group("Ways to strike")
 ## What each kind of blow does to the damage: a thrust, an overhead, an underhand and a kick.
 @export var kind_damage: Vector4 = Vector4(1.1, 1.2, 1.0, 0.45)
@@ -30,16 +33,20 @@ extends Resource
 ## What they do to how hard whoever is hit is pushed.
 @export var kind_push: Vector4 = Vector4(0.8, 1.3, 1.0, 1.0)
 @export_group("Blocking and parrying")
-## How far above and below the mouse a weapon and a shield block, in character pixels.
-@export_range(0.0, 200.0, 0.5, "suffix:px") var weapon_cover: float = 19.0
-@export_range(0.0, 200.0, 0.5, "suffix:px") var shield_cover: float = 26.0
-## How fast a block follows the mouse up and down.
-@export_range(0.0, 5000.0, 10.0, "suffix:px/s") var guard_speed: float = 420.0
+## Heights of the hips and the neck, in leg lengths. A mouse below the hips blocks low, above the
+## neck high, and between them in the middle.
+@export var stance_borders: Vector2 = Vector2(0.95, 1.52)
+## How far past a border the mouse has to go to change a block that is up, in leg lengths.
+@export_range(0.0, 1.0, 0.01) var stance_slack: float = 0.09
+## Height of the top of the head, in leg lengths. Only for show.
+@export var top_at: float = 2.1
+## How fast the hands go from one stance to another.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s") var guard_speed: float = 650.0
 ## Heights, in leg lengths, at which a guard is held low, the usual way, and over the head.
 @export var low_guard_at: float = 0.45
 @export var guard_at: float = 1.25
 @export var high_guard_at: float = 1.85
-## How soon before a blow lands a block has to be raised to parry it.
+## How soon before a blow lands a block has to be raised, or brought to the right stance, to parry it.
 @export_range(0.0, 1.0, 0.005, "suffix:s") var parry_window: float = 0.15
 ## A block raised sooner than this after the last one cannot parry.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parry_rest: float = 0.6

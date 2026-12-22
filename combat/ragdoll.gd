@@ -125,14 +125,17 @@ static func create(
 		if not missing.has(settings[0]) and character.get_bone(settings[0]) != null:
 			ragdoll._add_limb(settings, character, velocity)
 	for limb: Limb in ragdoll._limbs.values():
-		pass_platforms(limb.body, character.global_position, ragdoll._size)
+		pass_through(limb.body, character.global_position, ragdoll._size)
 	ragdoll._throw(character.global_position, bone, push, point)
 	return ragdoll
 
 
-## Lets [param body] fall through the one-way platforms that a fighter with the feet at
-## [param feet] is in front of. It would hang from them otherwise.
-static func pass_platforms(body: PhysicsBody2D, feet: Vector2, size: float) -> void:
+## Lets [param body] fall through fighters, also the one it belongs to, and the one-way platforms
+## that a fighter with the feet at [param feet] is in front of. It would be thrown about by the
+## first and hang from the others otherwise.
+static func pass_through(body: PhysicsBody2D, feet: Vector2, size: float) -> void:
+	for fighter: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
+		body.add_collision_exception_with(fighter.get_parent())
 	var shape: RectangleShape2D = RectangleShape2D.new()
 	shape.size = IN_FRONT * size
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()

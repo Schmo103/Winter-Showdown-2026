@@ -17,6 +17,12 @@ func press(rules: CombatRules) -> void:
 	rest = rules.parry_rest
 
 
+## Bringing a block that is up to another stance opens the window too, if it can.
+func shift(rules: CombatRules) -> void:
+	if rest <= 0.0:
+		press(rules)
+
+
 func step(delta: float) -> void:
 	window = maxf(window - delta, 0.0)
 	rest = maxf(rest - delta, 0.0)

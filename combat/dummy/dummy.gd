@@ -71,6 +71,7 @@ func _physics_process(delta: float) -> void:
 		_face_opponent()
 		if mode != Mode.STAND:
 			brain.think(delta, _energy())
+			character.motion.look_target = brain.mouse
 			walk = _press_buttons()
 	velocity.x = move_toward(velocity.x, walk, acceleration * delta)
 	if character.is_action_moving_body():

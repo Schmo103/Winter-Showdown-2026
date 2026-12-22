@@ -35,7 +35,7 @@ static func create(
 	var world: Node = character.get_parent().get_parent()
 	world.add_child(piece)
 	piece._take_pose(character)
-	Ragdoll.pass_platforms(piece, character.global_position, absf(character.global_scale.x))
+	Ragdoll.pass_through(piece, character.global_position, absf(character.global_scale.x))
 	var others: Array[Node] = world.get_tree().get_nodes_in_group(GROUP)
 	for index: int in others.size() - MOST:
 		others[index].queue_free()

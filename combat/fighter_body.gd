@@ -21,6 +21,21 @@ const SPURT_TIME: float = 2.2
 ## How much of a fighter is seen while nothing can hit them.
 const SAFE_ALPHA: float = 0.55
 const SPURT_RATE: float = 2.6
+const HIT_FLASH: Color = Color(2.6, 1.9, 1.7)
+const ARMOR_FLASH: Color = Color(2.0, 2.2, 2.6)
+## How far in front of its middle a fighter blocks, in character pixels.
+const GUARD_FRONT: float = 24.0
+## How far in front of the mouse a swing looks for the front of the body, and how deep it goes in,
+## in character pixels.
+const FRONT_ROOM: int = 40
+const BITE: float = 4.0
+## Place aimed at when there is no mouse, in leg lengths from the feet.
+const STRAIGHT_AHEAD: Vector2 = Vector2(1.2, -1.5)
+## Height of the shoulder, and how far the arm and the step into a blow reach, in leg lengths.
+const SHOULDER_AT: float = -1.45
+const ARM_AND_STEP: float = 1.25
+## Share of its speed a fighter who can do nothing keeps each tick.
+const STUNNED_SPEED: float = 0.15
 ## Below this share of its strength, armor shows cracks.
 const CRACKS_BELOW: float = 0.5
 
@@ -29,7 +44,10 @@ const CRACKS_BELOW: float = 0.5
 
 var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
-## Height that a block covers, in character pixels above the ground.
+## What a block covers.
+var stance: GuardStance.Id = GuardStance.Id.MID
+## How high the hands of a block are, in character pixels above the ground. It only follows
+## [member stance].
 var guard_height: float = 0.0
 ## Seconds that a fighter who was knocked down can still be hit.
 var down: float = 0.0
@@ -56,6 +74,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_body = get_parent() as CharacterBody2D
 	character.rebuilt.connect(_start_over)
+	character.action_started.connect(_on_action_started)
 	if character.get_rig_root() != null:
 		_start_over()
 
@@ -71,6 +90,9 @@ func _physics_process(delta: float) -> void:
 	_step_recoil(delta)
 	if vitals.step(delta, rules):
 		_die(Vector2.ZERO, BodyZone.Id.TORSO, get_zone_place(BodyZone.Id.TORSO))
+	var is_stunned: bool = is_staggered() or is_down() and not character.can_act()
+	if is_stunned and _body.is_on_floor():
+		_body.velocity.x *= STUNNED_SPEED
 	if shove != 0.0:
 		_body.move_and_collide(Vector2(shove * delta, 0.0))
 		shove = move_toward(shove, 0.0, rules.push_friction * delta)
@@ -126,6 +148,22 @@ func get_zone_place(zone: int) -> Vector2:
 	return character.get_bone(info.bone).to_global((info.start + info.end) * 0.5)
 
 
+## Returns the part of the body that is seen at [param point], at most [param room] beside it, or
+## null.
+func find_zone_at(point: Vector2, room: float, with_arms: bool = true) -> BodyZone:
+	var front: BodyZone = null
+	for zone: BodyZone in BodyZone.all():
+		if not with_arms and (zone.id in BodyZone.WEAPON_ARM or zone.id in BodyZone.SHIELD_ARM):
+			continue
+		var line: PackedVector2Array = get_zone_line(zone)
+		if line.is_empty() or front != null and zone.depth >= front.depth:
+			continue
+		var middle: Vector2 = Geometry2D.get_closest_point_to_segment(point, line[0], line[1])
+		if middle.distance_to(point) <= (zone.radius + room) * get_size():
+			front = zone
+	return front
+
+
 func is_guarding() -> bool:
 	var clip: ActionClip = character.get_action()
 	return clip != null and clip.kind == ActionClip.Kind.DEFENSE
@@ -140,28 +178,88 @@ func is_down() -> bool:
 	return safe > 0.0
 
 
-## Returns whether the block that is up covers [param place], in world space.
-func covers(place: Vector2) -> bool:
-	if not is_guarding():
-		return false
-	var room: float = rules.weapon_cover
-	if get_guard_side() == Blow.On.SHIELD:
-		room = rules.shield_cover
-	var height: float = (character.global_position.y - place.y) / get_size()
-	return absf(height - guard_height) <= room
+## Returns whether the block that is up covers [param zone], hit at [param place] in world space.
+func covers(zone: int, place: Vector2) -> bool:
+	return is_guarding() and get_stance_for(zone, place) == stance
+
+
+## Returns the stance that would stop a blow at [param zone], hit at [param place] in world space.
+func get_stance_for(zone: int, place: Vector2) -> GuardStance.Id:
+	var unit: float = character.get_leg_length() * get_size()
+	var height: float = (character.global_position.y - place.y) / unit
+	return GuardStance.covering(zone, height, rules)
 
 
 func get_guard_side() -> Blow.On:
 	return Blow.On.SHIELD if vitals.shield > 0.0 else Blow.On.WEAPON
 
 
-## Returns what the fighter guards with, in world space. Empty for bare hands.
-func get_guard_line() -> PackedVector2Array:
-	if get_guard_side() == Blow.On.SHIELD:
-		return character.get_shield_line()
-	if not vitals.has(BodyZone.Id.NEAR_FOREARM):
-		return []
-	return character.get_weapon_line()
+## Returns the line in front of the body that shows what [param of] covers, in world space, from the
+## top down.
+func get_cover_line(of: GuardStance.Id) -> PackedVector2Array:
+	var span: Vector2 = GuardStance.span_of(of, rules) * character.get_leg_length()
+	var front: float = GUARD_FRONT * character.get_facing()
+	return PackedVector2Array(
+		[
+			character.global_position + Vector2(front, -span.y) * get_size(),
+			character.global_position + Vector2(front, -span.x) * get_size(),
+		]
+	)
+
+
+func is_facing(other: FighterBody) -> bool:
+	var side: float = other.character.global_position.x - character.global_position.x
+	return side * character.get_facing() > 0.0
+
+
+## Returns whether a blow from here would get to [param place], in world space.
+func can_reach(place: Vector2) -> bool:
+	var unit: float = character.get_leg_length() * get_size()
+	var shoulder: Vector2 = character.global_position + Vector2(0.0, SHOULDER_AT * unit)
+	var weapon: PackedVector2Array = character.get_weapon_line()
+	var length: float = 0.0 if weapon.is_empty() else weapon[0].distance_to(weapon[1])
+	return shoulder.distance_to(place) <= length + ARM_AND_STEP * unit
+
+
+## Returns where the blow that is playing goes, in world space.
+func get_aim() -> Vector2:
+	if character.aim_layer.aim_at != Vector2.INF:
+		return character.aim_layer.aim_at
+	return _find_aim()
+
+
+## A blow goes where the mouse was when it started.
+func _on_action_started(clip: ActionClip) -> void:
+	if not clip.strikes():
+		character.aim_layer.aim_at = Vector2.INF
+		return
+	var goal: Vector2 = _find_aim()
+	if rules.attacks.kind_of(clip) in [AttackBook.Kind.OVERHEAD, AttackBook.Kind.UNDERHAND]:
+		goal = _find_front(goal)
+	character.aim_layer.aim_at = goal
+
+
+## Returns where a swing at [param goal] meets whoever stands there, at the same height. A swing that
+## went for their middle would run into what is above or below it.
+func _find_front(goal: Vector2) -> Vector2:
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var other: FighterBody = node as FighterBody
+		if other == self or not other.can_be_hit() or other.find_zone_at(goal, 2.0) == null:
+			continue
+		var way: Vector2 = Vector2(signf(goal.x - character.global_position.x), 0.0)
+		for step: int in range(FRONT_ROOM, 0, -1):
+			var place: Vector2 = goal - way * step * get_size()
+			var zone: BodyZone = other.find_zone_at(place, 0.0, false)
+			if zone != null:
+				return place + way * minf(BITE, step) * get_size()
+	return goal
+
+
+func _find_aim() -> Vector2:
+	if character.motion.has_look_target:
+		return character.motion.look_target
+	var unit: float = character.get_leg_length() * get_size()
+	return character.global_position + STRAIGHT_AHEAD * Vector2(character.get_facing(), 1.0) * unit
 
 
 ## Returns the place on the body that is nearest to [param point].
@@ -182,19 +280,24 @@ func nearest_to(point: Vector2) -> Vector2:
 	return best
 
 
-## Lets the block follow the mouse up and down.
+## Lets the mouse choose the stance. Bringing a block to another one can parry, as raising it can.
 func _move_guard(delta: float) -> void:
 	var motion: MotionInput = character.motion
-	var top: float = character.get_leg_length() * 2.0
-	var wanted: float = character.get_leg_length() * rules.guard_at
+	var unit: float = character.get_leg_length()
+	var height: float = rules.guard_at
 	if motion.has_look_target:
-		wanted = (character.global_position.y - motion.look_target.y) / get_size()
-		wanted = clampf(wanted, 0.0, top)
-	if is_guarding() and _was_guarding:
-		guard_height = move_toward(guard_height, wanted, rules.guard_speed * delta)
-	else:
-		guard_height = wanted
+		height = (character.global_position.y - motion.look_target.y) / (unit * get_size())
+	var was_up: bool = _was_guarding
 	_was_guarding = is_guarding()
+	var before: GuardStance.Id = stance
+	stance = GuardStance.at(height, stance if was_up else -1, rules)
+	var goal: float = GuardStance.height_of(stance, rules) * unit
+	if not (was_up and _was_guarding):
+		guard_height = goal
+	else:
+		if stance != before:
+			parry.shift(rules)
+		guard_height = move_toward(guard_height, goal, rules.guard_speed * delta)
 	character.aim_layer.guard_height = guard_height
 
 
@@ -300,7 +403,7 @@ func take(blow: Blow) -> void:
 	if _is_guarding_against(blow):
 		if blow.on == Blow.On.BODY:
 			blow.on = Blow.On.SHIELD if vitals.shield > 0.0 else Blow.On.WEAPON
-			blow.point -= blow.direction * 8.0 * get_size()
+			blow.point -= blow.direction * BlowFinder.GUARD_GAP * get_size()
 			blow.normal = -blow.direction
 		if blow.kind == AttackBook.Kind.KICK:
 			_break_guard(blow)
@@ -320,8 +423,17 @@ func take(blow: Blow) -> void:
 	if on_armor and not outcome.armor_broke:
 		if outcome.stopped >= blow.total() * rules.armor_holds:
 			blow.bounce = rules.armor_bounce
-	_pause(blow, rules.hit_pause * clampf(blow.total() / 20.0, 0.5, 2.0))
+	_pause(blow, rules.hit_pause)
 	_show_blow(blow, outcome, on_armor)
+	var is_armor_hit: bool = on_armor and outcome.stopped > outcome.health_lost
+	character.flash(blow.zone, ARMOR_FLASH if is_armor_hit else HIT_FLASH)
+	_show_cue(
+		blow.point,
+		FightCues.ARMOR if is_armor_hit else FightCues.HIT,
+		13.0,
+		"Armor" if is_armor_hit else "",
+		not is_armor_hit
+	)
 	if outcome.severed:
 		_lose_limb(blow)
 	if outcome.died:
@@ -332,18 +444,31 @@ func take(blow: Blow) -> void:
 		shove += blow.direction.x * blow.push * 0.5
 	else:
 		_push_back(blow)
+		_flinch()
 	was_hit.emit(blow, outcome, false)
 
 
-## A guard stops what comes from the front to where it is held. A kick finds every guard.
+## Whoever is hit first loses the blow they were striking.
+func _flinch() -> void:
+	var clip: ActionClip = character.get_action()
+	if is_guarding() or clip != null and clip.id == KNOCKDOWN:
+		return
+	if clip != null and clip.strikes():
+		character.stop_action()
+	_broken_off = null
+	character.recoil.wait = maxf(character.recoil.wait, rules.hit_pause)
+	character.recoil.out_of_control = maxf(character.recoil.out_of_control, rules.flinch_time)
+
+
+## A guard stops what comes from the front at a part of the body that its stance covers. A kick finds
+## every guard.
 func _is_guarding_against(blow: Blow) -> bool:
 	if not is_guarding():
 		return false
-	var is_covered: bool = blow.on != Blow.On.BODY or covers(blow.point)
+	var is_covered: bool = blow.on != Blow.On.BODY or covers(blow.zone, blow.point)
 	if blow.kind != AttackBook.Kind.KICK and not is_covered:
 		return false
-	var side: float = blow.attacker.character.global_position.x - character.global_position.x
-	return side * character.get_facing() > 0.0
+	return is_facing(blow.attacker)
 
 
 ## Throws the weapon back. Whoever swung it finds out from [member Blow.result].
@@ -373,10 +498,17 @@ func _break_guard(blow: Blow) -> void:
 	was_hit.emit(blow, Vitals.Outcome.new(), true)
 
 
-func _show_cue(place: Vector2, color: Color, size: float, word: String = "") -> void:
+func _show_cue(
+	place: Vector2, color: Color, size: float, word: String = "", is_burst: bool = false
+) -> void:
 	var cues: FightCues = FightCues.find(self)
 	if cues != null:
-		cues.show_cue(place, color, size * get_size(), word)
+		cues.show_cue(place, color, size * get_size(), word, is_burst)
+
+
+## Marks the end of a blow of this fighter that touched nothing.
+func show_miss(place: Vector2) -> void:
+	_show_cue(place, FightCues.MISS, 5.0, "Miss")
 
 
 func _block(blow: Blow) -> void:
@@ -401,7 +533,7 @@ func _block(blow: Blow) -> void:
 		character.stop_action()
 	if is_guarding() or outcome.armor_broke:
 		_pay(outcome.stopped * rules.guard_cost)
-	_show_cue(blow.point, FightCues.BLOCK, 11.0, "" if not outcome.armor_broke else "Shield broken")
+	_show_cue(blow.point, FightCues.BLOCK, 13.0, "Blocked" if not outcome.armor_broke else "Shield broken")
 	_pause(blow, rules.hit_pause)
 	shove += signf(blow.direction.x) * blow.push * rules.guarded_push
 	was_hit.emit(blow, outcome, true)

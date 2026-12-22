@@ -2,16 +2,19 @@ class_name AttackControls
 extends CombatControls
 ## The addon's controls with a button for each way to strike: a thrust, an overhead that comes
 ## down and an underhand that comes up. The mouse decides where it lands. The guard button blocks
-## at the height of the mouse.
+## high, in the middle or low, whichever the mouse is nearest to.
 
-## Turning the wheel counts once. It counts again after it was still for this long.
-const WHEEL_REST_MSEC: int = 160
+## Turning the wheel counts once. It counts again after it was still for this long, in seconds.
+const WHEEL_REST: float = 0.12
+## Added to the time that a pressed button is remembered for, and the longest that can be.
+const SPARE_TIME: float = 0.2
+const LONGEST_MEMORY: float = 0.8
 
 @export var body: FighterBody
 @export var underhand_action: StringName = &"underhand"
 
 var _wheel_button: MouseButton = MOUSE_BUTTON_NONE
-var _wheel_time: int = -WHEEL_REST_MSEC
+var _wheel_time: float = -WHEEL_REST
 
 
 func get_actions() -> Array[StringName]:
@@ -32,11 +35,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## A flick of the wheel, and even more of two fingers on a trackpad, comes as many small steps.
 func _starts_turning(button: MouseButton) -> bool:
-	var now: int = Time.get_ticks_msec()
-	var is_new: bool = button != _wheel_button or now - _wheel_time > WHEEL_REST_MSEC
+	var now: float = float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second
+	var is_new: bool = button != _wheel_button or now - _wheel_time > WHEEL_REST
 	_wheel_button = button
 	_wheel_time = now
 	return is_new
+
+
+## A button pressed during a blow counts as soon as that is over, however early it came.
+func _press(action: StringName) -> void:
+	super(action)
+	var playing: ActionClip = character.get_action()
+	if _waiting == null or playing == null or not playing.strikes():
+		return
+	var left: float = maxf(playing.next_from - character.get_action_time(), 0.0) / playing.speed
+	left += character.recoil.out_of_control + body.rules.hit_pause + SPARE_TIME
+	_waiting_time = clampf(left, remember_time, LONGEST_MEMORY)
 
 
 func _clip_for(action: StringName) -> ActionClip:

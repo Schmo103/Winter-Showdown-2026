@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://combat/fighting_stamina.tres" id="11_stam"]
 [ext_resource type="Script" path="res://combat/attacks_view.gd" id="12_attacks"]
 [ext_resource type="Script" path="res://combat/fight_cues.gd" id="14_cues"]
+[ext_resource type="Script" path="res://combat/hit_view.gd" id="15_shapes"]
+[ext_resource type="Script" path="res://combat/reach_cursor.gd" id="16_reach"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_text"]
 font_size = 14
@@ -41,6 +43,10 @@ rules = ExtResource("3_rules")
 script = ExtResource("5_blows")
 body = NodePath("../Body")
 
+[node name="Reach" type="Node" parent="Player" index="6" node_paths=PackedStringArray("body")]
+script = ExtResource("16_reach")
+body = NodePath("../Body")
+
 [node name="Dummy" parent="." index="2" node_paths=PackedStringArray("opponent") instance=ExtResource("6_dummy")]
 position = Vector2(-190, 0)
 opponent = NodePath("../Player")
@@ -59,7 +65,7 @@ splatter = NodePath("../Splatter")
 log_label = NodePath("../Interface/CombatLog")
 
 [node name="Help" parent="Interface" index="0"]
-text = "Mouse: aim blows and blocks    Q: roll    E: dash, or backstep while going backward
+text = "Mouse: aim blows, and block high, mid or low    B: show the hit shapes    Q: roll    E: dash, or backstep while going backward
 A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
 Space + S while running: slide    Space again in the air: roll    G: throw
 Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
@@ -108,3 +114,6 @@ offset_bottom = 154.0
 script = ExtResource("12_attacks")
 body = NodePath("../../Player/Body")
 label_settings = SubResource("LabelSettings_text")
+
+[node name="HitView" type="Node2D" parent="." index="8"]
+script = ExtResource("15_shapes")

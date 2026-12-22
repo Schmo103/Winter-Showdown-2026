@@ -23,6 +23,11 @@ const LAYERED: float = 1.2
 ## Things worn at the waist are no armor.
 const NO_ARMOR_GROUPS: Array[StringName] = [&"waist", &"weapon", &"shield", &"back"]
 const STUMP_NEAR_DEPTH: int = 9
+const FLASH_TIME: float = 0.12
+## How fast a fighter makes room for a blow, in pixels per second.
+const STEP_BACK_SPEED: float = 130.0
+## Seconds that the body moves on when its pose is only shown again.
+const SHORT_STEP: float = 0.0001
 
 @export var rules: CombatRules
 
@@ -36,6 +41,9 @@ var recoil: WeaponRecoil = WeaponRecoil.new()
 ## Aims blows and blocks.
 var aim_layer: AimLayer = AimLayer.new()
 var _saved: CharacterDefinition
+## What is lit up now, and for how long.
+var _lit: Array[Node2D] = []
+var _lit_left: float = 0.0
 var _own: CharacterDefinition
 var _renderers: Dictionary[BodyPart, Node2D] = {}
 ## The parts of each zone, front to back.
@@ -65,6 +73,20 @@ func _init() -> void:
 ## A fighter whose weapon just bounced off something is open for a moment.
 func can_act() -> bool:
 	return not recoil.is_stopped() and super()
+
+
+## A blow steps in only as far as it needs to, and back from someone who is too near for it.
+func plan_action_velocity(delta: float) -> Vector2:
+	var velocity: Vector2 = super(delta)
+	var clip: ActionClip = get_action()
+	if clip == null or not clip.strikes() or aim_layer.room_ahead == INF:
+		return velocity
+	var ahead: float = velocity.x * get_facing()
+	var most: float = maxf(aim_layer.room_ahead / delta, -STEP_BACK_SPEED)
+	if get_action_time() > clip.strike_to:
+		most = maxf(most, 0.0)
+	velocity.x = minf(ahead, most) * get_facing()
+	return velocity
 
 
 ## Heals everything and puts every part back.
@@ -197,6 +219,37 @@ func get_shield_half_width() -> float:
 ## Puts the clip that is playing back by [param seconds], which slows it down.
 func hold_action_back(seconds: float) -> void:
 	_context.action.time = maxf(_context.action.time - seconds, 0.0)
+
+
+## Puts the clip back by [param seconds] and shows the pose it had then.
+func go_back(seconds: float) -> void:
+	if get_action() == null:
+		return
+	hold_action_back(seconds * get_action().speed)
+	_context.action.advance(0.0, Vector2.ZERO, _context.leg_length)
+	animate(SHORT_STEP)
+
+
+## Lights up what is drawn of [param zone] for a moment.
+func flash(zone: int, color: Color) -> void:
+	_lit.clear()
+	for part: BodyPart in _zone_parts[zone]:
+		if _is_shown(part):
+			_lit.append(_renderers[part])
+			_renderers[part].self_modulate = color
+	_lit_left = FLASH_TIME
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _lit_left <= 0.0:
+		return
+	_lit_left -= delta
+	if _lit_left <= 0.0:
+		for renderer: Node2D in _lit:
+			if is_instance_valid(renderer):
+				renderer.self_modulate = Color.WHITE
+		_lit.clear()
 
 
 func has_shield() -> bool:
