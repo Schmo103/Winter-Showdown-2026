@@ -31,7 +31,7 @@ var _prop_clip: ActionClip
 
 @onready var _character: ProceduralCharacter2D = $Player/Character
 @onready var _controls: CombatControls = $Player/CombatControls
-@onready var _player: PlatformerController2D = $Player
+@onready var _player: FighterController = $Player
 @onready var _start: Vector2 = _player.position
 @onready var _name_label: Label = $Interface/CharacterName
 @onready var _panel: AnimationPanel = $Interface/AnimationPanel
@@ -75,6 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _return_to_start() -> void:
 	_character.stop_action()
 	_clear_stage()
+	if _player.stamina != null:
+		_player.stamina.fill(_player.stamina_rules)
 	_player.velocity = Vector2.ZERO
 	_player.position = _start
 	_player.reset_physics_interpolation()

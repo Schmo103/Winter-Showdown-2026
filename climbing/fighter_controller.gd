@@ -23,6 +23,12 @@ const SLIDE_DOWN: float = 0.42
 ## Slower than this, in pixels per second, nothing is left of a slide.
 const SLIDE_OVER: float = 20.0
 
+## What moves cost. Empty never tires.
+@export var stamina_rules: StaminaRules
+
+## What is left of the fighter's stamina, or null without [member stamina_rules].
+var stamina: Stamina
+
 ## Does the climbing, if there is any. [ClimbControls] fills it in.
 var climbing: ClimbControls
 
@@ -52,6 +58,8 @@ var _is_jump_taken: bool = false
 func _ready() -> void:
 	# The addon also jumps with W and up, which climb here.
 	InputDefaults.add(jump_action, [InputDefaults.key(KEY_SPACE), InputDefaults.pad(JOY_BUTTON_A)])
+	if stamina_rules != null:
+		stamina = Stamina.new(stamina_rules)
 	super()
 
 
@@ -60,6 +68,7 @@ func _physics_process(delta: float) -> void:
 	_drop_left -= delta
 	if _drop_left <= 0.0:
 		_stop_dropping()
+	_tire(delta)
 	_read_down(delta)
 	_read_jump(delta)
 	_speed_before = velocity.x
@@ -73,6 +82,17 @@ func _physics_process(delta: float) -> void:
 	_was_climbing = _is_climbing()
 	if movement is FighterMovement:
 		(movement as FighterMovement).is_coasting = false
+		(movement as FighterMovement).run_share = 1.0
+
+
+## A fighter who is out of breath waits with everything that costs stamina.
+func can_start(clip: ActionClip) -> bool:
+	return super(clip) and _has_breath_for(clip)
+
+
+## Returns how fast the fighter climbs up, compared to a fresh one.
+func get_climb_rate() -> float:
+	return lerpf(stamina_rules.tired_climb, 1.0, stamina.vigor) if stamina != null else 1.0
 
 
 func is_backing_away() -> bool:
@@ -89,6 +109,39 @@ func force_direction(side: float, seconds: float) -> void:
 func jump() -> void:
 	_since_jump = 0.0 if _is_sprinting() else INF
 	super()
+
+
+func _on_action_started(clip: ActionClip) -> void:
+	super(clip)
+	if stamina != null:
+		stamina.pay(stamina_rules.cost_of(clip, character.definition), stamina_rules)
+
+
+func _has_breath_for(clip: ActionClip) -> bool:
+	if stamina == null or not stamina.is_out_of_breath:
+		return true
+	return (
+		not StaminaRules.is_guard(clip) and stamina_rules.cost_of(clip, character.definition) <= 0.0
+	)
+
+
+## Uses and refills stamina, and slows down a fighter who has none.
+func _tire(delta: float) -> void:
+	if stamina == null:
+		return
+	var is_guarding: bool = character != null and StaminaRules.is_guard(character.get_action())
+	var drain: float = 0.0
+	if _is_climbing():
+		drain = stamina_rules.climb if climbing.is_climbing_up() else 0.0
+	elif is_guarding:
+		drain = stamina_rules.guard
+	elif _is_sprinting() and not stamina.is_out_of_breath:
+		drain = stamina_rules.run
+	stamina.step(delta, drain, stamina_rules)
+	if is_guarding and stamina.is_out_of_breath:
+		character.stop_action()
+	if movement is FighterMovement:
+		(movement as FighterMovement).run_share = stamina.vigor
 
 
 ## Down gets onto a ladder from its top, or drops through a platform.
@@ -135,7 +188,7 @@ func _play(id: StringName) -> bool:
 	var clip: ActionClip = null
 	if character != null and character.definition != null:
 		clip = character.definition.find_action(id)
-	if clip == null:
+	if clip == null or not _has_breath_for(clip):
 		return false
 	var side: float = _axis()
 	character.play_action(clip, side if side != 0.0 else signf(velocity.x))

@@ -148,6 +148,16 @@ func _physics_process(delta: float) -> void:
 		_climb(delta)
 
 
+## Returns whether the body works its way up right now.
+func is_climbing_up() -> bool:
+	match state:
+		State.WALL, State.PULL_UP:
+			return true
+		State.LADDER:
+			return way > 0 and not _is_paused
+	return false
+
+
 ## Returns whether the body is on a ladder, wall or ledge.
 func is_climbing() -> bool:
 	return state != State.NONE
@@ -164,7 +174,7 @@ func climb_down() -> bool:
 func plan_velocity(delta: float) -> Vector2:
 	if _is_paused:
 		return Vector2.ZERO
-	var time: float = character.get_action_time() + delta
+	var time: float = character.get_action_time() + delta * _move.clip.speed
 	if state == State.HANG and time > _move.clip.loop_to:
 		time -= _move.clip.loop_to - _move.clip.loop_from
 	return (start + _to_world(_move.place_at(time)) - _body.global_position) / delta
@@ -200,6 +210,7 @@ func _climb(delta: float) -> void:
 	var time: float = character.get_action_time()
 	if state == State.KICK_OFF:
 		return
+	_move.clip.speed = _body.get_climb_rate() if is_climbing_up() else 1.0
 	if state == State.PULL_UP or time > _pull_time():
 		_get_over(time)
 		return
@@ -515,6 +526,7 @@ func _end() -> void:
 	_regrab_left = regrab_time
 	_is_up_used = true
 	_body.collision_mask = _mask
+	character.ground_probe_override = Callable()
 
 
 #endregion
@@ -535,7 +547,18 @@ func _play(new_state: State, move: ClimbMove) -> void:
 	move.finish(not goes_on, FADE_TIME)
 	# The body passes edges and one-way floors that its box would catch on.
 	_body.collision_mask = 0
+	character.ground_probe_override = _probe_ground
 	character.play_action(move.clip, side)
+
+
+## Feels for the ground under the legs, as the character does by itself. A floor the feet are
+## not over yet is left out, or it would push the legs up as soon as it comes near.
+func _probe_ground(from: Vector2, to: Vector2, mask: int) -> Dictionary:
+	if is_equal_approx(from.x, to.x):
+		from.y = maxf(from.y, _body.global_position.y - LADDER_SLACK)
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from, to, mask)
+	query.exclude = [_body.get_rid()]
+	return _body.get_world_2d().direct_space_state.intersect_ray(query)
 
 
 ## Returns when the way up is over and the pull-up starts.

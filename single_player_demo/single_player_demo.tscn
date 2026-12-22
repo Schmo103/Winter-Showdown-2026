@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://single_player_demo/follow_camera.gd" id="8_camera"]
 [ext_resource type="Script" path="res://climbing/climb_controls.gd" id="10_climb"]
 [ext_resource type="Script" path="res://single_player_demo/animation_panel.gd" id="9_panel"]
+[ext_resource type="Resource" path="res://stamina/demo_stamina.tres" id="11_stamina"]
+[ext_resource type="Script" path="res://stamina/stamina_bar.gd" id="12_bar"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="style_heavy_ink"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/cel.tres" id="style_cel"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/painted.tres" id="style_painted"]
@@ -38,6 +40,7 @@ position = Vector2(-300, 0)
 floor_snap_length = 12.0
 floor_max_angle = 0.872665
 script = ExtResource("3_player")
+stamina_rules = ExtResource("11_stamina")
 movement = ExtResource("4_move")
 faces_pointer = true
 
@@ -82,6 +85,26 @@ offset_right = 1030.0
 offset_bottom = 131.0
 text = "Character"
 label_settings = SubResource("LabelSettings_text")
+
+[node name="Stamina" type="ProgressBar" parent="Interface" node_paths=PackedStringArray("fighter")]
+offset_left = 20.0
+offset_top = 138.0
+offset_right = 260.0
+offset_bottom = 160.0
+value = 100.0
+show_percentage = false
+script = ExtResource("12_bar")
+fighter = NodePath("../../Player")
+
+[node name="Label" type="Label" parent="Interface/Stamina"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+text = "Stamina"
+label_settings = SubResource("LabelSettings_text")
+vertical_alignment = 1
 
 [node name="AnimationPanel" type="PanelContainer" parent="Interface"]
 anchors_preset = 11

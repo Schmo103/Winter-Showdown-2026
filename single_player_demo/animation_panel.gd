@@ -90,8 +90,9 @@ func show_character(shown: ProceduralCharacter2D, played_by: CombatControls) -> 
 func _physics_process(delta: float) -> void:
 	if character == null:
 		return
+	var current: ActionClip = character.get_action()
 	for clip: ActionClip in _buttons:
-		var playing: bool = character.get_action() == clip
+		var playing: bool = current != null and current.id == clip.id
 		_buttons[clip].modulate = Color(1.0, 0.82, 0.4) if playing else Color.WHITE
 	_continue_show(delta)
 

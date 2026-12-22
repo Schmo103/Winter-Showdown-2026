@@ -19,7 +19,12 @@ class State:
 	## they belong when the turn started.
 	var last: Dictionary[StringName, float] = {}
 	var gap: Dictionary[StringName, float] = {}
+	## Share of the turn that shows while a clip fades out, or until the next one is there.
+	var free: float = 0.0
 
+
+## Time in which a clip that starts during a turn takes over, in seconds.
+const TAKE_OVER_TIME: float = 0.06
 
 ## How long a turn takes to settle.
 @export_range(0.05, 0.6, 0.01, "suffix:s") var duration: float = 0.2
@@ -53,8 +58,12 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var memory: State = state as State
 	var now: Dictionary[StringName, float] = _read(pose, context)
 	memory.time += context.delta
+	var is_free: bool = context.action.clip == null or context.action.is_leaving()
+	if not is_free:
+		memory.free = maxf(memory.free - context.delta / TAKE_OVER_TIME, 0.0)
 	if context.just_turned and not memory.last.is_empty():
 		memory.time = context.delta
+		memory.free = 1.0 if is_free else 0.0
 		memory.gap.clear()
 		for key: StringName in now:
 			memory.gap[key] = _mirrored(memory.last, key) - now[key]
@@ -63,7 +72,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var share: float = memory.time / duration
 	if share < 1.0:
 		# What a clip does with the body goes before the turn.
-		var amount: float = weight * (1.0 - context.action.weight)
+		var amount: float = weight * maxf(1.0 - context.action.weight, memory.free)
 		for key: StringName in now:
 			var left: float = _left(share)
 			if key.begins_with("shoulder"):
