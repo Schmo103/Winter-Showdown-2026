@@ -3,11 +3,18 @@ extends Node
 ## Lets the player of the single player demo fight a [Dummy]. Its scene is the demo's with
 ## this added.
 ##
-## H puts the dummy back whole, J changes what it does, and K gives it the next character's look.
+## H puts the dummy back whole, J changes what it does, K gives it the next character's look, and L
+## gives it a shield or takes that away.
 
 ## How long a dead player lies there, in seconds.
 const DOWN_TIME: float = 3.0
 const LOG_LINES: int = 6
+const SHIELD: PartKit = preload(
+	"res://addons/character_designer/presets/kits/shield/hero_round_shield.tres"
+)
+const NO_SHIELD: PartKit = preload(
+	"res://addons/character_designer/presets/kits/shield/hero_none.tres"
+)
 
 @export var player: FighterController
 @export var dummy: Dummy
@@ -53,6 +60,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_look = (_look + 1) % _looks.size()
 			dummy.character.definition = _looks[_look]
 			_show_log()
+		KEY_L:
+			_change_shield()
+			_show_log()
+
+
+## Gives the dummy a shield, or takes away the one it has.
+func _change_shield() -> void:
+	var has_one: bool = dummy.character.has_shield()
+	# A copy, so the saved character stays as it is.
+	var look: CharacterDefinition = _looks[_look].duplicate_deep()
+	(NO_SHIELD if has_one else SHIELD).put_on(look)
+	dummy.character.definition = look
 
 
 func _clean_up() -> void:
@@ -80,11 +99,16 @@ func _let_play(on: bool) -> void:
 
 
 func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String) -> void:
-	var line: String = "%s: %s at %d px/s" % [who, BodyZone.all()[blow.zone].label, roundi(blow.speed)]
+	var place: String = BodyZone.all()[blow.zone].label
+	if blow.on != Blow.On.BODY:
+		place = "shield" if blow.on == Blow.On.SHIELD else "weapon"
+	var line: String = "%s: %s at %d px/s" % [who, place, roundi(blow.speed)]
 	if was_blocked:
 		line += ", blocked %d" % roundi(outcome.stopped)
 		if outcome.armor_broke:
 			line += ", the shield broke"
+		elif blow.directness() < _body.rules.glance_below:
+			line += ", glanced off"
 	else:
 		line += ", %.1f damage" % outcome.health_lost
 		if outcome.stopped > 0.0:
@@ -104,6 +128,6 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String
 func _show_log() -> void:
 	log_label.text = (
 		"\n".join(_log)
-		+ "\nDummy (%s) %s.    H: put it back whole    J: stand, guard or fight back    K: next look"
+		+ "\nDummy (%s) %s.    H: put it back whole    J: stand, guard or fight back    K: next look    L: shield"
 		% [_looks[_look].display_name, Dummy.MODE_NAMES[dummy.mode]]
 	)

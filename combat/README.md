@@ -1,6 +1,6 @@
 # Combat
 
-Open `combat/combat_demo.tscn` and press F6. It is the single player demo with a dummy to kill. H puts the dummy back whole, J makes it stand, guard or fight back, and K gives it the next character's look.
+Open `combat/combat_demo.tscn` and press F6. It is the single player demo with a dummy to kill. H puts the dummy back whole, J makes it stand, guard or fight back, K gives it the next character's look, and L gives it a shield or takes that away.
 
 ## How a blow works
 
@@ -15,7 +15,18 @@ Damage is the weapon's `cut`, `stab` and `blunt`, scaled by how fast the weapon 
 - **Bleeding** takes health for a few seconds after a wound.
 - **Guards** stop blows from the front, except to the shins. A shield breaks after a while.
 
-Every number is in `combat_rules.tres`.
+## What the weapon does when it hits
+
+`BlowFinder` also looks for hard things in the weapon's way: a shield, wherever it is held and even without guarding, a weapon that guards or strikes, and solid ground and walls (not one-way platforms, and not towers that are only for climbing). `WeaponRecoil` then turns the speed of the weapon, the spot it hit and the way that surface faces into a bounce, and `RecoilLayer` shows it.
+
+- A shield, a guard, whole armor and stone throw the weapon back the way it came, harder the faster and the more head-on it hit. The attacker cannot strike or guard until a moment after that.
+- A blow along a surface glances off and goes on.
+- If both fighters strike and the weapons meet, both bounce.
+- Flesh, and armor or a shield that breaks, only slow the weapon down.
+
+None of this knows what swings the weapon. It gets the weapon's place now and a tick ago.
+
+Every number is in `combat_rules.tres` and, with its default, in `combat_rules.gd`.
 
 ## Giving it to a fighter
 
@@ -23,7 +34,7 @@ Under the `CharacterBody2D`: a `DamageableCharacter` instead of a `ProceduralCha
 
 ## For online play
 
-`Vitals` is plain numbers that change only in `take`, `block` and `step`, so a rollback can store and restore them. Hits depend on the pose, so they need the same pose on both sides. Marks, blood, loose pieces and the limp body are only for show.
+`Vitals` is plain numbers that change only in `take`, `block` and `step`, and `WeaponRecoil` is the same with `strike`, `jolt`, `slow` and `step`, so a rollback can store and restore them. Hits depend on the pose, so they need the same pose on both sides. Marks, blood, loose pieces and the limp body are only for show.
 
 `BlowFinder` and `FighterBody` still run in `_physics_process`, so they have to be called from the rollback tick instead.
 

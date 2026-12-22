@@ -60,6 +60,30 @@ extends Resource
 ## Stamina a guard costs for each point of damage it stops.
 @export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.6
 
+@export_group("Bouncing off")
+## How fast a weapon comes back from what it hits head-on, as a share of how fast it came.
+@export_range(0.0, 1.0, 0.01) var shield_bounce: float = 0.65
+@export_range(0.0, 1.0, 0.01) var weapon_bounce: float = 0.7
+@export_range(0.0, 1.0, 0.01) var armor_bounce: float = 0.5
+@export_range(0.0, 1.0, 0.01) var stone_bounce: float = 0.45
+## A blow that goes less straight into the surface than this glances off and goes on. 0 is
+## along it, 1 is head-on.
+@export_range(0.0, 1.0, 0.01) var glance_below: float = 0.34
+## Armor has to stop at least this share of a blow to stop the weapon too.
+@export_range(0.0, 1.0, 0.01) var armor_holds: float = 0.45
+## How much later than usual the next blow can come after a light and after a hard bounce.
+@export var opening: Vector2 = Vector2(0.08, 0.34)
+## How long the weapon flies back freely after a light and after a hard bounce, in seconds.
+@export var flight: Vector2 = Vector2(0.07, 0.17)
+## Speed that a bounce gives the attacker's body, as a share of the push of the blow.
+@export_range(0.0, 1.0, 0.01) var push_back: float = 0.35
+## Slowest hit on walls and ground that counts.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s") var stone_speed: float = 450.0
+@export_group("Going through")
+## Share of its speed a blade and a blunt weapon lose in flesh, and for how long.
+@export_range(0.0, 1.0, 0.01) var blade_drag: float = 0.45
+@export_range(0.0, 1.0, 0.01) var blunt_drag: float = 0.75
+@export_range(0.0, 0.5, 0.005, "suffix:s") var drag_time: float = 0.07
 
 func damage_of(definition: CharacterDefinition, clip: ActionClip) -> WeaponDamage:
 	var style: WeaponStyle = definition.weapon

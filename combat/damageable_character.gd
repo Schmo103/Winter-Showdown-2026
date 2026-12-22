@@ -30,6 +30,8 @@ const STUMP_NEAR_DEPTH: int = 9
 var armor_strengths: PackedFloat32Array = []
 ## Bends the body when it is hit.
 var hit_layer: HitLayer
+## Lets the weapon bounce back from what it hits.
+var recoil: WeaponRecoil = WeaponRecoil.new()
 
 var _saved: CharacterDefinition
 var _own: CharacterDefinition
@@ -45,6 +47,8 @@ var _stumps: Dictionary[int, BodyPart] = {}
 var _gone: Dictionary[BodyPart, bool] = {}
 ## Number of details each part had to begin with.
 var _painted: Dictionary[BodyPart, int] = {}
+## Where the shield is drawn, in the space of its bone.
+var _shield_box: Rect2
 var _rest: Dictionary[StringName, Transform2D] = {}
 
 
@@ -54,6 +58,11 @@ func _init() -> void:
 	# it had before.
 	for connection: Dictionary in get_incoming_connections():
 		(connection["signal"] as Signal).disconnect(connection["callable"])
+
+
+## A fighter whose weapon just bounced off something is open for a moment.
+func can_act() -> bool:
+	return not recoil.is_stopped() and super()
 
 
 ## Heals everything and puts every part back.
@@ -150,6 +159,44 @@ func take_shield() -> Array[BodyPart]:
 	return _take_on(bones)
 
 
+## Returns the weapon from grip to tip in world space. Empty if there is none in the hand.
+func get_weapon_line() -> PackedVector2Array:
+	if definition == null or definition.weapon == null or _action_layer == null:
+		return []
+	var bone: Node2D = get_bone(_action_layer.item_bone)
+	if bone == null:
+		return []
+	var tip: Vector2 = definition.rig.find_bone(_action_layer.item_bone).tip
+	return PackedVector2Array([bone.global_position, bone.to_global(tip)])
+
+
+## Returns the shield from top to bottom in world space. Empty if there is none on the arm.
+func get_shield_line() -> PackedVector2Array:
+	if not has_shield() or _shield_layer == null or not _shield_box.has_area():
+		return []
+	if get_action() != null and get_action().frees_hands():
+		return []
+	var bone: Node2D = get_bone(_shield_layer.shield_bone)
+	var middle: float = _shield_box.get_center().x
+	return PackedVector2Array(
+		[
+			bone.to_global(Vector2(middle, _shield_box.position.y)),
+			bone.to_global(Vector2(middle, _shield_box.end.y)),
+		]
+	)
+
+
+## Returns half the width that is seen of the shield, in world space.
+func get_shield_half_width() -> float:
+	var bone: Node2D = get_bone(_shield_layer.shield_bone)
+	return bone.global_transform.basis_xform(Vector2(_shield_box.size.x * 0.5, 0.0)).length()
+
+
+## Puts the clip that is playing back by [param seconds], which slows it down.
+func hold_action_back(seconds: float) -> void:
+	_context.action.time = maxf(_context.action.time - seconds, 0.0)
+
+
 func has_shield() -> bool:
 	return definition != null and definition.shield != null
 
@@ -189,8 +236,30 @@ func _rebuild() -> void:
 	_sort_parts()
 	_find_armor()
 	_add_stumps()
+	_measure_shield()
+	recoil.reset()
 	definition = _own
 	super()
+	if _action_layer == null or _rig_root == null:
+		return
+	var recoil_layer: RecoilLayer = RecoilLayer.new()
+	recoil_layer.recoil = recoil
+	recoil_layer.forearm = _action_layer.near_forearm
+	recoil_layer.item_bone = _action_layer.item_bone
+	recoil_layer.spine_bone = _action_layer.spine_bone
+	_own_and_shared_layers.insert(_own_and_shared_layers.find(_action_layer) + 1, recoil_layer)
+
+
+func _measure_shield() -> void:
+	_shield_box = Rect2()
+	for part: BodyPart in _own.parts:
+		if not part is ShapePart or part.group != &"shield" or not part.visible:
+			continue
+		var place: Transform2D = Transform2D(part.rotation, part.offset)
+		for point: Vector2 in place * PackedVector2Array((part as ShapePart).points):
+			if _shield_box == Rect2():
+				_shield_box.position = point
+			_shield_box = _shield_box.expand(point)
 
 
 ## Returns a copy of [param saved] that shares everything but what damage changes.

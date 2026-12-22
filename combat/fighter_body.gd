@@ -37,6 +37,8 @@ var _spurt_time: float = 0.0
 ## The zone that bleeds the most, for drips.
 var _open_zone: int = BodyZone.Id.TORSO
 var _cracked: int = 0
+## The clip that ends once the weapon has bounced back.
+var _broken_off: ActionClip
 
 
 func _ready() -> void:
@@ -52,6 +54,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _splatter == null:
 		_splatter = Splatter.find(self)
+	_step_recoil(delta)
 	if vitals.step(delta, rules):
 		_die(Vector2.ZERO, BodyZone.Id.TORSO, get_zone_place(BodyZone.Id.TORSO))
 	if shove != 0.0:
@@ -109,17 +112,83 @@ func get_zone_place(zone: int) -> Vector2:
 	return character.get_bone(info.bone).to_global((info.start + info.end) * 0.5)
 
 
+## Returns the shield, or the weapon while it guards or strikes, in world space. Empty if it
+## stops nothing now.
+func get_guard_line(on: Blow.On) -> PackedVector2Array:
+	if on == Blow.On.SHIELD:
+		return character.get_shield_line() if vitals.shield > 0.0 else PackedVector2Array()
+	var clip: ActionClip = character.get_action()
+	if clip == null or clip.moves_shield or not vitals.has(BodyZone.Id.NEAR_FOREARM):
+		return []
+	if clip.kind == ActionClip.Kind.DEFENSE or _is_swinging():
+		return character.get_weapon_line()
+	return []
+
+
+func _is_swinging() -> bool:
+	var clip: ActionClip = character.get_action()
+	if clip == null or not clip.strikes() or clip.strikes_with != ActionClip.Striker.WEAPON:
+		return false
+	var time: float = character.get_action_time()
+	return time >= clip.strike_from and time <= clip.strike_to and not character.recoil.is_stopped()
+
+
+## Leaves the fighter open after [param clip] bounced off something with [param strength],
+## from 0 to 1. The next blow comes later than if it had not.
+func lose_control(clip: ActionClip, strength: float) -> void:
+	var free_from: float = clip.next_from if clip.next_from > 0.0 else clip.length
+	var seconds: float = maxf(free_from - character.get_action_time(), 0.0) / clip.speed
+	seconds += lerpf(rules.opening.x, rules.opening.y, strength)
+	character.recoil.wait = rules.hit_pause
+	character.recoil.out_of_control = seconds
+	character.recoil.flight = lerpf(rules.flight.x, rules.flight.y, strength)
+	character.pause_action(character.recoil.flight + rules.hit_pause)
+	_broken_off = clip
+
+
+func _step_recoil(delta: float) -> void:
+	var recoil: WeaponRecoil = character.recoil
+	var clip: ActionClip = character.get_action()
+	if recoil.flight > 0.0 and clip != _broken_off:
+		# Something else, such as staggering, took over.
+		recoil.flight = 0.0
+	if recoil.step(delta) and clip == _broken_off:
+		character.stop_action()
+	elif clip != null and clip.strikes() and recoil.get_drag() > 0.0:
+		character.hold_action_back(delta * clip.speed * recoil.get_drag())
+
+
+## Chips and sparks where a weapon hits stone.
+func show_stone_hit(blow: Blow) -> void:
+	_pause_self(rules.hit_pause)
+	if _splatter != null:
+		_splatter.spark(blow.point, blow.normal * 230.0 + Vector2(0.0, -40.0), 10)
+
+
+func _pause_self(seconds: float) -> void:
+	character.pause_action(seconds)
+
+
 ## Takes a blow that landed.
 func take(blow: Blow) -> void:
 	if is_dead():
 		return
+	if blow.on != Blow.On.BODY:
+		_block(blow)
+		return
 	if _is_guarding_against(blow):
+		blow.on = Blow.On.SHIELD if vitals.shield > 0.0 else Blow.On.WEAPON
+		blow.point -= blow.direction * 8.0 * get_size()
+		blow.normal = -blow.direction
 		_block(blow)
 		return
 	var on_armor: bool = (
 		vitals.armor[blow.zone] > 0.0 and character.is_on_armor(blow.zone, blow.point)
 	)
 	var outcome: Vitals.Outcome = vitals.take(blow, on_armor, rules)
+	if on_armor and not outcome.armor_broke:
+		if outcome.stopped >= blow.total() * rules.armor_holds:
+			blow.bounce = rules.armor_bounce
 	_pause(blow, rules.hit_pause * clampf(blow.total() / 20.0, 0.5, 2.0))
 	_show_blow(blow, outcome, on_armor)
 	if outcome.severed:
@@ -143,13 +212,20 @@ func _is_guarding_against(blow: Blow) -> bool:
 
 
 func _block(blow: Blow) -> void:
-	var had_shield: bool = vitals.shield > 0.0
-	var outcome: Vitals.Outcome = vitals.block(blow)
-	var place: Vector2 = blow.point - blow.direction * 8.0 * get_size()
-	if had_shield:
-		character.mark_shield(_armor_mark(blow), place, blow.direction, 5.0)
+	var on_shield: bool = blow.on == Blow.On.SHIELD
+	var outcome: Vitals.Outcome = Vitals.Outcome.new()
+	if on_shield:
+		outcome = vitals.block(blow)
+		character.mark_shield(_armor_mark(blow), blow.point, blow.direction, 5.0)
+		_push_shield(blow)
+	else:
+		outcome.stopped = blow.total()
+		_push_weapon(blow)
+	if not outcome.armor_broke:
+		blow.bounce = rules.shield_bounce if on_shield else rules.weapon_bounce
 	if _splatter != null:
-		_splatter.spark(place, -blow.direction * 260.0 + Vector2(0.0, -60.0), 9)
+		var sparks: int = clampi(roundi(blow.speed * blow.directness() / 110.0), 5, 18)
+		_splatter.spark(blow.point, blow.normal * 260.0 + Vector2(0.0, -60.0), sparks)
 	if outcome.armor_broke:
 		LoosePiece.create(character, character.take_shield(), _fling(blow), randf_range(-9.0, 9.0))
 		_disable(character.definition.get_shield_actions(false))
@@ -160,6 +236,33 @@ func _block(blow: Blow) -> void:
 	_pause(blow, rules.hit_pause)
 	shove += signf(blow.direction.x) * blow.push * rules.guarded_push
 	was_hit.emit(blow, outcome, true)
+
+
+## The arm behind the shield gives way.
+func _push_shield(blow: Blow) -> void:
+	var bone: Node2D = character.get_bone(BodyZone.all()[BodyZone.Id.FAR_FOREARM].bone)
+	if bone == null:
+		return
+	var to_rig: Transform2D = character.get_rig_root().global_transform.affine_inverse()
+	character.hit_layer.knock(
+		bone.name,
+		character.get_parents_of(bone.name),
+		to_rig.basis_xform(blow.point - bone.global_position),
+		to_rig.basis_xform(blow.direction * blow.push * rules.guarded_push)
+	)
+
+
+## The weapon that was hit is knocked aside. If it was striking too, that blow is over.
+func _push_weapon(blow: Blow) -> void:
+	var line: PackedVector2Array = character.get_weapon_line()
+	if line.is_empty():
+		return
+	var to_rig: Transform2D = character.get_rig_root().global_transform.affine_inverse()
+	var push: Vector2 = -blow.normal * blow.speed * blow.directness() * BlowFinder.PASSED_ON
+	if _is_swinging():
+		push *= 2.0
+		lose_control(character.get_action(), clampf(blow.speed / rules.reference_speed, 0.0, 1.0))
+	character.recoil.jolt(to_rig * line, to_rig * blow.point, to_rig.basis_xform(push))
 
 
 func _pause(blow: Blow, seconds: float) -> void:
@@ -256,6 +359,7 @@ func _disable(clips: Array) -> void:
 
 func _die(push: Vector2, zone: int, point: Vector2) -> void:
 	character.stop_action()
+	character.recoil.reset()
 	for parts: Array[BodyPart] in [character.take_weapon(), character.take_shield()]:
 		LoosePiece.create(
 			character, parts, push * 0.4 + Vector2(0.0, -90.0), randf_range(-6.0, 6.0)

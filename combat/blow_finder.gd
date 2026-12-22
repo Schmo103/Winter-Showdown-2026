@@ -3,8 +3,8 @@ extends Node
 ## Finds out what the blows of a fighter hit, and hands them to the [FighterBody] they hit.
 ##
 ## Put it beside the [FighterBody]. It follows the weapon through everything it passed since
-## the last tick. Of the body parts it touches, the one nearest to the line of aim takes the
-## blow. The damage comes from how fast the weapon went right there: near the tip of a swing
+## the last tick. A shield, or a weapon that guards or strikes, stops it if it gets there first.
+## Of the body parts it touches, the one nearest to the line of aim takes the blow. The damage comes from how fast the weapon went right there: near the tip of a swing
 ## a lot, near the grip little. It needs no physics shapes, only where the bones are.
 
 ## The weapon goes no further than this, in pixels, in one piece of its way.
@@ -21,6 +21,15 @@ const GOOD_AIM: float = 3.0
 const SHOULDERS: float = 1.5
 ## Bodies further away than this are left out, in leg lengths from the attacker.
 const REACH: float = 5.0
+## How near a weapon has to come to a shield or another weapon, in character pixels, on top of
+## how wide those are.
+const SHIELD_ROOM: float = 3.0
+const PARRY_ROOM: float = 5.0
+const WALL_MASK: int = 1
+## Speed that a weapon passes on to the one it hits.
+const PASSED_ON: float = 0.35
+## Share of a bounce that shows when a blow glances off.
+const GLANCE: float = 0.3
 
 @export var body: FighterBody
 
@@ -36,6 +45,11 @@ class Touch:
 	var blow: Blow
 	## Distance from the line of aim.
 	var miss: float
+	## When in the tick it was, from 0 to 1, and where the weapon was then.
+	var share: float
+	var blade: PackedVector2Array
+	var turning: float
+	var grip_speed: Vector2
 
 
 func _init() -> void:
@@ -53,10 +67,15 @@ func _physics_process(delta: float) -> void:
 		_land_all()
 		return
 	var time: float = body.character.get_action_time()
+	if body.character.recoil.is_stopped():
+		_land_all()
+		return
 	var lines: Array[PackedVector2Array] = body.character.get_striking_lines()
 	if clip.is_striking(_last_time, time) and body.can_strike(clip):
 		if time > _last_time and _last_lines.size() == lines.size():
 			_sweep(clip, lines, delta)
+			if not body.character.recoil.is_stopped():
+				_hit_walls(clip, lines, delta)
 	else:
 		_land_all()
 	_last_lines = lines
@@ -73,7 +92,7 @@ func _start_over() -> void:
 func _land_all() -> void:
 	for target: FighterBody in _touches:
 		if is_instance_valid(target):
-			target.take(_touches[target].blow)
+			_land(_touches[target], target)
 	_touches.clear()
 
 
@@ -90,6 +109,12 @@ func _sweep(clip: ActionClip, lines: Array[PackedVector2Array], delta: float) ->
 		for index: int in lines.size():
 			found = _nearer(found, _touch(clip, _last_lines[index], lines[index], target, delta))
 		var before: Touch = _touches.get(target)
+		if before == null:
+			var stopped: Touch = _find_guard(clip, lines, target, delta)
+			if stopped != null and (found == null or stopped.share <= found.share):
+				_hit.append(target.get_instance_id())
+				_land(stopped, target)
+				return
 		if found != null and (before == null or found.miss < before.miss - 0.5):
 			_touches[target] = found
 			if found.miss > GOOD_AIM:
@@ -97,15 +122,144 @@ func _sweep(clip: ActionClip, lines: Array[PackedVector2Array], delta: float) ->
 		elif before == null:
 			continue
 		_hit.append(target.get_instance_id())
-		var landed: Blow = _touches[target].blow
+		var landed: Touch = _touches[target]
 		_touches.erase(target)
-		target.take(landed)
+		_land(landed, target)
+		if body.character.recoil.is_stopped():
+			return
 
 
 func _nearer(one: Touch, other: Touch) -> Touch:
 	if one == null or (other != null and other.miss < one.miss):
 		return other
 	return one
+
+
+## Returns the touch of the shield or the raised weapon of [param target], or null.
+func _find_guard(
+	clip: ActionClip, lines: Array[PackedVector2Array], target: FighterBody, delta: float
+) -> Touch:
+	var size: float = target.get_size()
+	var best: Touch = null
+	for on: Blow.On in [Blow.On.SHIELD, Blow.On.WEAPON]:
+		var guard: PackedVector2Array = target.get_guard_line(on)
+		if guard.is_empty():
+			continue
+		var room: float = PARRY_ROOM * size
+		if on == Blow.On.SHIELD:
+			room = SHIELD_ROOM * size + target.character.get_shield_half_width()
+		for index: int in lines.size():
+			var from: PackedVector2Array = _last_lines[index]
+			var to: PackedVector2Array = lines[index]
+			var contact: WeaponContact = WeaponContact.find(from, to, guard, room, _steps(from, to))
+			if contact == null or (best != null and best.share <= contact.share):
+				continue
+			var touch: Touch = _touch_at(contact, clip, from, to, target.get_velocity(), delta)
+			if touch.blow.direction.dot(contact.normal) >= 0.0:
+				# On its way out.
+				continue
+			touch.blow.on = on
+			touch.blow.zone = BodyZone.Id.FAR_FOREARM
+			if on == Blow.On.WEAPON:
+				touch.blow.zone = BodyZone.Id.NEAR_FOREARM
+			best = touch
+	return best
+
+
+func _touch_at(
+	contact: WeaponContact,
+	clip: ActionClip,
+	from: PackedVector2Array,
+	to: PackedVector2Array,
+	other_speed: Vector2,
+	delta: float
+) -> Touch:
+	var touch: Touch = Touch.new()
+	touch.share = contact.share
+	touch.blow = Blow.new()
+	touch.blow.point = contact.point
+	touch.blow.normal = contact.normal
+	_measure(touch, clip, from, to, contact.blade, other_speed, delta)
+	return touch
+
+
+## Lets the weapon run into walls and the ground.
+func _hit_walls(clip: ActionClip, lines: Array[PackedVector2Array], delta: float) -> void:
+	if clip.strikes_with != ActionClip.Striker.WEAPON or clip.moves_shield:
+		return
+	var space: PhysicsDirectSpaceState2D = body.character.get_world_2d().direct_space_state
+	for index: int in lines.size():
+		var ray: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
+			lines[index][0], lines[index][1], WALL_MASK
+		)
+		var hit: Dictionary = space.intersect_ray(ray)
+		if hit.is_empty() or ClimbFinder.is_one_way(hit):
+			continue
+		var contact: WeaponContact = WeaponContact.new()
+		contact.share = 1.0
+		contact.blade = lines[index]
+		contact.point = hit["position"]
+		contact.normal = hit["normal"]
+		var touch: Touch = _touch_at(
+			contact, clip, _last_lines[index], lines[index], Vector2.ZERO, delta
+		)
+		if touch.blow.speed * touch.blow.directness() < body.rules.stone_speed:
+			continue
+		touch.blow.bounce = body.rules.stone_bounce
+		body.show_stone_hit(touch.blow)
+		_react(touch)
+		return
+
+
+func _land(touch: Touch, target: FighterBody) -> void:
+	target.take(touch.blow)
+	_react(touch)
+
+
+## Makes the weapon do what its blow, now that it has landed, does to it.
+func _react(touch: Touch) -> void:
+	var blow: Blow = touch.blow
+	var rules: CombatRules = body.rules
+	var recoil: WeaponRecoil = body.character.recoil
+	recoil.wait = rules.hit_pause
+	if blow.bounce < 0.0:
+		var is_blade: bool = blow.cut + blow.stab > blow.blunt
+		recoil.slow(rules.blade_drag if is_blade else rules.blunt_drag, rules.drag_time)
+		return
+	var to_rig: Transform2D = body.character.get_rig_root().global_transform.affine_inverse()
+	var blade: PackedVector2Array = to_rig * touch.blade
+	var point: Vector2 = to_rig * blow.point
+	var normal: Vector2 = to_rig.basis_xform(blow.normal).normalized()
+	var speed: Vector2 = to_rig.basis_xform(blow.direction * blow.speed)
+	var into: float = -speed.dot(normal)
+	if blow.directness() < rules.glance_below:
+		recoil.jolt(blade, point, normal * into * GLANCE)
+		return
+	var swings_weapon: bool = (
+		blow.clip.strikes_with == ActionClip.Striker.WEAPON and not blow.clip.moves_shield
+	)
+	if swings_weapon:
+		var lines: Array[PackedVector2Array] = body.character.get_striking_lines()
+		var now: PackedVector2Array = to_rig * lines[0]
+		for line: PackedVector2Array in lines:
+			# The end that hit, of a weapon that has two.
+			if line[1].distance_to(blow.point) < (to_rig.affine_inverse() * now)[1].distance_to(blow.point):
+				now = to_rig * line
+		recoil.turn += angle_difference(
+			WeaponRecoil.angle_of(now), WeaponRecoil.angle_of(blade)
+		)
+		recoil.shift += (blade[0] - now[0]).limit_length(WeaponRecoil.LARGEST_SHIFT)
+		recoil.strike(blade, point, normal, speed, touch.turning, touch.grip_speed, blow.bounce)
+	else:
+		recoil.shift_speed = (normal * into * blow.bounce).limit_length(WeaponRecoil.FASTEST_SHIFT)
+	var strength: float = clampf(into * body.get_size() / rules.reference_speed, 0.0, 1.0)
+	body.lose_control(blow.clip, strength)
+	body.shove += blow.normal.x * blow.push * rules.push_back
+
+
+func _steps(from: PackedVector2Array, to: PackedVector2Array) -> int:
+	var way: float = maxf(from[0].distance_to(to[0]), from[1].distance_to(to[1]))
+	return clampi(ceili(way / STEP), 1, MOST_STEPS)
 
 
 ## Returns the best touch of [param target] while the weapon goes from [param from] to
@@ -117,13 +271,11 @@ func _touch(
 	target: FighterBody,
 	delta: float
 ) -> Touch:
-	var way: float = maxf(from[0].distance_to(to[0]), from[1].distance_to(to[1]))
-	var steps: int = clampi(ceili(way / STEP), 1, MOST_STEPS)
+	var steps: int = _steps(from, to)
 	var size: float = target.get_size()
 	var eye: Vector2 = _shoulder()
 	var aim: Vector2 = _aim_from(eye)
 	var best: Touch = null
-	var best_line: PackedVector2Array = []
 	for zone: BodyZone in BodyZone.all():
 		var line: PackedVector2Array = target.get_zone_line(zone)
 		if line.is_empty():
@@ -147,28 +299,36 @@ func _touch(
 				best.blow = Blow.new()
 				best.blow.zone = zone.id
 				best.blow.point = place
-				best_line = blade
+				best.blow.normal = place.direction_to(near)
+				best.blade = blade
+				best.share = float(step) / steps
 				break
 	if best != null:
-		_measure(best.blow, clip, from, to, best_line, target, delta)
+		_measure(best, clip, from, to, best.blade, target.get_velocity(), delta)
+		# The mark is on the side the weapon came from.
+		var zone: BodyZone = BodyZone.all()[best.blow.zone]
+		best.blow.point -= best.blow.direction * zone.radius * 0.35 * size
+		if best.blow.directness() <= 0.0:
+			best.blow.normal = -best.blow.direction
 	return best
 
 
 ## Works out what the weapon does where it touches.
 func _measure(
-	blow: Blow,
+	touch: Touch,
 	clip: ActionClip,
 	from: PackedVector2Array,
 	to: PackedVector2Array,
 	blade: PackedVector2Array,
-	target: FighterBody,
+	other_speed: Vector2,
 	delta: float
 ) -> void:
+	var blow: Blow = touch.blow
 	var axis: Vector2 = blade[0].direction_to(blade[1])
 	var length: float = maxf(blade[0].distance_to(blade[1]), 0.001)
 	var share: float = clampf((blow.point - blade[0]).dot(axis) / length, 0.0, 1.0)
 	var velocity: Vector2 = to[0].lerp(to[1], share) - from[0].lerp(from[1], share)
-	velocity = velocity / delta - target.get_velocity()
+	velocity = velocity / delta - other_speed
 	var rules: CombatRules = body.rules
 	var weapon: WeaponDamage = rules.damage_of(body.character.definition, clip)
 	blow.attacker = body
@@ -183,9 +343,13 @@ func _measure(
 	blow.cut = 0.0 if is_stab else weapon.cut * power * absf(blow.direction.cross(axis))
 	blow.blunt = weapon.blunt * power
 	blow.push = rules.push * weapon.weight * power
-	# The mark is on the side the weapon came from.
-	var zone: BodyZone = BodyZone.all()[blow.zone]
-	blow.point -= blow.direction * zone.radius * 0.35 * target.get_size()
+	var to_rig: Transform2D = body.character.get_rig_root().global_transform.affine_inverse()
+	touch.blade = blade
+	touch.grip_speed = to_rig.basis_xform(to[0] - from[0]) / delta
+	touch.turning = (
+		angle_difference(WeaponRecoil.angle_of(to_rig * from), WeaponRecoil.angle_of(to_rig * to))
+		/ delta
+	)
 
 
 func _shoulder() -> Vector2:
