@@ -176,6 +176,15 @@ size = Vector2(55, 128)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gi22w"]
 size = Vector2(96, 176)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tltop"]
+size = Vector2(80, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tstop"]
+size = Vector2(55, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trtop"]
+size = Vector2(96, 12)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ateh7"]
 size = Vector2(12, 160)
 
@@ -586,22 +595,46 @@ shape = SubResource("RectangleShape2D_7jt34")
 one_way_collision = true
 
 [node name="TowerLeft" type="StaticBody2D" parent="Solid" unique_id=204403867]
+collision_layer = 2
 
 [node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeft" unique_id=486728987]
 position = Vector2(-600, -104)
 shape = SubResource("RectangleShape2D_3h4u3")
 
+[node name="TowerLeftTop" type="StaticBody2D" parent="Solid"]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeftTop"]
+position = Vector2(-600, -202)
+shape = SubResource("RectangleShape2D_tltop")
+one_way_collision = true
+
 [node name="TowerLeftStep" type="StaticBody2D" parent="Solid" unique_id=1790120552]
+collision_layer = 2
 
 [node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeftStep" unique_id=2016268239]
 position = Vector2(-532.5, -64)
 shape = SubResource("RectangleShape2D_8aagl")
 
+[node name="TowerLeftStepTop" type="StaticBody2D" parent="Solid"]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeftStepTop"]
+position = Vector2(-532.5, -122)
+shape = SubResource("RectangleShape2D_tstop")
+one_way_collision = true
+
 [node name="TowerRight" type="StaticBody2D" parent="Solid" unique_id=2015297993]
+collision_layer = 2
 
 [node name="Shape" type="CollisionShape2D" parent="Solid/TowerRight" unique_id=1205349719]
 position = Vector2(572, -88)
 shape = SubResource("RectangleShape2D_gi22w")
+
+[node name="TowerRightTop" type="StaticBody2D" parent="Solid"]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerRightTop"]
+position = Vector2(572, -170)
+shape = SubResource("RectangleShape2D_trtop")
+one_way_collision = true
 
 [node name="Ladders" type="Node2D" parent="." unique_id=614817463]
 

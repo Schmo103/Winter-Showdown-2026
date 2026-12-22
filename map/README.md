@@ -1,8 +1,8 @@
 # Maps
 
-`bell_gate/bell_gate.tscn` is a ruined bell gate on a snowy crag. Instance it, and it brings its own collision, spawn points, backdrop and snowfall. The floor is at y = 0, the side ledges at -80 and the arch at -160, for fighters that jump 95 high; ledges and arch can be jumped through from below. Everything solid is on physics layer 1.
+`bell_gate/bell_gate.tscn` is a ruined bell gate on a snowy crag. Instance it, and it brings its own collision, spawn points, backdrop and snowfall. The floor is at y = 0, the side ledges at -80 and the arch at -160, for fighters that jump 95 high; ledges and arch can be jumped through from below. Everything fighters stand on is on physics layer 1.
 
-At the ends stand two towers, solid and not one-way, for climbing. The right one is 176 high. The left one is 208 high with a step at 128. Outside them the floor goes on to x = -700 and 700.
+At the ends stand two towers for climbing. Fighters walk in front of them: their walls are on physics layer 2, which only climbing looks at, and their tops are one-way platforms on layer 1. The right one is 176 high. The left one is 208 high with a step at 128. Outside them the floor goes on to x = -700 and 700.
 
 Ladders are `Area2D`s in the group `ladder`, under `Ladders`. Each area reaches from the foot of its ladder to the surface it leads to. The pictures, `ladder_gate` and `ladder_tower`, are seen a little from the side, with rungs 16 apart, like the addon's climbing clips, so ladder heights go in steps of 16.
 
