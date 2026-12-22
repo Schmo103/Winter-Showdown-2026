@@ -5,10 +5,14 @@ extends RefCounted
 ## What it landed on.
 enum On { BODY, SHIELD, WEAPON }
 
+## What became of it.
+enum Result { HIT, BLOCKED, PARRIED, BROKE_GUARD }
+
 var on: On = On.BODY
+var result: Result = Result.HIT
 var attacker: FighterBody
 var clip: ActionClip
-var kind: AttackBook.Kind = AttackBook.Kind.SLASH
+var kind: AttackBook.Kind = AttackBook.Kind.THRUST
 ## See [enum BodyZone.Id].
 var zone: int
 ## Where it landed, in world space, and which way the weapon went there.

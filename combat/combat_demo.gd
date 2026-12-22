@@ -104,7 +104,13 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String
 		place = "shield" if blow.on == Blow.On.SHIELD else "weapon"
 	var line: String = "%s: %s at %d px/s" % [who, place, roundi(blow.speed)]
 	if was_blocked:
-		line += ", blocked %d" % roundi(outcome.stopped)
+		match blow.result:
+			Blow.Result.PARRIED:
+				line += ", parried"
+			Blow.Result.BROKE_GUARD:
+				line += ", kicked the guard open"
+			_:
+				line += ", blocked %d" % roundi(outcome.stopped)
 		if outcome.armor_broke:
 			line += ", the shield broke"
 		elif blow.directness() < _body.rules.glance_below:
@@ -128,6 +134,6 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String
 func _show_log() -> void:
 	log_label.text = (
 		"\n".join(_log)
-		+ "\nDummy (%s) %s.    H: put it back whole    J: stand, guard or fight back    K: next look    L: shield"
+		+ "\nDummy (%s) %s.    H: put it back whole    J: stand, attack or defend    K: next look    L: shield"
 		% [_looks[_look].display_name, Dummy.MODE_NAMES[dummy.mode]]
 	)

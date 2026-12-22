@@ -1,26 +1,22 @@
 class_name AttackControls
 extends CombatControls
-## The addon's controls with a button for each of three attacks: a slash, an overhead and a
-## thrust. All of them go toward the mouse.
-##
-## The attack button slashes and the heavy attack button strikes overhead. Behind a raised
-## shield, all three strike with the shield.
+## The addon's controls with a button for each way to strike: a thrust, an overhead that comes
+## down and an underhand that comes up. The mouse decides where it lands. The guard button blocks
+## at the height of the mouse.
 
 ## Turning the wheel counts once. It counts again after it was still for this long.
 const WHEEL_REST_MSEC: int = 160
 
-@export var rules: CombatRules
-@export var thrust_action: StringName = &"thrust"
+@export var body: FighterBody
+@export var underhand_action: StringName = &"underhand"
 
-var _combo_kind: AttackBook.Kind = AttackBook.Kind.SLASH
-var _combo: int = 0
 var _wheel_button: MouseButton = MOUSE_BUTTON_NONE
 var _wheel_time: int = -WHEEL_REST_MSEC
 
 
 func get_actions() -> Array[StringName]:
 	var actions: Array[StringName] = super()
-	actions.append(thrust_action)
+	actions.append(underhand_action)
 	return actions
 
 
@@ -29,6 +25,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if button != null and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		if not button.pressed or not _starts_turning(button.button_index):
 			return
+	if input_enabled and event.is_action_pressed(guard_action):
+		body.parry.press(body.rules)
 	super(event)
 
 
@@ -42,25 +40,19 @@ func _starts_turning(button: MouseButton) -> bool:
 
 
 func _clip_for(action: StringName) -> ActionClip:
-	var kind: AttackBook.Kind = AttackBook.Kind.SLASH
+	var book: AttackBook = body.rules.attacks
 	match action:
 		attack_action:
-			pass
+			return book.find_attack(character.definition, AttackBook.Kind.THRUST)
 		heavy_attack_action:
-			kind = AttackBook.Kind.OVERHEAD
-		thrust_action:
-			kind = AttackBook.Kind.THRUST
-		_:
-			return super(action)
-	if _is_held(guard_action) and not character.definition.get_shield_actions().is_empty():
-		return super(heavy_attack_action if action == heavy_attack_action else attack_action)
-	var clips: Array[ActionClip] = rules.attacks.find_clips(character.definition, kind)
-	if clips.is_empty():
-		return super(action) if action != thrust_action else null
-	var goes_on: bool = character.get_action() != null and kind == _combo_kind
-	_combo = _combo + 1 if goes_on else 0
-	_combo_kind = kind
-	return clips[_combo % clips.size()]
+			return book.find_attack(character.definition, AttackBook.Kind.OVERHEAD)
+		underhand_action:
+			return book.find_attack(character.definition, AttackBook.Kind.UNDERHAND)
+		guard_action:
+			return book.find_guard(character.definition)
+	var clip: ActionClip = super(action)
+	var is_blow: bool = clip != null and clip.kind == ActionClip.Kind.ATTACK
+	return book.prepare(clip) if is_blow else clip
 
 
 func _add_default_bindings() -> void:
@@ -74,7 +66,7 @@ func _add_default_bindings() -> void:
 		]
 	)
 	InputDefaults.add(
-		thrust_action,
+		underhand_action,
 		[
 			InputDefaults.mouse(MOUSE_BUTTON_WHEEL_DOWN),
 			InputDefaults.key(KEY_V),

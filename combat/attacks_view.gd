@@ -1,15 +1,20 @@
 class_name AttacksView
 extends HBoxContainer
-## Names the three attacks and their buttons, and lights up the one that is going on.
+## Names the ways to strike and block with their buttons, and lights up what is going on.
 
-const BUTTONS: Array[String] = ["Left click", "Scroll up or R", "Scroll down or V"]
-const NAMES: Array[String] = ["slash", "overhead", "thrust"]
+const MOVES: Array[String] = [
+	"Left click: thrust",
+	"Scroll up or R: overhead",
+	"Scroll down or V: underhand",
+	"F: kick",
+	"Right click: block at the mouse",
+]
+const BLOCK: int = 4
 const RESTING: Color = Color(0.82, 0.85, 0.9, 0.85)
 const GOING_ON: Color = Color(1.0, 0.82, 0.35)
-const GAP: int = 28
+const GAP: int = 22
 
-@export var character: ProceduralCharacter2D
-@export var rules: CombatRules
+@export var body: FighterBody
 @export var label_settings: LabelSettings
 
 var _labels: Array[Label] = []
@@ -17,26 +22,25 @@ var _labels: Array[Label] = []
 
 func _ready() -> void:
 	add_theme_constant_override(&"separation", GAP)
-	for index: int in NAMES.size():
+	for move: String in MOVES:
 		var label: Label = Label.new()
+		label.text = move
 		label.label_settings = label_settings
 		add_child(label)
 		_labels.append(label)
 
 
 func _process(_delta: float) -> void:
-	if character == null or character.definition == null:
-		return
-	var known: AttackSet = rules.attacks.find_set(character.definition)
-	var clip: ActionClip = character.get_action()
-	for index: int in NAMES.size():
-		var title: String = NAMES[index]
-		if index == AttackBook.Kind.THRUST and known != null:
-			title = known.thrust_name
-		_labels[index].text = "%s: %s" % [BUTTONS[index], title]
-		var is_on: bool = (
-			clip != null
-			and clip.kind == ActionClip.Kind.ATTACK
-			and rules.attacks.kind_of(clip) == index
-		)
-		_labels[index].modulate = GOING_ON if is_on else RESTING
+	var going_on: int = _find_move()
+	for index: int in _labels.size():
+		_labels[index].modulate = GOING_ON if index == going_on else RESTING
+
+
+## Returns the place in [constant MOVES] of what the fighter does now, or -1.
+func _find_move() -> int:
+	var clip: ActionClip = body.character.get_action()
+	if clip == null:
+		return -1
+	if body.is_guarding():
+		return BLOCK
+	return body.rules.attacks.kind_of(clip) if clip.kind == ActionClip.Kind.ATTACK else -1

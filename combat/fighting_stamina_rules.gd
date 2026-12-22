@@ -1,7 +1,7 @@
 class_name FightingStaminaRules
 extends StaminaRules
-## Stamina costs for the three attacks: an overhead costs as much as a heavy attack, a slash and
-## a thrust as much as any other.
+## Stamina costs for the ways to strike: an overhead costs as much as a heavy attack, the others
+## as much as any other.
 
 @export var attacks: AttackBook
 

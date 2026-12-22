@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://combat/attack_controls.gd" id="10_ctrl"]
 [ext_resource type="Resource" path="res://combat/fighting_stamina.tres" id="11_stam"]
 [ext_resource type="Script" path="res://combat/attacks_view.gd" id="12_attacks"]
+[ext_resource type="Script" path="res://combat/fight_cues.gd" id="14_cues"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_text"]
 font_size = 14
@@ -27,9 +28,9 @@ stamina_rules = ExtResource("11_stam")
 script = ExtResource("2_char")
 rules = ExtResource("3_rules")
 
-[node name="CombatControls" parent="Player" index="2"]
+[node name="CombatControls" parent="Player" index="2" node_paths=PackedStringArray("body")]
 script = ExtResource("10_ctrl")
-rules = ExtResource("3_rules")
+body = NodePath("../Body")
 
 [node name="Body" type="Node" parent="Player" index="4" node_paths=PackedStringArray("character")]
 script = ExtResource("4_body")
@@ -47,7 +48,10 @@ opponent = NodePath("../Player")
 [node name="Splatter" type="Node2D" parent="." index="3"]
 script = ExtResource("7_blood")
 
-[node name="Fight" type="Node" parent="." index="4" node_paths=PackedStringArray("player", "dummy", "splatter", "log_label")]
+[node name="Cues" type="Node2D" parent="." index="4"]
+script = ExtResource("14_cues")
+
+[node name="Fight" type="Node" parent="." index="5" node_paths=PackedStringArray("player", "dummy", "splatter", "log_label")]
 script = ExtResource("8_fight")
 player = NodePath("../Player")
 dummy = NodePath("../Dummy")
@@ -55,16 +59,20 @@ splatter = NodePath("../Splatter")
 log_label = NodePath("../Interface/CombatLog")
 
 [node name="Help" parent="Interface" index="0"]
-text = "Mouse: face and aim    Hold right click: guard    Q: roll    E: dash, or backstep while going backward
+text = "Mouse: aim blows and blocks    Q: roll    E: dash, or backstep while going backward
 A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
-Space + S while running: slide    Space again in the air: roll    F: kick    G: throw
+Space + S while running: slide    Space again in the air: roll    G: throw
 Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
+
+[node name="Stamina" parent="Interface" index="2"]
+offset_top = 160.0
+offset_bottom = 182.0
 
 [node name="PlayerVitals" type="Label" parent="Interface" index="4" node_paths=PackedStringArray("body")]
 offset_left = 20.0
-offset_top = 168.0
+offset_top = 188.0
 offset_right = 260.0
-offset_bottom = 190.0
+offset_bottom = 210.0
 label_settings = SubResource("LabelSettings_text")
 script = ExtResource("9_view")
 body = NodePath("../../Player/Body")
@@ -72,9 +80,9 @@ title = "You"
 
 [node name="DummyVitals" type="Label" parent="Interface" index="5" node_paths=PackedStringArray("body")]
 offset_left = 290.0
-offset_top = 168.0
+offset_top = 188.0
 offset_right = 560.0
-offset_bottom = 190.0
+offset_bottom = 210.0
 label_settings = SubResource("LabelSettings_text")
 script = ExtResource("9_view")
 body = NodePath("../../Dummy/Body")
@@ -92,12 +100,11 @@ grow_vertical = 0
 label_settings = SubResource("LabelSettings_text")
 vertical_alignment = 2
 
-[node name="Attacks" type="HBoxContainer" parent="Interface" index="7" node_paths=PackedStringArray("character")]
-offset_left = 290.0
-offset_top = 138.0
-offset_right = 900.0
-offset_bottom = 160.0
+[node name="Attacks" type="HBoxContainer" parent="Interface" index="7" node_paths=PackedStringArray("body")]
+offset_left = 20.0
+offset_top = 132.0
+offset_right = 1000.0
+offset_bottom = 154.0
 script = ExtResource("12_attacks")
-character = NodePath("../../Player/Character")
-rules = ExtResource("3_rules")
+body = NodePath("../../Player/Body")
 label_settings = SubResource("LabelSettings_text")

@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://combat/combat_rules.tres" id="4_rules"]
 [ext_resource type="Script" path="res://combat/fighter_body.gd" id="5_body"]
 [ext_resource type="Script" path="res://combat/blow_finder.gd" id="6_blows"]
+[ext_resource type="Resource" path="res://combat/fighting_stamina.tres" id="7_stamina"]
+[ext_resource type="Script" path="res://combat/dummy/fighter_brain.gd" id="8_brain"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_dummy"]
 radius = 11.0
@@ -15,6 +17,7 @@ height = 90.0
 collision_layer = 4
 floor_snap_length = 12.0
 script = ExtResource("1_dummy")
+stamina_rules = ExtResource("7_stamina")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -45)
@@ -33,3 +36,6 @@ rules = ExtResource("4_rules")
 [node name="Blows" type="Node" parent="." node_paths=PackedStringArray("body")]
 script = ExtResource("6_blows")
 body = NodePath("../Body")
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("8_brain")

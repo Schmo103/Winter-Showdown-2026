@@ -33,6 +33,8 @@ var hit_layer: HitLayer
 ## Lets the weapon bounce back from what it hits.
 var recoil: WeaponRecoil = WeaponRecoil.new()
 
+## Aims blows and blocks.
+var aim_layer: AimLayer = AimLayer.new()
 var _saved: CharacterDefinition
 var _own: CharacterDefinition
 var _renderers: Dictionary[BodyPart, Node2D] = {}
@@ -247,7 +249,15 @@ func _rebuild() -> void:
 	recoil_layer.forearm = _action_layer.near_forearm
 	recoil_layer.item_bone = _action_layer.item_bone
 	recoil_layer.spine_bone = _action_layer.spine_bone
-	_own_and_shared_layers.insert(_own_and_shared_layers.find(_action_layer) + 1, recoil_layer)
+	aim_layer.rules = rules
+	aim_layer.definition = _own
+	aim_layer.near_forearm = _action_layer.near_forearm
+	aim_layer.far_forearm = _action_layer.far_forearm
+	aim_layer.item_bone = _action_layer.item_bone
+	aim_layer.spine_bone = _action_layer.spine_bone
+	var place: int = _own_and_shared_layers.find(_action_layer) + 1
+	_own_and_shared_layers.insert(place, recoil_layer)
+	_own_and_shared_layers.insert(place, aim_layer)
 
 
 func _measure_shield() -> void:

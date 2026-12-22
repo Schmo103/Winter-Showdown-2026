@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_y1qbv"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_yr0l8"]
+
+[sub_resource type="Resource" id="Resource_akyy6"]
+script = ExtResource("1_y1qbv")
+time = 0.09
+hips = Vector2(-4, 24)
+torso = 20.0
+head = 4.0
+chest_turn = 0.3
+near_arm = Vector2(44, 76)
+far_arm = Vector2(30, 74)
+weapon_angle = 50.0
+near_foot = Vector2(-10, 0)
+far_foot = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_prt7r"]
+script = ExtResource("1_y1qbv")
+time = 0.5
+hips = Vector2(-4, 25.4)
+torso = 20.98
+head = 4.0
+chest_turn = 0.3
+near_arm = Vector2(44, 76)
+far_arm = Vector2(30, 74)
+weapon_angle = 51.0
+near_foot = Vector2(-10, 0)
+far_foot = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_fl2p1"]
+script = ExtResource("1_y1qbv")
+time = 0.76
+hips = Vector2(-4, 24)
+torso = 20.0
+head = 4.0
+chest_turn = 0.3
+near_arm = Vector2(44, 76)
+far_arm = Vector2(30, 74)
+weapon_angle = 50.0
+near_foot = Vector2(-10, 0)
+far_foot = Vector2(12, 0)
+
+[resource]
+script = ExtResource("2_yr0l8")
+id = &"flail_low_guard"
+display_name = "Low guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_y1qbv")]([SubResource("Resource_akyy6"), SubResource("Resource_prt7r"), SubResource("Resource_fl2p1")])

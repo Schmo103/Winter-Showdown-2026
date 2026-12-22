@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_3rpkc"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_16i8n"]
+
+[sub_resource type="Resource" id="Resource_uktgo"]
+script = ExtResource("1_3rpkc")
+time = 0.09
+hips = Vector2(-4, 24)
+torso = 20.0
+head = 4.0
+chest_turn = 0.3
+near_arm = Vector2(44, 76)
+far_arm = Vector2(30, 74)
+weapon_angle = 34.0
+near_foot = Vector2(-10, 0)
+far_foot = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_8vh20"]
+script = ExtResource("1_3rpkc")
+time = 0.5
+hips = Vector2(-4, 25.4)
+torso = 20.98
+head = 4.0
+chest_turn = 0.3
+near_arm = Vector2(44, 76)
+far_arm = Vector2(30, 74)
+weapon_angle = 35.0
+near_foot = Vector2(-10, 0)
+far_foot = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_wo0hh"]
+script = ExtResource("1_3rpkc")
+time = 0.76
+hips = Vector2(-4, 24)
+torso = 20.0
+head = 4.0
+chest_turn = 0.3
+near_arm = Vector2(44, 76)
+far_arm = Vector2(30, 74)
+weapon_angle = 34.0
+near_foot = Vector2(-10, 0)
+far_foot = Vector2(12, 0)
+
+[resource]
+script = ExtResource("2_16i8n")
+id = &"sword_low_guard"
+display_name = "Low guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_3rpkc")]([SubResource("Resource_uktgo"), SubResource("Resource_8vh20"), SubResource("Resource_wo0hh")])

@@ -13,22 +13,56 @@ extends Resource
 @export var speed_limits: Vector2 = Vector2(0.25, 1.9)
 ## Damage of each weapon, by the file name of its WeaponStyle.
 @export var weapons: Dictionary[StringName, WeaponDamage] = {}
-## The slash, overhead and thrust of each weapon.
+## The thrust, overhead, underhand and guards of each weapon.
 @export var attacks: AttackBook
 ## Fists, feet, shields and weapons that are not listed.
 @export var unarmed: WeaponDamage
 ## Share of the damage that health loses, for each [enum BodyZone.Id].
 @export var health_shares: PackedFloat32Array = [1.7, 1.0, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6]
 
-@export_group("Three attacks")
-## What a slash, an overhead and a thrust do to the damage.
-@export var kind_damage: Vector3 = Vector3(1.0, 1.2, 1.1)
+@export_group("Ways to strike")
+## What each kind of blow does to the damage: a thrust, an overhead, an underhand and a kick.
+@export var kind_damage: Vector4 = Vector4(1.1, 1.2, 1.0, 0.45)
 ## What they do to how fast armor and shields wear down.
-@export var kind_wear: Vector3 = Vector3(0.8, 1.7, 0.7)
+@export var kind_wear: Vector4 = Vector4(0.7, 1.7, 1.0, 0.5)
 ## What they do to the share that armor stops. Below 1, more gets through.
-@export var kind_stopped: Vector3 = Vector3(1.0, 0.9, 0.72)
+@export var kind_stopped: Vector4 = Vector4(0.72, 0.9, 1.0, 1.0)
 ## What they do to how hard whoever is hit is pushed.
-@export var kind_push: Vector3 = Vector3(1.0, 1.3, 0.8)
+@export var kind_push: Vector4 = Vector4(0.8, 1.3, 1.0, 1.0)
+@export_group("Blocking and parrying")
+## How far above and below the mouse a weapon and a shield block, in character pixels.
+@export_range(0.0, 200.0, 0.5, "suffix:px") var weapon_cover: float = 19.0
+@export_range(0.0, 200.0, 0.5, "suffix:px") var shield_cover: float = 26.0
+## How fast a block follows the mouse up and down.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s") var guard_speed: float = 420.0
+## Heights, in leg lengths, at which a guard is held low, the usual way, and over the head.
+@export var low_guard_at: float = 0.45
+@export var guard_at: float = 1.25
+@export var high_guard_at: float = 1.85
+## How soon before a blow lands a block has to be raised to parry it.
+@export_range(0.0, 1.0, 0.005, "suffix:s") var parry_window: float = 0.15
+## A block raised sooner than this after the last one cannot parry.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var parry_rest: float = 0.6
+## How long a fighter who was parried staggers and can do nothing.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 0.85
+## Stamina it costs to be parried.
+@export_range(0.0, 200.0, 1.0) var parried_cost: float = 20.0
+## How fast the weapon flies back from a parry, as a share of how fast it came.
+@export_range(0.0, 2.0, 0.01) var parry_bounce: float = 1.0
+## How long both are held still at the moment of a parry.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.13
+## How long a fighter whose guard was kicked open can do nothing.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.7
+@export_range(0.0, 200.0, 1.0) var broken_cost: float = 15.0
+## Speed that the kick gives a fighter whose guard it breaks.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 170.0
+@export_group("Knocking down")
+## Speed that the kick gives a fighter who did not block it and falls.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
+## How long a fighter who fell can still be hit. From then on nothing hits until they are up.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var down_time: float = 1.05
+## How long nothing hits a fighter who just got up.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var safe_time: float = 0.6
 @export_group("Losing limbs")
 ## Cutting damage a zone takes before it comes off, for each [enum BodyZone.Id]. 0 never does.
 @export var limb_strengths: PackedFloat32Array = [
@@ -83,7 +117,7 @@ extends Resource
 ## Armor has to stop at least this share of a blow to stop the weapon too.
 @export_range(0.0, 1.0, 0.01) var armor_holds: float = 0.45
 ## How much later than usual the next blow can come after a light and after a hard bounce.
-@export var opening: Vector2 = Vector2(0.08, 0.34)
+@export var opening: Vector2 = Vector2(0.03, 0.12)
 ## How long the weapon flies back freely after a light and after a hard bounce, in seconds.
 @export var flight: Vector2 = Vector2(0.07, 0.17)
 ## Speed that a bounce gives the attacker's body, as a share of the push of the blow.
