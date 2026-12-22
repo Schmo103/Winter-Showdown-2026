@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/match_setup/match_setup_panel.gd" id="1"]
+
+[node name="MatchSetupPanel" type="VBoxContainer"]
+script = ExtResource("1")
