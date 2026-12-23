@@ -1,27 +1,27 @@
 @tool
 class_name MenuPlank
 extends Button
-## A big plank to choose from, which hangs on chains. Each has its own picture, and frost grows over
+## A big plank to choose from, which hangs on chains. Each has its own picture, and ice grows on
 ## it while it is chosen. It says [member Button.text] on the left and [member note] smaller on the
 ## right.
 
-const PLANK: String = "res://ui/pictures/menu_plank_%s.png"
-const FROST: String = "res://ui/pictures/menu_frost_%s.png"
-const GROWTH: String = "res://ui/pictures/menu_frost_%s_growth.png"
+const PLANK: String = "res://ui/pictures/menu_plank_%d.png"
+const ICE: String = "res://ui/pictures/menu_frost_%d.png"
+const GROWTH: String = "res://ui/pictures/menu_frost_%d_growth.png"
 const SHADER: Shader = preload("res://ui/ice.gdshader")
-const PLANK_SIZE: Vector2 = Vector2(460.0, 54.0)
+const PLANK_SIZE: Vector2 = Vector2(460.0, 48.0)
 ## Where the wood starts in its pictures, which have room around it for what sticks out.
-const CORNER: Vector2 = Vector2(56.0, 38.0)
-const NAME_SIZE: int = 27
+const CORNER: Vector2 = Vector2(40.0, 16.0)
+const NAME_SIZE: int = 26
 const NOTE_SIZE: int = 17
 const SIDE: float = 46.0
-## The right end of the note, before whatever is on the right end of the wood.
-const NOTE_END: float = 342.0
+## The right end of the note, before the iron.
+const NOTE_END: float = 414.0
 ## How much bigger the chosen one is.
 const NEAR: float = 1.03
 const FREEZE_TIME: float = 0.65
 const THAW_TIME: float = 0.25
-## The last frost has to lose its white too.
+## The last ice has to lose its white too.
 const FROZEN: float = 1.2
 ## How long a push sets it swinging, how far, and how fast.
 const SWING_TIME: float = 0.9
@@ -29,7 +29,7 @@ const SWING: float = 0.02
 const SWING_SPEED: float = 11.0
 
 ## Which of the pictures it is.
-@export var piece: String = "versus":
+@export_range(1, 7) var piece: int = 1:
 	set(value):
 		piece = value
 		if is_node_ready():
@@ -120,7 +120,7 @@ func _add_picture() -> Sprite2D:
 
 func _load_piece() -> void:
 	_wood.texture = load(PLANK % piece)
-	_frost.texture = load(FROST % piece)
+	_frost.texture = load(ICE % piece)
 	(_frost.material as ShaderMaterial).set_shader_parameter(&"growth", load(GROWTH % piece))
 
 
@@ -138,8 +138,8 @@ func _draw() -> void:
 	var color: Color = Color.WHITE if is_lit else Ink.CREAM
 	if disabled:
 		color = Color(Ink.FADED, 0.7)
-	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(SIDE, 40.0), text, NAME_SIZE, color, HORIZONTAL_ALIGNMENT_LEFT, 8)
+	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(SIDE, 35.0), text, NAME_SIZE, color, HORIZONTAL_ALIGNMENT_LEFT, 8)
 	Ink.draw_text(
-		self, Ink.TEXT_FONT, Vector2(NOTE_END, 39.0), note, NOTE_SIZE,
+		self, Ink.TEXT_FONT, Vector2(NOTE_END, 34.0), note, NOTE_SIZE,
 		Ink.FROST if is_lit else Ink.FADED, HORIZONTAL_ALIGNMENT_RIGHT
 	)

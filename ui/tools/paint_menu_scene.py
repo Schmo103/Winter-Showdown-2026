@@ -693,7 +693,6 @@ def paint_snow():
     color = color + ramp(light, [0, 0.1, 0.2, 0.3, 0.42, 0.55, 0.75], SNOW) * 0.62
     near = np.clip((5.2 - land.pz) / 2.6, 0, 1)
     color = color * (1 - near * 0.42)[..., None] + near[..., None] * np.array((0.02, 0.03, 0.07))
-    color += ((rng.random(shape) > 0.9993) & (light > 0.3))[..., None] * 0.25
     color = spill_blood(land, color, light)
     alpha = land.shown.astype(np.float32)
     color = color * alpha[..., None]

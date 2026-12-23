@@ -1,35 +1,33 @@
-"""Paints the planks of the main menu, and the frost that grows on the one that is chosen.
+"""Paints the planks of the main menu, and the ice that grows on the one that is chosen.
 
-    python ui/tools/paint_planks.py [name ...]
+    python ui/tools/paint_planks.py [number ...]
 
-Every plank is another old piece of wood with something of the fight still on it. The wood is a
-relief of grain that flows around knots, with cracks and splintered ends, lit from the upper right.
-menu_plank_*.png is the plank, menu_frost_*.png the frost on it, and menu_frost_*_growth.png says
+Every plank is another old piece of wood. It is a relief of grain that flows around knots, with
+cracks, splintered ends and beaten iron, lit from the upper right, and its shadows are eaten black
+by the brush like those of the fighters.
+menu_plank_*.png is the plank, menu_frost_*.png the ice on it, and menu_frost_*_growth.png says
 when each spot of it freezes, which ice.gdshader plays.
-Needs numpy, scipy and pillow, and the weapons that bake_weapons.gd makes.
+Needs numpy, scipy and pillow.
 """
 import sys
-from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from scipy import ndimage
 
 from forge import FINER, PICTURES, make_noise
-from paint_menu_scene import WEAPONS, draw_arrow, turn
+from paint_ice import Ice
 
-BONES = Path(__file__).resolve().parents[2] / "map" / "wyrms_rest" / "textures"
 SHOWN = 2
 SCALE = SHOWN * FINER
 # As it is shown: the wood, and the room around it for what sticks out.
-WOOD = (460, 54)
-ROOM = (56, 38, 60, 40)
+WOOD = (460, 48)
+ROOM = (40, 16, 40, 30)
 INK = np.array((13, 11, 16), float)
-BROWN = np.array([(22, 16, 20), (42, 31, 32), (62, 46, 43), (84, 63, 55), (110, 85, 72), (146, 118, 100)], float)
+BROWN = np.array([(19, 14, 17), (38, 28, 28), (60, 44, 38), (86, 63, 51), (116, 87, 68), (152, 120, 96)], float)
 IRON = np.array([(18, 18, 27), (36, 38, 52), (58, 62, 80), (88, 95, 114), (134, 144, 160), (196, 206, 214)], float)
-GARNET = np.array([(34, 10, 18), (66, 16, 29), (100, 25, 39), (134, 38, 50), (164, 62, 68), (196, 104, 100)], float)
-SNOW = np.array([(92, 108, 146), (146, 162, 194), (198, 206, 224), (236, 234, 240), (252, 248, 248)], float)
-RIME = np.array([(84, 122, 160), (134, 178, 208), (190, 222, 236), (236, 247, 250)], float)
+SNOW = np.array([(52, 58, 80), (96, 106, 134), (146, 156, 180), (190, 196, 210), (224, 224, 228)], float)
+RIME = np.array([(44, 62, 90), (88, 118, 146), (138, 168, 188), (198, 214, 222)], float)
 LIGHT = np.array((0.55, -0.70))
 
 
@@ -139,7 +137,7 @@ class Piece:
         worn = np.clip(0.45 + self.noise(80, 12) * 0.6, 0, 0.9)[..., None]
         color = color * (1 - worn * 0.65) + gray * worn * 0.65
         color[split] = INK
-        self.inked(board, color, 1.6)
+        self.inked(board, color, 2.0)
         self.mask = board
         return board
 
@@ -166,22 +164,23 @@ class Piece:
         self.inked(band, color, 1.4)
         self.mask = self.mask | band
 
-    def place(self, picture, x, y, shadow=0.55):
-        """Puts a picture with its middle at a place, and its shadow on what is there."""
-        full = np.zeros((*self.shape, 4))
-        data = np.asarray(picture).astype(float) / 255
-        left, top = int((x + self.room[0]) * SCALE - data.shape[1] / 2), int((y + self.room[1]) * SCALE - data.shape[0] / 2)
-        a, b = max(top, 0), min(top + data.shape[0], self.shape[0])
-        c, d = max(left, 0), min(left + data.shape[1], self.shape[1])
-        full[a:b, c:d] = data[a - top : b - top, c - left : d - left]
-        solid = full[..., 3]
-        if shadow:
-            fallen = np.roll(solid, (int(2.2 * SCALE), -int(3 * SCALE)), (0, 1))
-            self.put(INK, ndimage.gaussian_filter(fallen, 1.2 * SCALE) * shadow * (self.alpha > 0.5))
-        colors = full[..., :3] * 255
-        gray = colors.mean(-1, keepdims=True)
-        self.put((gray + (colors - gray) * 0.85) * np.array((0.96, 0.95, 1.04)), solid)
-        return solid > 0.5
+    def grit(self, mask):
+        """The dark side of everything in the game: black that eats in from below and from the left with
+        a ragged, brushed edge, and strokes of ink all over."""
+        strokes = self.noise(20, 0.75, 62)
+        fine = self.noise(8, 0.45, 62)
+        filled = ndimage.binary_closing(mask, iterations=SCALE)
+        below = np.where(filled, filled[::-1].cumsum(0)[::-1], 0) / SCALE
+        beside = np.where(filled, filled.cumsum(1), 0) / SCALE
+        rough = strokes * 0.65 + fine * 0.35
+        swell = self.noise(70, 70) * 3.0
+        black = (below < 8.5 + rough * 7.5 + swell) | (beside < 7 + rough * 7.0)
+        dusk = (below < 17 + rough * 9 + swell * 1.5) | (beside < 15 + rough * 12)
+        dark = np.where(dusk, 0.56, 1.0) * (1 + rough * 0.20)
+        dark = np.where((strokes > 0.80) & (fine > -0.2), dark * 0.45, dark)
+        color = self.color * dark[..., None]
+        color = np.where(black[..., None], INK + self.color * 0.10, color)
+        self.color = np.where(mask[..., None], color, self.color)
 
     def snow(self, mask, most=7.0, least=0.0, share=0.0):
         """Snow on whatever faces up, in heaps with bare places between them."""
@@ -201,13 +200,15 @@ class Piece:
         snow = ndimage.binary_opening(snow, iterations=int(0.6 * SCALE))
         # Crumbs on the splinters would only be dots.
         names, count = ndimage.label(snow)
-        wide = [part[1].stop - part[1].start > 16 * SCALE for part in ndimage.find_objects(names)]
+        wide = [
+            part[1].stop - part[1].start > 16 * SCALE and part[0].start < (self.room[1] + 4) * SCALE for part in ndimage.find_objects(names)
+        ]
         snow = np.array([False] + wide)[names]
         self.snowed |= snow
         inner = np.minimum(ndimage.distance_transform_edt(snow) / SCALE, 4.0)
         down, across = np.gradient(ndimage.gaussian_filter(inner, 0.8 * SCALE), 1 / SCALE)
-        tone = 0.66 + down * 0.42 - across * 0.22 + self.noise(9, 4) * 0.07
-        self.inked(snow, self.paint(tone, SNOW), 1.1)
+        tone = 0.66 + down * 0.42 - across * 0.22 + self.noise(9, 4) * 0.05 + self.noise(16, 0.8, 62) * 0.15
+        self.inked(snow, self.paint(tone, SNOW), 1.5)
         self.mask = self.mask | snow
 
     def icicles(self, spots):
@@ -219,74 +220,56 @@ class Piece:
             side = (self.x - x - bend * (self.y - y)) / np.maximum(half, 0.05)
             drop = (np.abs(side) < 1) & (part > -0.12) & (part < 1)
             tone = np.where(side < -0.2, 0.18, np.where(side < 0.35, 0.55, 0.9)) - part * 0.12
-            self.inked(drop, self.paint(tone, RIME), 0.9)
+            self.inked(drop, self.paint(tone, RIME), 1.2)
             self.mask = self.mask | drop
 
-    def frost(self, name, grows=True):
-        """Frost for the same piece: ferns of ice that grow in from its edges, short needles that stand
-        out from them, and a cold skin over the rest."""
-        rng, solid = self.rng, self.alpha > 0.5
-        solid = ndimage.binary_opening(solid, iterations=SCALE)
-        inside = ndimage.distance_transform_edt(solid) / SCALE
-        down, across = np.gradient(ndimage.gaussian_filter(solid.astype(np.float32), 2 * SCALE))
-        wood = (self.x > -8) & (self.x < self.wood[0] + 6) & (self.y > -7) & (self.y < self.wood[1] + 7)
-        near_snow = ndimage.binary_dilation(self.snowed, iterations=int(1.5 * SCALE))
-        ys, xs = np.nonzero(solid & (inside < 0.6) & wood & ~near_snow)
-        # It gathers in places, and leaves others almost bare.
-        crowd = np.clip(0.5 + self.noise(24, 24)[ys, xs] * 0.7, 0.12, 1)
-        # It starts at the left strap and at the right one, and runs along the edges from there.
-        def late(x):
-            return np.minimum(np.abs(x - 26), np.abs(x - self.wood[0] + 26)) / (self.wood[0] / 2) * 0.55
+    def frost(self, name):
+        """The ice for the same piece, made of the same heavy icicles as those around who is ready: they
+        break out of both ends and hang from the lower edge, under a rough crust of snow. The wood only
+        gets colder."""
+        wide, high = self.wood
+        x, y, rng = self.x, self.y, self.rng
+        ice = Ice(self.size)
+        spikes = []
+        for side, end in ((-1, 0), (1, wide)):
+            # Where on the end, which way (0 is up, 90 is out), how long and how thick.
+            for down, way, long, thick in ((12, 62, 26, 13), (40, 116, 27, 13), (27, 90, 36, 16)):
+                angle = np.radians(way + rng.uniform(-9, 9)) * side
+                spikes.append((end - side * 9, down + rng.uniform(-2, 2), angle, long * rng.uniform(0.8, 1.15) + 6, thick, 0.05))
+        at = rng.uniform(14, 26)
+        while at < wide - 14:
+            near = min(at, wide - at) / (wide / 2)
+            spikes.append((at, high, np.pi + rng.uniform(-0.10, 0.10), rng.uniform(11, 23) - near * 4, rng.uniform(8, 12), 0.12 + near * 0.5))
+            at += rng.choice([rng.uniform(9, 13), rng.uniform(30, 58)])
+        for at_x, at_y, angle, long, thick, start in spikes:
+            ice.grow((at_x + self.room[0], at_y + self.room[1], angle, long, thick, rng.normal(0, 0.12), start, 0.30))
 
-        back, front, times = (Image.new("L", self.shape[::-1]) for _ in range(3))
-        times.paste(255, (0, 0, *times.size))
-        pens = [ImageDraw.Draw(page) for page in (back, front, times)]
+        def broken(count, most):
+            """A line of straight pieces, like snow that broke off."""
+            spots = np.sort(np.r_[0, wide, rng.uniform(0, wide, count)])
+            return np.interp(x[0], spots, rng.uniform(-most, most, len(spots)))
 
-        def stroke(x, y, angle, long, wide, tone, start, depth):
-            count = max(int(long / 1.2), 3)
-            for i in range(count):
-                part = i / count
-                nx, ny = x + np.cos(angle) * long / count, y + np.sin(angle) * long / count
-                line = [((a + self.room[0]) * SCALE, (b + self.room[1]) * SCALE) for a, b in ((x, y), (nx, ny))]
-                thick = max(1, int(wide * SCALE * (1 - part * 0.75)))
-                born = int(min(start + long / 60 * part, 0.97) * 255)
-                pens[0].line(line, fill=255, width=thick + int(0.9 * SCALE))
-                pens[1].line(line, fill=int(255 * tone), width=thick)
-                pens[2].line(line, fill=born, width=thick + int(0.9 * SCALE))
-                if depth and i % 2 == 1:
-                    side = 1 if i % 4 == 1 else -1
-                    stroke(nx, ny, angle + side * rng.uniform(0.7, 1.1), long * (1 - part) * 0.45, wide * 0.65, tone * 0.92, start + long / 60 * part, depth - 1)
-                x, y, angle = nx, ny, angle + rng.normal(0, 0.09)
-
-        for i in rng.choice(len(ys), int(self.wood[0] * 1.9), p=crowd / crowd.sum()):
-            x, y = xs[i] / SCALE - self.room[0], ys[i] / SCALE - self.room[1]
-            angle = np.arctan2(down[ys[i], xs[i]], across[ys[i], xs[i]])
-            start = late(x) + rng.uniform(0, 0.12)
-            if rng.random() < 0.62:
-                near_strap = np.exp(-late(x) * 7)
-                long = rng.gamma(2.0, 3.0) + 3 + near_strap * 7
-                stroke(x, y, angle + rng.normal(0, 0.55), min(long, 15 + near_strap * 9), rng.uniform(0.8, 1.5), rng.uniform(0.62, 1.0), start, 1)
-            else:
-                stroke(x, y, angle + np.pi + rng.normal(0, 0.5), rng.uniform(2.0, 4.6), rng.uniform(1.0, 1.6), rng.uniform(0.7, 1.0), start + 0.08, 0)
-        back, front, born = (np.asarray(page) / 255 for page in (back, front, times))
-        ragged = 3.2 + self.noise(9) * 2.4 + self.noise(2.5) * 1.0
-        skin = np.clip((ragged - inside) / 0.7, 0, 1) * solid * ~self.snowed * wood
-        back, front = back * ~self.snowed, front * ~self.snowed
-        wash = solid * ~self.snowed * np.where(wood, 1, 0.5) * (0.24 + 0.22 * np.clip(1 - inside / 16, 0, 1))
-        color = np.full((*self.shape, 3), (120.0, 178.0, 222.0))
-        alpha = wash.copy()
-        grain = 0.62 + self.noise(5, 2) * 0.25 - np.clip((self.y - self.wood[1] + 14) / 14, 0, 1) * 0.30
-        for paint, where in ((self.paint(grain, RIME), skin * 0.92), (np.array((38, 62, 96.0)), back * 0.80), (self.paint(front * 0.99 + grain * 0.15 - 0.09, RIME), front > 0.02)):
-            where = where.astype(float)
-            over = where + alpha * (1 - where)
-            color = np.where(over[..., None] > 0, (paint * where[..., None] + color * (alpha * (1 - where))[..., None]) / np.maximum(over, 1e-4)[..., None], 0)
-            alpha = over
-        slow = late(self.x) + np.clip(inside / 27, 0, 1) * 0.25 + self.noise(6) * 0.03
-        born = np.where(back > 0, born, slow)
-        Image.fromarray(self.shrink(color, alpha), "RGBA").save(PICTURES / f"{name}.png")
-        if not grows:
-            return
-        born = np.clip(born * 255 / max(born[alpha > 0.05].max(), 0.01) * 0.98, 0, 255)
+        # Heavier toward the ends, where it all comes from, and thin at the very tips.
+        away = np.minimum(x[0], wide - x[0])
+        tips = np.clip((away + 7) / 12, 0, 1) ** 0.5
+        top = high - (4.5 + 6 * np.exp(-((away / 45) ** 2)) + broken(34, 2.2)) * tips
+        low = high + (3.0 + broken(46, 2.6)) * tips
+        crust = (y > top) & (y < low) & (x > -7) & (x < wide + 7)
+        outline = (ndimage.distance_transform_edt(~crust) < 1.7 * SCALE) & ~crust
+        part = np.clip((y - top) / np.maximum(low - top, 1), 0, 1)
+        tone = 0.98 - part * 0.95 + self.noise(16, 0.8, 62) * 0.24
+        shades = SNOW[(np.clip(tone, 0, 0.999) * len(SNOW)).astype(int)]
+        born = np.clip(np.minimum(x, wide - x) / (wide / 2), 0, 1) * 0.55
+        for where, paint in ((outline, INK), (crust, shades)):
+            ice.born = np.where(where, np.minimum(born, np.where(ice.alpha > 0, ice.born, 1)), ice.born)
+            ice.color = np.where(where[..., None], paint, ice.color)
+            ice.alpha = np.maximum(ice.alpha, where)
+        solid = ndimage.binary_closing(self.alpha > 0.5, iterations=SCALE)
+        cold = solid & ~self.snowed & (ice.alpha <= 0)
+        ice.born = np.where(cold, born + 0.05, ice.born)
+        color = np.where(cold[..., None], np.array((66.0, 96, 130)), ice.color)
+        Image.fromarray(self.shrink(color, np.where(cold, 0.32, ice.alpha)), "RGBA").save(PICTURES / f"{name}.png")
+        born = np.clip(ice.born, 0, 0.98) * 255
         born = born.reshape(self.size[1] * SHOWN, FINER, -1, FINER).mean((1, 3)).round().astype(np.uint8)
         Image.fromarray(born, "L").save(PICTURES / f"{name}_growth.png")
 
@@ -302,160 +285,32 @@ class Piece:
         print(name, (self.size[0] * SHOWN, self.size[1] * SHOWN))
 
 
-def weapon(name, long, slant):
-    """A weapon with its handle at the upper left, `long` as it is shown, turned until its handle
-    points left and its head right, and then by `slant`."""
-    picture = Image.open(WEAPONS / f"{name}.png").convert("RGBA")
-    down, across = np.nonzero(np.asarray(picture)[..., 3] > 128)
-    axis = np.linalg.eigh(np.cov(across, down))[1][:, 1]
-    angle = 40.6 if name == "bearded_axe" else np.degrees(np.arctan2(*(axis * np.sign(axis[0]))[::-1]))
-    picture = turn(picture, slant - angle)
-    size = long * SCALE / picture.width
-    return picture.resize((int(picture.width * size), int(picture.height * size)), Image.LANCZOS)
-
-
-# ---- The five of them
-
-def paint_versus():
-    """Laid across a greatsword."""
-    piece = Piece(3)
-    sword = piece.place(weapon("greatsword", 556, 1.2), 228, 27, 0)
-    # Only its two ends show, or the guard would hang over the planks above and below.
-    piece.alpha *= (piece.x < 10) | (piece.x > 440)
-    piece.board((15, 22), knots=2, cracks=5)
-    piece.strap(28)
-    piece.strap(431)
-    piece.mask |= sword & ((piece.x < 0) | (piece.x > 440))
-    piece.snow(piece.mask, 6.5, share=-0.12)
-    piece.icicles([(62, 55, 11), (69, 55, 17), (76, 56, 8), (300, 56, 10), (306, 56, 6)])
+def paint_plank(seed, ends, icicles, snow, straps):
+    piece = Piece(seed)
+    piece.board(ends, wavy=1.4 + seed % 3 * 0.5, knots=2 + seed % 3, cracks=4 + seed % 3)
+    for at, wide in zip((27, WOOD[0] - 27), straps):
+        piece.strap(at + piece.rng.uniform(-3, 3), wide)
+    piece.grit(piece.mask)
+    piece.snow(piece.mask, snow[0], share=snow[1])
+    piece.icicles([(x, WOOD[1] + 1, long) for x, long in icicles])
     return piece
 
 
-def paint_endless():
-    """A flail is wound around it."""
-    piece = Piece(14)
-    piece.board((8, 26), wavy=2.4, knots=4, cracks=4)
-    piece.strap(24, 11)
-    piece.strap(433, 15)
-    flail = Image.open(WEAPONS / "flail.png").convert("RGBA")
-    # Only its chain and its head, which hang over the right end.
-    solid = np.asarray(flail)
-    cut = int(solid.shape[0] * 0.38)
-    flail = flail.crop((0, cut, flail.width, flail.height))
-    flail = flail.crop(flail.getbbox())
-    flail = flail.resize((int(flail.width * 76 * SCALE / flail.height), 76 * SCALE), Image.LANCZOS)
-    piece.place(flail, 463, 43)
-    nail = np.hypot(piece.x - 456, piece.y - 8)
-    piece.inked(nail < 4, piece.paint(0.75 - (piece.y - 8) * 0.1 + (piece.x - 456) * 0.06, IRON), 1.4)
-    piece.snow(piece.mask, 7.0, share=-0.1)
-    piece.icicles([(140, 56, 8), (147, 56, 14), (238, 55, 16), (245, 55, 9), (251, 55, 6)])
-    return piece
-
-
-def paint_waves():
-    """Something large clawed it, and left a tooth or two."""
-    piece = Piece(25)
-    piece.board((24, 12), wavy=2.0, knots=2, cracks=6)
-    piece.strap(27, 14)
-    piece.strap(432, 11)
-    for i, start in enumerate((352, 365, 378, 390)):
-        part = (piece.y + 4) / (47 + i * 3)
-        bend = start + 36 * (1 - part).clip(0) ** 1.5 + np.sin(part * 5 + i) * 1.2
-        half = 3.4 * np.sin(np.clip(part, 0, 0.999) * np.pi) ** 0.7 + 0.2
-        gash = (np.abs(piece.x - bend) < half) & (part > 0.02) & (part < 1) & piece.mask
-        lip = (np.abs(piece.x - bend + 0.4) < half + 1.5) & (part > 0) & (part < 1.03) & piece.mask
-        piece.put(BROWN[5] * np.array((1.05, 0.98, 0.95)), lip * (piece.x > bend))
-        piece.put(INK * 1.2 + np.array((16, 2, 5)), gash)
-        piece.put(np.array((92, 18, 32)), gash & (np.abs(piece.x - bend + half * 0.45) < half * 0.28))
-    skull = Image.open(BONES / "skull.png").convert("RGBA").crop((0, 0, 840, 400)).transpose(Image.FLIP_LEFT_RIGHT)
-    skull = Image.merge("RGBA", [Image.fromarray(ndimage.median_filter(np.asarray(band), 7)) if i < 3 else band for i, band in enumerate(skull.split())])
-    skull = turn(skull, -6)
-    skull = skull.resize((92 * SCALE, int(92 * SCALE * skull.height / skull.width)), Image.LANCZOS)
-    solid = piece.place(skull, 1, 20)
-    wood = piece.mask.copy()
-    piece.snow(solid & (piece.y < 8) & (piece.x < 24), 4.5, share=0.3)
-    piece.mask = wood
-    piece.snow(piece.mask, 6.5, share=-0.2)
-    piece.icicles([(110, 56, 15), (117, 56, 8), (212, 56, 6), (218, 56, 11)])
-    return piece
-
-
-def paint_practice():
-    """Used as a target."""
-    piece = Piece(36)
-    piece.board((12, 10), wavy=1.2, knots=3, cracks=4)
-    chipped = piece.noise(5, 2) * 0.5 + piece.noise(1.6) * 0.5 > -0.25
-    far = np.hypot(piece.x - 392, piece.y - 27)
-    for near, wide in ((5.0, 5.0), (14.0, 1.9), (23.0, 1.9)):
-        ring = np.abs(far - near) < wide if near > 5 else far < 5
-        piece.put(GARNET[3], ring & chipped & piece.mask & (piece.y > 2) & (piece.y < 52))
-    piece.strap(26, 12)
-    piece.strap(435, 12)
-    piece.snow(piece.mask, 6.5, share=-0.1)
-    for x, y, long, lean in ((404, 4, 62, 33), (378, 1, 56, 14), (420, 13, 54, 52)):
-        arrow = turn(draw_arrow(int(long * SCALE)), lean)
-        piece.place(arrow, x, y)
-    piece.icicles([(88, 55, 7), (180, 56, 17), (187, 56, 10), (193, 56, 6), (345, 56, 9)])
-    return piece
-
-
-def paint_creator():
-    """A scrap of somebody's cloak is tied around it."""
-    piece = Piece(47)
-    piece.board((18, 14), wavy=2.2, knots=3, cracks=5)
-    piece.strap(27, 12)
-    piece.strap(432, 13)
-    # The cloth: a band around the wood, a knot, and two ends that hang down.
-    fold = piece.noise(3.2, 26, 8)
-    x = piece.x - 394 - np.interp(piece.y, [-3, 27, 58], [5, 0, -4])
-    band = (np.abs(x + piece.wander(9, 1.3, 0)[:, None]) < 15) & (piece.y > -3.5) & (piece.y < 57.5)
-    height = np.sin(x * 0.75 + fold * 1.5 + piece.y * 0.05) * 1.2 + np.minimum(ndimage.distance_transform_edt(band) / SCALE, 3) * 0.6
-    for part, bend, wide, long in ((None, 0, 0, 0), (-1, -12, 7.5, 42), (1, 9, 8.5, 34)):
-        if part is None:
-            shape, relief = band, height
-        else:
-            down = (piece.y - 26) / long
-            middle = 394 + bend * down + np.sin(down * 4 + part) * 2.5
-            tear = piece.wander(1.6, 5)[None, :]
-            shape = (np.abs(piece.x - middle) < wide * (0.45 + down * 0.65)) & (down > 0) & (piece.y < 26 + long + tear)
-            relief = np.sin((piece.x - middle) * 0.8 / (0.5 + down * 0.6).clip(0.4) + part + fold) * 1.3 + np.minimum(ndimage.distance_transform_edt(shape) / SCALE, 2.5) * 0.6
-        fallen = np.roll(shape, (int(1.5 * SCALE), -int(2.5 * SCALE)), (0, 1)).astype(float)
-        piece.put(INK, ndimage.gaussian_filter(fallen, 1.1 * SCALE) * 0.6 * piece.mask)
-        tone = piece.relief(relief, GARNET, 0.48, 0.26) + piece.noise(1.0, 1.0) * 0.03
-        piece.inked(shape, piece.paint(tone, GARNET), 1.4)
-        piece.mask |= shape
-    knot = np.hypot((piece.x - 394) / 9.5, (piece.y - 25) / 7.0) + piece.noise(7) * 0.07 < 1
-    relief = np.sqrt(np.clip(1 - ((piece.x - 394) / 10) ** 2 - ((piece.y - 25) / 7.5) ** 2, 0, 1)) * 7 + np.sin((piece.y - piece.x * 0.5) * 1.1) * 0.9
-    piece.inked(knot, piece.paint(piece.relief(relief, GARNET, 0.46, 0.24), GARNET), 1.4)
-    piece.snow(piece.mask, 7.0, share=0.0)
-    piece.icicles([(96, 56, 6), (102, 56, 12), (228, 56, 9), (290, 56, 14), (297, 56, 7)])
-    return piece
-
-
-def paint_small(seed, wide, ends, icicles):
-    """The lesser ones are only nailed to something."""
-    piece = Piece(seed, (wide, 40), (16, 14, 16, 20))
-    piece.board(ends, wavy=1.4, knots=1 + wide // 200, cracks=3 + wide // 150)
-    for x in (22, wide - 22):
-        for y in (12, 29):
-            nail = np.hypot(piece.x - x - piece.rng.uniform(-2, 2), piece.y - y)
-            piece.inked(nail < 2.6, piece.paint(0.72 - (piece.y - y) * 0.12 + (piece.x - x) * 0.08, IRON), 1.1)
-    piece.snow(piece.mask, 5.0, share=-0.15)
-    piece.icicles(icicles)
-    return piece
-
-
-PLANKS = {
-    "online": lambda: paint_small(58, 226, (10, 16), [(150, 41, 9), (156, 41, 5)]),
-    "quit": lambda: paint_small(69, 226, (18, 8), [(64, 41, 6), (70, 41, 12)]),
-    "aim": lambda: paint_small(71, 460, (12, 14), [(120, 41, 8), (300, 41, 13), (306, 41, 7)]),
-    "versus": paint_versus, "endless": paint_endless, "waves": paint_waves,
-    "practice": paint_practice, "creator": paint_creator,
-}
+# Each has its own wood: the seed, how far the ends are broken off, its icicles, the snow on it (how
+# thick, how much), and how wide the iron is. The menu has them in this order.
+PLANKS = [
+    (3, (12, 20), [(64, 9), (71, 14), (302, 8)], (6.0, -0.15), (13, 13)),
+    (14, (8, 24), [(147, 12), (238, 7), (245, 13)], (6.5, -0.25), (11, 15)),
+    (25, (22, 10), [(112, 12), (330, 9), (336, 5)], (5.5, -0.10), (14, 11)),
+    (36, (12, 10), [(188, 13), (194, 7)], (6.5, -0.20), (12, 12)),
+    (47, (18, 14), [(98, 6), (290, 12), (297, 6)], (6.0, -0.30), (12, 14)),
+    (58, (9, 18), [(214, 11), (220, 6), (380, 8)], (5.5, -0.15), (15, 12)),
+    (69, (16, 9), [(84, 11), (262, 7)], (6.0, -0.25), (12, 13)),
+]
 
 if __name__ == "__main__":
-    for name, paint in PLANKS.items():
-        if len(sys.argv) == 1 or name in sys.argv:
-            piece = paint()
-            piece.save(f"menu_plank_{name}")
-            piece.frost(f"menu_frost_{name}", name not in ("online", "quit", "aim"))
+    for number, plan in enumerate(PLANKS, 1):
+        if len(sys.argv) == 1 or str(number) in sys.argv:
+            piece = paint_plank(*plan)
+            piece.save(f"menu_plank_{number}")
+            piece.frost(f"menu_frost_{number}")

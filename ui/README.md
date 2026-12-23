@@ -27,9 +27,9 @@ godot --path . -s res://ui/tools/bake_ui.gd -- plank tile     baked from pieces/
 python ui/tools/paint_title.py                                the title
 python ui/tools/paint_hud.py                                  the ice of the stamina, steel and skin
 python ui/tools/paint_ice.py                                  the ice around who is ready, and how it grows
-python ui/tools/paint_planks.py                               the planks of the main menu and the frost on them
+python ui/tools/paint_planks.py                               the planks of the main menu and the ice on them
 python ui/tools/paint_menu_scene.py                           the valley behind the main menu (a minute)
-godot --path . -s res://ui/tools/bake_weapons.gd              the weapons in its snow and on the planks, needs a window
+godot --path . -s res://ui/tools/bake_weapons.gd              the weapons in its snow, needs a window
 python ui/tools/paint_ui.py                                   what is frozen over, and the frost
 godot --path . -s res://ui/tools/shoot_backdrop.gd            the mountains behind the menus
 godot --headless --path . -s res://ui/tools/make_theme.gd     theme.tres and the fonts
