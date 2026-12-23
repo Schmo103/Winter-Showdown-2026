@@ -4,7 +4,16 @@
 
 [resource]
 script = ExtResource("1_rules")
-refill_delay = 0.6
-breath = 50.0
-tired_walk = 0.7
-tired_climb = 0.35
+refill = 32.0
+refill_delay = 0.9
+breath = 80.0
+run = 14.0
+climb = 15.0
+guard = 13.0
+attack = 18.0
+heavy_attack = 38.0
+roll = 28.0
+slide = 24.0
+dash = 30.0
+tired_walk = 0.45
+tired_climb = 0.25

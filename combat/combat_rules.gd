@@ -61,14 +61,14 @@ extends Resource
 ## How long a fighter who was parried staggers and can do nothing.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 0.85
 ## Stamina it costs to be parried.
-@export_range(0.0, 200.0, 1.0) var parried_cost: float = 20.0
+@export_range(0.0, 200.0, 1.0) var parried_cost: float = 30.0
 ## How fast the weapon flies back from a parry, as a share of how fast it came.
 @export_range(0.0, 2.0, 0.01) var parry_bounce: float = 1.0
 ## How long both are held still at the moment of a parry.
 @export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.13
 ## How long a fighter whose guard was kicked open can do nothing.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.7
-@export_range(0.0, 200.0, 1.0) var broken_cost: float = 15.0
+@export_range(0.0, 200.0, 1.0) var broken_cost: float = 25.0
 ## Speed that the kick gives a fighter whose guard it breaks.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 170.0
 @export_group("Knocking down")
@@ -123,7 +123,7 @@ extends Resource
 ## Share of the push that gets through a guard.
 @export_range(0.0, 1.0, 0.01) var guarded_push: float = 0.7
 ## Stamina a guard costs for each point of damage it stops.
-@export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.6
+@export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.8
 
 @export_group("Clashing")
 ## Two blows of the same kind clash if the later one strikes within this time of the other one.
