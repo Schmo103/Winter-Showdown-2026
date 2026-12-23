@@ -190,6 +190,7 @@ func _start_wave() -> void:
 		_panels[index].show_buffs()
 		_devices[index].buttons_enabled = true
 		_devices[index].ignore_held()
+	_help.show()
 	_set_phase(Phase.GET_READY)
 	_banner.text = "Wave %d" % wave
 	if _plan.has_boss():
@@ -216,6 +217,7 @@ func _win_wave() -> void:
 func _let_pick() -> void:
 	_set_phase(Phase.PICK)
 	_banner.text = ""
+	_help.hide()
 	for index: int in _fighters.size():
 		_devices[index].buttons_enabled = false
 	_plan_next_wave()
