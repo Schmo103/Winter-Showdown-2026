@@ -24,10 +24,15 @@ const LAYERED: float = 1.2
 const NO_ARMOR_GROUPS: Array[StringName] = [&"waist", &"weapon", &"shield", &"back"]
 const STUMP_NEAR_DEPTH: int = 9
 const FLASH_TIME: float = 0.12
+## What the names of the bones of the chain of a flail and of its weight begin with.
+const CHAIN: String = "weapon_"
 ## How fast a fighter makes room for a blow, in pixels per second.
 const STEP_BACK_SPEED: float = 130.0
 ## Seconds that the body moves on when its pose is only shown again.
 const SHORT_STEP: float = 0.0001
+## How far in front of the body a guard stops a weapon, in character pixels.
+const GUARD_GAP: float = 12.0
+const BARE_GUARD_GAP: float = 5.0
 
 @export var rules: CombatRules
 
@@ -38,8 +43,16 @@ var hit_layer: HitLayer
 ## Lets the weapon bounce back from what it hits.
 var recoil: WeaponRecoil = WeaponRecoil.new()
 
-## Aims blows and blocks.
+## Aims blows.
 var aim_layer: AimLayer = AimLayer.new()
+## Holds blocks low, in the middle or high.
+var stance_layer: StanceLayer = StanceLayer.new()
+## Where a block meets a blow.
+var meeting: GuardMeeting = GuardMeeting.new()
+## What of the weapon hits.
+var weapon_shape: WeaponShape = WeaponShape.new()
+## Half the size of the weight of a flail, in character pixels. 0 for other weapons.
+var _weight_radius: float = 0.0
 var _saved: CharacterDefinition
 ## What is lit up now, and for how long.
 var _lit: Array[Node2D] = []
@@ -160,6 +173,8 @@ func take_limb(zone: int) -> Array[BodyPart]:
 		func(part: BodyPart) -> bool: return bones.has(part.bone_name) and _is_shown(part)
 	)
 	var taken: Array[BodyPart] = _take(shown)
+	if _shield_layer != null and bones.has(_shield_layer.shield_bone):
+		_shield_box = Rect2()
 	for other: int in _stumps:
 		# A stump further down goes with the limb it is on.
 		if bones.has(_stumps[other].bone_name):
@@ -180,7 +195,9 @@ func take_shield() -> Array[BodyPart]:
 	var bones: Array[StringName] = []
 	if _shield_layer != null:
 		bones.append(_shield_layer.shield_bone)
-	return _take_on(bones)
+	var pieces: Array[BodyPart] = _take_on(bones)
+	_shield_box = Rect2()
+	return pieces
 
 
 ## Returns the weapon from grip to tip in world space. Empty if there is none in the hand.
@@ -192,6 +209,47 @@ func get_weapon_line() -> PackedVector2Array:
 		return []
 	var tip: Vector2 = definition.rig.find_bone(_action_layer.item_bone).tip
 	return PackedVector2Array([bone.global_position, bone.to_global(tip)])
+
+
+## Returns what of the weapon hits, in world space: the line from the grip to the tip, and the outer
+## edge of its head if it has one. The weight of a flail hits with all of its chain.
+func get_blade_lines() -> Array[PackedVector2Array]:
+	var lines: Array[PackedVector2Array] = get_striking_lines().slice(0, 1)
+	var weapon: PackedVector2Array = get_weapon_line()
+	if lines.is_empty() or weapon.is_empty():
+		return lines
+	lines[0][0] = weapon[0]
+	if _weight_radius > 0.0:
+		# The addon tells where the middle of the weight is.
+		lines[0][1] += weapon[1].direction_to(lines[0][1]) * _weight_radius * absf(global_scale.x)
+	if not weapon_shape.edge.is_empty():
+		lines.append(get_bone(_action_layer.item_bone).global_transform * weapon_shape.edge)
+	return lines
+
+
+## Returns what a block stops blows with, in world space: the shield, the weapon, or the forearm of
+## bare hands.
+func get_guard_line() -> PackedVector2Array:
+	var line: PackedVector2Array = get_shield_line()
+	if line.is_empty():
+		line = get_weapon_line()
+	if line.is_empty() and _action_layer != null:
+		var fore: Node2D = get_bone(_action_layer.near_forearm)
+		if fore != null:
+			var tip: Vector2 = definition.rig.find_bone(_action_layer.near_forearm).tip
+			line = PackedVector2Array([fore.global_position, fore.to_global(tip)])
+	return line
+
+
+## Returns how far before the body a guard stops blows, in pixels. Bare arms do not get as far out.
+func get_guard_gap() -> float:
+	var is_bare: bool = definition.weapon == null and get_shield_line().is_empty()
+	return BARE_GUARD_GAP if is_bare else GUARD_GAP
+
+
+## Shows the pose again after something about it has changed, in the same tick.
+func refresh() -> void:
+	animate(SHORT_STEP)
 
 
 ## Returns the shield from top to bottom in world space. Empty if there is none on the arm.
@@ -288,11 +346,13 @@ func _rebuild() -> void:
 	hit_layer = HitLayer.new()
 	_own = _copy(_saved)
 	_rest = RigKinematics.global_transforms(_own.rig.bones_parent_first(), null)
+	_fit_weapon()
 	_sort_parts()
 	_find_armor()
 	_add_stumps()
 	_measure_shield()
 	recoil.reset()
+	meeting.reset()
 	definition = _own
 	super()
 	if _action_layer == null or _rig_root == null:
@@ -308,9 +368,88 @@ func _rebuild() -> void:
 	aim_layer.far_forearm = _action_layer.far_forearm
 	aim_layer.item_bone = _action_layer.item_bone
 	aim_layer.spine_bone = _action_layer.spine_bone
+	aim_layer.length = _find_length()
+	stance_layer = StanceLayer.new()
+	stance_layer.rules = rules
+	stance_layer.definition = _own
+	_own_and_shared_layers.insert(_own_and_shared_layers.find(_action_layer), stance_layer)
 	var place: int = _own_and_shared_layers.find(_action_layer) + 1
 	_own_and_shared_layers.insert(place, recoil_layer)
+	_own_and_shared_layers.insert(place, _create_guard_layer(false))
 	_own_and_shared_layers.insert(place, aim_layer)
+	_guide_chain()
+	if has_shield() and _shield_layer != null:
+		place = _own_and_shared_layers.find(_shield_layer) + 1
+		_own_and_shared_layers.insert(place, _create_guard_layer(true))
+
+
+func _guide_chain() -> void:
+	for layer: MotionLayer in _own_and_shared_layers:
+		if layer is WeaponChainLayer and (layer as WeaponChainLayer).fits(_own.rig):
+			var guide: ChainLayer = ChainLayer.new()
+			guide.item_bone = _action_layer.item_bone
+			guide.chain = (_get_layer_state(layer) as WeaponChainLayer.State).chain
+			_own_and_shared_layers.insert(_own_and_shared_layers.find(layer), guide)
+			return
+
+
+func _create_guard_layer(with_shield: bool) -> GuardLayer:
+	var layer: GuardLayer = GuardLayer.new()
+	layer.meeting = meeting
+	layer.with_shield = with_shield
+	layer.definition = _own
+	layer.near_forearm = _action_layer.near_forearm
+	layer.far_forearm = _action_layer.far_forearm
+	layer.item_bone = _action_layer.item_bone
+	if with_shield:
+		layer.shield_bone = _shield_layer.shield_bone
+		layer.shield_size = _shield_box.size * 0.5
+	return layer
+
+
+## Makes the bone of the weapon as long as the weapon is drawn, so that what hits, the streak and
+## the aim agree with what is seen.
+func _fit_weapon() -> void:
+	weapon_shape = WeaponShape.new()
+	if _action_layer_of(_own) == null or _own.weapon == null:
+		return
+	var bone: StringName = _action_layer_of(_own).item_bone
+	weapon_shape = WeaponShape.read(_own, bone)
+	if weapon_shape.tip.y <= 0.0:
+		return
+	_own.rig = _own.rig.duplicate()
+	var bones: Array[BoneDefinition] = _own.rig.bones.duplicate()
+	for index: int in bones.size():
+		if bones[index].name == bone:
+			bones[index] = bones[index].duplicate()
+			bones[index].tip = weapon_shape.tip
+	_own.rig.bones = bones
+
+
+func _action_layer_of(from: CharacterDefinition) -> ActionLayer:
+	if from.motion_set == null:
+		return null
+	for layer: MotionLayer in from.motion_set.layers:
+		if layer is ActionLayer:
+			return layer
+	return null
+
+
+## Returns the bones of the chain of a flail, with its weight.
+func _find_chain(rig: RigDefinition) -> Array[BoneDefinition]:
+	return rig.bones.filter(
+		func(bone: BoneDefinition) -> bool: return bone.name.begins_with(CHAIN)
+	)
+
+
+## Returns how far the weapon goes from the hand, with its chain if it has one.
+func _find_length() -> float:
+	var length: float = weapon_shape.tip.length() if _own.weapon != null else 0.0
+	_weight_radius = 0.0
+	for bone: BoneDefinition in _find_chain(_own.rig):
+		length += bone.tip.length()
+		_weight_radius = bone.tip.length() * 0.5
+	return length
 
 
 func _measure_shield() -> void:

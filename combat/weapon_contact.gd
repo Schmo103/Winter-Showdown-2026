@@ -12,6 +12,8 @@ var blade: PackedVector2Array
 var point: Vector2
 ## Way the surface faces there.
 var normal: Vector2
+## Whether it is the outer edge of the weapon's head that touches, and not the line to its tip.
+var is_edge: bool = false
 
 
 ## Returns where the weapon, going from [param from] to [param to] in [param steps], first

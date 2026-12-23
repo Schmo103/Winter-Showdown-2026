@@ -20,6 +20,9 @@ extends Resource
 ## Share of the damage that health loses, for each [enum BodyZone.Id].
 @export var health_shares: PackedFloat32Array = [1.7, 1.0, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6]
 
+## Share of its damage that a weapon does below [member AttackSet.sharp_from].
+@export_range(0.0, 1.0, 0.01) var haft_damage: float = 0.35
+
 @export_group("Being hit")
 ## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var flinch_time: float = 0.2
@@ -40,7 +43,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var stance_slack: float = 0.09
 ## Height of the top of the head, in leg lengths. Only for show.
 @export var top_at: float = 2.1
-## How fast the hands go from one stance to another.
+## How fast the hands go from one stance to another, and to meet a blow.
 @export_range(0.0, 5000.0, 10.0, "suffix:px/s") var guard_speed: float = 650.0
 ## Heights, in leg lengths, at which a guard is held low, the usual way, and over the head.
 @export var low_guard_at: float = 0.45
@@ -141,7 +144,7 @@ func damage_of(definition: CharacterDefinition, clip: ActionClip) -> WeaponDamag
 	var style: WeaponStyle = definition.weapon
 	if style == null or clip.moves_shield or clip.strikes_with != ActionClip.Striker.WEAPON:
 		return unarmed
-	return weapons.get(StringName(style.resource_path.get_file().get_basename()), unarmed)
+	return weapons.get(WeaponShape.name_of(definition), unarmed)
 
 
 ## Returns what [param speed] does to the damage.

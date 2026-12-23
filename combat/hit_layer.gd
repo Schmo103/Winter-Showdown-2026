@@ -19,6 +19,8 @@ const LARGEST_TURN: float = 0.95
 const LARGEST_KICK: float = 17.0
 
 var ragdoll: Ragdoll
+## Seconds until the body gives way to what knocked it.
+var wait: float = 0.0
 
 ## Turn and turning speed of each bone that was hit.
 var _turns: Dictionary[StringName, Vector2] = {}
@@ -43,17 +45,19 @@ func _turn(bone: StringName, kick: float) -> void:
 
 
 func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+	var delta: float = context.delta if wait <= 0.0 else 0.0
+	wait = maxf(wait - context.delta, 0.0)
 	for bone: StringName in _turns.keys():
 		var turn: Vector2 = _turns[bone]
-		turn.y += (-turn.x * STIFFNESS - turn.y * DAMPING) * context.delta
-		turn.x = clampf(turn.x + turn.y * context.delta, -LARGEST_TURN, LARGEST_TURN)
+		turn.y += (-turn.x * STIFFNESS - turn.y * DAMPING) * delta
+		turn.x = clampf(turn.x + turn.y * delta, -LARGEST_TURN, LARGEST_TURN)
 		if absf(turn.x) < 0.002 and absf(turn.y) < 0.02:
 			_turns.erase(bone)
 			continue
 		_turns[bone] = turn
 		pose.add_rotation(bone, turn.x)
-	_shift_speed += (-_shift * STIFFNESS - _shift_speed * DAMPING) * context.delta
-	_shift += _shift_speed * context.delta
+	_shift_speed += (-_shift * STIFFNESS - _shift_speed * DAMPING) * delta
+	_shift += _shift_speed * delta
 	if _shift.length_squared() > 0.001:
 		pose.add_offset(&"spine", _shift.limit_length(6.0))
 

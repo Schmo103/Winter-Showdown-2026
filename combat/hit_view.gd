@@ -92,14 +92,15 @@ func _explain(blow: Blow, outcome: Vitals.Outcome, who: FighterBody) -> String:
 	var part: String = BodyZone.all()[blow.zone].label
 	var needed: GuardStance.Id = who.get_stance_for(blow.zone, blow.point)
 	var needed_name: String = GuardStance.NAMES[needed].to_lower()
+	var guard: String = GuardStance.NAMES[who.stance].to_lower()
 	match blow.result:
 		Blow.Result.PARRIED:
-			return "PARRIED\n%s, guarded %s just in time" % [part, needed_name]
+			return "PARRIED\n%s, guarded %s just in time" % [part, guard]
 		Blow.Result.BROKE_GUARD:
 			return "GUARD BROKEN\na kick opens every stance"
 		Blow.Result.BLOCKED:
 			if who.is_guarding():
-				return "BLOCKED\n%s, guarded %s" % [part, needed_name]
+				return "BLOCKED\n%s, guarded %s" % [part, guard]
 			return "CLASHED\nweapon met weapon"
 	var text: String = "HIT\n%s" % part
 	if outcome.stopped > outcome.health_lost:

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_shpaf"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_7huaa"]
+
+[sub_resource type="Resource" id="Resource_kt61n"]
+script = ExtResource("1_shpaf")
+time = 0.09
+hips = Vector2(-7, 6)
+torso = -4.0
+head = -4.0
+chest_turn = 0.2
+near_arm = Vector2(134, 72)
+far_arm = Vector2(60, 60)
+weapon_angle = 120.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_748pv"]
+script = ExtResource("1_shpaf")
+time = 0.5
+hips = Vector2(-8, 7.4)
+torso = -3.0
+head = -4.0
+chest_turn = 0.2
+near_arm = Vector2(134, 72)
+far_arm = Vector2(60, 60)
+weapon_angle = 121.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_6yqap"]
+script = ExtResource("1_shpaf")
+time = 0.76
+hips = Vector2(-7, 6)
+torso = -4.0
+head = -4.0
+chest_turn = 0.2
+near_arm = Vector2(134, 72)
+far_arm = Vector2(60, 60)
+weapon_angle = 120.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[resource]
+script = ExtResource("2_7huaa")
+id = &"flail_high_guard"
+display_name = "High guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_shpaf")]([SubResource("Resource_kt61n"), SubResource("Resource_748pv"), SubResource("Resource_6yqap")])

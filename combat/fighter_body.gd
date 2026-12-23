@@ -25,6 +25,16 @@ const HIT_FLASH: Color = Color(2.6, 1.9, 1.7)
 const ARMOR_FLASH: Color = Color(2.0, 2.2, 2.6)
 ## How far in front of its middle a fighter blocks, in character pixels.
 const GUARD_FRONT: float = 24.0
+## A block starts to go to where a blow will come in this many seconds before it lands, and
+## how long after the start of its strike a blow lands.
+const SEES_BLOW: float = 0.13
+const LANDS_AFTER: float = 0.05
+## How far beside the place it is aimed at a blow may come in for the guard that covers that place,
+## and how far for an arm that is in the way, in character pixels.
+const ZONE_ROOM: float = 12.0
+const ARM_ROOM: float = 45.0
+## How far in front of the body it looks for that place, in character pixels.
+const MEETS_WITHIN: int = 36
 ## How far in front of the mouse a swing looks for the front of the body, and how deep it goes in,
 ## in character pixels.
 const FRONT_ROOM: int = 40
@@ -86,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		_splatter = Splatter.find(self)
 	parry.step(delta)
 	_move_guard(delta)
+	_go_to_meet(delta)
 	_get_up(delta)
 	_step_recoil(delta)
 	if vitals.step(delta, rules):
@@ -179,15 +190,24 @@ func is_down() -> bool:
 
 
 ## Returns whether the block that is up covers [param zone], hit at [param place] in world space.
+## Where the torso meets the legs or the head, the guard for the height of the blow will do too.
 func covers(zone: int, place: Vector2) -> bool:
-	return is_guarding() and get_stance_for(zone, place) == stance
+	if not is_guarding():
+		return false
+	var height: float = _height_of(place)
+	return GuardStance.covering(zone, height, rules) == stance or (
+		GuardStance.at(height, -1, rules) == stance
+	)
 
 
 ## Returns the stance that would stop a blow at [param zone], hit at [param place] in world space.
 func get_stance_for(zone: int, place: Vector2) -> GuardStance.Id:
-	var unit: float = character.get_leg_length() * get_size()
-	var height: float = (character.global_position.y - place.y) / unit
-	return GuardStance.covering(zone, height, rules)
+	return GuardStance.covering(zone, _height_of(place), rules)
+
+
+## Returns how high [param place] is above the feet, in leg lengths.
+func _height_of(place: Vector2) -> float:
+	return (character.global_position.y - place.y) / (character.get_leg_length() * get_size())
 
 
 func get_guard_side() -> Blow.On:
@@ -216,8 +236,7 @@ func is_facing(other: FighterBody) -> bool:
 func can_reach(place: Vector2) -> bool:
 	var unit: float = character.get_leg_length() * get_size()
 	var shoulder: Vector2 = character.global_position + Vector2(0.0, SHOULDER_AT * unit)
-	var weapon: PackedVector2Array = character.get_weapon_line()
-	var length: float = 0.0 if weapon.is_empty() else weapon[0].distance_to(weapon[1])
+	var length: float = character.aim_layer.length * get_size()
 	return shoulder.distance_to(place) <= length + ARM_AND_STEP * unit
 
 
@@ -298,7 +317,44 @@ func _move_guard(delta: float) -> void:
 		if stance != before:
 			parry.shift(rules)
 		guard_height = move_toward(guard_height, goal, rules.guard_speed * delta)
-	character.aim_layer.guard_height = guard_height
+	character.stance_layer.height = guard_height / unit
+
+
+## Brings the guard to a blow that is about to come in where its stance covers.
+func _go_to_meet(delta: float) -> void:
+	if is_guarding():
+		for node: Node in get_tree().get_nodes_in_group(GROUP):
+			var other: FighterBody = node as FighterBody
+			if other == self or not other.is_about_to_land() or not is_facing(other):
+				continue
+			var goal: Vector2 = other.get_aim()
+			var zone: BodyZone = find_zone_at(goal, GUARD_FRONT * 0.5)
+			if zone != null and covers(zone.id, goal) and other.can_reach(goal):
+				_expect_blow(goal, other, delta)
+	character.meeting.step(delta)
+
+
+## Returns whether the weapon is on its way in a blow or will be at any moment.
+func is_about_to_land() -> bool:
+	var clip: ActionClip = character.get_action()
+	if clip == null or not clip.strikes() or clip.strikes_with != ActionClip.Striker.WEAPON:
+		return false
+	var left: float = clip.strike_from + LANDS_AFTER - character.get_action_time()
+	var is_over: bool = character.get_action_time() > clip.strike_to
+	return left < SEES_BLOW and not is_over and not character.recoil.is_stopped()
+
+
+## Sends the guard to just before the body, where a blow of [param other] at [param goal] is stopped.
+func _expect_blow(goal: Vector2, other: FighterBody, delta: float) -> void:
+	var unit: float = other.character.get_leg_length() * other.get_size()
+	var from: Vector2 = other.character.global_position + Vector2(0.0, SHOULDER_AT * unit)
+	var way: Vector2 = from.direction_to(goal)
+	var place: Vector2 = goal
+	for step: int in range(0, MEETS_WITHIN, 3):
+		place = goal - way * step * get_size()
+		if find_zone_at(place, character.get_guard_gap(), false) == null:
+			break
+	character.meeting.expect(place, way, delta)
 
 
 ## Falls over. Nothing hits a fighter who is getting up, so kicks cannot go on forever.
@@ -401,13 +457,12 @@ func take(blow: Blow) -> void:
 	if is_dead():
 		return
 	if _is_guarding_against(blow):
-		if blow.on == Blow.On.BODY:
-			blow.on = Blow.On.SHIELD if vitals.shield > 0.0 else Blow.On.WEAPON
-			blow.point -= blow.direction * BlowFinder.GUARD_GAP * get_size()
-			blow.normal = -blow.direction
 		if blow.kind == AttackBook.Kind.KICK:
 			_break_guard(blow)
-		elif parry.window > 0.0:
+			return
+		character.meeting.catch_at(blow.point, blow.along, rules.hit_pause)
+		character.refresh()
+		if parry.window > 0.0:
 			_parry(blow)
 		else:
 			_block(blow)
@@ -460,15 +515,33 @@ func _flinch() -> void:
 	character.recoil.out_of_control = maxf(character.recoil.out_of_control, rules.flinch_time)
 
 
+## Returns whether the guard that is up stops [param blow].
+func will_block(blow: Blow) -> bool:
+	return blow.kind != AttackBook.Kind.KICK and _is_guarding_against(blow)
+
+
 ## A guard stops what comes from the front at a part of the body that its stance covers. A kick finds
 ## every guard.
 func _is_guarding_against(blow: Blow) -> bool:
 	if not is_guarding():
 		return false
 	var is_covered: bool = blow.on != Blow.On.BODY or covers(blow.zone, blow.point)
+	if not is_covered:
+		is_covered = _covers_aim_of(blow)
 	if blow.kind != AttackBook.Kind.KICK and not is_covered:
 		return false
 	return is_facing(blow.attacker)
+
+
+## Returns whether the guard is up where [param blow] is aimed, if it is about to touch something else
+## right beside that, or an arm on its way there. The guard stops it before it gets to either.
+func _covers_aim_of(blow: Blow) -> bool:
+	var goal: Vector2 = blow.attacker.get_aim()
+	var is_arm: bool = blow.zone in BodyZone.WEAPON_ARM or blow.zone in BodyZone.SHIELD_ARM
+	if goal.distance_to(blow.point) > (ARM_ROOM if is_arm else ZONE_ROOM) * get_size():
+		return false
+	var aimed: BodyZone = find_zone_at(goal, ZONE_ROOM, false)
+	return aimed != null and covers(aimed.id, goal)
 
 
 ## Throws the weapon back. Whoever swung it finds out from [member Blow.result].
@@ -513,6 +586,9 @@ func show_miss(place: Vector2) -> void:
 
 func _block(blow: Blow) -> void:
 	blow.result = Blow.Result.BLOCKED
+	# Both weapons rest against each other for an instant before they give way.
+	character.recoil.wait = rules.hit_pause
+	character.hit_layer.wait = rules.hit_pause
 	var on_shield: bool = blow.on == Blow.On.SHIELD
 	var outcome: Vitals.Outcome = Vitals.Outcome.new()
 	if on_shield:
@@ -646,8 +722,14 @@ func _lose_limb(blow: Blow) -> void:
 	elif BodyZone.SHIELD_ARM.has(zone.id):
 		vitals.shield = 0.0
 		_disable(definition.get_shield_actions(false))
-	if character.get_action() != null and not definition.is_action_enabled(character.get_action()):
+	var playing: ActionClip = character.get_action()
+	if playing != null and not (is_guarding() and _can_still_block(playing)):
 		character.stop_action()
+
+
+## Returns whether what [param clip] blocks with is still there.
+func _can_still_block(clip: ActionClip) -> bool:
+	return clip == rules.attacks.find_guard(character.definition)
 
 
 func _disable(clips: Array) -> void:

@@ -1,27 +1,26 @@
 class_name AttackBook
 extends Resource
-## Which clips are the thrust, the overhead, the underhand and the low guard of every weapon.
-##
-## A weapon that has no such blow of its own borrows one that suits it from another.
+## Which clips are the blows and the guards of every weapon.
 
 ## The button alone decides which of these a blow is.
 enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK }
 
 const KICK: StringName = &"kick"
+## From when to when the weapon hangs in the air before a blow, as shares of the wind-up.
+const HANGS: Vector2 = Vector2(0.58, 0.9)
 
-## By the file name of the WeaponStyle.
+## By the names that [method WeaponShape.name_of] gives.
 @export var weapons: Dictionary[StringName, AttackSet] = {}
 @export var bare_hands: AttackSet
-## The low guard of everyone who carries a shield.
-@export var shield_low_guard: ActionClip
 ## How much the mouse aims blows. At 1 they go right where it is. At 0 each goes the way it is
 ## drawn and the mouse only decides which way the fighter faces.
 @export_range(0.0, 1.0, 0.01) var mouse_aim: float = 1.0
-## Seconds from the button to the start of the strike, for a thrust, an overhead, an underhand
-## and a kick. The same for every character, times [member AttackSet.heft].
-@export var start_times: Vector4 = Vector4(0.11, 0.2, 0.13, 0.15)
-## Seconds from the end of the strike until the next blow can start.
-@export var end_times: Vector4 = Vector4(0.07, 0.12, 0.09, 0.15)
+## Seconds from the button to the start of a kick, and from the end of it until the next blow.
+@export var kick_times: Vector2 = Vector2(0.15, 0.15)
+## Poses of a block with a shield.
+@export var shield_low_guard: ActionClip
+@export var shield_mid_guard: ActionClip
+@export var shield_high_guard: ActionClip
 
 var _kinds: Dictionary[StringName, Kind] = {}
 ## The clips as they are played, for the drawn ones that need changing.
@@ -33,40 +32,42 @@ var _made: Dictionary[ActionClip, bool] = {}
 func find_set(definition: CharacterDefinition) -> AttackSet:
 	if definition.weapon == null:
 		return bare_hands
-	var file: String = definition.weapon.resource_path.get_file()
-	return weapons.get(StringName(file.get_basename()))
+	return weapons.get(WeaponShape.name_of(definition))
 
 
 ## Returns the blow of [param kind] that [param definition] can strike now, or null if it has
 ## lost the arm for it.
 func find_attack(definition: CharacterDefinition, kind: Kind) -> ActionClip:
 	if kind == Kind.KICK:
-		return prepare(definition.find_action(KICK), kind)
+		return prepare(definition.find_action(KICK), kind, kick_times)
 	var known: AttackSet = find_set(definition)
 	if known == null or not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
 		return null
 	match kind:
 		Kind.OVERHEAD:
-			return prepare(_own(definition, known.overhead), kind, known.heft)
+			return prepare(_own(definition, known.overhead), kind, _times(known, 1))
 		Kind.UNDERHAND:
-			return prepare(_own(definition, known.underhand), kind, known.heft)
-	return prepare(_own(definition, known.thrust), kind, known.heft)
+			return prepare(_own(definition, known.underhand), kind, _times(known, 2))
+	return prepare(_own(definition, known.thrust), kind, _times(known, 0))
 
 
 ## Returns how [param definition] blocks now, with its shield if it has one. Null if it cannot.
 func find_guard(definition: CharacterDefinition) -> ActionClip:
-	for clip: ActionClip in definition.get_shield_actions() + definition.get_weapon_actions():
-		if clip.kind == ActionClip.Kind.DEFENSE:
-			return prepare(clip)
-	return null
+	return find_stance(definition, GuardStance.Id.MID)
 
 
-## Returns the pose that the guard of [param definition] goes to when it is held low.
-func find_low_guard(definition: CharacterDefinition) -> ActionClip:
+## Returns the pose of [param definition] in the guard [param stance], or null if it cannot block.
+func find_stance(definition: CharacterDefinition, stance: GuardStance.Id) -> ActionClip:
 	if _has_any(definition.get_shield_actions(), ActionClip.Kind.DEFENSE):
-		return shield_low_guard
+		return prepare([shield_low_guard, shield_mid_guard, shield_high_guard][stance])
 	var known: AttackSet = find_set(definition)
-	return known.low_guard if known != null else null
+	var has_hand: bool = (
+		definition.weapon == null
+		or _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK)
+	)
+	if known == null or not has_hand:
+		return null
+	return prepare([known.low_guard, known.mid_guard, known.high_guard][stance])
 
 
 ## Returns what kind of attack [param clip] is. Those that are not listed count as thrusts.
@@ -75,25 +76,31 @@ func kind_of(clip: ActionClip) -> Kind:
 	return _kinds.get(clip.id, Kind.THRUST) if clip != null else Kind.THRUST
 
 
+## Returns whether [param clip] is a thrust that [param definition] does as a flat swipe.
+func is_swipe(definition: CharacterDefinition, clip: ActionClip) -> bool:
+	var known: AttackSet = find_set(definition)
+	return known != null and known.swipes and kind_of(clip) == Kind.THRUST
+
+
 ## Returns [param clip] so that the mouse aims it as much as [member mouse_aim] says. A blow of
-## [param kind] starts and ends in the times above, times [param heft]; the strike itself stays
-## as it was drawn. The same clip always gives the same copy.
-func prepare(clip: ActionClip, kind: int = -1, heft: float = 1.0) -> ActionClip:
+## [param kind] starts and ends in [param times]; the strike itself stays as it was drawn. The same
+## clip always gives the same copy.
+func prepare(clip: ActionClip, kind: int = -1, times: Vector2 = Vector2.ZERO) -> ActionClip:
 	if clip == null:
 		return clip
 	if _made.has(clip):
 		return clip
 	var known: Dictionary = _prepared.get_or_add(clip, {})
-	var key: Vector2 = Vector2(kind, heft)
+	var key: Vector3 = Vector3(kind, times.x, times.y)
 	if known.has(key):
 		return known[key]
 	# A copy, because every character shares the saved clip.
 	var changed: ActionClip = clip.duplicate() as ActionClip
-	# A block is not turned. [AimLayer] moves it up and down.
+	# A block is not turned. [GuardLayer] brings it to its stance.
 	var is_blow: bool = clip.kind == ActionClip.Kind.ATTACK
 	changed.aiming = clip.aiming * mouse_aim if is_blow else 0.0
 	if is_blow and kind >= 0 and clip.strikes():
-		_retime(clip, changed, start_times[kind] * heft, end_times[kind] * heft)
+		_retime(clip, changed, times.x, times.y)
 	known[key] = changed
 	_made[changed] = true
 	return changed
@@ -114,12 +121,36 @@ func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) ->
 		var other: ActionKey = key.duplicate() as ActionKey
 		other.time = moved.call(key.time)
 		keys.append(other)
+	_hang(keys, start)
 	changed.keys = keys
 	changed.speed = 1.0
 	changed.length = moved.call(clip.length)
 	changed.next_from = moved.call(free_from)
 	changed.strike_from = start
 	changed.strike_to = moved.call(clip.strike_to)
+
+
+## Lets the weapon get to where it is drawn back to sooner, and stay there for an instant. That is
+## what others see the blow coming by. The time until the strike stays the same.
+func _hang(keys: Array[ActionKey], start: float) -> void:
+	var back: int = -1
+	for index: int in keys.size():
+		if keys[index].time <= start:
+			back = index
+	if back < 0:
+		return
+	var hang: ActionKey = keys[back].duplicate() as ActionKey
+	hang.time = minf(hang.time, start * HANGS.y)
+	var faster: float = start * HANGS.x / keys[back].time
+	if faster >= 1.0:
+		return
+	for index: int in back + 1:
+		keys[index].time *= faster
+	keys.insert(back + 1, hang)
+
+
+func _times(known: AttackSet, kind: int) -> Vector2:
+	return Vector2(known.start_times[kind], known.end_times[kind])
 
 
 func _own(definition: CharacterDefinition, clip: ActionClip) -> ActionClip:

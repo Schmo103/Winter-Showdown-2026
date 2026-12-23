@@ -483,11 +483,10 @@ func _move_mouse(goal: Vector2, delta: float, hurry: float = 1.0) -> void:
 
 ## How far from the middle of a body the weapon of [param fighter] hits, about.
 func _reach_of(fighter: FighterBody) -> float:
-	var line: PackedVector2Array = fighter.character.get_weapon_line()
 	var length: float = 0.0
-	if not line.is_empty() and fighter.vitals.has(BodyZone.Id.NEAR_FOREARM):
-		length = line[0].distance_to(line[1])
-	return length * 0.85 + 34.0 * fighter.get_size()
+	if fighter.vitals.has(BodyZone.Id.NEAR_FOREARM):
+		length = fighter.character.aim_layer.length * fighter.get_size()
+	return length * 0.95 + 36.0 * fighter.get_size()
 
 
 func _kick_reach() -> float:

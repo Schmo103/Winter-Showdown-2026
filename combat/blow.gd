@@ -18,6 +18,8 @@ var zone: int
 ## Where it landed, in world space, and which way the weapon went there.
 var point: Vector2
 var direction: Vector2
+## Way the weapon points, from the grip to the tip, when a guard stops it.
+var along: Vector2 = Vector2.RIGHT
 ## Way the surface it hit faces.
 var normal: Vector2
 ## Speed of the weapon at that point, compared to the body it hit, in pixels per second.

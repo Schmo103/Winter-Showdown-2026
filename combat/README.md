@@ -21,13 +21,33 @@ A blow goes to where the mouse was when it started. `AimLayer` brings the weapon
 - An overhead comes from above. It suits the head and the shoulders. Aimed at the legs of someone who stands up, it meets what is over them.
 - An underhand comes from below. It suits the legs and the belly.
 
-How long each kind takes to start and to end is in `attack_book.tres` (`start_times`, `end_times`), the same for every character. Heavy weapons take up to a quarter longer (`heft`).
+How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`), and how much stamina it costs (`tiring`). It moves at once, then hangs back for an instant before it strikes, so that a blow can be read.
+
+### The weapons
+
+Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor. All three are for thrust / overhead / underhand.
+
+| | Reach | Hits after (s) | Damage | The thrust is |
+|---|---|---|---|---|
+| Sabre | 112 / 104 / 104 | .13 / .28 / .23 | 20 / 40 / 23 | a lunge |
+| Sword | 112 / 112 / 104 | .15 / .30 / .25 | 29 / 40 / 26 | a stab |
+| Twinblade | 112 / 96 / 104 | .17 / .30 / .23 | 19 / 48 / 18 | a two-handed lance |
+| Mace | 104 / 104 / 104 | .18 / .33 / .30 | 23 / 45 / 16 | a flat backhand |
+| Axe | 96 / 104 / 96 | .20 / .32 / .27 | 29 / 70 / 29 | a flat swipe |
+| Cleaver | 104 / 112 / 104 | .20 / .33 / .30 | 34 / 76 / 12 | a flat swipe |
+| War hammer | 104 / 104 / 112 | .23 / .38 / .32 | 25 / 87 / 32 | a ram with the head |
+| Scythe | 112 / 120 / 112 | .23 / .37 / .35 | 27 / 65 / 18 | a mowing swipe |
+| Spear | 128 / 128 / 120 | .18 / .33 / .32 | 33 / 48 / 21 | a two-handed stab |
+| Greatsword | 128 / 128 / 120 | .17 / .37 / .35 | 24 / 82 / 24 | a stab |
+| Flail | 128 / 128 / 128 | .23 / .30 / .32 | 43 / 70 / 26 | a cast of the ball |
+
+What hits is the weapon as it is drawn (`WeaponShape`): its real length, and the outer edge of its head. Below `sharp_from` it is only a haft, which hurts less (`haft_damage`). A thrust that is a flat swipe (`swipes`) still lands where the mouse is, like any other.
 
 An overhead takes longer, costs twice the stamina, and is hard on armor and shields. A thrust gets more of its damage through armor. Which clips a weapon uses is in `attack_book.tres`; one that lacks a blow borrows it from another weapon. The poses made for this are in `moves/`.
 
 ## Blocks, parries and kicks
 
-- **Block**: hold right click. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. A weapon that bounces off comes back a little later. `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
+- **Block**: hold right click. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. A weapon that bounces off comes back a little later. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
 - **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). The attacker staggers long enough to be hit for free. Holding the block never parries, and raising it again within `parry_rest` doesn't either.
 - **Kick**: opens any block for a moment. Someone who does not block is knocked down. They can be hit until they start to get up, and then not until shortly after they stand. They look see-through for that time.
 

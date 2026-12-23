@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_0uxy8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_k6n3u"]
+
+[sub_resource type="Resource" id="Resource_8o17r"]
+script = ExtResource("1_0uxy8")
+time = 0.17
+hips = Vector2(-14, 7)
+torso = -5.0
+head = -1.0
+chest_turn = -0.8
+hips_turn = -0.6
+near_arm = Vector2(152, 52)
+far_arm = Vector2(72, 86)
+weapon_angle = 98.0
+weapon_roll = 180.0
+far_foot = Vector2(4, -7)
+far_foot_pitch = -14.0
+
+[sub_resource type="Resource" id="Resource_x842b"]
+script = ExtResource("1_0uxy8")
+time = 0.25
+hips = Vector2(20, 15)
+torso = 10.0
+chest_turn = 0.5
+hips_turn = 0.5
+near_arm = Vector2(108, 84)
+far_arm = Vector2(0, 66)
+weapon_angle = 93.0
+weapon_roll = 180.0
+near_foot_pitch = 14.0
+far_foot = Vector2(48, -3)
+far_foot_pitch = -10.0
+
+[sub_resource type="Resource" id="Resource_ghymh"]
+script = ExtResource("1_0uxy8")
+time = 0.3
+hips = Vector2(34, 23)
+torso = 21.0
+head = 2.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(92, 100)
+far_arm = Vector2(-60, 92)
+weapon_angle = 90.0
+weapon_roll = 180.0
+near_foot_pitch = 32.0
+far_foot = Vector2(56, 0)
+
+[sub_resource type="Resource" id="Resource_6o4hm"]
+script = ExtResource("1_0uxy8")
+time = 0.4
+hips = Vector2(37, 25)
+torso = 23.0
+head = 2.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(90, 99)
+far_arm = Vector2(-66, 94)
+weapon_angle = 88.0
+weapon_roll = 180.0
+near_foot_pitch = 35.0
+far_foot = Vector2(56, 0)
+
+[sub_resource type="Resource" id="Resource_ov4er"]
+script = ExtResource("1_0uxy8")
+time = 0.62
+hips = Vector2(14, 10)
+torso = 8.0
+head = 1.0
+chest_turn = 0.4
+hips_turn = 0.2
+near_arm = Vector2(44, 80)
+far_arm = Vector2(-14, 86)
+weapon_angle = 100.0
+weapon_roll = 60.0
+near_foot_pitch = 10.0
+far_foot = Vector2(24, -9)
+far_foot_pitch = 10.0
+
+[sub_resource type="Resource" id="Resource_exkx3"]
+script = ExtResource("1_0uxy8")
+time = 0.73
+hips = Vector2(2, 4)
+torso = 1.0
+chest_turn = 0.3
+near_arm = Vector2(30, 73)
+far_arm = Vector2(-10, 86)
+weapon_angle = 117.0
+
+[resource]
+script = ExtResource("2_k6n3u")
+id = &"sabre_lunge_point"
+display_name = "Lunge"
+length = 0.8
+next_from = 0.46
+keys = Array[ExtResource("1_0uxy8")]([SubResource("Resource_8o17r"), SubResource("Resource_x842b"), SubResource("Resource_ghymh"), SubResource("Resource_6o4hm"), SubResource("Resource_ov4er"), SubResource("Resource_exkx3")])
+strike_from = 0.2
+strike_to = 0.33
