@@ -1,7 +1,7 @@
 class_name IceCrystals
 extends Node2D
-## Ice that grows out of the ground to say yes: first the snow is pushed up, then icicles come
-## out on both sides, each in its own time. Its origin is on the ground, in its middle.
+## Ice that grows over the ground to say yes: a crust creeps outwards and drips over the edge, and
+## plates break up on both sides. Its origin is on the ground, in its middle.
 
 const PICTURE: Texture2D = preload("res://ui/pictures/ice.png")
 const GROWTH: Texture2D = preload("res://ui/pictures/ice_growth.png")
@@ -11,7 +11,7 @@ const MELT_TIME: float = 0.3
 ## The last ice has to lose its frost too.
 const FULL: float = 1.2
 ## How high above the bottom of the picture the ground is.
-const GROUND: float = 12.0
+const GROUND: float = 40.0
 
 var is_grown: bool = false:
 	set(value):

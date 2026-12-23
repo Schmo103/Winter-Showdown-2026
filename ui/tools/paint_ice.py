@@ -1,140 +1,183 @@
-"""Paints the ice that grows around a player who is ready, and when each spot of it freezes.
+"""Paints ice: what grows around a player who is ready, and the painter for all other ice.
 
     python ui/tools/paint_ice.py
 
-A few heavy icicles, bent and uneven, in the flat dark tones and thick ink of the fighters. ice.png
-is how it looks when all of it has grown. ice_growth.png says when, from black (at once) to white
-(last), and ice.gdshader plays that.
+Ice is water that ran and froze, so it is see-through, deep blue where it is thick and pale at its
+edges, with cracks, cloudy patches and hard gleams in it. All of that is painted in flat tones with
+thick ink, like the fighters. ice.png is how it looks when all of it has grown. ice_growth.png says
+when each spot freezes, from black (at once) to white (last), and ice.gdshader plays that.
 Needs numpy, scipy and pillow.
 """
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
-from scipy.spatial import cKDTree
 
 from forge import PICTURES, make_noise
 
-# As it is shown. The ground is a bit above the bottom edge, so that the hoar can end unevenly.
-SIZE = (330, 152)
-GROUND = 140
 SHOWN = 2
 FINER = 2
 SCALE = SHOWN * FINER
-INK = np.array((13, 11, 18))
-# Few and muted, like the steel of the fighters.
-GLASS = np.array([(28, 38, 60), (62, 86, 114), (118, 150, 174), (188, 208, 218)], float)
-FROST = np.array([(70, 78, 104), (118, 130, 158), (166, 176, 196), (208, 212, 220)], float)
-
-rng = np.random.default_rng(23)
+INK = np.array((13, 11, 18), float)
+# From the thickest part to the edge.
+DEEP = np.array([(26, 48, 74), (44, 78, 106), (76, 116, 142), (118, 158, 178)], float)
+EDGE = np.array((178, 206, 216), float)
+GLEAM = np.array((232, 243, 245), float)
+CLOUD = np.array((134, 166, 184), float)
 
 
 class Ice:
-    def __init__(self, size=SIZE):
+    """A picture of ice in the making. Places are given as they are shown, from the upper left."""
+
+    def __init__(self, size, seed):
+        self.size, self.rng = size, np.random.default_rng(seed)
         self.shape = (size[1] * SCALE, size[0] * SCALE)
+        self.y, self.x = np.mgrid[: self.shape[0], : self.shape[1]].astype(np.float32) / SCALE
         self.color = np.zeros((*self.shape, 3))
         self.alpha = np.zeros(self.shape)
         self.born = np.ones(self.shape)
 
-    def grow(self, spike):
-        """Adds one spike in front of what is there."""
-        x, y, angle, long, wide, bend, start, time = spike
-        count = max(int(long * SCALE / 3), 8)
-        part = np.linspace(0, 1, count)
-        turned = angle + bend * part**1.4 + 0.05 * np.interp(part, np.linspace(0, 1, 6), rng.normal(size=6))
-        step = long * SCALE / count
-        xs = x * SCALE + np.cumsum(np.sin(turned)) * step
-        ys = y * SCALE - np.cumsum(np.cos(turned)) * step
-        bulge = 1 + 0.13 * np.interp(part, np.linspace(0, 1, 9), rng.normal(size=9))
-        half = wide * SCALE / 2 * np.clip(1 - part, 0, 1) ** 0.80 * np.clip(bulge, 0.6, 1.5)
-        half = np.maximum(ndimage.gaussian_filter1d(half, 2), 0.5 * SCALE * (1 - part) + 0.2)
-        room = int(half.max()) + 20
-        left, right = int(max(xs.min() - room, 0)), int(min(xs.max() + room, self.shape[1]))
-        top, low = int(max(ys.min() - room, 0)), int(min(ys.max() + room, self.shape[0]))
-        if left >= right or top >= low:
-            return
-        area = np.s_[top:low, left:right]
-        down, across = np.mgrid[area].astype(float)
-        far, near = cKDTree(np.c_[xs, ys]).query(np.c_[across.ravel(), down.ravel()], workers=-1)
-        far, near = far.reshape(down.shape), near.reshape(down.shape)
-        way = np.stack([np.sin(turned), -np.cos(turned)], -1)[near]
-        off = (across - xs[near]) * -way[..., 1] + (down - ys[near]) * way[..., 0]
-        side = off / half[near]
-        body = far < half[near]
-        along = near / count
+    def put(self, color, where):
+        where = np.asarray(where, float)[..., None]
+        old = self.alpha[..., None]
+        over = where + old * (1 - where)
+        self.color = np.where(over > 0, (color * where + self.color * old * (1 - where)) / np.maximum(over, 1e-4), 0)
+        self.alpha = over[..., 0]
 
-        # Two broken sides, lit from the upper right in flat tones, with a few strokes of ink where
-        # light turns into shadow. That is all: small things are lost at the size it is seen.
-        ridge = rng.uniform(-0.22, 0.08) + 0.12 * np.interp(along, np.linspace(0, 1, 5), rng.normal(size=5))
-        strokes = np.abs(((across - down * 0.55) / (4.2 * SCALE)) % 1 - 0.5) * 2
-        shaded = (side < ridge) | ((side < ridge + 0.42) & (strokes < 0.42 * (1 - along)))
-        tone = np.where(shaded, 1, np.where(side > ridge + 0.55, 3, 2))
-        tone = np.where((side < ridge) & (along < 0.42 + side * 0.25), 0, tone)
-        color = GLASS[tone]
-        line = (far < half[near] + (3.0 + 1.2 * (side < 0)) * FINER * 1.3) & ~body
-        tip = 1 - np.clip(near == count - 1, 0, 1) * (far > half[near] + 2)
-        solid = np.clip(body + line * tip, 0, 1)
-        color = np.where(body[..., None], color, INK)
-        before = np.where(self.alpha[area] > 0, self.born[area], 1.0)
-        self.color[area] = np.where(solid[..., None] > 0, color, self.color[area])
-        self.alpha[area] = np.maximum(self.alpha[area], solid)
-        # The middle freezes first, so a growing spike always has a point.
-        born = start + time * (along * 0.80 + np.abs(side).clip(0, 1.2) * 0.16)
-        # Where older ice stands behind it nothing may be missing until then, or its tip would float.
-        self.born[area] = np.where(solid > 0, np.minimum(born, before), self.born[area])
+    def lines(self, paths, width):
+        page = Image.new("L", self.shape[::-1])
+        pen = ImageDraw.Draw(page)
+        for path in paths:
+            for i in range(len(path) - 1):
+                thick = width * SCALE * (1 - i / len(path) * 0.7)
+                pen.line([(x * SCALE, y * SCALE) for x, y in path[i : i + 2]], fill=255, width=max(int(thick), 2))
+        return np.asarray(page) > 0
 
-    def bank(self):
-        """Snow that the ice pushed up, in front of everything, which creeps out from the middle."""
-        down, across = np.mgrid[: self.shape[0], : self.shape[1]] / SCALE
-        away = across - SIZE[0] / 2
-        lumps = make_noise((1, self.shape[1]), 15 * SCALE, 0.1)[0]
-        ends = np.clip((139 - np.abs(away[0]) + lumps * 3) / 14, 0, 1) ** 0.6
-        high = (5.5 + 5.5 * np.exp(-(((np.abs(away[0]) - 96) / 32) ** 2)) + lumps * 2.8) * ends
-        low = (4.0 + lumps[::-1] * 2.0) * ends
-        level = down - GROUND
-        snow = (level > -high) & (level < low) & (ends > 0)
-        edge = (ndimage.distance_transform_edt(~snow) < 1.6 * SCALE) & ~snow
-        part = (level + high) / np.maximum(high + low, 1)
-        slope = np.gradient(ndimage.gaussian_filter1d(high, 2 * SCALE)) * SCALE
-        grain = make_noise(self.shape, 26 * FINER, 1.8 * FINER, 62)
-        tone = 0.95 - part * 0.80 - slope * 0.35 + grain * 0.10
-        color = FROST[(np.clip(tone, 0, 0.999) * 4).astype(int)]
-        born = np.abs(away) / 139 * 0.42 + lumps * 0.03 + np.clip(1 - part, 0, 1) * 0.08
-        for where, paint in ((edge, INK), (snow, color)):
-            self.born = np.where(where, np.minimum(born, np.where(self.alpha > 0, self.born, 1)), self.born)
-            self.color = np.where(where[..., None], paint, self.color)
-            self.alpha = np.maximum(self.alpha, where)
+    def crack(self, x, y, angle, long):
+        """A crack in straight pieces with one or two branches."""
+        paths, path = [], [(x, y)]
+        for i in range(4):
+            angle += self.rng.uniform(-0.55, 0.55)
+            x, y = x + np.cos(angle) * long / 4, y + np.sin(angle) * long / 4
+            path.append((x, y))
+            if i in (1, 2):
+                turned = angle + self.rng.choice([-1, 1]) * self.rng.uniform(0.6, 1.0)
+                paths.append([(x, y), (x + np.cos(turned) * long * 0.22, y + np.sin(turned) * long * 0.22)])
+        return [path, *paths]
 
-    def save(self):
-        rows, columns = SIZE[1] * SHOWN, SIZE[0] * SHOWN
-        weighed = np.dstack([self.color * self.alpha[..., None], self.alpha * 255, self.born * self.alpha * 255])
-        small = weighed.reshape(rows, FINER, columns, FINER, 5).mean((1, 3))
-        cover = np.maximum(small[..., 3:4] / 255, 1e-3)
-        picture = np.dstack([small[..., :3] / cover, small[..., 3]])
-        Image.fromarray(picture.clip(0, 255).round().astype(np.uint8), "RGBA").save(PICTURES / "ice.png")
-        born = np.where(small[..., 3] > 0, small[..., 4] / cover[..., 0], 255)
-        Image.fromarray(born.clip(0, 255).round().astype(np.uint8), "L").save(PICTURES / "ice_growth.png")
-        print("ice", (columns, rows))
+    def freeze(self, mask, born, thick=9.0, clear=0.62, cracks=(), gleams=(), clouds=0.45, line=1.8, frost=0.0):
+        """Fills a shape with ice. `clear` is how solid its middle is, `thick` how far in from the
+        edge it gets deeper. Cracks are x, y, angle and length. Gleams are x, y, width and height.
+        `frost` is how white and closed the ice is at each spot, from 0 to 1."""
+        inside = ndimage.distance_transform_edt(mask) / SCALE
+        # The edge is bent like a lens: a pale rim, then a dark line, then the clear middle.
+        soft = ndimage.gaussian_filter(np.minimum(inside, thick), 1.0 * SCALE)
+        down, across = np.gradient(soft, 1 / SCALE)
+        lit = down * 0.70 - across * 0.55
+        grain = make_noise(self.shape, 30 * FINER, 22 * FINER)
+        strokes = make_noise(self.shape, 26 * FINER, 1.8 * FINER, 62)
+        tone = 1 - np.clip(inside / thick, 0, 1) * 0.75 + lit * 0.30 + strokes * 0.13
+        color = DEEP[np.clip((tone * 4).astype(int), 0, 3)]
+        solid = np.where(tone > 0.75, 0.92, np.where(tone > 0.5, clear + (0.92 - clear) * 0.55, clear))
+        cloudy = (grain + frost + strokes * 0.12 > 1 - clouds) & (inside > 2.2)
+        color = np.where(cloudy[..., None], color * 0.45 + CLOUD * 0.55, color)
+        solid = np.where(cloudy, np.maximum(solid, clear + 0.18), solid)
+        rim = inside < np.where(lit > 0.12, 2.3, np.where(lit < -0.30, 0.0, 1.0))
+        color, solid = np.where(rim[..., None], EDGE, color), np.where(rim, 1.0, solid)
+        for x, y, wide, high in gleams:
+            # Short brushed gleams that follow the bend of the ice.
+            bend = ((self.x - x) / wide) ** 2 * high * 0.8
+            away = np.abs(self.y - y - bend + strokes * 1.2) / (high * np.clip(1 - ((self.x - x) / wide) ** 2, 0, 1) + 1e-3)
+            gleam = (away < 1) & (np.abs(self.x - x) < wide) & (inside > 2.4)
+            color, solid = np.where(gleam[..., None], GLEAM, color), np.where(gleam, 0.95, solid)
+        paths = [path for spot in cracks for path in self.crack(*spot)]
+        if paths:
+            split = self.lines(paths, 1.1) & (inside > 0.8)
+            shade = np.roll(split, (int(0.9 * SCALE), -int(0.7 * SCALE)), (0, 1)) & mask & ~split
+            color, solid = np.where(shade[..., None], DEEP[0], color), np.where(shade, 0.85, solid)
+            color, solid = np.where(split[..., None], GLEAM, color), np.where(split, 1.0, solid)
+        outside = ndimage.distance_transform_edt(~mask) / SCALE
+        edge = (outside < line) & ~mask
+        self.born = np.where(mask | edge, np.where(self.alpha > 0, np.minimum(born, self.born), born), self.born)
+        self.put(INK, edge)
+        self.put(color, solid * mask)
+
+    def save(self, name):
+        rows, columns = self.size[1] * SHOWN, self.size[0] * SHOWN
+
+        def shrink(values):
+            return values.reshape(rows, FINER, columns, FINER, -1).mean((1, 3))
+
+        small = shrink(np.dstack([self.color * self.alpha[..., None], self.alpha * 255]))
+        small[..., :3] /= np.maximum(small[..., 3:] / 255, 1e-3)
+        Image.fromarray(small.clip(0, 255).round().astype(np.uint8), "RGBA").save(PICTURES / f"{name}.png")
+        born = shrink(np.clip(self.born, 0, 0.98) * 255)[..., 0].round().astype(np.uint8)
+        Image.fromarray(born, "L").save(PICTURES / f"{name}_growth.png")
+        print(name, (columns, rows))
 
 
-def paint():
-    ice = Ice()
-    middle, ground = SIZE[0] / 2, GROUND
-    # Clumps to both sides of the player: where, how high at most, and how many. No two are alike.
-    # x, height, width and lean of each, the ones behind first.
-    spikes = [
-        (-94, 80, 25, -0.10), (90, 68, 23, 0.10), (-117, 46, 20, -0.34), (115, 50, 20, 0.30),
-        (-68, 44, 18, 0.10), (66, 34, 17, -0.06), (-103, 27, 16, -0.12), (100, 25, 15, 0.16), (-132, 20, 12, -0.50),
+def hang(x, icicles):
+    """How far down ice hangs at each x. An icicle is x, length and width: it has a broad foot that
+    runs into what it hangs from."""
+    low = np.zeros_like(x)
+    for at, long, wide in icicles:
+        away = np.clip(np.abs(x - at) / wide, 0, 1)
+        low = np.maximum(low, long * (0.72 * np.clip(1 - away * 2.6, 0, 1) ** 0.8 + 0.28 * (1 - away) ** 2))
+    return low
+
+
+# ---- Around who is ready
+
+# As it is shown. The top of the ledge is at GROUND, the ice runs down over its front from there.
+SIZE = (330, 116)
+GROUND = 76
+
+
+def paint_ready():
+    ice = Ice(SIZE, 31)
+    middle, rng = SIZE[0] / 2, ice.rng
+    x, y = ice.x - middle, ice.y - GROUND
+    # Plates that broke when the ice pushed up. Each has its corners as it stands, from the lower left
+    # around its broken top to the lower right, and how thick it is.
+    plates = [
+        ([(-121, 6), (-137, -20), (-128, -31), (-119, -27), (-108, -36), (-92, 6)], (-6, 3)),
+        ([(121, 6), (139, -17), (133, -29), (122, -25), (112, -38), (103, -33), (90, 6)], (-6, 2)),
+        ([(-100, 6), (-103, -34), (-96, -52), (-87, -45), (-78, -57), (-66, -40), (-61, 6)], (-7, 3)),
+        ([(68, 6), (71, -27), (80, -44), (88, -38), (99, -47), (105, -24), (103, 6)], (-7, 3)),
+        ([(-116, 6), (-108, -17), (-97, -24), (-86, -17), (-76, -20), (-70, 6)], (-5, 3)),
+        ([(76, 6), (80, -13), (91, -22), (101, -16), (113, -19), (119, 6)], (-5, 3)),
     ]
-    found = []
-    for i, (x, long, wide, lean) in enumerate(spikes):
-        start = 0.10 + rng.uniform(0, 0.10) + 0.035 * i
-        found.append((middle + x, ground - 2, lean, long, wide, rng.normal(0, 0.10) - lean * 0.25, start, 0.24 + long / 300))
-    last = max(spike[6] + spike[7] for spike in found)
-    for spike in found:
-        ice.grow((*spike[:6], spike[6] / last * 0.97, spike[7] / last * 0.97))
-    ice.bank()
-    ice.save()
+    above = ice.y < GROUND + 1
+    for i, (corners, side) in enumerate(plates):
+        corners = np.array(corners, float)
+        high = -corners[:, 1].min()
+
+        def fill(points):
+            page = Image.new("L", ice.shape[::-1])
+            ImageDraw.Draw(page).polygon([((px + middle) * SCALE, (py + GROUND) * SCALE) for px, py in points], fill=255)
+            # The breaks are chipped, and water has rounded them.
+            rough = make_noise(ice.shape, 5 * SCALE) * 46
+            return (ndimage.gaussian_filter(np.asarray(page, float), 1.5 * SCALE) + rough > 127) & above
+
+        born = 0.12 + i * 0.05 + np.clip(-y / high, 0, 1) * 0.42 + make_noise(ice.shape, 9 * SCALE) * 0.03
+        ice.freeze(fill(corners + side), born, 4, 0.94, clouds=0.1)
+        at = corners[:, 0].mean() + middle
+        snowed = np.clip(1 - (y + high) / high * 1.5, 0, 1) * 0.35
+        cracks = [(at + rng.uniform(-6, 6), GROUND - high * 0.92, 1.5 + rng.uniform(-0.3, 0.3), high * 0.6)] if high > 30 else []
+        ice.freeze(fill(corners), born, 9, 0.60, cracks, [(at - 7, GROUND - high * 0.55, 5, 1.6)], 0.32, frost=snowed)
+    # The crust: it creeps out from the middle and runs down over the edge of the ledge.
+    lumps = np.interp(x[0], np.linspace(-140, 140, 17), rng.uniform(-1.5, 2.6, 17))
+    lumps = ndimage.gaussian_filter1d(lumps, 2.5 * SCALE)
+    ends = np.clip((141 - np.abs(x[0])) / 10, 0, 1) ** 0.5
+    top = -(5.0 + lumps + 6 * np.exp(-(((np.abs(x[0]) - 95) / 30) ** 2))) * ends
+    icicles = [(-126, 21, 10), (-112, 12, 8), (-84, 29, 12), (-69, 15, 9), (-28, 11, 9), (-13, 19, 10), (34, 13, 9), (62, 24, 11), (76, 14, 8), (104, 30, 12), (119, 17, 9), (131, 10, 7)]
+    low = (4.0 + lumps[::-1] * 0.7 + hang(x[0], icicles)) * ends
+    crust = (y > top) & (y < low) & (ends > 0)
+    crust = ndimage.gaussian_filter(crust.astype(np.float32), 0.6 * SCALE) > 0.5
+    born = np.abs(x) / 140 * 0.40 + np.clip(y / 30, 0, 1) * 0.45 + make_noise(ice.shape, 12 * SCALE) * 0.03
+    gleams = [(middle + at, GROUND - 1 - (abs(at) > 70) * 4, wide, 1.3) for at, wide in ((-104, 13), (-88, 4), (-40, 10), (22, 14), (40, 4), (94, 12))]
+    ice.freeze(crust, born, 6, 0.74, [(middle - 52, GROUND, 0.1, 24), (middle + 44, GROUND - 1, 3.0, 22)], gleams, 0.35)
+    ice.save("ice")
 
 
 if __name__ == "__main__":
-    paint()
+    paint_ready()

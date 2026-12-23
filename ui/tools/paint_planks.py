@@ -16,7 +16,7 @@ from PIL import Image
 from scipy import ndimage
 
 from forge import FINER, PICTURES, make_noise
-from paint_ice import Ice
+from paint_ice import Ice, hang
 
 SHOWN = 2
 SCALE = SHOWN * FINER
@@ -224,56 +224,41 @@ class Piece:
             self.mask = self.mask | drop
 
     def frost(self, name):
-        """The ice for the same piece, made of the same heavy icicles as those around who is ready: they
-        break out of both ends and hang from the lower edge, under a rough crust of snow. The wood only
-        gets colder."""
+        """The ice for the same piece: a clear shell that froze around the whole plank, thick at its ends
+        and below, where the water ran down and hangs in icicles."""
         wide, high = self.wood
-        x, y, rng = self.x, self.y, self.rng
-        ice = Ice(self.size)
-        spikes = []
-        for side, end in ((-1, 0), (1, wide)):
-            # Where on the end, which way (0 is up, 90 is out), how long and how thick.
-            for down, way, long, thick in ((12, 62, 26, 13), (40, 116, 27, 13), (27, 90, 36, 16)):
-                angle = np.radians(way + rng.uniform(-9, 9)) * side
-                spikes.append((end - side * 9, down + rng.uniform(-2, 2), angle, long * rng.uniform(0.8, 1.15) + 6, thick, 0.05))
-        at = rng.uniform(14, 26)
-        while at < wide - 14:
+        ice = Ice(self.size, int(self.rng.integers(1000)))
+        rng = ice.rng
+        x, y = ice.x - self.room[0], ice.y - self.room[1]
+
+        def lumpy(line, count, most):
+            spots = np.linspace(line[0], line[-1], count)
+            return ndimage.gaussian_filter1d(np.interp(line, spots, rng.uniform(-most, most, count)), 3 * SCALE)
+
+        icicles, at = [], rng.uniform(4, 12)
+        while at < wide - 4:
             near = min(at, wide - at) / (wide / 2)
-            spikes.append((at, high, np.pi + rng.uniform(-0.10, 0.10), rng.uniform(11, 23) - near * 4, rng.uniform(8, 12), 0.12 + near * 0.5))
-            at += rng.choice([rng.uniform(9, 13), rng.uniform(30, 58)])
-        for at_x, at_y, angle, long, thick, start in spikes:
-            ice.grow((at_x + self.room[0], at_y + self.room[1], angle, long, thick, rng.normal(0, 0.12), start, 0.30))
-
-        def broken(count, most):
-            """A line of straight pieces, like snow that broke off."""
-            spots = np.sort(np.r_[0, wide, rng.uniform(0, wide, count)])
-            return np.interp(x[0], spots, rng.uniform(-most, most, len(spots)))
-
-        # Heavier toward the ends, where it all comes from, and thin at the very tips.
-        away = np.minimum(x[0], wide - x[0])
-        tips = np.clip((away + 7) / 12, 0, 1) ** 0.5
-        top = high - (4.5 + 6 * np.exp(-((away / 45) ** 2)) + broken(34, 2.2)) * tips
-        low = high + (3.0 + broken(46, 2.6)) * tips
-        crust = (y > top) & (y < low) & (x > -7) & (x < wide + 7)
-        outline = (ndimage.distance_transform_edt(~crust) < 1.7 * SCALE) & ~crust
-        part = np.clip((y - top) / np.maximum(low - top, 1), 0, 1)
-        tone = 0.98 - part * 0.95 + self.noise(16, 0.8, 62) * 0.24
-        shades = SNOW[(np.clip(tone, 0, 0.999) * len(SNOW)).astype(int)]
-        # The cold spreads unevenly, along the grain.
-        born = np.clip(np.minimum(x, wide - x) / (wide / 2), 0, 1) * 0.55
-        born = np.clip(born + self.noise(60, 9) * 0.10 + self.noise(30, 2.5) * 0.06, 0, 1)
-        for where, paint in ((outline, INK), (crust, shades)):
-            ice.born = np.where(where, np.minimum(born, np.where(ice.alpha > 0, ice.born, 1)), ice.born)
-            ice.color = np.where(where[..., None], paint, ice.color)
-            ice.alpha = np.maximum(ice.alpha, where)
-        solid = ndimage.binary_closing(self.alpha > 0.5, iterations=SCALE)
-        cold = solid & ~self.snowed & (ice.alpha <= 0)
-        ice.born = np.where(cold, born + 0.05, ice.born)
-        color = np.where(cold[..., None], np.array((66.0, 96, 130)), ice.color)
-        Image.fromarray(self.shrink(color, np.where(cold, 0.32, ice.alpha)), "RGBA").save(PICTURES / f"{name}.png")
-        born = np.clip(ice.born, 0, 0.98) * 255
-        born = born.reshape(self.size[1] * SHOWN, FINER, -1, FINER).mean((1, 3)).round().astype(np.uint8)
-        Image.fromarray(born, "L").save(PICTURES / f"{name}_growth.png")
+            icicles.append((at, rng.uniform(6, 14) + (1 - near) ** 3 * 8, rng.uniform(7, 11)))
+            at += rng.choice([rng.uniform(9, 14), rng.uniform(26, 60)])
+        top = -3.5 - lumpy(x[0], 22, 2.6)
+        low = high + 4.5 + lumpy(x[0], 26, 2.4) + hang(x[0], icicles)
+        left = -9 + lumpy(y[:, 0], 8, 6.5)[:, None]
+        right = wide + 9 + lumpy(y[:, 0], 8, 6.5)[:, None]
+        shell = (y > top) & (y < low) & (x > left) & (x < right)
+        shell = ndimage.gaussian_filter(shell.astype(np.float32), 2.2 * SCALE) > 0.5
+        shell |= (y > high - 4) & (y < low - 0.5) & (x > -4) & (x < wide + 4)
+        # It starts at both ends, spreads unevenly, and the icicles grow last.
+        born = np.clip(np.minimum(x + 9, wide + 9 - x) / (wide / 2 + 9), 0, 1) * 0.55
+        born = born + make_noise(ice.shape, 26 * SCALE, 6 * SCALE) * 0.06 + np.clip((y - high) / 20, 0, 1) * 0.36
+        cracks = [(rng.uniform(4, 14), rng.uniform(8, 16), rng.uniform(0.3, 0.9), 40), (wide - rng.uniform(4, 14), rng.uniform(28, 38), rng.uniform(3.5, 4.0), 44)]
+        cracks = [(a + self.room[0], b + self.room[1], turn, long) for a, b, turn, long in cracks]
+        gleams = [(wide * part + self.room[0], self.room[1] + 4.5, size, 1.4) for part, size in ((0.10, 16), (0.15, 4), (0.46, 24), (0.53, 5), (0.80, 14))]
+        gleams += [(self.room[0] - 1, self.room[1] + 19, 3, 5), (self.room[0] + wide + 2, self.room[1] + 15, 2.5, 4)]
+        # White and closed at its ends and below, clear in the middle, where the name is.
+        away = np.minimum(np.minimum(x + 9, wide + 9 - x) / 46, 1)
+        frost = (1 - away) * 0.62 + np.clip((y - high + 12) / 16, 0, 1) * 0.38
+        ice.freeze(shell, np.clip(born, 0, 1), 8.5, 0.30, cracks, gleams, 0.10, frost=frost)
+        ice.save(name)
 
     def shrink(self, color, alpha):
         rows, columns = self.size[1] * SHOWN, self.size[0] * SHOWN
