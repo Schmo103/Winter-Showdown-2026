@@ -115,6 +115,7 @@ func _add_moves() -> void:
 	for move: CharacterPreview.Move in CharacterPreview.Move.values():
 		var button: Button = Button.new()
 		button.text = CharacterPreview.NAMES[move]
+		button.theme_type_variation = &"SmallButton"
 		button.toggle_mode = true
 		button.button_group = choice
 		button.button_pressed = move == CharacterPreview.Move.STAND

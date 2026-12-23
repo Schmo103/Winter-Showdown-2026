@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://stamina/demo_stamina.tres" id="11_stamina"]
 [ext_resource type="Script" path="res://stamina/stamina_bar.gd" id="12_bar"]
 [ext_resource type="Script" path="res://controls/player_device.gd" id="13_device"]
+[ext_resource type="Script" path="res://ui/prompt_line.gd" id="14_prompts"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="style_heavy_ink"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/cel.tres" id="style_cel"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/painted.tres" id="style_painted"]
@@ -22,11 +23,6 @@
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 radius = 11.0
 height = 90.0
-
-[sub_resource type="LabelSettings" id="LabelSettings_text"]
-font_size = 14
-outline_size = 5
-outline_color = Color(0.05, 0.06, 0.1, 0.85)
 
 [node name="SinglePlayerDemo" type="Node2D"]
 script = ExtResource("1_level")
@@ -73,44 +69,38 @@ target = NodePath("../Player")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
-[node name="Help" type="Label" parent="Interface"]
+[node name="Help" type="Control" parent="Interface"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = 14.0
-offset_right = 1030.0
-offset_bottom = 105.0
-text = "Mouse: face    Left click: attack    Middle click or R: heavy attack    Hold right click: guard    Q: roll    E: dash, or backstep while going backward
-A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
-S + A/D + Space: roll    The same while running: slide    F: kick    G: throw
-Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
-label_settings = SubResource("LabelSettings_text")
+offset_top = -108.0
+offset_right = 1020.0
+offset_bottom = -12.0
+grow_vertical = 0
+script = ExtResource("14_prompts")
+text = "[A] [D] move   [Shift] run   [Space] jump, hold for higher   [S] drop through a platform, or fall faster   [Ctrl] or [C] hold to crouch
+[Left click] attack   [Middle click] or [R] heavy attack   [Right click] hold to guard   [Q] roll   [E] dash, or backstep while going backward
+[S] + [A] [D] + [Space] roll, or slide while running   [F] kick   [G] throw
+[W] hold to climb a ladder, wall or ledge, tap to hang from a ledge   [S] climb down   [Space] jump off"
+font_size = 16
 
-[node name="CharacterName" type="Label" parent="Interface"]
+[node name="CharacterName" type="Control" parent="Interface"]
 offset_left = 20.0
-offset_top = 109.0
-offset_right = 1030.0
-offset_bottom = 131.0
+offset_top = 44.0
+offset_right = 1020.0
+offset_bottom = 68.0
+script = ExtResource("14_prompts")
 text = "Character"
-label_settings = SubResource("LabelSettings_text")
+font_size = 16
 
-[node name="Stamina" type="ProgressBar" parent="Interface" node_paths=PackedStringArray("fighter")]
+[node name="Stamina" type="Control" parent="Interface" node_paths=PackedStringArray("fighter")]
 offset_left = 20.0
-offset_top = 138.0
+offset_top = 16.0
 offset_right = 260.0
-offset_bottom = 160.0
-value = 100.0
-show_percentage = false
+offset_bottom = 34.0
 script = ExtResource("12_bar")
 fighter = NodePath("../../Player")
-
-[node name="Label" type="Label" parent="Interface/Stamina"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-text = "Stamina"
-label_settings = SubResource("LabelSettings_text")
-vertical_alignment = 1
 
 [node name="AnimationPanel" type="PanelContainer" parent="Interface"]
 anchors_preset = 11

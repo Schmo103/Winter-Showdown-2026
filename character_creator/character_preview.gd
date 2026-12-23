@@ -16,8 +16,11 @@ const BLOWS: Dictionary[Move, AttackBook.Kind] = {
 const FILLS: float = 0.62
 const CHARACTER_HEIGHT: float = 100.0
 ## Where the ground is, as a share of the height.
-const GROUND: float = 0.86
-const GROUND_COLOR: Color = Color(0.0, 0.0, 0.0, 0.35)
+const GROUND: float = 0.82
+## What the character stands on, and how far its snow reaches over the feet.
+const LEDGE: Texture2D = preload("res://ui/pictures/ledge.png")
+const LEDGE_SIZE: Vector2 = Vector2(460.0, 102.0)
+const SNOW_DEPTH: float = 18.0
 ## Seconds between two blows.
 const PAUSE: float = 0.5
 ## Where blows are aimed, from the feet, in character pixels.
@@ -36,7 +39,8 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0.0, size.y * GROUND, size.x, size.y * (1.0 - GROUND)), GROUND_COLOR)
+	var place: Vector2 = Vector2(size.x - LEDGE_SIZE.x, size.y * GROUND * 2.0) * 0.5
+	draw_texture_rect(LEDGE, Rect2(place - Vector2(0.0, SNOW_DEPTH), LEDGE_SIZE), false)
 
 
 func _physics_process(delta: float) -> void:
@@ -85,6 +89,9 @@ func _strike() -> void:
 
 
 func _fit() -> void:
+	if size.y < 1.0:
+		# Not laid out yet. A character that starts with no size at all stays squashed.
+		return
 	_stage.position = Vector2(size.x * 0.45, size.y * GROUND)
 	_stage.scale = Vector2.ONE * size.y * FILLS / CHARACTER_HEIGHT
 	queue_redraw()

@@ -32,6 +32,7 @@ func _ready() -> void:
 	for group: StringName in KitShelf.get_groups():
 		var button: Button = Button.new()
 		button.text = NAMES.get(group, String(group).capitalize())
+		button.theme_type_variation = &"SmallButton"
 		button.toggle_mode = true
 		button.button_group = choice
 		button.button_pressed = group == _shown_group
@@ -87,12 +88,13 @@ func _make_tiles() -> void:
 func _add_tile(id: String, text: String, choice: ButtonGroup) -> void:
 	var tile: Button = Button.new()
 	tile.text = text
+	tile.theme_type_variation = &"TileButton"
 	tile.toggle_mode = true
 	tile.button_group = choice
 	tile.custom_minimum_size = TILE_SIZE
 	tile.clip_text = true
 	tile.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tile.add_theme_font_size_override("font_size", 12)
+	tile.add_theme_font_size_override("font_size", 14)
 	tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tile.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	tile.pressed.connect(_put_on.bind(id))

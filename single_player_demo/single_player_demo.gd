@@ -33,7 +33,7 @@ var _prop_clip: ActionClip
 @onready var _controls: CombatControls = $Player/CombatControls
 @onready var _player: FighterController = $Player
 @onready var _start: Vector2 = _player.position
-@onready var _name_label: Label = $Interface/CharacterName
+@onready var _name_label: PromptLine = $Interface/CharacterName
 @onready var _panel: AnimationPanel = $Interface/AnimationPanel
 
 
@@ -94,7 +94,7 @@ func _show(index: int) -> void:
 	if style == null:
 		style = _characters[index].style
 	_name_label.text = (
-		"Character %d of %d: %s    (Tab or 1-%d to switch)    Style: %s    (T to switch)"
+		"Character %d of %d: %s   [Tab] or [1] to [%d] switch      Style: %s   [T] switch"
 		% [
 			index + 1,
 			_characters.size(),

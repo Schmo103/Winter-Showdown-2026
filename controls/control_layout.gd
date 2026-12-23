@@ -31,15 +31,15 @@ const FIGHTER_ACTIONS: Array[StringName] = [
 	THRUST, OVERHEAD, UNDERHAND, GUARD, KICK, THROW,
 ]
 const GAMEPAD_HELP: String = (
-	"Left stick: move, up climbs, down drops    Click it: run    Right stick: aim high, mid or low"
-	+ "\nRT: thrust    RB: overhead    LB: underhand    LT: block    X: kick"
-	+ "\nA: jump    B: roll    Y: dash    Click right stick: crouch    D-pad up: throw    Start: pause"
+	"(LS) move, up climbs, down drops   (Click LS) run   (RS) aim high, mid or low   (Click RS) crouch"
+	+ "\n(RT) thrust   (RB) overhead   (LB) underhand   (LT) block   (X) kick"
+	+ "\n(A) jump   (B) roll   (Y) dash   (D-pad up) throw   (Start) pause"
 )
 const KEYBOARD_HELP: String = (
-	"A/D: move    W: climb    S: drop    Shift: run    Mouse: aim high, mid or low"
-	+ "\nLeft click: thrust    Scroll up or R: overhead    Scroll down or V: underhand"
-	+ "    Right click: block    F: kick"
-	+ "\nSpace: jump    Q: roll    E: dash    Ctrl or C: crouch    G: throw    M: free or near mouse    Esc: pause"
+	"[A] [D] move   [W] climb   [S] drop   [Shift] run   [Mouse] aim high, mid or low"
+	+ "\n[Left click] thrust   [Scroll up] or [R] overhead   [Scroll down] or [V] underhand"
+	+ "   [Right click] block   [F] kick"
+	+ "\n[Space] jump   [Q] roll   [E] dash   [Ctrl] or [C] crouch   [G] throw   [Esc] pause"
 )
 
 

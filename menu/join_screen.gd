@@ -73,9 +73,9 @@ var _start_in: float = START_WAIT
 	$Margin/List/Seats/Seat4,
 ]
 @onready var _status: Label = $Margin/List/Status
-@onready var _create: Button = $Margin/List/Create
+@onready var _create: Button = $Margin/List/Bottom/Create
 @onready var _heading: Label = $Margin/List/Heading
-@onready var _found: Label = $Margin/List/Found
+@onready var _found: Label = $Margin/List/Bottom/Found
 
 
 func _ready() -> void:
@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 		_status.text = _describe_status()
 		return
 	_start_in -= delta
-	_status.text = "Starts in %d. Others can still join. Ready players can press again to start now" % (
+	_status.text = "Starts in %d. Others can still join. Press again to start now" % (
 		ceili(_start_in)
 	)
 	if _find_free() < 0:
@@ -343,12 +343,14 @@ func _refresh() -> void:
 	for index: int in _panels.size():
 		var place: Place = _places[index]
 		if place == null:
-			var hint: String = "Controller: press A\nMouse and keyboard: press Space"
+			var hint: String = "Press (A)\nor [Space] to join"
 			if _has_player() and VersusSetup.allows_computer:
-				hint += "\nC, or X on a controller:\nadd the computer"
+				hint += "\n\n(X) or [C] to add\nthe computer"
 			_panels[index].show_empty(hint)
 			continue
-		_panels[index].show_seat(place.seat, _describe_name(place), _describe_choices(place))
+		_panels[index].show_seat(
+			place.seat, _describe_name(place), _describe_choices(place), place.is_ready
+		)
 
 
 func _describe_status() -> String:
@@ -360,25 +362,25 @@ func _describe_status() -> String:
 
 func _describe_name(place: Place) -> String:
 	var entry: Roster.Entry = _roster[place.index]
-	var line: String = "<  %s  >" % entry.name
+	var line: String = "‹   %s   ›" % (entry.name + (" (yours)" if entry.is_saved else ""))
 	if place.is_ready and not place.seat.is_computer:
 		line = entry.name
 	if place.seat.character == null:
 		return line + " (can't be read)"
-	return line + ("  (yours)" if entry.is_saved else "")
+	return line
 
 
 func _describe_choices(place: Place) -> String:
 	if place.seat.is_computer:
 		var lines: PackedStringArray = []
 		if place == _find_computer():
-			lines.append("Up and down: change its character")
+			lines.append("[W] [S] or (D-pad) change it")
 		if _find_free() < 0:
-			lines.append("C or X: take the computers out")
+			lines.append("[C] or (X) send computers away")
 		return "\n".join(lines)
 	var is_pad: bool = place.seat.kind == PlayerDevice.Kind.GAMEPAD
 	if place.is_ready:
-		return "READY\n%s: not yet" % ("B" if is_pad else "Esc")
+		return "%s not yet" % ("(B)" if is_pad else "[Esc]")
 	if is_pad:
-		return "Left and right: change character\nY: create a character\nA: ready    B: leave"
-	return "A/D or arrows: change character\nE: create a character\nSpace: ready    Esc: leave"
+		return "(LS) change   (Y) create\n(A) ready   (B) leave"
+	return "[A] [D] change   [E] create\n[Space] ready   [Esc] leave"

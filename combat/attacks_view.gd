@@ -18,7 +18,7 @@ const GAMEPAD_MOVES: Array[String] = [
 ]
 const BLOCK: int = 4
 const RESTING: Color = Color(0.82, 0.85, 0.9, 0.85)
-const GOING_ON: Color = Color(1.0, 0.82, 0.35)
+const GOING_ON: Color = Ink.FROST
 const GAP: int = 22
 
 @export var body: FighterBody

@@ -16,6 +16,8 @@ const SPREAD: float = 420.0
 ## Who fights if this scene is started by itself.
 const STAND_INS: Array[String] = ["res://characters/wanderer.tres", "res://characters/sellsword.tres"]
 const COUNTDOWN_TIME: float = 1.6
+## Two fighters have room for longer blades than four.
+const WIDE_PANEL: float = 340.0
 ## How long "Fight!" stays, and how long the end of a round is shown.
 const START_SIGN_TIME: float = 0.7
 ## How long the controls stay on the screen in the first fight. After that, pausing shows them.
@@ -44,8 +46,8 @@ var _usual_ticks_at_once: int = Engine.max_physics_steps_per_frame
 @onready var _camera: SharedCamera = $Camera
 @onready var _splatter: Splatter = $Splatter
 @onready var _hit_view: HitView = $HitView
-@onready var _banner: Label = $Interface/Banner
-@onready var _help: Label = $Interface/Help
+@onready var _banner: Announcement = $Interface/Banner
+@onready var _help: PromptLine = $Interface/Help
 @onready var _pause_menu: PauseMenu = $Interface/PauseMenu
 @onready var _panel_row: HBoxContainer = $Interface/Panels
 
@@ -127,7 +129,8 @@ func _find_places(count: int) -> PackedVector2Array:
 ## The first stands at the left edge of the window, the last at the right one.
 func _add_panel() -> void:
 	var panel: FighterPanel = PANEL.instantiate()
-	panel.is_small = VersusSetup.seats.size() > 2
+	if VersusSetup.seats.size() <= 2:
+		panel.custom_minimum_size.x = WIDE_PANEL
 	panel.size_flags_horizontal = Control.SIZE_EXPAND
 	if _panels.size() == VersusSetup.seats.size() - 1:
 		panel.size_flags_horizontal |= Control.SIZE_SHRINK_END
@@ -199,6 +202,7 @@ func _start_round() -> void:
 	_point_out_opponents()
 	_camera.targets.assign(_fighters)
 	_camera.snap.call_deferred()
+	_banner.tint = Ink.BANNER
 	_banner.text = "Round %d" % score.round_number
 
 
@@ -258,9 +262,11 @@ func _end_round() -> void:
 			if _fighters.size() == 2:
 				_banner.text = "Both fell. Nobody gets this round"
 		else:
+			_banner.dye(VersusSetup.seats[winner].get_color())
 			_banner.text = "%s wins the round" % _name_of(winner)
 		return
 	_set_phase(Phase.MATCH_OVER)
+	_banner.dye(VersusSetup.seats[champion].get_color())
 	_banner.text = "%s wins the match" % _name_of(champion)
 	for device: PlayerDevice in _devices:
 		if device != null:

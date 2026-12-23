@@ -27,6 +27,8 @@ const RISES_WITH: float = 0.5
 const STOPS_MOVING_AFTER: float = 2.5
 ## See [constant Duel.MOST_TICKS_AT_ONCE].
 const MOST_TICKS_AT_ONCE: int = 4
+## How much further down the jaw hangs when the panels fill the whole width.
+const JAW_DROP: float = 112.0
 const FALL_ROOM: float = 60.0
 
 ## Zoom of the camera when everyone is close together, and the furthest it goes out.
@@ -46,6 +48,8 @@ var _panels: Array[PlayerPanel] = []
 ## How long each player has been dead.
 var _dead_times: PackedFloat32Array = []
 var _plan: WavePlan
+## How many enemies this wave has. The plan may already be that of the next one.
+var _plan_size: int = 0
 var _spawns: Array[Vector2] = []
 var _phase_time: float = 0.0
 var _fall_limit: float = 0.0
@@ -56,9 +60,9 @@ var _usual_ticks_at_once: int = Engine.max_physics_steps_per_frame
 @onready var _splatter: Splatter = $Splatter
 @onready var _crowd: Crowd = $Crowd
 @onready var _hit_view: HitView = $HitView
-@onready var _banner: Label = $Interface/Banner
-@onready var _status: Label = $Interface/Status
-@onready var _help: Label = $Interface/Help
+@onready var _banner: Announcement = $Interface/Banner
+@onready var _jaw: WaveJaw = $Interface/Jaw
+@onready var _help: PromptLine = $Interface/Help
 @onready var _row: HBoxContainer = $Interface/Players
 @onready var _picker: BuffPicker = $Interface/Center/BuffPicker
 @onready var _pause_menu: PauseMenu = $Interface/PauseMenu
@@ -76,6 +80,8 @@ func _ready() -> void:
 	_read_map()
 	for index: int in _seats.size():
 		_add_player(index, _seats[index])
+	if _seats.size() > 2:
+		_jaw.position.y += JAW_DROP
 	_crowd.players = _fighters
 	_crowd.player_bodies = _bodies
 	_crowd.fill(WavePlan.MOST_AT_ONCE)
@@ -114,9 +120,7 @@ func _physics_process(delta: float) -> void:
 		Phase.WAVE:
 			if _phase_time >= SIGN_TIME:
 				_banner.text = ""
-			_status.text = "Wave %d    Enemies left: %d    Killed: %d" % [
-				wave, _crowd.count_left(), kills
-			]
+			_jaw.show_wave(wave, _crowd.count_left(), _plan_size, kills)
 			if _is_everyone_down():
 				_lose()
 			elif _crowd.count_left() == 0:
@@ -167,6 +171,9 @@ func _add_player(index: int, seat: VersusSetup.Seat) -> void:
 	body.was_hit.connect(build.on_was_hit)
 	_hit_view.watch(body)
 	var panel: PlayerPanel = PLAYER_PANEL.instantiate()
+	if index == 1 and _seats.size() == 2:
+		# The jaw hangs between two players, and under a row of more.
+		panel.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	_row.add_child(panel)
 	panel.watch(fighter, body, build, "%s: %s" % [title, seat.character_name], color)
 	_fighters.append(fighter)
@@ -195,7 +202,8 @@ func _start_wave() -> void:
 	_banner.text = "Wave %d" % wave
 	if _plan.has_boss():
 		_banner.text += "\nA warlord is coming"
-	_status.text = "Wave %d    Enemies: %d" % [wave, _plan.enemies.size()]
+	_plan_size = _plan.enemies.size()
+	_jaw.show_wave(wave, _plan_size, _plan_size, kills)
 
 
 ## Works out the wave after this one while there is time for it.

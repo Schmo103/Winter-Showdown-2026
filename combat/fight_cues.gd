@@ -17,7 +17,7 @@ const GROUP: StringName = &"fight_cues"
 const RING_TIME: float = 0.22
 const WORD_TIME: float = 0.7
 const MOST: int = 12
-const BLOCK: Color = Color(1.0, 0.86, 0.55)
+const BLOCK: Color = Color(0.95, 0.91, 0.83)
 const PARRY: Color = Color(0.62, 0.93, 1.0)
 const HIT: Color = Color(1.0, 0.95, 0.85)
 const ARMOR: Color = Color(0.78, 0.84, 0.92)
@@ -116,7 +116,7 @@ func _draw_ring(cue: Cue) -> void:
 
 func _draw_word(cue: Cue) -> void:
 	var share: float = cue.age / WORD_TIME
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = Ink.TITLE_FONT
 	var width: float = font.get_string_size(
 		cue.word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE
 	).x

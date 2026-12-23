@@ -1,20 +1,24 @@
 class_name PlayerPanel
 extends VBoxContainer
-## Name, health, stamina and buffs of one player, small enough for four in a row.
+## The [FighterPlate] of one player in a run, with the signs of their buffs under it.
 
-const LOW_SHARE: float = 0.34
-const HEALTH_TINT: Color = Color(1.0, 0.85, 0.45)
-const LOW_TINT: Color = Color(1.0, 0.4, 0.35)
-const DEAD_ALPHA: float = 0.5
+const DEAD_ALPHA: float = 0.55
+const SIGN_SIZE: float = 24.0
+const SIGNS_IN_A_ROW: int = 11
+const COUNT_SIZE: int = 14
+const WORDS_SIZE: int = 18
 
 var _body: FighterBody
 var _build: PlayerBuild
+var _was_dead: bool = false
+var _gets_up: bool = false
 
-@onready var _title: Label = $Title
-@onready var _health: ProgressBar = $Health
-@onready var _health_label: Label = $Health/Label
-@onready var _stamina: StaminaBar = $Stamina
-@onready var _buffs: Label = $Buffs
+@onready var _plate: FighterPlate = $Plate
+@onready var _buffs: Control = $Buffs
+
+
+func _ready() -> void:
+	_buffs.draw.connect(_draw_buffs)
 
 
 func watch(
@@ -22,33 +26,44 @@ func watch(
 ) -> void:
 	_body = body
 	_build = build
-	_title.text = title
-	_title.modulate = color
-	_stamina.fighter = fighter
+	_plate.watch(fighter, body, title, color)
 
 
-## Lists the buffs of the player, each one once.
+## Shows the sign of every buff of the player, each one once.
 func show_buffs() -> void:
-	var words: PackedStringArray = []
-	for buff_title: String in _build.names:
-		var word: String = buff_title
-		if _build.names.count(buff_title) > 1:
-			word += " x%d" % _build.names.count(buff_title)
-		if not word in words:
-			words.append(word)
-	_buffs.text = ", ".join(words)
+	_buffs.queue_redraw()
 
 
 func _process(_delta: float) -> void:
 	if _body == null or _body.vitals == null:
 		return
-	var health: float = _body.vitals.health
-	_health.max_value = _body.rules.health
-	_health.value = health
-	_health.self_modulate = LOW_TINT if health <= _health.max_value * LOW_SHARE else HEALTH_TINT
-	_health_label.text = "Health %d / %d" % [ceili(health), roundi(_health.max_value)]
-	modulate.a = 1.0
-	if _body.is_dead():
-		var gets_up: bool = _build.lives_left > 0
-		_health_label.text = "Gets up again" if gets_up else "Down until the next wave"
-		modulate.a = DEAD_ALPHA
+	var is_dead: bool = _body.is_dead()
+	var gets_up: bool = _build.lives_left > 0
+	if is_dead == _was_dead and gets_up == _gets_up:
+		return
+	_was_dead = is_dead
+	_gets_up = gets_up
+	_plate.modulate.a = DEAD_ALPHA if is_dead else 1.0
+	_buffs.queue_redraw()
+
+
+func _draw_buffs() -> void:
+	if _build == null:
+		return
+	if _was_dead:
+		var words: String = "gets up again" if _gets_up else "back in the next wave"
+		Ink.draw_text(_buffs, Ink.TEXT_FONT, Vector2(2.0, 18.0), words, WORDS_SIZE)
+		return
+	var place: int = 0
+	for id: int in _build.taken:
+		var corner: Vector2 = Vector2(
+			place % SIGNS_IN_A_ROW, floori(float(place) / SIGNS_IN_A_ROW)
+		) * SIGN_SIZE
+		var middle: Vector2 = corner + Vector2.ONE * SIGN_SIZE * 0.5
+		BuffSign.draw_on(_buffs, id, middle, SIGN_SIZE * 0.72, Ink.FROST)
+		if _build.taken[id] > 1:
+			Ink.draw_text(
+				_buffs, Ink.TEXT_FONT, corner + Vector2(SIGN_SIZE, SIGN_SIZE), str(_build.taken[id]),
+				COUNT_SIZE, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT
+			)
+		place += 1

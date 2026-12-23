@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pvp/pause_menu.gd" id="1_pause"]
+[ext_resource type="Texture2D" path="res://ui/pictures/frost.png" id="2_frost"]
+
+[node name="PauseMenu" type="PanelContainer" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "menu_button", "frost")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 0.0
+offset_right = 200.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pause")
+title = NodePath("Margin/List/Title")
+resume_button = NodePath("Margin/List/Resume")
+rematch_button = NodePath("Margin/List/Rematch")
+characters_button = NodePath("Margin/List/Characters")
+menu_button = NodePath("Margin/List/Menu")
+frost = NodePath("Frost")
+
+[node name="Frost" type="TextureRect" parent="."]
+top_level = true
+show_behind_parent = true
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("2_frost")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="List" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Margin/List"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Paused"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Resume" type="Button" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Go on"
+
+[node name="Rematch" type="Button" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Start over"
+
+[node name="Characters" type="Button" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Change players or characters"
+
+[node name="Menu" type="Button" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Main menu"

@@ -109,6 +109,8 @@ func _make_swatch(slot: StringName, color: Color) -> Button:
 	var fill: StyleBoxFlat = StyleBoxFlat.new()
 	fill.bg_color = color
 	fill.set_corner_radius_all(3)
+	fill.border_color = Ink.BLACK
+	fill.set_border_width_all(2)
 	for state: String in ["normal", "hover", "pressed"]:
 		swatch.add_theme_stylebox_override(state, fill)
 	swatch.pressed.connect(_pick.bind(color, slot))
@@ -118,6 +120,7 @@ func _make_swatch(slot: StringName, color: Color) -> Button:
 func _add_button(parent: Control, text: String, action: Callable) -> void:
 	var button: Button = Button.new()
 	button.text = text
+	button.theme_type_variation = &"SmallButton"
 	button.pressed.connect(action)
 	parent.add_child(button)
 
