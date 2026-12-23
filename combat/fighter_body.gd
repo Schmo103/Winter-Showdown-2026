@@ -137,7 +137,17 @@ func _physics_process(delta: float) -> void:
 	if shove != 0.0:
 		_body.move_and_collide(Vector2(shove * delta, 0.0))
 		shove = move_toward(shove, 0.0, rules.push_friction * delta)
+	_body.set(&"burden", get_burden())
 	_show_bleeding(delta)
+
+
+## Returns the share of its speed that the fighter loses to the armor it still wears.
+func get_burden() -> float:
+	var weight: float = 0.0
+	for zone: int in BodyZone.COUNT:
+		if vitals.armor[zone] > 0.0 and vitals.has(zone):
+			weight += character.armor_weights[zone]
+	return weight * rules.armor_burden
 
 
 ## Makes the fighter whole again.

@@ -86,7 +86,7 @@ underhand = ExtResource("5_magqx")
 low_guard = ExtResource("1_vpimr")
 mid_guard = ExtResource("3_4p0du")
 high_guard = ExtResource("1_cn7fi")
-start_times = Vector3(0.15, 0.32, 0.27)
+start_times = Vector3(0.31, 0.45, 0.44)
 end_times = Vector3(0.07, 0.12, 0.09)
 tiring = 0.8
 sharp_from = 0.0
@@ -99,9 +99,10 @@ underhand = ExtResource("17_d4hx7")
 low_guard = ExtResource("8_dcjvr")
 mid_guard = ExtResource("14_euh01")
 high_guard = ExtResource("12_jq72r")
-start_times = Vector3(0.2, 0.37, 0.32)
+start_times = Vector3(0.36, 0.48, 0.5)
 end_times = Vector3(0.07, 0.12, 0.09)
 sharp_from = 0.25
+power = 0.96
 
 [sub_resource type="Resource" id="Resource_jq72r"]
 script = ExtResource("3_7pnhs")
@@ -111,10 +112,11 @@ underhand = ExtResource("23_5wm2r")
 low_guard = ExtResource("12_iom3j")
 mid_guard = ExtResource("20_lflyv")
 high_guard = ExtResource("18_058i6")
-start_times = Vector3(0.17999999, 0.35, 0.3)
+start_times = Vector3(0.31, 0.42, 0.435)
 end_times = Vector3(0.06, 0.11, 0.08)
 tiring = 0.85
 sharp_from = 0.25
+power = 0.9
 
 [sub_resource type="Resource" id="Resource_euh01"]
 script = ExtResource("3_7pnhs")
@@ -124,10 +126,11 @@ underhand = ExtResource("29_pxnhq")
 low_guard = ExtResource("18_slpub")
 mid_guard = ExtResource("26_kauua")
 high_guard = ExtResource("24_27ale")
-start_times = Vector3(0.2, 0.37, 0.32)
+start_times = Vector3(0.34, 0.525, 0.54)
 tiring = 1.05
 swipes = true
 sharp_from = 0.4
+power = 1.02
 
 [sub_resource type="Resource" id="Resource_058i6"]
 script = ExtResource("3_7pnhs")
@@ -137,9 +140,10 @@ underhand = ExtResource("35_euh01")
 low_guard = ExtResource("21_ufi4q")
 mid_guard = ExtResource("32_6px3g")
 high_guard = ExtResource("30_mny7q")
-start_times = Vector3(0.2, 0.37, 0.3)
+start_times = Vector3(0.3, 0.485, 0.5)
 swipes = true
 sharp_from = 0.4
+power = 0.98
 
 [sub_resource type="Resource" id="Resource_lflyv"]
 script = ExtResource("3_7pnhs")
@@ -149,11 +153,12 @@ underhand = ExtResource("41_lflyv")
 low_guard = ExtResource("37_2dkp4")
 mid_guard = ExtResource("38_jqy36")
 high_guard = ExtResource("36_g6goe")
-start_times = Vector3(0.21, 0.38, 0.31)
+start_times = Vector3(0.35, 0.535, 0.55)
 end_times = Vector3(0.09, 0.14, 0.11)
 tiring = 1.15
 swipes = true
 sharp_from = 0.35
+power = 1.02
 
 [sub_resource type="Resource" id="Resource_i8ixf"]
 script = ExtResource("3_7pnhs")
@@ -163,10 +168,11 @@ underhand = ExtResource("17_wak2e")
 low_guard = ExtResource("14_i4hgb")
 mid_guard = ExtResource("42_jh068")
 high_guard = ExtResource("40_xt733")
-start_times = Vector3(0.23, 0.39999998, 0.33)
+start_times = Vector3(0.455, 0.525, 0.49)
 end_times = Vector3(0.13, 0.17, 0.14)
 tiring = 1.35
 sharp_from = 0.35
+power = 1.04
 
 [sub_resource type="Resource" id="Resource_5wm2r"]
 script = ExtResource("3_7pnhs")
@@ -176,12 +182,13 @@ underhand = ExtResource("51_d4hx7")
 low_guard = ExtResource("24_jrua4")
 mid_guard = ExtResource("48_oiy44")
 high_guard = ExtResource("46_h2t52")
-start_times = Vector3(0.25, 0.42000002, 0.35000002)
+start_times = Vector3(0.44, 0.6, 0.62)
 end_times = Vector3(0.14, 0.17, 0.15)
 tiring = 1.4
 swipes = true
 swipe_power = 0.76
 sharp_from = 0.45
+power = 1.1
 
 [sub_resource type="Resource" id="Resource_27ale"]
 script = ExtResource("3_7pnhs")
@@ -191,11 +198,12 @@ underhand = ExtResource("57_jq72r")
 low_guard = ExtResource("33_g23ov")
 mid_guard = ExtResource("54_1xjq0")
 high_guard = ExtResource("52_rmus2")
-start_times = Vector3(0.23, 0.39, 0.32)
+start_times = Vector3(0.38, 0.535, 0.5)
 end_times = Vector3(0.12, 0.16, 0.13)
 tiring = 1.25
 swipes = true
 sharp_from = 0.5
+power = 1.06
 
 [sub_resource type="Resource" id="Resource_kauua"]
 script = ExtResource("3_7pnhs")
@@ -205,10 +213,11 @@ underhand = ExtResource("63_hjb0x")
 low_guard = ExtResource("30_lswon")
 mid_guard = ExtResource("60_j4ina")
 high_guard = ExtResource("58_lf3w5")
-start_times = Vector3(0.22, 0.38, 0.33)
+start_times = Vector3(0.38, 0.495, 0.46)
 end_times = Vector3(0.11, 0.15, 0.12)
 tiring = 1.05
 sharp_from = 0.5
+power = 0.98
 
 [sub_resource type="Resource" id="Resource_70l34"]
 script = ExtResource("3_7pnhs")
@@ -218,11 +227,12 @@ underhand = ExtResource("71_pxnhq")
 low_guard = ExtResource("27_w5juf")
 mid_guard = ExtResource("66_4hk8n")
 high_guard = ExtResource("64_xt8cp")
-start_times = Vector3(0.24, 0.41000003, 0.35000002)
+start_times = Vector3(0.4, 0.64, 0.56)
 end_times = Vector3(0.12, 0.14, 0.12)
 tiring = 1.2
 swipes = true
 sharp_from = 0.55
+power = 1.07
 
 [sub_resource type="Resource" id="Resource_mny7q"]
 script = ExtResource("3_7pnhs")
@@ -232,10 +242,11 @@ underhand = ExtResource("38_cn7fi")
 low_guard = ExtResource("36_f2tho")
 mid_guard = ExtResource("72_kqwyv")
 high_guard = ExtResource("70_vgl3a")
-start_times = Vector3(0.2, 0.37, 0.31)
+start_times = Vector3(0.33, 0.47, 0.475)
 end_times = Vector3(0.09, 0.07, 0.08)
 tiring = 1.1
 sharp_from = 0.25
+power = 0.93
 
 [resource]
 script = ExtResource("6_kah4y")

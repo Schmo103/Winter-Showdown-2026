@@ -72,16 +72,16 @@ extends Resource
 ## Speed that the kick gives a fighter whose guard it breaks.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 310.0
 ## How long a kick that is not blocked stuns, and how long after that no kick stuns again.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.5
+@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.6
 @export_range(0.0, 3.0, 0.05, "suffix:s") var steady_time: float = 0.8
 ## Speed that a kick gives whoever it hits without a block.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var kick_push: float = 340.0
 @export_group("Open for a counter")
 ## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
 ## end of the blow plays on meanwhile.
-@export var missed_time: Vector2 = Vector2(0.5, 0.54)
+@export var missed_time: Vector2 = Vector2(0.63, 0.67)
 ## The same after a blow that was blocked, and how much of that the weapon flies back.
-@export var blocked_time: Vector2 = Vector2(0.62, 0.78)
+@export var blocked_time: Vector2 = Vector2(0.75, 0.88)
 @export_range(0.0, 1.0, 0.01, "suffix:s") var blocked_flight: float = 0.3
 @export_group("Knocking down")
 ## Speed that a parry gives an attacker whose thrust it stops, and who falls.
@@ -107,6 +107,9 @@ extends Resource
 @export var materials: Dictionary[StringName, float] = {
 	&"steel": 24.0, &"brass": 22.0, &"iron": 20.0, &"bone": 17.0, &"wood": 17.0, &"leather": 9.0
 }
+## Share of its speed that a fighter loses who wears steel from head to foot. Less armor, and
+## lighter one, slows down less, and what has broken off no longer does.
+@export_range(0.0, 1.0, 0.01) var armor_burden: float = 0.2
 ## Share of a cut, a stab and a blunt blow that whole armor stops.
 @export var stops: Vector3 = Vector3(0.92, 0.7, 0.5)
 @export_range(1.0, 500.0, 1.0) var shield_strength: float = 110.0

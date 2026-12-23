@@ -508,6 +508,9 @@ func _measure(
 		speed_share = minf(speed_share, 1.0)
 		speed_share *= rules.attacks.find_set(body.character.definition).swipe_power
 	var power: float = speed_share * rules.kind_damage[blow.kind]
+	var known: AttackSet = rules.attacks.find_set(body.character.definition)
+	if known != null and blow.kind != AttackBook.Kind.KICK:
+		power *= known.power
 	# An edge cuts across its length. A point stabs along it.
 	var along: float = maxf(blow.direction.dot(axis), 0.0)
 	var is_stab: bool = along > 0.7 and share > 0.5 and not is_swipe

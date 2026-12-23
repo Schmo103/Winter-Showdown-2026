@@ -36,6 +36,9 @@ var stamina: Stamina
 ## The buttons of this fighter. A [PlayerDevice] or the fighter itself presses them.
 var pad: VirtualPad = VirtualPad.new()
 
+## Share of its speed that the fighter loses to the armor it wears.
+var burden: float = 0.0
+
 ## Does the climbing, if there is any. [ClimbControls] fills it in.
 var climbing: ClimbControls
 
@@ -81,6 +84,9 @@ func _physics_process(delta: float) -> void:
 	_speed_before = velocity.x
 	_was_sliding = _was_sliding and _is_sliding()
 	_leave_slide()
+	if movement is FighterMovement:
+		(movement as FighterMovement).burden = burden
+		(movement as FighterMovement).has_wings = character != null and character.has_wings()
 	# The addon asks this to keep a body that backs away from running.
 	_is_moving = true
 	super(delta)
@@ -90,6 +96,8 @@ func _physics_process(delta: float) -> void:
 	if movement is FighterMovement:
 		(movement as FighterMovement).is_coasting = false
 		(movement as FighterMovement).vigor = 1.0
+		(movement as FighterMovement).burden = 0.0
+		(movement as FighterMovement).has_wings = false
 
 
 ## A fighter who is out of breath waits with everything that costs stamina.
