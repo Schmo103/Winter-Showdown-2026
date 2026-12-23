@@ -7,7 +7,11 @@ enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK }
 
 const KICK: StringName = &"kick"
 ## From when to when the weapon hangs in the air before a blow, as shares of the wind-up.
-const HANGS: Vector2 = Vector2(0.58, 0.9)
+const HANGS: Vector2 = Vector2(0.6, 0.86)
+## How far the hips sink back meanwhile, in hundredths of a leg length, and how much further the
+## chest turns away.
+const COILS: Vector2 = Vector2(-4.0, 3.0)
+const COILS_CHEST: float = 1.15
 
 ## By the names that [method WeaponShape.name_of] gives.
 @export var weapons: Dictionary[StringName, AttackSet] = {}
@@ -82,6 +86,11 @@ func is_swipe(definition: CharacterDefinition, clip: ActionClip) -> bool:
 	return known != null and known.swipes and kind_of(clip) == Kind.THRUST
 
 
+## Returns whether a blow of [param kind] is a heavy one, which takes longer and hits harder.
+static func is_heavy(kind: int) -> bool:
+	return kind == Kind.OVERHEAD or kind == Kind.UNDERHAND
+
+
 ## Returns [param clip] so that the mouse aims it as much as [member mouse_aim] says. A blow of
 ## [param kind] starts and ends in [param times]; the strike itself stays as it was drawn. The same
 ## clip always gives the same copy.
@@ -106,16 +115,19 @@ func prepare(clip: ActionClip, kind: int = -1, times: Vector2 = Vector2.ZERO) ->
 	return changed
 
 
-## Makes what comes before and after the strike of [param clip] last [param start] and
-## [param end] seconds.
+## Makes what comes before the strike of [param clip] last [param start] seconds, and what comes
+## between it and the next blow [param end] seconds. The way back to the stance after that stays as
+## it was drawn.
 func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) -> void:
-	var free_from: float = clip.next_from if clip.next_from > 0.0 else clip.length
+	var free_from: float = maxf(clip.next_from if clip.next_from > 0.0 else clip.length, clip.strike_to)
 	var first: float = start / clip.strike_from
-	var last: float = end / maxf(free_from - clip.strike_to, 0.01)
+	var last: float = free_from - clip.strike_to
 	var moved: Callable = func(time: float) -> float:
-		var time_left: float = maxf(time - clip.strike_to, 0.0) * last
 		var strike: float = clampf(time, clip.strike_from, clip.strike_to) - clip.strike_from
-		return minf(time, clip.strike_from) * first + strike / clip.speed + time_left
+		var before: float = minf(time, clip.strike_from) * first + strike / clip.speed
+		if time >= free_from and time > clip.strike_to:
+			return before + end + (time - free_from) / clip.speed
+		return before + maxf(time - clip.strike_to, 0.0) / maxf(last, 0.001) * end
 	var keys: Array[ActionKey] = []
 	for key: ActionKey in clip.keys:
 		var other: ActionKey = key.duplicate() as ActionKey
@@ -125,7 +137,7 @@ func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) ->
 	changed.keys = keys
 	changed.speed = 1.0
 	changed.length = moved.call(clip.length)
-	changed.next_from = moved.call(free_from)
+	changed.next_from = start + (clip.strike_to - clip.strike_from) / clip.speed + end
 	changed.strike_from = start
 	changed.strike_to = moved.call(clip.strike_to)
 
@@ -140,10 +152,10 @@ func _hang(keys: Array[ActionKey], start: float) -> void:
 	if back < 0:
 		return
 	var hang: ActionKey = keys[back].duplicate() as ActionKey
-	hang.time = minf(hang.time, start * HANGS.y)
+	hang.time = start * HANGS.y
+	hang.hips += COILS
+	hang.chest_turn = clampf(hang.chest_turn * COILS_CHEST, -1.0, 1.0)
 	var faster: float = start * HANGS.x / keys[back].time
-	if faster >= 1.0:
-		return
 	for index: int in back + 1:
 		keys[index].time *= faster
 	keys.insert(back + 1, hang)

@@ -285,7 +285,9 @@ func _hit_walls(clip: ActionClip, lines: Array[PackedVector2Array], delta: float
 		var touch: Touch = _touch_at(
 			contact, clip, _last_lines[index], lines[index], Vector2.ZERO, delta
 		)
-		if touch.blow.speed * touch.blow.directness() < body.rules.stone_speed:
+		var sweeps: bool = touch.blow.kind == AttackBook.Kind.UNDERHAND and contact.normal.y < -0.7
+		if sweeps or touch.blow.speed * touch.blow.directness() < body.rules.stone_speed:
+			# An underhand brushes over the ground.
 			continue
 		touch.blade = lines[0]
 		touch.blow.bounce = body.rules.stone_bounce
@@ -427,8 +429,9 @@ func _measure(
 		blow.stab *= rules.haft_damage
 		blow.cut *= rules.haft_damage
 		blow.blunt *= rules.haft_damage
-	blow.push = (
-		rules.push * weapon.weight * rules.speed_share(blow.speed) * rules.kind_push[blow.kind]
+	blow.push = minf(
+		rules.push * weapon.weight * rules.speed_share(blow.speed) * rules.kind_push[blow.kind],
+		rules.strongest_push
 	)
 	var to_rig: Transform2D = body.character.get_rig_root().global_transform.affine_inverse()
 	touch.blade = blade

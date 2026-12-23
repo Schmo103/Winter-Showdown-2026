@@ -43,7 +43,7 @@ rules = ExtResource("3_rules")
 script = ExtResource("5_blows")
 body = NodePath("../Body")
 
-[node name="Reach" type="Node" parent="Player" index="6" node_paths=PackedStringArray("body")]
+[node name="Reach" type="Node2D" parent="Player" index="6" node_paths=PackedStringArray("body")]
 script = ExtResource("16_reach")
 body = NodePath("../Body")
 

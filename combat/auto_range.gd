@@ -1,0 +1,120 @@
+class_name AutoRange
+extends RefCounted
+## Finds how far away a blow goes, so that the mouse only has to say which way and how high.
+##
+## It lands on whoever stands on the side of the mouse, at the height of the mouse. If the mouse is
+## on them, it lands right there. Without anyone near, it goes toward the mouse as far as the weapon
+## reaches. [CombatRules] can turn this off.
+
+## Someone up to this much further away than the weapon reaches is still struck at.
+const NOTICES: float = 1.6
+## How far above the head or below the feet the mouse may be and still count, and how deep a swing
+## goes in, in character pixels.
+const HEIGHT_ROOM: float = 12.0
+const BITE: float = 4.0
+## How far from the middle of a fighter their body is looked for, and in what steps, in character
+## pixels.
+const HALF_WIDTH: float = 44.0
+const STEP: float = 2.0
+## The mouse this close to the middle of the fighter does not turn them, in character pixels.
+const OWN_WIDTH: float = 6.0
+
+
+## Returns where a blow of [param body] lands for a mouse at [param mouse], both in world space.
+static func find(body: FighterBody, mouse: Vector2, is_heavy: bool) -> Vector2:
+	var target: FighterBody = find_target(body, mouse)
+	var shoulder: Vector2 = body.get_shoulder()
+	var place: Vector2 = mouse
+	if target != null:
+		place = place_on(target, mouse, body.character.global_position.x, is_heavy)
+	var way: Vector2 = place - shoulder
+	if way.is_zero_approx():
+		way = Vector2(body.character.get_facing(), 0.0)
+	var reach: float = body.get_reach()
+	return shoulder + (way.limit_length(reach) if target != null else way.normalized() * reach)
+
+
+## Returns the nearest one a blow could be meant for, or null.
+static func find_target(body: FighterBody, mouse: Vector2) -> FighterBody:
+	var here: float = body.character.global_position.x
+	var side: float = signf(mouse.x - here)
+	if absf(mouse.x - here) < OWN_WIDTH * body.get_size():
+		side = body.character.get_facing()
+	var shoulder: Vector2 = body.get_shoulder()
+	var best: FighterBody = null
+	var nearest: float = body.get_reach() * NOTICES
+	for node: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
+		var other: FighterBody = node as FighterBody
+		if other == body or not other.can_be_hit():
+			continue
+		var there: Vector2 = other.character.global_position
+		var away: float = shoulder.distance_to(Vector2(there.x, mouse.y))
+		if (there.x - here) * side <= 0.0 or away >= nearest:
+			continue
+		var span: Vector2 = _span_of(other)
+		var room: float = HEIGHT_ROOM * other.get_size()
+		if mouse.y < span.x - room or mouse.y > span.y + room:
+			continue
+		nearest = away
+		best = other
+	return best
+
+
+## Returns the place on [param target] at the height of [param mouse]. A swing from [param from]
+## lands on the front of them, or it would run into what is above or below.
+static func place_on(
+	target: FighterBody, mouse: Vector2, from: float, is_heavy: bool
+) -> Vector2:
+	if not is_heavy and target.find_zone_at(mouse, 2.0) != null:
+		return mouse
+	var size: float = target.get_size()
+	var span: Vector2 = _span_of(target)
+	var height: float = clampf(mouse.y, span.x + BITE * size, span.y - BITE * size)
+	var middle: float = target.character.global_position.x
+	var way: float = 1.0 if middle >= from else -1.0
+	var parts: Array[BodyZone] = _parts_of(target)
+	var front: float = INF
+	var back: float = INF
+	var off: float = -HALF_WIDTH
+	while off <= HALF_WIDTH:
+		var x: float = middle + way * off * size
+		if _is_on(target, parts, Vector2(x, height)):
+			front = x if front == INF else front
+			back = x
+		elif front != INF:
+			break
+		off += STEP
+	if front == INF:
+		return Vector2(middle, height)
+	if is_heavy:
+		return Vector2(front + way * minf(BITE * size, absf(back - front)), height)
+	return Vector2((front + back) * 0.5, height)
+
+
+## Arms swing about too much to be what a blow is meant for, unless the mouse is on them.
+static func _parts_of(target: FighterBody) -> Array[BodyZone]:
+	var parts: Array[BodyZone] = []
+	for zone: BodyZone in BodyZone.all():
+		var is_arm: bool = zone.id in BodyZone.WEAPON_ARM or zone.id in BodyZone.SHIELD_ARM
+		if not is_arm and not target.get_zone_line(zone).is_empty():
+			parts.append(zone)
+	return parts
+
+
+static func _is_on(target: FighterBody, parts: Array[BodyZone], point: Vector2) -> bool:
+	for zone: BodyZone in parts:
+		var line: PackedVector2Array = target.get_zone_line(zone)
+		var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(point, line[0], line[1])
+		if nearest.distance_to(point) <= zone.radius * target.get_size():
+			return true
+	return false
+
+
+## Returns the top and the bottom of [param target] in world space.
+static func _span_of(target: FighterBody) -> Vector2:
+	var span: Vector2 = Vector2(INF, -INF)
+	for zone: BodyZone in _parts_of(target):
+		var radius: float = zone.radius * target.get_size()
+		for point: Vector2 in target.get_zone_line(zone):
+			span = Vector2(minf(span.x, point.y - radius), maxf(span.y, point.y + radius))
+	return span

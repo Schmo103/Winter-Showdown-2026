@@ -415,13 +415,15 @@ func _rebuild() -> void:
 		_own_and_shared_layers.insert(place, _create_guard_layer(true))
 
 
+## Lets a [ChainLayer] swing the weight of a flail instead of what the addon has for it.
 func _guide_chain() -> void:
-	for layer: MotionLayer in _own_and_shared_layers:
-		if layer is WeaponChainLayer and (layer as WeaponChainLayer).fits(_own.rig):
-			var guide: ChainLayer = ChainLayer.new()
-			guide.item_bone = _action_layer.item_bone
-			guide.chain = (_get_layer_state(layer) as WeaponChainLayer.State).chain
-			_own_and_shared_layers.insert(_own_and_shared_layers.find(layer), guide)
+	for index: int in _own_and_shared_layers.size():
+		var layer: WeaponChainLayer = _own_and_shared_layers[index] as WeaponChainLayer
+		if layer != null and layer.fits(_own.rig):
+			var own: ChainLayer = ChainLayer.new()
+			own.take_after(layer)
+			own.recoil = recoil
+			_own_and_shared_layers[index] = own
 			return
 
 

@@ -29,7 +29,7 @@ weight = 1.5
 script = ExtResource("2_2xs8o")
 cut = 2.0
 stab = 0.0
-blunt = 29.0
+blunt = 31.0
 weight = 1.5
 
 [sub_resource type="Resource" id="Resource_tawyh"]
@@ -55,27 +55,27 @@ weight = 0.75
 
 [sub_resource type="Resource" id="Resource_qmcvm"]
 script = ExtResource("2_2xs8o")
-cut = 34.0
-stab = 16.0
+cut = 36.0
+stab = 17.0
 blunt = 0.0
 weight = 1.3
 
 [sub_resource type="Resource" id="Resource_43wer"]
 script = ExtResource("2_2xs8o")
-cut = 21.0
-stab = 34.0
+cut = 22.0
+stab = 36.0
 blunt = 3.0
 weight = 1.1
 
 [sub_resource type="Resource" id="Resource_316w0"]
 script = ExtResource("2_2xs8o")
-cut = 24.0
-stab = 20.0
+cut = 22.0
+stab = 19.0
 
 [sub_resource type="Resource" id="Resource_j6ve3"]
 script = ExtResource("2_2xs8o")
-cut = 22.0
-stab = 22.0
+cut = 21.0
+stab = 21.0
 blunt = 3.0
 weight = 0.9
 
@@ -83,7 +83,7 @@ weight = 0.9
 script = ExtResource("2_2xs8o")
 cut = 0.0
 stab = 0.0
-blunt = 33.0
+blunt = 37.0
 weight = 2.1
 
 [resource]

@@ -11,16 +11,16 @@
 [ext_resource type="Resource" path="res://combat/moves/shield_low_guard.tres" id="7_alwev"]
 [ext_resource type="Resource" path="res://combat/moves/sword_low_guard.tres" id="8_dcjvr"]
 [ext_resource type="Resource" path="res://combat/moves/shield_high_guard.tres" id="9_d4hx7"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_cut.tres" id="9_qobea"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_thrust.tres" id="10_hew64"]
 [ext_resource type="Resource" path="res://combat/moves/shield_mid_guard.tres" id="11_pxnhq"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_rising.tres" id="11_x4no2"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_low_guard.tres" id="12_iom3j"]
 [ext_resource type="Resource" path="res://combat/moves/sword_high_guard.tres" id="12_jq72r"]
 [ext_resource type="Resource" path="res://combat/moves/sword_mid_guard.tres" id="14_euh01"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_low_guard.tres" id="14_i4hgb"]
+[ext_resource type="Resource" path="res://combat/moves/sword_cleave.tres" id="15_cn7fi"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_wrath.tres" id="15_gh21p"]
+[ext_resource type="Resource" path="res://combat/moves/sword_lunge.tres" id="16_4p0du"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_plunge.tres" id="16_xpsb4"]
+[ext_resource type="Resource" path="res://combat/moves/sword_heave.tres" id="17_d4hx7"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_sweep.tres" id="17_wak2e"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_high_guard.tres" id="18_058i6"]
 [ext_resource type="Resource" path="res://combat/moves/axe_low_guard.tres" id="18_slpub"]
@@ -84,19 +84,20 @@ underhand = ExtResource("5_magqx")
 low_guard = ExtResource("1_vpimr")
 mid_guard = ExtResource("3_4p0du")
 high_guard = ExtResource("1_cn7fi")
-start_times = Vector3(0.1, 0.18, 0.12)
+start_times = Vector3(0.15, 0.32, 0.27)
 end_times = Vector3(0.07, 0.12, 0.09)
 tiring = 0.8
 sharp_from = 0.0
 
 [sub_resource type="Resource" id="Resource_4p0du"]
 script = ExtResource("3_7pnhs")
-thrust = ExtResource("10_hew64")
-overhead = ExtResource("9_qobea")
-underhand = ExtResource("11_x4no2")
+thrust = ExtResource("16_4p0du")
+overhead = ExtResource("15_cn7fi")
+underhand = ExtResource("17_d4hx7")
 low_guard = ExtResource("8_dcjvr")
 mid_guard = ExtResource("14_euh01")
 high_guard = ExtResource("12_jq72r")
+start_times = Vector3(0.2, 0.37, 0.32)
 end_times = Vector3(0.07, 0.12, 0.09)
 sharp_from = 0.25
 
@@ -108,7 +109,7 @@ underhand = ExtResource("23_5wm2r")
 low_guard = ExtResource("12_iom3j")
 mid_guard = ExtResource("20_lflyv")
 high_guard = ExtResource("18_058i6")
-start_times = Vector3(0.13, 0.21, 0.15)
+start_times = Vector3(0.17999999, 0.35, 0.3)
 end_times = Vector3(0.06, 0.11, 0.08)
 tiring = 0.85
 sharp_from = 0.25
@@ -121,6 +122,7 @@ underhand = ExtResource("20_mkhvt")
 low_guard = ExtResource("18_slpub")
 mid_guard = ExtResource("26_kauua")
 high_guard = ExtResource("24_27ale")
+start_times = Vector3(0.2, 0.37, 0.32)
 tiring = 1.05
 swipes = true
 sharp_from = 0.4
@@ -133,7 +135,7 @@ underhand = ExtResource("23_cvlyc")
 low_guard = ExtResource("21_ufi4q")
 mid_guard = ExtResource("32_6px3g")
 high_guard = ExtResource("30_mny7q")
-start_times = Vector3(0.15, 0.23, 0.15)
+start_times = Vector3(0.2, 0.37, 0.3)
 swipes = true
 sharp_from = 0.4
 
@@ -145,7 +147,7 @@ underhand = ExtResource("23_cvlyc")
 low_guard = ExtResource("37_2dkp4")
 mid_guard = ExtResource("38_jqy36")
 high_guard = ExtResource("36_g6goe")
-start_times = Vector3(0.16, 0.24, 0.16)
+start_times = Vector3(0.21, 0.38, 0.31)
 end_times = Vector3(0.09, 0.14, 0.11)
 tiring = 1.15
 swipes = true
@@ -159,7 +161,7 @@ underhand = ExtResource("17_wak2e")
 low_guard = ExtResource("14_i4hgb")
 mid_guard = ExtResource("42_jh068")
 high_guard = ExtResource("40_xt733")
-start_times = Vector3(0.18, 0.26, 0.18)
+start_times = Vector3(0.23, 0.39999998, 0.33)
 end_times = Vector3(0.13, 0.17, 0.14)
 tiring = 1.35
 sharp_from = 0.35
@@ -172,7 +174,7 @@ underhand = ExtResource("51_d4hx7")
 low_guard = ExtResource("24_jrua4")
 mid_guard = ExtResource("48_oiy44")
 high_guard = ExtResource("46_h2t52")
-start_times = Vector3(0.2, 0.28, 0.2)
+start_times = Vector3(0.25, 0.42000002, 0.35000002)
 end_times = Vector3(0.14, 0.17, 0.15)
 tiring = 1.4
 sharp_from = 0.45
@@ -185,7 +187,7 @@ underhand = ExtResource("57_jq72r")
 low_guard = ExtResource("33_g23ov")
 mid_guard = ExtResource("54_1xjq0")
 high_guard = ExtResource("52_rmus2")
-start_times = Vector3(0.18, 0.25, 0.17)
+start_times = Vector3(0.23, 0.39, 0.32)
 end_times = Vector3(0.12, 0.16, 0.13)
 tiring = 1.25
 swipes = true
@@ -199,7 +201,7 @@ underhand = ExtResource("63_hjb0x")
 low_guard = ExtResource("30_lswon")
 mid_guard = ExtResource("60_j4ina")
 high_guard = ExtResource("58_lf3w5")
-start_times = Vector3(0.17, 0.24, 0.18)
+start_times = Vector3(0.22, 0.38, 0.33)
 end_times = Vector3(0.11, 0.15, 0.12)
 tiring = 1.05
 sharp_from = 0.5
@@ -212,7 +214,7 @@ underhand = ExtResource("29_62d3w")
 low_guard = ExtResource("27_w5juf")
 mid_guard = ExtResource("66_4hk8n")
 high_guard = ExtResource("64_xt8cp")
-start_times = Vector3(0.19, 0.27, 0.2)
+start_times = Vector3(0.24, 0.41000003, 0.35000002)
 end_times = Vector3(0.12, 0.14, 0.12)
 tiring = 1.2
 swipes = true
@@ -226,7 +228,7 @@ underhand = ExtResource("38_cn7fi")
 low_guard = ExtResource("36_f2tho")
 mid_guard = ExtResource("72_kqwyv")
 high_guard = ExtResource("70_vgl3a")
-start_times = Vector3(0.15, 0.23, 0.16)
+start_times = Vector3(0.2, 0.37, 0.31)
 end_times = Vector3(0.09, 0.07, 0.08)
 tiring = 1.1
 sharp_from = 0.25

@@ -3,6 +3,8 @@ extends Resource
 ## Every number of the fighting: health, armor, limbs, weapons and how blows push.
 
 @export_range(1.0, 1000.0, 1.0) var health: float = 100.0
+## No single blow takes more health than this.
+@export_range(1.0, 1000.0, 1.0) var strongest_blow: float = 80.0
 
 @export_group("Blows")
 ## Speed of the weapon where it lands, in pixels per second, at which it does the damage listed.
@@ -27,14 +29,17 @@ extends Resource
 ## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var flinch_time: float = 0.2
 @export_group("Ways to strike")
+## The mouse only says which way and how high a blow goes, and [AutoRange] finds how far. Off, a blow
+## lands right where the mouse is.
+@export var auto_range: bool = true
 ## What each kind of blow does to the damage: a thrust, an overhead, an underhand and a kick.
-@export var kind_damage: Vector4 = Vector4(1.1, 1.2, 1.0, 0.45)
+@export var kind_damage: Vector4 = Vector4(1.05, 1.3, 1.5, 0.45)
 ## What they do to how fast armor and shields wear down.
-@export var kind_wear: Vector4 = Vector4(0.7, 1.7, 1.0, 0.5)
+@export var kind_wear: Vector4 = Vector4(0.7, 1.7, 1.4, 0.5)
 ## What they do to the share that armor stops. Below 1, more gets through.
 @export var kind_stopped: Vector4 = Vector4(0.72, 0.9, 1.0, 1.0)
 ## What they do to how hard whoever is hit is pushed.
-@export var kind_push: Vector4 = Vector4(0.8, 1.3, 1.0, 1.0)
+@export var kind_push: Vector4 = Vector4(0.8, 2.0, 2.0, 1.0)
 @export_group("Blocking and parrying")
 ## Heights of the hips and the neck, in leg lengths. A mouse below the hips blocks low, above the
 ## neck high, and between them in the middle.
@@ -104,6 +109,10 @@ extends Resource
 @export_group("Pushing")
 ## Speed that a weapon of weight 1 at the reference speed gives a fighter it hits.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var push: float = 150.0
+## No push is stronger than this.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var strongest_push: float = 430.0
+## How much of the push of an overhead or an underhand goes sideways at least, however steep it is.
+@export_range(0.0, 1.0, 0.01) var heavy_sideways: float = 0.85
 ## A push at least this strong makes the fighter stagger.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var stagger_push: float = 270.0
 ## How fast a push wears off.

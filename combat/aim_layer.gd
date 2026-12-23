@@ -38,6 +38,8 @@ const LOWEST_AIM: float = PI * 0.25
 const ON_LINE_BY: float = 0.55
 ## The same for a stab, from where to where. Until then the weapon is drawn back the way it is drawn.
 const THRUST_ON_LINE: Vector2 = Vector2(0.35, 0.95)
+## The same for a flat swipe, which is all the way back first.
+const SWIPE_ON_LINE: Vector2 = Vector2(0.62, 0.96)
 ## How soon the hand of a flat swipe is on the line as the weapon turns to the front.
 const OFF_LINE_POWER: float = 10.0
 ## How far off the line it is while the weapon points at the viewer, as a share of how it is drawn.
@@ -69,9 +71,20 @@ var _last_off: float = 0.0
 var _has_passed: bool = false
 
 
+## Moves the goal of a blow that is still winding up.
+func move_aim(goal: Vector2) -> void:
+	var off: float = _last_off
+	var room: float = room_ahead
+	var has_passed: bool = _has_passed
+	aim_at = goal
+	_last_off = off
+	room_ahead = room
+	_has_passed = has_passed
+
+
 func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 	var clip: ActionClip = context.action.clip
-	if clip == null or rules == null or context.action.is_leaving():
+	if clip == null or rules == null or context.action.time >= clip.lead_out():
 		return
 	if clip.strikes() and clip.strikes_with == ActionClip.Striker.WEAPON:
 		_aim_blow(pose, context, clip)
@@ -81,18 +94,20 @@ func _aim_blow(pose: Pose, context: MotionContext, clip: ActionClip) -> void:
 	var item: BoneDefinition = context.rig.find_bone(item_bone)
 	if item == null or aim_at == Vector2.INF or clip.moves_shield:
 		return
-	_turn_exactly(pose, context, clip, item)
+	# After the blow the arm goes back to how it is drawn bit by bit.
+	var stays: float = 1.0 - smoothstep(clip.strike_to, clip.lead_out(), context.action.time)
+	_turn_exactly(pose, context, clip, item, stays)
 	var arm: ArmSolver.Arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)
 	if arm == null or pose.held == null:
 		return
 	var is_thrust: bool = rules.attacks.kind_of(clip) == AttackBook.Kind.THRUST
 	var is_swipe: bool = is_thrust and rules.attacks.is_swipe(definition, clip)
 	var on_line: Vector2 = Vector2(0.0, ON_LINE_BY)
-	if is_thrust and not is_swipe:
-		on_line = THRUST_ON_LINE
+	if is_thrust:
+		on_line = SWIPE_ON_LINE if is_swipe else THRUST_ON_LINE
 	on_line *= clip.strike_from
 	var ready: float = smoothstep(on_line.x, on_line.y, context.action.time)
-	var amount: float = ready * context.action.weight * rules.attacks.mouse_aim
+	var amount: float = ready * stays * context.action.weight * rules.attacks.mouse_aim
 	var to_mouse: Vector2 = (
 		context.rig_to_world.affine_inverse() * aim_at - arm.shoulder
 	)
@@ -164,7 +179,7 @@ func _swing_at(
 ## The [ActionLayer] turns a blow toward where the mouse is now, a little late. This turns it on to
 ## where it was when the blow started, without delay.
 func _turn_exactly(
-	pose: Pose, context: MotionContext, clip: ActionClip, item: BoneDefinition
+	pose: Pose, context: MotionContext, clip: ActionClip, item: BoneDefinition, amount: float
 ) -> void:
 	var arm: ArmSolver.Arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)
 	if arm == null or pose.held == null:
@@ -174,7 +189,7 @@ func _turn_exactly(
 	var wanted: float = clampf(atan2(way.y, absf(way.x)), -PI * 0.5, LOWEST_AIM)
 	var ready: float = smoothstep(0.0, clip.strike_from, context.action.time)
 	wanted *= lerpf(ActionLayer.WOUND_UP_AIM, 1.0, ready) * clip.aim_share()
-	var rest: float = (wanted - pose.aim_turn) * context.action.weight
+	var rest: float = (wanted - pose.aim_turn) * context.action.weight * amount
 	pose.held.angle -= rest
 	var place: Vector2 = arm.polar()
 	ArmSolver.reach(context, pose, arm, arm.point_at(place.x - rest, place.y))

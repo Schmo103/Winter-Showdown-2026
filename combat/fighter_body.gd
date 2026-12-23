@@ -39,6 +39,8 @@ const MEETS_WITHIN: int = 36
 ## in character pixels.
 const FRONT_ROOM: int = 40
 const BITE: float = 4.0
+## Share of the wind-up during which a blow still adjusts its distance.
+const FOLLOWS_UNTIL: float = 0.8
 ## Place aimed at when there is no mouse, in leg lengths from the feet.
 const STRAIGHT_AHEAD: Vector2 = Vector2(1.2, -1.5)
 ## Height of the shoulder, and how far the arm and the step into a blow reach, in leg lengths.
@@ -78,6 +80,10 @@ var _cracked: int = 0
 ## The clip that ends once the weapon has bounced back.
 var _broken_off: ActionClip
 var _was_guarding: bool = false
+## Where the mouse was when the blow began, whom it is meant for, and where they stood then.
+var _clicked: Vector2 = Vector2.ZERO
+var _target: FighterBody
+var _clicked_from: float = 0.0
 
 
 func _ready() -> void:
@@ -96,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		_splatter = Splatter.find(self)
 	parry.step(delta)
 	_move_guard(delta)
+	_keep_range()
 	_go_to_meet(delta)
 	_get_up(delta)
 	_step_recoil(delta)
@@ -234,10 +241,18 @@ func is_facing(other: FighterBody) -> bool:
 
 ## Returns whether a blow from here would get to [param place], in world space.
 func can_reach(place: Vector2) -> bool:
+	return get_shoulder().distance_to(place) <= get_reach() + 0.5
+
+
+## Returns where the arm of a standing fighter begins, in world space.
+func get_shoulder() -> Vector2:
 	var unit: float = character.get_leg_length() * get_size()
-	var shoulder: Vector2 = character.global_position + Vector2(0.0, SHOULDER_AT * unit)
-	var length: float = character.aim_layer.length * get_size()
-	return shoulder.distance_to(place) <= length + ARM_AND_STEP * unit
+	return character.global_position + Vector2(0.0, SHOULDER_AT * unit)
+
+
+## Returns how far from the shoulder the weapon gets.
+func get_reach() -> float:
+	return (character.aim_layer.length + ARM_AND_STEP * character.get_leg_length()) * get_size()
 
 
 ## Returns where the blow that is playing goes, in world space.
@@ -252,10 +267,32 @@ func _on_action_started(clip: ActionClip) -> void:
 	if not clip.strikes():
 		character.aim_layer.aim_at = Vector2.INF
 		return
-	var goal: Vector2 = _find_aim()
-	if rules.attacks.kind_of(clip) in [AttackBook.Kind.OVERHEAD, AttackBook.Kind.UNDERHAND]:
-		goal = _find_front(goal)
-	character.aim_layer.aim_at = goal
+	var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
+	_clicked = _find_aim()
+	if rules.auto_range:
+		_target = AutoRange.find_target(self, _clicked)
+		if _target != null:
+			_clicked_from = _target.character.global_position.x
+		character.aim_layer.aim_at = AutoRange.find(self, _clicked, is_heavy)
+	else:
+		_target = null
+		character.aim_layer.aim_at = _find_front(_clicked) if is_heavy else _clicked
+
+
+## During the wind-up the distance follows whoever the blow is meant for. The height stays.
+func _keep_range() -> void:
+	var clip: ActionClip = character.get_action()
+	if _target == null or clip == null or not clip.strikes() or not _target.can_be_hit():
+		_target = null
+		return
+	if character.get_action_time() > clip.strike_from * FOLLOWS_UNTIL:
+		_target = null
+		return
+	var moved: float = _target.character.global_position.x - _clicked_from
+	var mouse: Vector2 = _clicked + Vector2(moved, 0.0)
+	if AutoRange.find_target(self, mouse) == _target:
+		var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
+		character.aim_layer.move_aim(AutoRange.find(self, mouse, is_heavy))
 
 
 ## Returns where a swing at [param goal] meets whoever stands there, at the same height. A swing that
@@ -274,6 +311,7 @@ func _find_front(goal: Vector2) -> Vector2:
 	return goal
 
 
+## Returns where the mouse is, in world space.
 func _find_aim() -> Vector2:
 	if character.motion.has_look_target:
 		return character.motion.look_target
@@ -656,7 +694,11 @@ func _push_back(blow: Blow) -> void:
 		to_rig.basis_xform(blow.point - bone.global_position),
 		to_rig.basis_xform(blow.direction * blow.push)
 	)
-	shove += blow.direction.x * blow.push
+	var sideways: float = blow.direction.x
+	if AttackBook.is_heavy(blow.kind) and blow.attacker != null:
+		var away: float = character.global_position.x - blow.attacker.character.global_position.x
+		sideways = signf(away) * maxf(absf(sideways), rules.heavy_sideways)
+	shove += sideways * blow.push
 	if blow.direction.y < -0.5 and blow.push >= rules.stagger_push:
 		_body.velocity.y = blow.direction.y * blow.push
 	if blow.push >= rules.stagger_push:

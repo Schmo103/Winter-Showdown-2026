@@ -66,11 +66,18 @@ func take(blow: Blow, on_armor: bool, rules: CombatRules) -> Outcome:
 		outcome.armor_broke = armor[zone] <= 0.0
 		outcome.stopped = stopped.x + stopped.y + stopped.z
 		passed -= stopped
-	outcome.health_lost = (passed.x + passed.y + passed.z) * rules.health_shares[zone]
+	outcome.health_lost = minf(
+		(passed.x + passed.y + passed.z) * rules.health_shares[zone], rules.strongest_blow
+	)
 	health = maxf(health - outcome.health_lost, 0.0)
 	bleeding += (passed.x + passed.y) * rules.bleeding
-	cuts[zone] += passed.x + passed.y * 0.4
 	var strength: float = rules.limb_strengths[zone]
+	var is_deadly: bool = zone == BodyZone.Id.HEAD or BodyZone.is_leg(zone)
+	var cut: float = passed.x + passed.y * 0.4
+	if is_deadly and not is_dead():
+		# It takes more than one blow to kill someone who is whole.
+		cut = minf(cut, strength * 0.95)
+	cuts[zone] += cut
 	if is_dead():
 		strength *= rules.killing_share
 	if strength > 0.0 and cuts[zone] >= strength and passed.x >= rules.severing_cut:
@@ -79,7 +86,7 @@ func take(blow: Blow, on_armor: bool, rules: CombatRules) -> Outcome:
 			lost |= 1 << gone
 			armor[gone] = 0.0
 		bleeding += rules.stump_bleeding
-		if zone == BodyZone.Id.HEAD or BodyZone.is_leg(zone):
+		if is_deadly:
 			# There is no fighting on without a head, or on one leg.
 			health = 0.0
 	outcome.died = is_dead() and not was_dead

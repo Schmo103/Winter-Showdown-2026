@@ -4,7 +4,7 @@ Open `combat/combat_demo.tscn` and press F6. It is the single player demo with a
 
 ## Attacks
 
-The button picks the blow and the mouse says where it lands.
+The button picks the blow and the mouse says which way and how high it goes. How far away the mouse is does not matter.
 
 | | Mouse and keyboard | Gamepad |
 |---|---|---|
@@ -15,35 +15,41 @@ The button picks the blow and the mouse says where it lands.
 
 One flick of the wheel is one attack. A button pressed during a blow counts as soon as that is over.
 
-A blow goes to where the mouse was when it started. `AimLayer` brings the weapon there without delay and lets the fighter step in only as far as needed. The mouse is a dot where a blow reaches and a ring where it is too far away (`ReachCursor`).
+The blow finds its own distance (`AutoRange`). It lands on the nearest opponent on the side of the mouse, at the height of the mouse, or right under the mouse if that is on them. If nobody is near, it goes toward the mouse as far as the weapon reaches. The height is fixed at the click; the distance follows the opponent for most of the wind-up. `AimLayer` brings the weapon there and lets the fighter step in only as far as needed.
+
+The mouse is a dot, or a ring while the opponent is too far away. When the mouse is beside them, a small mark on the opponent shows where the blow will land (`ReachCursor`). With `auto_range` off in `combat_rules.tres`, a blow lands exactly where the mouse is instead.
 
 - A thrust goes straight to any part of the body.
 - An overhead comes from above. It suits the head and the shoulders. Aimed at the legs of someone who stands up, it meets what is over them.
 - An underhand comes from below. It suits the legs and the belly.
 
-How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`), and how much stamina it costs (`tiring`). It moves at once, then hangs back for an instant before it strikes, so that a blow can be read.
+How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`), and how much stamina it costs (`tiring`). It moves at once, then hangs back before it strikes, so that a blow can be read.
+
+The overhead and the underhand are heavy attacks. They wind up longer than a thrust, cost twice the stamina, and hit harder: more damage (`kind_damage`), more wear on armor and shields (`kind_wear`), and a push that throws the target back and makes it stagger (`kind_push`, `heavy_sideways`, `strongest_push`).
 
 ### The weapons
 
-Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor. All three are for thrust / overhead / underhand.
+Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor. Here the thrust hits the torso, the overhead the head and the underhand a leg. No single blow takes more than `strongest_blow`.
 
 | | Reach | Hits after (s) | Damage | The thrust is |
 |---|---|---|---|---|
-| Sabre | 112 / 104 / 104 | .13 / .28 / .23 | 20 / 40 / 23 | a lunge |
-| Sword | 112 / 112 / 104 | .15 / .30 / .25 | 29 / 40 / 26 | a stab |
-| Twinblade | 112 / 96 / 104 | .17 / .30 / .23 | 19 / 48 / 18 | a two-handed lance |
-| Mace | 104 / 104 / 104 | .18 / .33 / .30 | 23 / 45 / 16 | a flat backhand |
-| Axe | 96 / 104 / 96 | .20 / .32 / .27 | 29 / 70 / 29 | a flat swipe |
-| Cleaver | 104 / 112 / 104 | .20 / .33 / .30 | 34 / 76 / 12 | a flat swipe |
-| War hammer | 104 / 104 / 112 | .23 / .38 / .32 | 25 / 87 / 32 | a ram with the head |
-| Scythe | 112 / 120 / 112 | .23 / .37 / .35 | 27 / 65 / 18 | a mowing swipe |
-| Spear | 128 / 128 / 120 | .18 / .33 / .32 | 33 / 48 / 21 | a two-handed stab |
-| Greatsword | 128 / 128 / 120 | .17 / .37 / .35 | 24 / 82 / 24 | a stab |
-| Flail | 128 / 128 / 128 | .23 / .30 / .32 | 43 / 70 / 26 | a cast of the ball |
+| Sabre | 120 / 112 / 112 | .18 / .43 / .38 | 19 / 57 / 29 | a lunge |
+| Sword | 128 / 120 / 128 | .20 / .45 / .40 | 27 / 62 / 28 | a lunge |
+| Twinblade | 120 / 96 / 112 | .22 / .43 / .38 | 17 / 54 / 26 | a two-handed lance |
+| Mace | 104 / 104 / 120 | .23 / .47 / .43 | 22 / 57 / 27 | a flat backhand |
+| Axe | 96 / 112 / 104 | .25 / .45 / .42 | 30 / 80 / 40 | a flat swipe |
+| Cleaver | 104 / 112 / 128 | .25 / .48 / .45 | 32 / 79 / 17 | a flat swipe |
+| War hammer | 104 / 112 / 112 | .28 / .52 / .47 | 27 / 80 / 41 | a ram with the head |
+| Scythe | 120 / 120 / 128 | .28 / .50 / .50 | 27 / 80 / 25 | a mowing swipe |
+| Spear | 136 / 136 / 136 | .23 / .47 / .47 | 28 / 62 / 13 | a two-handed stab |
+| Greatsword | 136 / 128 / 144 | .22 / .52 / .50 | 23 / 80 / 26 | a stab |
+| Flail | 120 / 128 / 136 | .28 / .43 / .45 | 44 / 80 / 38 | a cast of the ball |
 
 What hits is the weapon as it is drawn (`WeaponShape`): its real length, and the outer edge of its head. Below `sharp_from` it is only a haft, which hurts less (`haft_damage`). A thrust that is a flat swipe (`swipes`) still lands where the mouse is, like any other.
 
-An overhead takes longer, costs twice the stamina, and is hard on armor and shields. A thrust gets more of its damage through armor. Which clips a weapon uses is in `attack_book.tres`; one that lacks a blow borrows it from another weapon. The poses made for this are in `moves/`.
+A thrust gets more of its damage through armor. Which clips a weapon uses is in `attack_book.tres`; one that lacks a blow borrows it from another weapon. The poses made for this are in `moves/`.
+
+The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strike, so that it lands where the blow is aimed. Then it flies on, swings out and comes to rest.
 
 ## Blocks, parries and kicks
 
