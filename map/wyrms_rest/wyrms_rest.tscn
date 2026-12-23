@@ -1,0 +1,277 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_clapx"]
+size = Vector2(160, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iut2x"]
+size = Vector2(180, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_om4jf"]
+size = Vector2(160, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i4ek2"]
+size = Vector2(185, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_deebh"]
+size = Vector2(140, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_efrba"]
+size = Vector2(54, 144)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eos4d"]
+size = Vector2(54, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_20wr4"]
+size = Vector2(12, 160)
+
+[node name="WyrmsRest" type="Node2D" unique_id=1699380809]
+
+[node name="Sky" type="Polygon2D" parent="." unique_id=487519179]
+color = Color(0.55, 0.62, 0.68, 1)
+polygon = PackedVector2Array(-3000, -2500, 3000, -2500, 3000, 1500, -3000, 1500)
+
+[node name="Sketch" type="Node2D" parent="." unique_id=1888270599]
+
+[node name="WestCliff" type="Polygon2D" parent="Sketch" unique_id=1808112818]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(-1760, -1200, -1340, -150, -1340, 420, -1760, 420)
+
+[node name="WestCliffSnow" type="Line2D" parent="Sketch" unique_id=549310990]
+points = PackedVector2Array(-1760, -1200, -1340, -150)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="WestCave" type="Polygon2D" parent="Sketch" unique_id=784935796]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(-1340, -150, -1200, -150, -1200, 420, -1340, 420)
+
+[node name="WestCaveSnow" type="Line2D" parent="Sketch" unique_id=1413095362]
+points = PackedVector2Array(-1340, -150, -1200, -150)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="WestField" type="Polygon2D" parent="Sketch" unique_id=2099251685]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(-1200, 0, -1020, 0, -910, -38, -790, -38, -690, -12, -690, 420, -1200, 420)
+
+[node name="WestFieldSnow" type="Line2D" parent="Sketch" unique_id=426234425]
+points = PackedVector2Array(-1200, 0, -1020, 0, -910, -38, -790, -38, -690, -12)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="Hill" type="Polygon2D" parent="Sketch" unique_id=736922160]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(-690, -92, -480, -92, -350, -44, -20, -44, -20, 420, -690, 420)
+
+[node name="HillSnow" type="Line2D" parent="Sketch" unique_id=1093915018]
+points = PackedVector2Array(-690, -92, -480, -92, -350, -44, -20, -44)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="Hollow" type="Polygon2D" parent="Sketch" unique_id=1106762199]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(-20, 56, 150, 56, 330, -14, 440, -14, 440, 420, -20, 420)
+
+[node name="HollowSnow" type="Line2D" parent="Sketch" unique_id=10612575]
+points = PackedVector2Array(-20, 56, 150, 56, 330, -14, 440, -14)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="EastField" type="Polygon2D" parent="Sketch" unique_id=447581707]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(540, -14, 640, -14, 810, -76, 960, -76, 1060, -50, 1200, -50, 1200, 420, 540, 420)
+
+[node name="EastFieldSnow" type="Line2D" parent="Sketch" unique_id=1492588632]
+points = PackedVector2Array(540, -14, 640, -14, 810, -76, 960, -76, 1060, -50, 1200, -50)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="EastCave" type="Polygon2D" parent="Sketch" unique_id=250872530]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(1200, -220, 1340, -220, 1340, 420, 1200, 420)
+
+[node name="EastCaveSnow" type="Line2D" parent="Sketch" unique_id=1983471178]
+points = PackedVector2Array(1200, -220, 1340, -220)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="EastCliff" type="Polygon2D" parent="Sketch" unique_id=168855287]
+color = Color(0.33, 0.35, 0.38, 1)
+polygon = PackedVector2Array(1340, -220, 1740, -1200, 1740, 420, 1340, 420)
+
+[node name="EastCliffSnow" type="Line2D" parent="Sketch" unique_id=489785181]
+points = PackedVector2Array(1340, -220, 1740, -1200)
+width = 5.0
+default_color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="HunterStand" type="Polygon2D" parent="Sketch" unique_id=892659423]
+color = Color(0.5, 0.42, 0.33, 1)
+polygon = PackedVector2Array(-650, -252, -490, -252, -490, -240, -650, -240)
+
+[node name="RibLow" type="Polygon2D" parent="Sketch" unique_id=445837478]
+color = Color(0.5, 0.42, 0.33, 1)
+polygon = PackedVector2Array(-80, -128, 100, -128, 100, -116, -80, -116)
+
+[node name="RibMid" type="Polygon2D" parent="Sketch" unique_id=1740423724]
+color = Color(0.5, 0.42, 0.33, 1)
+polygon = PackedVector2Array(215, -98, 375, -98, 375, -86, 215, -86)
+
+[node name="RibHigh" type="Polygon2D" parent="Sketch" unique_id=1595088887]
+color = Color(0.5, 0.42, 0.33, 1)
+polygon = PackedVector2Array(70, -178, 255, -178, 255, -166, 70, -166)
+
+[node name="SpanRib" type="Polygon2D" parent="Sketch" unique_id=1242942930]
+color = Color(0.5, 0.42, 0.33, 1)
+polygon = PackedVector2Array(430, -94, 570, -94, 570, -82, 430, -82)
+
+[node name="Monolith" type="Polygon2D" parent="Sketch" unique_id=1710393141]
+color = Color(0.42, 0.44, 0.47, 1)
+polygon = PackedVector2Array(-338, -188, -284, -188, -284, -44, -338, -44)
+
+[node name="StandLadder" type="Polygon2D" parent="Sketch" unique_id=634187277]
+color = Color(0.55, 0.4, 0.25, 1)
+polygon = PackedVector2Array(-579, -252, -561, -252, -561, -92, -579, -92)
+
+[node name="Solid" type="Node2D" parent="." unique_id=1642205538]
+
+[node name="WestCliff" type="StaticBody2D" parent="Solid" unique_id=2057924896]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/WestCliff" unique_id=213032937]
+polygon = PackedVector2Array(-1760, -1200, -1340, -150, -1340, 420, -1760, 420)
+
+[node name="WestCave" type="StaticBody2D" parent="Solid" unique_id=1504087037]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/WestCave" unique_id=1849253867]
+polygon = PackedVector2Array(-1340, -150, -1200, -150, -1200, 420, -1340, 420)
+
+[node name="WestField" type="StaticBody2D" parent="Solid" unique_id=1220188034]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/WestField" unique_id=1808771179]
+polygon = PackedVector2Array(-1200, 0, -1020, 0, -910, -38, -790, -38, -690, -12, -690, 420, -1200, 420)
+
+[node name="Hill" type="StaticBody2D" parent="Solid" unique_id=1907115307]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/Hill" unique_id=1559440687]
+polygon = PackedVector2Array(-690, -92, -480, -92, -350, -44, -20, -44, -20, 420, -690, 420)
+
+[node name="Hollow" type="StaticBody2D" parent="Solid" unique_id=799616829]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/Hollow" unique_id=996677928]
+polygon = PackedVector2Array(-20, 56, 150, 56, 330, -14, 440, -14, 440, 420, -20, 420)
+
+[node name="EastField" type="StaticBody2D" parent="Solid" unique_id=1557150660]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/EastField" unique_id=811606673]
+polygon = PackedVector2Array(540, -14, 640, -14, 810, -76, 960, -76, 1060, -50, 1200, -50, 1200, 420, 540, 420)
+
+[node name="EastCave" type="StaticBody2D" parent="Solid" unique_id=904985541]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/EastCave" unique_id=1830591018]
+polygon = PackedVector2Array(1200, -220, 1340, -220, 1340, 420, 1200, 420)
+
+[node name="EastCliff" type="StaticBody2D" parent="Solid" unique_id=1651937313]
+
+[node name="Shape" type="CollisionPolygon2D" parent="Solid/EastCliff" unique_id=1608014296]
+polygon = PackedVector2Array(1340, -220, 1740, -1200, 1740, 420, 1340, 420)
+
+[node name="HunterStand" type="StaticBody2D" parent="Solid" unique_id=213356227]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/HunterStand" unique_id=1895805969]
+position = Vector2(-570, -246)
+shape = SubResource("RectangleShape2D_clapx")
+one_way_collision = true
+
+[node name="RibLow" type="StaticBody2D" parent="Solid" unique_id=2020801406]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/RibLow" unique_id=1443786147]
+position = Vector2(10, -122)
+shape = SubResource("RectangleShape2D_iut2x")
+one_way_collision = true
+
+[node name="RibMid" type="StaticBody2D" parent="Solid" unique_id=1474926413]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/RibMid" unique_id=1154189283]
+position = Vector2(295, -92)
+shape = SubResource("RectangleShape2D_om4jf")
+one_way_collision = true
+
+[node name="RibHigh" type="StaticBody2D" parent="Solid" unique_id=1599249974]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/RibHigh" unique_id=238056908]
+position = Vector2(162.5, -172)
+shape = SubResource("RectangleShape2D_i4ek2")
+one_way_collision = true
+
+[node name="SpanRib" type="StaticBody2D" parent="Solid" unique_id=1181155034]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/SpanRib" unique_id=255023540]
+position = Vector2(500, -88)
+shape = SubResource("RectangleShape2D_deebh")
+one_way_collision = true
+
+[node name="Monolith" type="StaticBody2D" parent="Solid" unique_id=1182117024]
+collision_layer = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/Monolith" unique_id=2072484149]
+position = Vector2(-311, -116)
+shape = SubResource("RectangleShape2D_efrba")
+
+[node name="MonolithTop" type="StaticBody2D" parent="Solid" unique_id=234318009]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/MonolithTop" unique_id=262885742]
+position = Vector2(-311, -182)
+shape = SubResource("RectangleShape2D_eos4d")
+one_way_collision = true
+
+[node name="Ladders" type="Node2D" parent="." unique_id=1051481538]
+
+[node name="StandLadder" type="Area2D" parent="Ladders" unique_id=1909198489 groups=["ladder"]]
+position = Vector2(-570, -92)
+
+[node name="Shape" type="CollisionShape2D" parent="Ladders/StandLadder" unique_id=2006683857]
+position = Vector2(0, -80)
+shape = SubResource("RectangleShape2D_20wr4")
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1103841909]
+
+[node name="Spawn1" type="Marker2D" parent="Spawns" unique_id=332226373]
+position = Vector2(-240, -44)
+
+[node name="Spawn2" type="Marker2D" parent="Spawns" unique_id=895958610]
+position = Vector2(-180, -44)
+
+[node name="Spawn3" type="Marker2D" parent="Spawns" unique_id=1709265623]
+position = Vector2(-120, -44)
+
+[node name="Spawn4" type="Marker2D" parent="Spawns" unique_id=453511704]
+position = Vector2(-60, -44)
+
+[node name="EnemySpawns" type="Node2D" parent="." unique_id=1088530855]
+
+[node name="WestCave" type="Marker2D" parent="EnemySpawns" unique_id=2081192324]
+position = Vector2(-1160, 0)
+
+[node name="WestDoor" type="Marker2D" parent="EnemySpawns" unique_id=1572466801]
+position = Vector2(-1265, -150)
+
+[node name="EastCave" type="Marker2D" parent="EnemySpawns" unique_id=240625291]
+position = Vector2(1160, -50)
+
+[node name="EastDoor" type="Marker2D" parent="EnemySpawns" unique_id=521041436]
+position = Vector2(1265, -220)
+
+[node name="Hill" type="Marker2D" parent="EnemySpawns" unique_id=1683221716]
+position = Vector2(-640, -92)
+
+[node name="Stand" type="Marker2D" parent="EnemySpawns" unique_id=1880427602]
+position = Vector2(-520, -252)
+
+[node name="EastRise" type="Marker2D" parent="EnemySpawns" unique_id=886741887]
+position = Vector2(890, -76)
+
+[node name="Area" type="ReferenceRect" parent="." unique_id=405183694]
+offset_left = -1400.0
+offset_top = -760.0
+offset_right = 1400.0
+offset_bottom = 250.0
+mouse_filter = 2
