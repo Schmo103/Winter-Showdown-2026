@@ -20,6 +20,7 @@ var _is_final: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
+	add_to_group(PlayerDevice.MENU_GROUP)
 	resume_button.pressed.connect(close)
 	rematch_button.pressed.connect(_go_to.bind(VersusSetup.arena))
 	characters_button.pressed.connect(_go_to.bind(VersusSetup.JOIN_SCREEN))

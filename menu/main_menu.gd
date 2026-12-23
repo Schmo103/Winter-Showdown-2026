@@ -15,6 +15,7 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 @onready var _practice: Button = $Center/List/Practice
 @onready var _creator: Button = $Center/List/Creator
 @onready var _online: Button = $Center/List/Online
+@onready var _near_mouse: CheckButton = $Center/List/NearMouse
 @onready var _quit: Button = $Center/List/Quit
 
 
@@ -29,6 +30,8 @@ func _ready() -> void:
 	_practice.pressed.connect(_go_to.bind(PRACTICE))
 	_creator.pressed.connect(_go_to.bind(CREATOR))
 	_online.pressed.connect(_go_to.bind(ONLINE))
+	_near_mouse.button_pressed = not MouseAim.is_free()
+	_near_mouse.toggled.connect(func(on: bool) -> void: MouseAim.set_free(not on))
 	_quit.pressed.connect(get_tree().quit)
 	_creator.disabled = not ResourceLoader.exists(CREATOR)
 	_quit.visible = not OS.has_feature("web")

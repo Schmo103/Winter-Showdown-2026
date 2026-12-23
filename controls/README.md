@@ -8,6 +8,12 @@ A fighter reads its buttons and its aim from a `VirtualPad` and from nothing els
 
 Every key and button is in `control_layout.gd`. An action added to the Input Map in the Project Settings wins over it.
 
+## Mouse
+
+In a fight the mouse is captured and moves a dot in the same zone as the right stick (`MouseAim`): up to the head, down to the legs of the nearest opponent, and it stays where it was left. A flick to the other side turns around; otherwise the fighter turns to the nearest opponent, or the way they go. M changes to a cursor that goes anywhere on the screen, and back. That is kept in `user://controls.cfg`.
+
+A menu that shows while the game goes on belongs in the group `PlayerDevice.MENU_GROUP`, so that it gets the mouse.
+
 ## Gamepad
 
 The right thumb aims, so what is needed while aiming is on the triggers and bumpers.

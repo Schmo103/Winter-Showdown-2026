@@ -59,6 +59,10 @@ text = "Character creator"
 layout_mode = 2
 text = "Online test (old template)"
 
+[node name="NearMouse" type="CheckButton" parent="Center/List"]
+layout_mode = 2
+text = "Mouse aim stays near the fighter"
+
 [node name="Quit" type="Button" parent="Center/List"]
 layout_mode = 2
 text = "Quit"
