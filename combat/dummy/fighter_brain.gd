@@ -523,7 +523,7 @@ func _choose(sight: Sight, gap: float) -> void:
 				_target = zone
 	if rules.attacks.find_attack(body.character.definition, AttackBook.Kind.KICK) == null:
 		return
-	# A kick opens a block and knocks down who does not block, so it is worth it even though
+	# A kick opens a block and stuns who does not block, so it is worth it even though
 	# it hardly hurts. It is no use on someone who is open already.
 	var kick: float = 0.5 + 0.55 * (1.0 if sight.is_guarding else _their_blocking * 0.5)
 	if _last_blow == AttackBook.Kind.KICK or _punishes:

@@ -58,21 +58,26 @@ extends Resource
 @export_range(0.0, 1.0, 0.005, "suffix:s") var parry_window: float = 0.15
 ## A block raised sooner than this after the last one cannot parry.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parry_rest: float = 0.6
-## How long a fighter who was parried staggers and can do nothing.
+## How long a fighter whose heavy blow was parried staggers and can do nothing.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 0.85
 ## Stamina it costs to be parried.
-@export_range(0.0, 200.0, 1.0) var parried_cost: float = 30.0
+@export_range(0.0, 200.0, 1.0) var parried_cost: float = 26.0
 ## How fast the weapon flies back from a parry, as a share of how fast it came.
 @export_range(0.0, 2.0, 0.01) var parry_bounce: float = 1.0
 ## How long both are held still at the moment of a parry.
 @export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.13
 ## How long a fighter whose guard was kicked open can do nothing.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.7
-@export_range(0.0, 200.0, 1.0) var broken_cost: float = 25.0
+@export_range(0.0, 200.0, 1.0) var broken_cost: float = 22.0
 ## Speed that the kick gives a fighter whose guard it breaks.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 170.0
+## How long a kick that is not blocked stuns, and how long after that no kick stuns again.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.5
+@export_range(0.0, 3.0, 0.05, "suffix:s") var steady_time: float = 0.8
+## Speed that it gives.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var stun_push: float = 110.0
 @export_group("Knocking down")
-## Speed that the kick gives a fighter who did not block it and falls.
+## Speed that a parry gives an attacker whose thrust it stops, and who falls.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
 ## How long they lie there, and how many times faster than drawn they get up.
 @export_range(0.0, 5.0, 0.01, "suffix:s") var lying_time: float = 0.08
@@ -93,7 +98,7 @@ extends Resource
 ## How much damage a piece of each material takes before it breaks. By palette slot: whatever a
 ## character has drawn in these colors is armor.
 @export var materials: Dictionary[StringName, float] = {
-	&"steel": 55.0, &"brass": 50.0, &"iron": 40.0, &"bone": 28.0, &"wood": 30.0, &"leather": 14.0
+	&"steel": 24.0, &"brass": 22.0, &"iron": 20.0, &"bone": 17.0, &"wood": 17.0, &"leather": 9.0
 }
 ## Share of a cut, a stab and a blunt blow that whole armor stops.
 @export var stops: Vector3 = Vector3(0.92, 0.7, 0.5)
@@ -123,7 +128,7 @@ extends Resource
 ## Share of the push that gets through a guard.
 @export_range(0.0, 1.0, 0.01) var guarded_push: float = 0.7
 ## Stamina a guard costs for each point of damage it stops.
-@export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.8
+@export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.4
 
 @export_group("Clashing")
 ## Two blows of the same kind clash if the later one strikes within this time of the other one.

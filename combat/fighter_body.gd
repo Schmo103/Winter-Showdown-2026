@@ -75,6 +75,8 @@ var stance: GuardStance.Id = GuardStance.Id.MID
 var guard_height: float = 0.0
 ## Seconds until a fighter who was knocked down stands again.
 var down: float = 0.0
+## Seconds until a kick can stun the fighter again.
+var steady: float = 0.0
 ## Speed the blows gave the body, on top of how it moves itself.
 var shove: float = 0.0
 
@@ -464,20 +466,20 @@ func _expect_blow(goal: Vector2, other: FighterBody, delta: float) -> void:
 
 
 ## Falls over and gets up again. The last bit of that can be broken off with a roll or anything
-## else, and until the end of it nobody falls again, so kicks cannot go on forever.
-func _fall_down(blow: Blow) -> void:
+## else. [param side] is the way they are thrown, -1 or 1, and [param pause] how long both are held
+## still before. Returns false if this body has no way to fall.
+func _fall_down(side: float, pause: float) -> bool:
 	var clip: ActionClip = _find_fall()
 	if clip == null:
-		_stagger_for(rules.broken_time, rules.hit_pause)
-		return
+		return false
 	_broken_off = null
 	character.play_action(clip)
-	character.recoil.wait = rules.hit_pause
+	character.recoil.wait = pause
 	character.recoil.out_of_control = clip.next_from
-	character.pause_action(rules.hit_pause)
-	down = clip.length + rules.hit_pause
-	shove += signf(blow.direction.x) * rules.knockdown_push
-	_show_cue(blow.point, FightCues.BREAK, 20.0, "Knocked down")
+	character.pause_action(pause)
+	down = clip.length + pause
+	shove += side * rules.knockdown_push
+	return true
 
 
 func _find_fall() -> ActionClip:
@@ -518,6 +520,7 @@ func _quicken_fall(drawn: ActionClip) -> ActionClip:
 
 
 func _get_up(delta: float) -> void:
+	steady = maxf(steady - delta, 0.0)
 	down = maxf(down - delta, 0.0)
 	var clip: ActionClip = character.get_action()
 	if clip == null or clip.id != KNOCKDOWN:
@@ -667,9 +670,12 @@ func lose_control(clip: ActionClip, strength: float) -> void:
 	_broken_off = clip
 
 
-## Staggers after a blow of [param strength], from 0 to 1, was parried.
-func be_parried(strength: float) -> void:
-	_stagger_for(rules.parried_time, rules.parry_pause)
+## Pays for [param blow], of [param strength] from 0 to 1, that was parried. A thrust knocks its
+## attacker down, and a heavy blow makes them stagger.
+func be_parried(blow: Blow, strength: float) -> void:
+	var falls: bool = blow.kind == AttackBook.Kind.THRUST
+	if not falls or not _fall_down(-signf(blow.direction.x), rules.parry_pause):
+		_stagger_for(rules.parried_time, rules.parry_pause)
 	character.recoil.flight = lerpf(rules.flight.x, rules.flight.y, strength)
 	_pay(rules.parried_cost)
 
@@ -764,8 +770,8 @@ func take(blow: Blow) -> void:
 		_lose_limb(blow)
 	if outcome.died:
 		_die(blow.direction * blow.push * 1.5, blow.zone, blow.point)
-	elif blow.kind == AttackBook.Kind.KICK and not is_down():
-		_fall_down(blow)
+	elif blow.kind == AttackBook.Kind.KICK and not is_down() and steady <= 0.0:
+		_be_stunned(blow)
 	elif is_down():
 		shove += blow.direction.x * blow.push * 0.5
 	else:
@@ -781,6 +787,15 @@ func _is_ram(blow: Blow) -> bool:
 		and blow.blunt > blow.cut + blow.stab
 		and not rules.attacks.is_swipe(blow.attacker.character.definition, blow.clip)
 	)
+
+
+## A kick that is not blocked leaves the fighter open for a moment. It can't do that again right
+## away, so nobody is kicked forever.
+func _be_stunned(blow: Blow) -> void:
+	_stagger_for(rules.stun_time, rules.hit_pause)
+	steady = rules.stun_time + rules.steady_time
+	shove += signf(blow.direction.x) * rules.stun_push
+	_show_cue(blow.point, FightCues.BREAK, 20.0, "Stunned")
 
 
 ## Whoever is hit first loses the blow they were striking.
@@ -845,6 +860,7 @@ func _break_guard(blow: Blow) -> void:
 	_push_shield(blow)
 	blow.attacker.character.pause_action(rules.hit_pause)
 	_stagger_for(rules.broken_time, rules.hit_pause)
+	steady = rules.broken_time + rules.steady_time
 	_pay(rules.broken_cost)
 	shove += signf(blow.direction.x) * rules.broken_push
 	_show_cue(blow.point, FightCues.BREAK, 20.0, "Guard broken")
@@ -1029,6 +1045,7 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 	character.recoil.reset()
 	parry.reset()
 	down = 0.0
+	steady = 0.0
 	for parts: Array[BodyPart] in [character.take_weapon(), character.take_shield()]:
 		LoosePiece.create(
 			character, parts, push * 0.4 + Vector2(0.0, -90.0), randf_range(-6.0, 6.0)
@@ -1056,6 +1073,7 @@ func _start_over() -> void:
 	_cracked = 0
 	shove = 0.0
 	down = 0.0
+	steady = 0.0
 	vitals = Vitals.new(rules, character.armor_strengths, character.has_shield())
 	for zone: int in BodyZone.COUNT:
 		if not character.has_zone(zone):

@@ -463,7 +463,7 @@ func _react(touch: Touch) -> void:
 		recoil.shift_speed = (normal * into * blow.bounce).limit_length(WeaponRecoil.FASTEST_SHIFT)
 	var strength: float = clampf(into * body.get_size() / rules.reference_speed, 0.0, 1.0)
 	if blow.result == Blow.Result.PARRIED:
-		body.be_parried(strength)
+		body.be_parried(blow, strength)
 	else:
 		body.lose_control(blow.clip, strength)
 	body.shove += blow.normal.x * blow.push * rules.push_back

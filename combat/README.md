@@ -65,13 +65,14 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 ## Blocks, parries and kicks
 
 - **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. A weapon that bounces off comes back a little later. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
-- **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). The attacker staggers long enough to be hit for free. Holding the block never parries, and raising it again within `parry_rest` doesn't either.
-- **Kick**: opens any block for a moment. Someone who does not block is knocked down. They can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike, and until they stand no kick knocks them down again.
+- **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). A left click that is parried knocks the attacker down. A heavy attack that is parried makes them stagger long enough to be hit for free (`parried_time`). Holding the block never parries, and raising it again within `parry_rest` doesn't either.
+- **Kick**: opens any block for a moment. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`.
+- **Knocked down**: they can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike.
 - **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).
 
-`FightCues` shows one sign for each blow, where it landed: a burst for a hit, a ring with "Armor", "Blocked", "Parry", "Guard broken" or "Knocked down", and a small "Miss". The part that was hit lights up.
+`FightCues` shows one sign for each blow, where it landed: a burst for a hit, a ring with "Armor", "Blocked", "Parry", "Guard broken" or "Stunned", and a small "Miss". The part that was hit lights up.
 
 ## Seeing why
 
