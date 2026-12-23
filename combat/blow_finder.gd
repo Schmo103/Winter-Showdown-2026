@@ -36,7 +36,7 @@ const MOST_STEPS_BACK: int = 5
 ## Share of that distance that will do.
 const NEAR_ENOUGH: float = 0.7
 ## Share of its cut that a flat swipe has. It is quick and straight, so it does less than a swing.
-const SWIPE_CUT: float = 0.65
+const SWIPE_CUT: float = 0.72
 ## A weapon that turns further than this in a tick, in radians, did not turn but came past the viewer.
 const TURNED_OVER: float = 2.4
 ## A flat swipe hits once it is this near to its line, in radians.
@@ -56,6 +56,8 @@ var _last_lines: Array[PackedVector2Array] = []
 var _last_time: float = 0.0
 ## The fastest that the tip has been in this blow, in pixels per second.
 var _top_speed: float = 0.0
+## Where the tip came nearest to its goal.
+var _nearest: Vector2 = Vector2.INF
 var _was_live: bool = false
 var _touched_something: bool = false
 
@@ -91,6 +93,9 @@ func _physics_process(delta: float) -> void:
 		var speed: float = _last_lines[0][1].distance_to(lines[0][1]) / delta
 		if _is_live(clip, time, lines[0][1], speed):
 			_was_live = true
+			var goal: Vector2 = body.get_aim()
+			if lines[0][1].distance_to(goal) < _nearest.distance_to(goal):
+				_nearest = lines[0][1]
 			_top_speed = maxf(_top_speed, speed)
 			_sweep(clip, lines, delta)
 			if not body.character.recoil.is_stopped():
@@ -117,7 +122,7 @@ func _is_live(clip: ActionClip, time: float, tip: Vector2, speed: float) -> bool
 func _finish() -> void:
 	# One that was broken off did not miss.
 	if _was_live and not _touched_something and not body.character.recoil.is_stopped():
-		body.show_miss(_last_lines[0][1])
+		body.show_miss(_nearest)
 	_was_live = false
 
 
@@ -140,6 +145,7 @@ func _start_over() -> void:
 	_last_lines.clear()
 	_last_time = 0.0
 	_top_speed = 0.0
+	_nearest = Vector2.INF
 
 
 func _sweep(clip: ActionClip, lines: Array[PackedVector2Array], delta: float) -> void:
@@ -495,11 +501,15 @@ func _measure(
 	blow.speed = minf(blow.speed, maxf(_top_speed, velocity.length()))
 	blow.direction = velocity.normalized() if velocity != Vector2.ZERO else axis
 	blow.kind = rules.attacks.kind_of(clip)
-	var power: float = rules.speed_share(blow.speed) * rules.kind_damage[blow.kind]
+	var is_swipe: bool = rules.attacks.is_swipe(body.character.definition, clip)
+	var speed_share: float = rules.speed_share(blow.speed)
+	if is_swipe:
+		# A wide swing gets faster than a stab can, but it is not meant to hit harder.
+		speed_share = minf(speed_share, 1.0)
+	var power: float = speed_share * rules.kind_damage[blow.kind]
 	# An edge cuts across its length. A point stabs along it.
 	var along: float = maxf(blow.direction.dot(axis), 0.0)
-	var is_swipe: bool = rules.attacks.is_swipe(body.character.definition, clip)
-	var is_stab: bool = along > 0.7 and share > 0.5 and not is_swipe and not contact.is_edge
+	var is_stab: bool = along > 0.7 and share > 0.5 and not is_swipe
 	var across: float = SWIPE_CUT if is_swipe else absf(blow.direction.cross(axis))
 	blow.stab = weapon.stab * power * along if is_stab else 0.0
 	blow.cut = 0.0 if is_stab else weapon.cut * power * across

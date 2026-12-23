@@ -101,12 +101,13 @@ func _aim_blow(pose: Pose, context: MotionContext, clip: ActionClip) -> void:
 	if item == null or aim_at == Vector2.INF or clip.moves_shield:
 		return
 	# After the blow the arm goes back to how it is drawn bit by bit.
-	var stays: float = 1.0 - smoothstep(clip.strike_to, clip.lead_out(), context.action.time)
+	var is_thrust: bool = rules.attacks.kind_of(clip) == AttackBook.Kind.THRUST
+	var over_by: float = clip.next_from if is_thrust else clip.lead_out()
+	var stays: float = 1.0 - smoothstep(clip.strike_to, over_by, context.action.time)
 	_turn_exactly(pose, context, clip, item, stays)
 	var arm: ArmSolver.Arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)
 	if arm == null or pose.held == null:
 		return
-	var is_thrust: bool = rules.attacks.kind_of(clip) == AttackBook.Kind.THRUST
 	var is_stab: bool = is_thrust and not rules.attacks.is_swipe(definition, clip)
 	_shorten_step(pose, context)
 	arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)

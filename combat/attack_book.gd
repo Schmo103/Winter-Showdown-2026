@@ -8,6 +8,8 @@ enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK }
 const KICK: StringName = &"kick"
 ## From when to when the weapon hangs in the air before a blow, as shares of the wind-up.
 const HANGS: Vector2 = Vector2(0.42, 0.88)
+## A clip with this many keys before its strike is left as it is drawn.
+const OWN_WIND_UP: int = 3
 ## How far it goes on back meanwhile: the weapon, the hand and the torso, in degrees.
 const DRIFTS: Vector3 = Vector3(16.0, 10.0, 4.0)
 ## Share of its drawn time that what is drawn between there and the strike takes.
@@ -137,13 +139,23 @@ func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) ->
 		var other: ActionKey = key.duplicate() as ActionKey
 		other.time = moved.call(key.time)
 		keys.append(other)
-	_hang(keys, start, moved.call(clip.strike_to))
+	if not _draws_wind_up(clip):
+		_hang(keys, start, moved.call(clip.strike_to))
 	changed.keys = keys
 	changed.speed = 1.0
 	changed.length = moved.call(clip.length)
 	changed.next_from = start + (clip.strike_to - clip.strike_from) / clip.speed + end
 	changed.strike_from = start
 	changed.strike_to = moved.call(clip.strike_to)
+
+
+## Returns whether [param clip] has the slow end of its wind-up drawn already.
+func _draws_wind_up(clip: ActionClip) -> bool:
+	var before: int = 0
+	for key: ActionKey in clip.keys:
+		if key.time < clip.strike_from:
+			before += 1
+	return before >= OWN_WIND_UP
 
 
 ## Lets the weapon get to where it is drawn back to sooner. From there it goes on back a little and
