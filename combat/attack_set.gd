@@ -20,6 +20,8 @@ extends Resource
 ## The thrust is a flat swipe with the edge or the head, not a stab with the point. It still goes
 ## straight to the mouse.
 @export var swipes: bool = false
+## How hard that swipe hits. A very heavy head needs less than 1, or a light attack does too much.
+@export_range(0.2, 1.5, 0.01) var swipe_power: float = 1.0
 ## Below this share of the weapon's length there is only a haft or a dull part, which does little.
 ## Long weapons are weak against someone who gets inside.
 @export_range(0.0, 1.0, 0.01) var sharp_from: float = 0.3

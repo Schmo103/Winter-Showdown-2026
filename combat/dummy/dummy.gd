@@ -12,6 +12,8 @@ const MODE_NAMES: Dictionary[Mode, String] = {
 	Mode.STAND: "stands still", Mode.ATTACK: "attacks", Mode.DEFEND: "defends itself"
 }
 const BACKSTEP: StringName = &"backstep"
+## Someone else has to be nearer than this share of the way to its opponent to be worth turning to.
+const STAYS_WITH: float = 0.6
 ## How far a blow can carry it, in pixels.
 const LONGEST_LUNGE: float = 90.0
 
@@ -38,6 +40,8 @@ var _down_time: float = 0.0
 var _is_telling: bool = false
 ## Whether it held the block button a tick ago. Only pressing it again can parry.
 var _was_blocking: bool = false
+## Whoever hit it since it last chose an opponent.
+var _struck_by: FighterBody
 
 @onready var brain: FighterBrain = $Brain
 @onready var body: FighterBody = $Body
@@ -50,6 +54,7 @@ func _ready() -> void:
 	footwork = FighterFootwork.new(self, pad)
 	brain.footwork = footwork
 	body.died.connect(_on_died)
+	body.was_hit.connect(_on_was_hit)
 	var other: FighterBody = null
 	if opponent != null:
 		other = opponent.get_node_or_null(^"Body") as FighterBody
@@ -89,6 +94,38 @@ func get_up() -> void:
 		stamina.fill(stamina_rules)
 	reset_physics_interpolation()
 	body.restore()
+
+
+## Goes for whoever hit it, or else for the nearest of [param bodies] who is alive. It stays with one
+## for a while, and finishes what it is doing first.
+func choose_opponent(bodies: Array[FighterBody]) -> void:
+	var current: FighterBody = brain.other
+	var has_someone: bool = current in bodies and not current.is_dead()
+	if has_someone and (footwork.is_busy() or not character.can_act()):
+		return
+	var best: FighterBody = null
+	var nearest: float = INF
+	for other: FighterBody in bodies:
+		if not body.is_against(other) or other.is_dead():
+			continue
+		var gap: float = other.character.global_position.distance_to(global_position)
+		if other == current:
+			gap *= STAYS_WITH
+		if other == _struck_by:
+			gap = 0.0
+		if gap < nearest:
+			nearest = gap
+			best = other
+	_struck_by = null
+	if best != null and best != current:
+		face_off(best)
+
+
+## Fights [param other] from now on.
+func face_off(other: FighterBody) -> void:
+	opponent = other.get_parent() as Node2D
+	brain.meet(body, other)
+	brain.reset()
 
 
 ## Turns to the opponent, or to where it goes while it is on its way to them.
@@ -179,6 +216,10 @@ func _lower_guard() -> void:
 func _on_action_started(clip: ActionClip) -> void:
 	super(clip)
 	_is_telling = clip.strikes() and brain.wants_tell()
+
+
+func _on_was_hit(blow: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> void:
+	_struck_by = blow.attacker
 
 
 func _on_died() -> void:

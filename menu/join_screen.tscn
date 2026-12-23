@@ -19,14 +19,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 60
-theme_override_constants/margin_top = 30
-theme_override_constants/margin_right = 60
-theme_override_constants/margin_bottom = 30
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
 
 [node name="List" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
 [node name="Heading" type="Label" parent="Margin/List"]
 layout_mode = 2
@@ -36,13 +36,30 @@ horizontal_alignment = 1
 [node name="Seats" type="HBoxContainer" parent="Margin/List"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 
 [node name="Seat1" parent="Margin/List/Seats" instance=ExtResource("2_seat")]
 layout_mode = 2
 
 [node name="Seat2" parent="Margin/List/Seats" instance=ExtResource("2_seat")]
 layout_mode = 2
+
+[node name="Seat3" parent="Margin/List/Seats" instance=ExtResource("2_seat")]
+layout_mode = 2
+
+[node name="Seat4" parent="Margin/List/Seats" instance=ExtResource("2_seat")]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Margin/List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Create" type="Button" parent="Margin/List"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "Create a character (E, or Y on a controller)"
 
 [node name="Found" type="Label" parent="Margin/List"]
 layout_mode = 2

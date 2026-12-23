@@ -155,9 +155,11 @@ func reset() -> void:
 	_let_go()
 
 
-## Listens to what happens to both fighters.
+## Listens to what happens to both fighters, and no more to who it fought before.
 func meet(me: FighterBody, opponent: FighterBody) -> void:
 	body = me
+	if is_instance_valid(other) and other.was_hit.is_connected(_on_landed):
+		other.was_hit.disconnect(_on_landed)
 	other = opponent
 	if not body.was_hit.is_connected(_on_struck):
 		body.was_hit.connect(_on_struck)

@@ -21,7 +21,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	resume_button.pressed.connect(close)
-	rematch_button.pressed.connect(_go_to.bind(VersusSetup.DUEL))
+	rematch_button.pressed.connect(_go_to.bind(VersusSetup.arena))
 	characters_button.pressed.connect(_go_to.bind(VersusSetup.JOIN_SCREEN))
 	menu_button.pressed.connect(_go_to.bind(VersusSetup.MENU))
 

@@ -59,6 +59,8 @@ func _read_feet() -> void:
 
 
 func _look(move_share: float, zoom_share: float) -> void:
+	if _feet.is_empty():
+		return
 	var box: Rect2 = _find_box()
 	zoom = Vector2.ONE * lerpf(zoom.x, _wanted_zoom(box), zoom_share)
 	var half: Vector2 = get_viewport_rect().size * 0.5 / zoom.x

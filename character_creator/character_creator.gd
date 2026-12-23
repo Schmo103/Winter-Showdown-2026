@@ -17,6 +17,11 @@ const ARMOR_ZONES: Dictionary[String, BodyZone.Id] = {
 	"shins": BodyZone.Id.NEAR_SHIN,
 }
 
+## Where Back leads to, or "" for the main menu. It counts once.
+static var next_exit: String = ""
+## The name of the character that was saved last since the screen was opened, or "".
+static var last_saved: String = ""
+
 var _recipe: CharacterRecipe
 ## The name the shown character is saved under, or "" if it is new.
 var _saved_as: String = ""
@@ -29,6 +34,7 @@ var _is_stale: bool = false
 var _after_yes: Callable
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _embedded_before: bool = false
+var _exit: String = MENU
 
 @onready var _name: LineEdit = %Name
 @onready var _saved: VBoxContainer = %Saved
@@ -47,6 +53,11 @@ var _embedded_before: bool = false
 
 
 func _ready() -> void:
+	last_saved = ""
+	if next_exit != "":
+		_exit = next_exit
+		next_exit = ""
+		%Back.text = "Back to character select"
 	# Questions and the color picker open inside the game, where a gamepad reaches them.
 	_embedded_before = get_window().gui_embed_subwindows
 	get_window().gui_embed_subwindows = true
@@ -249,6 +260,7 @@ func _save(as_name: String) -> void:
 		_message.text = "Could not save %s: %s." % [as_name, error_string(error)]
 		return
 	_saved_as = as_name
+	last_saved = as_name
 	_is_unsaved = false
 	_has_own_work = false
 	_message.text = "Saved %s." % as_name
@@ -267,6 +279,8 @@ func _delete_shown() -> void:
 		return
 	_start_new()
 	_message.text = "Deleted %s." % deleted
+	if last_saved == deleted:
+		last_saved = ""
 	%New.grab_focus()
 
 
@@ -275,8 +289,8 @@ func _leave() -> void:
 
 
 func _go_back() -> void:
-	if ResourceLoader.exists(MENU):
-		get_tree().change_scene_to_file(MENU)
+	if ResourceLoader.exists(_exit):
+		get_tree().change_scene_to_file(_exit)
 	else:
 		get_tree().quit()
 

@@ -6,6 +6,8 @@ const HEIGHT: float = 128.0
 const FONT_SIZE: int = 32
 ## The font is drawn this much smaller, so that it stays sharp up close.
 const FONT_SCALE: float = 0.32
+## It never gets smaller on the screen than it is at this zoom.
+const SMALLEST_AT_ZOOM: float = 1.7
 const INK: Color = Color(0.05, 0.06, 0.1, 0.9)
 
 @export var text: String = "P1"
@@ -15,6 +17,11 @@ const INK: Color = Color(0.05, 0.06, 0.1, 0.9)
 func _ready() -> void:
 	z_index = 20
 	position.y = -HEIGHT
+
+
+func _process(_delta: float) -> void:
+	var zoom: float = get_canvas_transform().get_scale().x
+	scale = Vector2.ONE * maxf(SMALLEST_AT_ZOOM / zoom, 1.0)
 
 
 func _draw() -> void:

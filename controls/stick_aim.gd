@@ -67,7 +67,7 @@ func _find_opponent(body: FighterBody) -> FighterBody:
 	var nearest: float = NOTICES
 	for node: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
 		var other: FighterBody = node as FighterBody
-		if other == body or other.is_dead():
+		if not body.is_against(other) or other.is_dead():
 			continue
 		var gap: Vector2 = other.character.global_position - here
 		if absf(gap.y) <= NOTICES_ABOVE and absf(gap.x) < nearest:

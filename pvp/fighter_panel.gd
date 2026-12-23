@@ -6,6 +6,13 @@ const LOW_HEALTH: float = 30.0
 const HEALTH_TINT: Color = Color(1.0, 0.85, 0.45)
 const LOW_TINT: Color = Color(1.0, 0.4, 0.35)
 
+## Without the list of the armor and limbs, so that four fit next to each other.
+@export var is_small: bool = false:
+	set(value):
+		is_small = value
+		if is_node_ready():
+			_vitals.visible = not is_small
+
 var _body: FighterBody
 
 @onready var _title: Label = $Title
@@ -25,6 +32,7 @@ func watch(fighter: FighterController, body: FighterBody, title: String, color: 
 	_stamina.fighter = fighter
 	_vitals.body = body
 	_vitals.title = "Body"
+	_vitals.visible = not is_small
 
 
 ## Shows one dot for each round won, and a ring for each that is [param needed] on top.

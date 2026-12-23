@@ -37,11 +37,15 @@ horizontal_alignment = 1
 
 [node name="BestOfFive" type="Button" parent="Center/List"]
 layout_mode = 2
-text = "Versus: best of 5 rounds"
+text = "Versus: best of 5 rounds, 2 to 4 players"
 
 [node name="Free" type="Button" parent="Center/List"]
 layout_mode = 2
-text = "Versus: endless rounds"
+text = "Versus: endless rounds, 2 to 4 players"
+
+[node name="Survival" type="Button" parent="Center/List"]
+layout_mode = 2
+text = "Survive the waves"
 
 [node name="Practice" type="Button" parent="Center/List"]
 layout_mode = 2

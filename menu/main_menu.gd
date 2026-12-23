@@ -11,6 +11,7 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 
 @onready var _best_of_five: Button = $Center/List/BestOfFive
 @onready var _free: Button = $Center/List/Free
+@onready var _survival: Button = $Center/List/Survival
 @onready var _practice: Button = $Center/List/Practice
 @onready var _creator: Button = $Center/List/Creator
 @onready var _online: Button = $Center/List/Online
@@ -23,6 +24,8 @@ func _ready() -> void:
 		return
 	_best_of_five.pressed.connect(_fight.bind(5))
 	_free.pressed.connect(_fight.bind(0))
+	_survival.pressed.connect(_survive)
+	_survival.disabled = not ResourceLoader.exists(VersusSetup.SURVIVAL)
 	_practice.pressed.connect(_go_to.bind(PRACTICE))
 	_creator.pressed.connect(_go_to.bind(CREATOR))
 	_online.pressed.connect(_go_to.bind(ONLINE))
@@ -33,7 +36,12 @@ func _ready() -> void:
 
 
 func _fight(best_of: int) -> void:
-	VersusSetup.best_of = best_of
+	VersusSetup.choose_versus(best_of)
+	_go_to(VersusSetup.JOIN_SCREEN)
+
+
+func _survive() -> void:
+	VersusSetup.choose_survival()
 	_go_to(VersusSetup.JOIN_SCREEN)
 
 
