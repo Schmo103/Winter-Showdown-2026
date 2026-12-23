@@ -69,6 +69,10 @@ func _process(_delta: float) -> void:
 
 ## Paints for a moment, those first who can be seen.
 func _paint() -> void:
+	if PaintCache._kept.size() > PaintCache.ROOM:
+		# It means to drop the oldest, but can't find it any more once the colors in its look have
+		# changed. So in a long fight with many wounds it would grow forever.
+		PaintCache._kept.clear()
 	var until: int = Time.get_ticks_usec() + int(PAINT_TIME * 1000.0)
 	for is_seen: bool in [true, false]:
 		for character: DamageableCharacter in _members:
