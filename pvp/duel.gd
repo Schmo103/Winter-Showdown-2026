@@ -16,6 +16,9 @@ const COUNTDOWN_TIME: float = 1.6
 ## How long "Fight!" stays, and how long the end of a round is shown.
 const START_SIGN_TIME: float = 0.7
 const ROUND_OVER_TIME: float = 3.2
+## Most ticks the game catches up at once after a slow frame. With more, the catching up makes the
+## next frame slow too, and one hitch turns into a row of them.
+const MOST_TICKS_AT_ONCE: int = 4
 
 ## Below this height a fighter is lost.
 @export var fall_limit: float = 260.0
@@ -28,6 +31,7 @@ var _bodies: Array[FighterBody] = []
 ## The device of each player, or null for the computer.
 var _devices: Array[PlayerDevice] = []
 var _phase_time: float = 0.0
+var _usual_ticks_at_once: int = Engine.max_physics_steps_per_frame
 
 @onready var _places: Array[Marker2D] = [$Map/Spawns/Spawn1, $Map/Spawns/Spawn2]
 @onready var _camera: SharedCamera = $Camera
@@ -42,6 +46,7 @@ var _phase_time: float = 0.0
 func _ready() -> void:
 	# After every blow of the tick has landed.
 	process_physics_priority = 30
+	Engine.max_physics_steps_per_frame = MOST_TICKS_AT_ONCE
 	if VersusSetup.seats.size() < VersusSetup.PLAYERS:
 		VersusSetup.seats = _create_stand_ins()
 	score = MatchScore.new(VersusSetup.best_of)
@@ -62,6 +67,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Engine.max_physics_steps_per_frame = _usual_ticks_at_once
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 

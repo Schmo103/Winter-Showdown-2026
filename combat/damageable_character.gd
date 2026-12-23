@@ -84,6 +84,14 @@ var _painted: Dictionary[BodyPart, int] = {}
 ## Where the shield is drawn, in the space of its bone.
 var _shield_box: Rect2
 var _rest: Dictionary[StringName, Transform2D] = {}
+## The bone and the middle line of each zone, while the bones are built. They are asked for a
+## hundred times a tick.
+var _zone_nodes: Array[Node2D] = []
+var _zone_lines: Array[PackedVector2Array] = []
+## Whether the zones were read while the bones were there. Without them no armor is found on limbs.
+var _is_measured: bool = false
+## True while cloth, sleeves and trousers still have to follow a pose that changed after the tick.
+var _parts_are_late: bool = false
 var _streak: SwingStreak
 
 
@@ -116,7 +124,43 @@ func plan_action_velocity(delta: float) -> Vector2:
 
 ## Heals everything and puts every part back.
 func restore() -> void:
-	_rebuild()
+	var is_same: bool = definition != null and definition == _own and not _rebuild_queued
+	if is_same and _is_measured and _rig_root != null and _action_layer != null:
+		_mend()
+	else:
+		_rebuild()
+
+
+## Does what building the character again would do, with the nodes that are there. That is much
+## quicker, so a new round starts without a hitch.
+func _mend() -> void:
+	_context.action.stop()
+	_layer_states.clear()
+	hit_layer.reset()
+	recoil.reset()
+	meeting.reset()
+	_streak.clear()
+	for index: int in _own_and_shared_layers.size():
+		var layer: ChainLayer = _own_and_shared_layers[index] as ChainLayer
+		if layer != null:
+			_own_and_shared_layers[index] = _create_chain(layer)
+	_put_out()
+	_gone.clear()
+	for part: BodyPart in _renderers:
+		_show(part, part.visible)
+		if _painted.has(part) and (part as FilledPart).details.size() > _painted[part]:
+			(part as FilledPart).details.resize(_painted[part])
+			_repaint(part as FilledPart)
+	_measure_shield()
+	_own.disabled_actions = _saved.disabled_actions.duplicate()
+	for part: PosedPartRenderer in _posed_parts:
+		if part is ClothPartRenderer:
+			# It was carried here, it did not fly.
+			(part as ClothPartRenderer)._last_root_position = Vector2.INF
+			(part as ClothPartRenderer)._tangled = 0.0
+	show_rest_pose()
+	_parts_are_late = false
+	rebuilt.emit()
 
 
 ## Returns whether [param point], in world space, is on the armor of [param zone] and not in a gap.
@@ -259,9 +303,17 @@ func get_guard_gap() -> float:
 	return BARE_GUARD_GAP if is_bare else GUARD_GAP
 
 
-## Shows the pose again after something about it has changed, in the same tick.
+## Shows the pose again after something about it has changed, in the same tick. A blow can do that
+## a dozen times, so what only follows the bones waits until the pose is drawn.
 func refresh() -> void:
+	if _rebuild_queued or _context.is_turning():
+		animate(SHORT_STEP)
+		return
+	var followers: Array[PosedPartRenderer] = _posed_parts
+	_posed_parts = []
 	animate(SHORT_STEP)
+	_posed_parts = followers
+	_parts_are_late = true
 
 
 ## Returns the shield from top to bottom in world space. Empty if there is none on the arm.
@@ -297,7 +349,7 @@ func go_back(seconds: float) -> void:
 		return
 	hold_action_back(seconds * get_action().speed)
 	_context.action.advance(0.0, Vector2.ZERO, _context.leg_length)
-	animate(SHORT_STEP)
+	refresh()
 
 
 ## Lights up what is drawn of [param zone] for a moment.
@@ -312,20 +364,33 @@ func flash(zone: int, color: Color) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if _parts_are_late:
+		_parts_are_late = false
+		for part: PosedPartRenderer in _posed_parts:
+			part.update_pose(_bones, _context)
 	if _lit_left <= 0.0:
 		return
 	_lit_left -= delta
 	if _lit_left <= 0.0:
-		for renderer: Node2D in _lit:
-			if is_instance_valid(renderer):
-				renderer.self_modulate = Color.WHITE
-		_lit.clear()
+		_put_out()
+
+
+## Ends a [method flash].
+func _put_out() -> void:
+	_lit_left = 0.0
+	for renderer: Node2D in _lit:
+		if is_instance_valid(renderer):
+			renderer.self_modulate = Color.WHITE
+	_lit.clear()
 
 
 ## Draws the streak of a blow, instead of the one of the addon.
 func animate(delta: float) -> void:
 	super(delta)
-	if _streak == null or rules == null or delta <= SHORT_STEP:
+	if delta <= SHORT_STEP:
+		return
+	_parts_are_late = false
+	if _streak == null or rules == null:
 		return
 	var clip: ActionClip = get_action()
 	var is_on: bool = clip != null and clip.leaves_streak() and not recoil.is_stopped()
@@ -358,6 +423,9 @@ func get_zone_bone(zone: int) -> StringName:
 
 ## Returns the ends of the middle line of [param zone] in world space. Empty if it is not there.
 func get_zone_line(zone: int) -> PackedVector2Array:
+	if not _zone_nodes.is_empty():
+		var node: Node2D = _zone_nodes[zone]
+		return node.global_transform * _zone_lines[zone] if node != null else PackedVector2Array()
 	var bone: Node2D = get_bone(get_zone_bone(zone)) if has_zone(zone) else null
 	if bone == null:
 		return []
@@ -397,6 +465,10 @@ func get_parents_of(bone: StringName) -> Array[StringName]:
 
 
 func _rebuild() -> void:
+	_is_measured = not _bones.is_empty()
+	_zone_nodes.clear()
+	_zone_lines.clear()
+	_parts_are_late = false
 	_renderers.clear()
 	_gone.clear()
 	_painted.clear()
@@ -449,6 +521,18 @@ func _rebuild() -> void:
 	if has_shield() and _shield_layer != null:
 		place = _own_and_shared_layers.find(_shield_layer) + 1
 		_own_and_shared_layers.insert(place, _create_guard_layer(true))
+	_find_zones()
+
+
+## Remembers what [method get_zone_line] works with.
+func _find_zones() -> void:
+	for zone: BodyZone in BodyZone.all():
+		var node: Node2D = get_bone(get_zone_bone(zone.id)) if has_zone(zone.id) else null
+		var line: PackedVector2Array = [zone.start, zone.end]
+		if node != null and not _has_human_body():
+			line = [Vector2.ZERO, definition.rig.find_bone(node.name).tip]
+		_zone_nodes.append(node)
+		_zone_lines.append(line)
 
 
 ## Lets a [ChainLayer] swing the weight of a flail instead of what the addon has for it.
@@ -456,11 +540,15 @@ func _guide_chain() -> void:
 	for index: int in _own_and_shared_layers.size():
 		var layer: WeaponChainLayer = _own_and_shared_layers[index] as WeaponChainLayer
 		if layer != null and layer.fits(_own.rig):
-			var own: ChainLayer = ChainLayer.new()
-			own.take_after(layer)
-			own.recoil = recoil
-			_own_and_shared_layers[index] = own
+			_own_and_shared_layers[index] = _create_chain(layer)
 			return
+
+
+func _create_chain(like: WeaponChainLayer) -> ChainLayer:
+	var layer: ChainLayer = ChainLayer.new()
+	layer.take_after(like)
+	layer.recoil = recoil
+	return layer
 
 
 func _create_guard_layer(with_shield: bool) -> GuardLayer:

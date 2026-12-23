@@ -29,6 +29,15 @@ var _shift: Vector2 = Vector2.ZERO
 var _shift_speed: Vector2 = Vector2.ZERO
 
 
+## Forgets everything that hit the body.
+func reset() -> void:
+	ragdoll = null
+	wait = 0.0
+	_turns.clear()
+	_shift = Vector2.ZERO
+	_shift_speed = Vector2.ZERO
+
+
 ## Knocks [param bone] with [param push], a speed in rig space, [param lever] away from its
 ## joint. [param parents] are the bones it hangs on, nearest first.
 func knock(bone: StringName, parents: Array[StringName], lever: Vector2, push: Vector2) -> void:
