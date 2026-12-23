@@ -152,7 +152,7 @@ func _sweep(clip: ActionClip, lines: Array[PackedVector2Array], delta: float) ->
 	var reach: float = body.character.get_leg_length() * body.get_size() * REACH
 	for node: Node in get_tree().get_nodes_in_group(FighterBody.GROUP):
 		var target: FighterBody = node as FighterBody
-		if target == body or not target.can_be_hit() or _hit.has(target.get_instance_id()):
+		if not body.is_against(target) or not target.can_be_hit() or _hit.has(target.get_instance_id()):
 			continue
 		var gap: Vector2 = target.character.global_position - body.character.global_position
 		if gap.length() > reach:

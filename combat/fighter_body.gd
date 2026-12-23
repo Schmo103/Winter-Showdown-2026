@@ -65,6 +65,8 @@ const CRACKS_BELOW: float = 0.5
 
 @export var character: DamageableCharacter
 @export var rules: CombatRules
+## Fighters of the same team can't hurt each other. Those of team 0 are on their own.
+@export var team: int = 0
 
 var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
@@ -141,6 +143,11 @@ func _physics_process(delta: float) -> void:
 ## Makes the fighter whole again.
 func restore() -> void:
 	character.restore()
+
+
+## Returns whether the blows of this fighter are meant for [param other].
+func is_against(other: FighterBody) -> bool:
+	return other != self and (team == 0 or team != other.team)
 
 
 func is_dead() -> bool:
@@ -371,7 +378,7 @@ func _keep_range() -> void:
 func _find_front(goal: Vector2) -> Vector2:
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other: FighterBody = node as FighterBody
-		if other == self or other.is_dead() or other.find_zone_at(goal, 2.0) == null:
+		if not is_against(other) or other.is_dead() or other.find_zone_at(goal, 2.0) == null:
 			continue
 		var way: Vector2 = Vector2(signf(goal.x - character.global_position.x), 0.0)
 		for step: int in range(FRONT_ROOM, 0, -1):
@@ -434,7 +441,7 @@ func _go_to_meet(delta: float) -> void:
 	if is_guarding():
 		for node: Node in get_tree().get_nodes_in_group(GROUP):
 			var other: FighterBody = node as FighterBody
-			if other == self or not other.is_about_to_land() or not is_facing(other):
+			if not is_against(other) or not other.is_about_to_land() or not is_facing(other):
 				continue
 			var goal: Vector2 = other.get_aim()
 			var zone: BodyZone = find_zone_at(goal, GUARD_FRONT * 0.5)
