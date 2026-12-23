@@ -46,7 +46,7 @@ Reach is the largest distance between two fighters at which the blow still hits,
 | Mace | 120 / 104 / 112 | .32 / .50 / .43 | 21 / 41 / 23 | a flat swing |
 | Axe | 96 / 112 / 112 | .32 / .50 / .45 | 23 / 44 / 32 | a flat hew from the shoulder |
 | Cleaver | 104 / 112 / 120 | .32 / .52 / .43 | 26 / 57 / 31 | a flat hew from the shoulder |
-| War hammer | 120 / 112 / 112 | .29 / .57 / .48 | 30 / 85 / 33 | a ram with the head |
+| War hammer | 120 / 112 / 112 | .29 / .57 / .48 | 32 / 86 / 34 | a sledge swing off the shoulder |
 | Scythe | 104 / 120 / 120 | .34 / .55 / .53 | 34 / 80 / 35 | a mowing swing |
 | Spear | 136 / 136 / 128 | .26 / .52 / .52 | 24 / 46 / 26 | a two-handed stab |
 | Greatsword | 136 / 128 / 144 | .26 / .57 / .55 | 26 / 84 / 26 | a two-handed drive from the hip |

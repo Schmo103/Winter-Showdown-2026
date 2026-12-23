@@ -506,6 +506,7 @@ func _measure(
 	if is_swipe:
 		# A wide swing gets faster than a stab can, but it is not meant to hit harder.
 		speed_share = minf(speed_share, 1.0)
+		speed_share *= rules.attacks.find_set(body.character.definition).swipe_power
 	var power: float = speed_share * rules.kind_damage[blow.kind]
 	# An edge cuts across its length. A point stabs along it.
 	var along: float = maxf(blow.direction.dot(axis), 0.0)
