@@ -1,9 +1,9 @@
-"""Makes the pictures of the interface that are not drawn: things that are on fire, and frost.
+"""Makes the pictures of the interface that are not drawn: things that are frozen over, and frost.
 
     python ui/tools/paint_ui.py            all of them
     python ui/tools/paint_ui.py frost      only the frost
 
-What burns is made from the picture of the same thing cold, so run it after baking those.
+What is frozen is made from the picture of the same thing cold, so run it after baking those.
 Needs numpy, scipy and pillow.
 """
 import sys
@@ -14,15 +14,15 @@ from PIL import Image
 from scipy import ndimage
 
 PICTURES = Path(__file__).resolve().parent.parent / "pictures"
-# The picture that burns, the result, and how far the embers reach in, in pixels.
-BURNING = [
-    ("menu_plank_1", "menu_plank_hot", 17.0),
-    ("plank", "plank_hot", 12.0),
-    ("tile", "tile_hot", 12.0),
-    ("rune", "rune_hot", 14.0),
+# The picture that freezes, the result, and how far the ice reaches in, in pixels.
+FREEZING = [
+    ("menu_plank_1", "menu_plank_iced", 25.0),
+    ("plank", "plank_iced", 15.0),
+    ("tile", "tile_iced", 12.0),
+    ("rune", "rune_iced", 18.0),
 ]
 # From the edge inward: how much of the reach, and the color.
-EMBERS = [(1.0, (112, 32, 22)), (0.74, (196, 66, 26)), (0.5, (240, 128, 38)), (0.24, (255, 214, 120))]
+RIME = [(1.0, (44, 84, 124)), (0.74, (92, 154, 198)), (0.5, (164, 214, 240)), (0.24, (244, 252, 255))]
 INK = 1.6
 FROST_SIZE = (1280, 720)
 
@@ -35,23 +35,23 @@ def make_noise(shape, scale, seed):
     return np.clip((noise - low) / (high - low), 0, 1)
 
 
-def burn(source, target, reach):
+def freeze(source, target, reach):
     picture = np.asarray(Image.open(PICTURES / f"{source}.png").convert("RGBA")).astype(float)
     solid = picture[..., 3] > 128
     inside = ndimage.distance_transform_edt(np.pad(solid, 1))[1:-1, 1:-1]
     shape = solid.shape
     ragged = 0.25 + 0.55 * make_noise(shape, 26, 3) + 0.35 * make_noise(shape, 7, 4)
     colors = picture[..., :3] * 1.12
-    for share, color in EMBERS:
+    for share, color in RIME:
         lit = solid & (inside > INK) & (inside < INK + reach * share * ragged)
         colors[lit] = color
-    # What is left of the cold light on it turns warm.
-    colors[..., 0] *= 1.08
-    colors[..., 2] *= 0.86
+    # The rest gets paler and colder.
+    gray = colors.mean(axis=2, keepdims=True)
+    colors[...] = np.where(inside[..., None] > INK, colors * 0.62 + gray * (0.36, 0.42, 0.52), colors)
     outside = ndimage.distance_transform_edt(~solid)
     glow = np.clip(1.0 - outside / 8.0, 0, 1) ** 1.6 * 0.75
     alpha = np.where(solid, picture[..., 3] / 255.0, glow)
-    colors[~solid] = (240, 110, 30)
+    colors[~solid] = (150, 212, 246)
     save(colors, alpha, target)
 
 
@@ -112,9 +112,9 @@ def save(colors, alpha, name):
 
 def main():
     chosen = sys.argv[1:]
-    for source, target, reach in BURNING:
+    for source, target, reach in FREEZING:
         if not chosen or target in chosen:
-            burn(source, target, reach)
+            freeze(source, target, reach)
     if not chosen or "frost" in chosen:
         paint_frost()
 

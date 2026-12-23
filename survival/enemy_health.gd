@@ -4,12 +4,12 @@ extends Node2D
 
 const WIDTH: float = 34.0
 const HEIGHT: float = 4.0
-## How long the tip is, since the bar is a small hot blade like those of the players.
+## How long the tip is, since the bar is a small red blade like those of the players.
 const TIP: float = 5.0
 const OVER_HEAD: float = 116.0
 const COLD: Color = Color(0.3, 0.32, 0.4)
-const HOT: Color = Color(0.93, 0.33, 0.14)
-const EDGE: Color = Color(1.0, 0.72, 0.36)
+const BLOODY: Color = Color(0.72, 0.16, 0.24)
+const EDGE: Color = Color(0.95, 0.56, 0.6)
 
 @export var enemy: WaveEnemy
 
@@ -37,7 +37,7 @@ func _draw() -> void:
 	draw_colored_polygon(_cut_blade(place - Vector2.ONE * 1.5, width + 3.5, HEIGHT + 3.0), Ink.BLACK)
 	draw_colored_polygon(_cut_blade(place, width, HEIGHT), COLD)
 	var left: float = maxf(width * _shown, TIP + 0.5)
-	draw_colored_polygon(_cut_blade(place, left, HEIGHT), HOT)
+	draw_colored_polygon(_cut_blade(place, left, HEIGHT), BLOODY)
 	draw_line(place + Vector2(0.0, 0.5), place + Vector2(left - TIP, 0.5), EDGE, 1.0)
 
 

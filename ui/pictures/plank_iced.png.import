@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcdgtqhc43v7i"
-path="res://.godot/imported/rune_hot.png-9ef55a4be099893a5e264e9271f98f69.ctex"
+uid="uid://y2n63ooxr0eh"
+path="res://.godot/imported/plank_iced.png-7b197070c4286f98392aab55606000f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/pictures/rune_hot.png"
-dest_files=["res://.godot/imported/rune_hot.png-9ef55a4be099893a5e264e9271f98f69.ctex"]
+source_file="res://ui/pictures/plank_iced.png"
+dest_files=["res://.godot/imported/plank_iced.png-7b197070c4286f98392aab55606000f7.ctex"]
 
 [params]
 

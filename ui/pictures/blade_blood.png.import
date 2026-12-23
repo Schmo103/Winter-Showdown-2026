@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vorncythjvbm"
-path="res://.godot/imported/blade_hot.png-6fdf231281636348ce653addf738c2db.ctex"
+uid="uid://ca4vw847361tj"
+path="res://.godot/imported/blade_blood.png-f89d8e350fa41ef285d5787853eef248.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/pictures/blade_hot.png"
-dest_files=["res://.godot/imported/blade_hot.png-6fdf231281636348ce653addf738c2db.ctex"]
+source_file="res://ui/pictures/blade_blood.png"
+dest_files=["res://.godot/imported/blade_blood.png-f89d8e350fa41ef285d5787853eef248.ctex"]
 
 [params]
 

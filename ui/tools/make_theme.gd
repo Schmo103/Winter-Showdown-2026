@@ -61,10 +61,10 @@ func _dress_buttons() -> void:
 		_set_button_colors(type)
 		_theme.set_stylebox(&"normal", type, _slice("plank", PLANK_SIDES, margins))
 		_theme.set_stylebox(&"hover", type, _slice("plank", PLANK_SIDES, margins, Color(1.3, 1.25, 1.2)))
-		_theme.set_stylebox(&"pressed", type, _slice("plank_hot", PLANK_SIDES, margins, Color(0.9, 0.86, 0.84)))
-		_theme.set_stylebox(&"hover_pressed", type, _slice("plank_hot", PLANK_SIDES, margins))
+		_theme.set_stylebox(&"pressed", type, _slice("plank_iced", PLANK_SIDES, margins, Color(0.9, 0.86, 0.84)))
+		_theme.set_stylebox(&"hover_pressed", type, _slice("plank_iced", PLANK_SIDES, margins))
 		_theme.set_stylebox(&"disabled", type, _slice("plank", PLANK_SIDES, margins, Color(DIM, 0.7)))
-		_theme.set_stylebox(&"focus", type, _slice("plank_hot", PLANK_SIDES, margins))
+		_theme.set_stylebox(&"focus", type, _slice("plank_iced", PLANK_SIDES, margins))
 	_theme.set_icon(&"arrow", &"OptionButton", _draw_arrow())
 	_theme.set_constant(&"arrow_margin", &"OptionButton", 14)
 	_theme.set_type_variation(&"TileButton", &"Button")
@@ -72,7 +72,7 @@ func _dress_buttons() -> void:
 	_theme.set_stylebox(&"normal", &"TileButton", _slice("tile", TILE_SIDES, tile_margins))
 	_theme.set_stylebox(&"hover", &"TileButton", _slice("tile", TILE_SIDES, tile_margins, Color(1.5, 1.45, 1.4)))
 	for state: StringName in [&"pressed", &"hover_pressed", &"focus"]:
-		_theme.set_stylebox(state, &"TileButton", _slice("tile_hot", TILE_SIDES, tile_margins))
+		_theme.set_stylebox(state, &"TileButton", _slice("tile_iced", TILE_SIDES, tile_margins))
 	# The one that is worn glows all around, the one that is only looked at has a pale edge.
 	_theme.set_stylebox(&"focus", &"TileButton", _edge(Ink.CREAM, 2, 3.0))
 	# A picker of colors is a square of its color in a dark edge.
@@ -82,7 +82,7 @@ func _dress_buttons() -> void:
 		frame.border_color = Color(0.42, 0.4, 0.42) if state == &"normal" else Ink.CREAM
 		frame.set_border_width_all(2)
 		_theme.set_stylebox(state, &"ColorPickerButton", frame)
-	_theme.set_stylebox(&"focus", &"ColorPickerButton", _edge(Ink.EMBER, 2, -2.0))
+	_theme.set_stylebox(&"focus", &"ColorPickerButton", _edge(Ink.FROST, 2, -2.0))
 	# For long lists, such as moves and kinds of parts.
 	_theme.set_type_variation(&"SmallButton", &"Button")
 	_theme.set_font_size(&"font_size", &"SmallButton", 16)
@@ -90,13 +90,13 @@ func _dress_buttons() -> void:
 	_theme.set_stylebox(&"normal", &"SmallButton", _slice("plank", PLANK_SIDES, tight))
 	_theme.set_stylebox(&"hover", &"SmallButton", _slice("plank", PLANK_SIDES, tight, Color(1.3, 1.25, 1.2)))
 	for state: StringName in [&"pressed", &"hover_pressed"]:
-		_theme.set_stylebox(state, &"SmallButton", _slice("plank_hot", PLANK_SIDES, tight))
+		_theme.set_stylebox(state, &"SmallButton", _slice("plank_iced", PLANK_SIDES, tight))
 	_theme.set_stylebox(&"focus", &"SmallButton", _edge(Ink.CREAM, 2, 1.0))
 	var type: StringName = &"CheckButton"
 	_set_button_colors(type)
 	for state: StringName in [&"normal", &"pressed", &"hover", &"hover_pressed", &"disabled"]:
 		_theme.set_stylebox(state, type, _slice("plank", PLANK_SIDES, margins))
-	_theme.set_stylebox(&"focus", type, _slice("plank_hot", PLANK_SIDES, margins))
+	_theme.set_stylebox(&"focus", type, _slice("plank_iced", PLANK_SIDES, margins))
 	for icon: StringName in [&"checked", &"checked_disabled", &"unchecked", &"unchecked_disabled"]:
 		var is_on: bool = String(icon).begins_with("checked")
 		var knob: SmallPicture = _shrink("knob")
@@ -108,7 +108,7 @@ func _set_button_colors(type: StringName) -> void:
 	_theme.set_color(&"font_color", type, Ink.CREAM)
 	for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_hover_pressed_color"]:
 		_theme.set_color(state, type, Color.WHITE)
-	_theme.set_color(&"font_pressed_color", type, Ink.EMBER)
+	_theme.set_color(&"font_pressed_color", type, Ink.FROST)
 	_theme.set_color(&"font_disabled_color", type, Color(Ink.FADED, 0.6))
 	_theme.set_color(&"font_outline_color", type, Ink.BLACK)
 	_theme.set_constant(&"outline_size", type, 5)
@@ -126,7 +126,7 @@ func _dress_panels() -> void:
 		_theme.set_stylebox(&"scroll_focus", type, _fill(Color(0.0, 0.0, 0.0, 0.4), 3))
 		_theme.set_stylebox(&"grabber", type, _fill(Color(0.4, 0.42, 0.46), 3))
 		_theme.set_stylebox(&"grabber_highlight", type, _fill(Ink.FADED, 3))
-		_theme.set_stylebox(&"grabber_pressed", type, _fill(Ink.EMBER, 3))
+		_theme.set_stylebox(&"grabber_pressed", type, _fill(Ink.FROST, 3))
 
 
 func _dress_inputs() -> void:
@@ -137,9 +137,9 @@ func _dress_inputs() -> void:
 	field.content_margin_left = 11.0
 	_theme.set_stylebox(&"normal", &"LineEdit", field)
 	_theme.set_stylebox(&"read_only", &"LineEdit", field)
-	_theme.set_stylebox(&"focus", &"LineEdit", _edge(Ink.EMBER, 2, 0.0))
+	_theme.set_stylebox(&"focus", &"LineEdit", _edge(Ink.FROST, 2, 0.0))
 	_theme.set_color(&"font_color", &"LineEdit", Ink.CREAM)
-	_theme.set_color(&"caret_color", &"LineEdit", Ink.EMBER)
+	_theme.set_color(&"caret_color", &"LineEdit", Ink.FROST)
 	_theme.set_color(&"selection_color", &"LineEdit", Color(0.68, 0.25, 0.1, 0.8))
 	var rod: SliceBox = _slice("rod", Vector4(16.0, 5.0, 16.0, 5.0), Vector4(4.0, 6.0, 4.0, 6.0))
 	_theme.set_stylebox(&"slider", &"HSlider", rod)
@@ -157,7 +157,7 @@ func _dress_tabs(title_font: Font) -> void:
 	for type: StringName in [&"TabContainer", &"TabBar"]:
 		_theme.set_font(&"font", type, title_font)
 		_theme.set_font_size(&"font_size", type, 24)
-		_theme.set_color(&"font_selected_color", type, Ink.EMBER)
+		_theme.set_color(&"font_selected_color", type, Ink.FROST)
 		_theme.set_color(&"font_unselected_color", type, Ink.FADED)
 		_theme.set_color(&"font_hovered_color", type, Color.WHITE)
 		_theme.set_color(&"font_outline_color", type, Ink.BLACK)
@@ -166,7 +166,7 @@ func _dress_tabs(title_font: Font) -> void:
 		_theme.set_stylebox(&"tab_hovered", type, _slice("plank", PLANK_SIDES, margins))
 		_theme.set_stylebox(&"tab_selected", type, _slice("plank", PLANK_SIDES, margins, Color(1.2, 1.15, 1.1)))
 		_theme.set_stylebox(&"tab_disabled", type, _slice("plank", PLANK_SIDES, margins, Color(DIM, 0.5)))
-		_theme.set_stylebox(&"tab_focus", type, _slice("plank_hot", PLANK_SIDES, margins))
+		_theme.set_stylebox(&"tab_focus", type, _slice("plank_iced", PLANK_SIDES, margins))
 	_theme.set_stylebox(&"panel", &"TabContainer", _slice("slab", SLAB_SIDES, Vector4(16.0, 14.0, 16.0, 18.0)))
 	_theme.set_stylebox(&"tabbar_background", &"TabContainer", StyleBoxEmpty.new())
 	_theme.set_constant(&"side_margin", &"TabContainer", 14)

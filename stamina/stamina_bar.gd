@@ -1,9 +1,9 @@
 class_name StaminaBar
 extends Control
-## The stamina of [member fighter] as a blade of ice in an iron case, under the hot one of its health.
+## The stamina of [member fighter] as a blade of ice in an iron case, under the red one of its health.
 ##
 ## It gets shorter as breath is spent, and what was just spent lights up white for a moment. While
-## the fighter is out of breath it glows red and beats, until they can act again.
+## the fighter is out of breath it turns violet and beats, until they can act again.
 
 const CASE: Texture2D = preload("res://ui/pictures/stamina_case.png")
 const ICE: Texture2D = preload("res://ui/pictures/stamina_ice.png")
@@ -17,10 +17,10 @@ const EDGE: float = 2.0
 ## The bright end of the ice, from its top to its bottom.
 const FRONT: Vector2 = Vector2(5.4, 15.6)
 const SPENT_TINT: Color = Color(3.0, 3.0, 3.0)
-const TIRED_DARK: Color = Color(1.9, 0.34, 0.26)
-const TIRED_BRIGHT: Color = Color(3.4, 0.62, 0.42)
-const CASE_COOL: Color = Color(1.9, 0.7, 0.75)
-const CASE_HOT: Color = Color(4.4, 1.0, 0.95)
+const TIRED_DARK: Color = Color(1.15, 0.42, 0.74)
+const TIRED_BRIGHT: Color = Color(1.7, 0.72, 0.95)
+const CASE_DARK: Color = Color(1.3, 0.9, 1.5)
+const CASE_BRIGHT: Color = Color(2.5, 1.4, 3.0)
 const BEATS: float = 2.4
 const FADES_AFTER: float = 0.2
 const FADES_PER_SECOND: float = 0.3
@@ -79,7 +79,7 @@ func _draw() -> void:
 	var skipped: float = LENGTH - length
 	var usable: float = ICE_END - skipped - EDGE
 	var glow: float = 0.5 + 0.5 * cos(_beat * TAU)
-	var case_tint: Color = CASE_COOL.lerp(CASE_HOT, glow) if _is_tired else Color.WHITE
+	var case_tint: Color = CASE_DARK.lerp(CASE_BRIGHT, glow) if _is_tired else Color.WHITE
 	Ink.draw_part(self, CASE, Vector2.ZERO, Rect2(skipped, 0.0, length, HIGH), case_tint)
 	draw_rect(Rect2(0.0, TOP - 1.5, EDGE, CASE_HIGH + 3.0), Ink.BLACK)
 	var end: float = usable * _share

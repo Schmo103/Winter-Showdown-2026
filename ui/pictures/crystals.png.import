@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://67pt86pq7xuf"
-path="res://.godot/imported/plank_hot.png-72f543b591176f249d16e0fafa4fce57.ctex"
+uid="uid://5ixwycp1583v"
+path="res://.godot/imported/crystals.png-bc927ce1a808862e43c035bc2946b174.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/pictures/plank_hot.png"
-dest_files=["res://.godot/imported/plank_hot.png-72f543b591176f249d16e0fafa4fce57.ctex"]
+source_file="res://ui/pictures/crystals.png"
+dest_files=["res://.godot/imported/crystals.png-bc927ce1a808862e43c035bc2946b174.ctex"]
 
 [params]
 

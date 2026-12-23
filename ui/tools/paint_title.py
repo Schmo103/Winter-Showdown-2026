@@ -1,5 +1,5 @@
-"""Paints the name of the game: WINTER as cold steel with snow on it, SHOWDOWN as iron out of the
-fire, and the sword between them.
+"""Paints the name of the game: WINTER as cold steel with snow on it, SHOWDOWN as steel in the red of
+garnets with frost climbing up it, and the sword between them.
 
     python ui/tools/paint_title.py
 
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 from forge import (
-    FINER, FIRE, INK, IRON, PICTURES, SNOW, STEEL, Canvas, dice, find_facets, make_noise, measure,
+    FINER, GARNET, INK, PICTURES, SNOW, STEEL, Canvas, dice, find_facets, make_noise, measure,
     outline, pick, shade,
 )
 
@@ -131,39 +131,29 @@ def main():
     showdown = wear(set_word("SHOWDOWN", 408, 196, 7))
     winter_side, showdown_side = sink(winter, -7, 10), sink(showdown, -6, 9)
 
-    # The fire shines on what is around it.
-    glow = ndimage.gaussian_filter(showdown_side.astype(float), 13 * FINER)
-    canvas.put((238, 92, 26), np.clip(glow * 0.6, 0, 0.55))
     everything = winter_side | showdown_side
     canvas.put(INK, ndimage.gaussian_filter(outline(everything, 5.5).astype(float), 0.8 * FINER))
 
     streaks = make_noise(winter.shape, 60 * FINER, 2.0 * FINER, 58) > 0.35
-    for side, low, high in ((winter_side, (30, 36, 56), (58, 70, 98)), (showdown_side, (46, 14, 14), (112, 32, 18))):
+    for side, low, high in ((winter_side, (30, 36, 56), (58, 70, 98)), (showdown_side, (20, 6, 14), GARNET[1])):
         canvas.put(low, side)
         canvas.put(high, side & streaks)
 
     blotches = make_noise(winter.shape, 40 * FINER)
-    for mask, bevel in ((winter, 30 * FINER), (showdown, 24 * FINER)):
+    for mask, bevel, colors in ((winter, 30 * FINER, STEEL), (showdown, 24 * FINER, GARNET)):
         canvas.put(INK, outline(mask, 1.6))
-        if mask is winter:
-            colors, _, depth = shade(mask, bevel, STEEL, blotches)
-            canvas.put(colors, mask)
-            cracks = draw_cracks(mask, 17, 62)
-            canvas.put((214, 228, 240), np.roll(cracks, (-FINER, FINER * 2), (0, 1)) & mask)
-            canvas.put(INK, cracks)
-            continue
-        cold, tone, depth = shade(mask, bevel, IRON, blotches)
-        rows = np.arange(mask.shape[0])[:, None] / FINER
-        heat = (rows - 408) / 196 + blotches * 0.16 + make_noise(mask.shape, 7 * FINER, 26 * FINER) * 0.12
-        canvas.put(cold, mask)
-        # A dark red seam lies between the cold iron and what still glows.
-        canvas.put(pick(FIRE, np.clip(tone * 0.5, 0, 0.4)), mask & (heat > 0.36))
-        canvas.put(pick(FIRE, np.clip(tone + 0.04, 0, 0.999)), mask & (heat > 0.5))
-        canvas.put(pick(FIRE, np.clip(tone + 0.26, 0, 0.999)), mask & (heat > 0.86))
-        cracks = draw_cracks(mask, 20, 48)
-        canvas.put((176, 40, 16), ndimage.binary_dilation(cracks, iterations=2 * FINER) & mask & (heat <= 0.5))
-        canvas.put((255, 186, 70), cracks & (heat <= 0.5))
-        canvas.put((92, 18, 14), cracks & (heat > 0.5))
+        painted, tone, depth = shade(mask, bevel, colors, blotches)
+        canvas.put(painted, mask)
+        cracks = draw_cracks(mask, 17, 62 if mask is winter else 44)
+        canvas.put(colors[-2], np.roll(cracks, (-FINER, FINER * 2), (0, 1)) & mask)
+        canvas.put(INK, cracks)
+    # Frost climbs up the lower word, and turns it into the same steel.
+    frozen, _, _ = shade(showdown, 24 * FINER, STEEL, blotches)
+    rows = np.arange(showdown.shape[0])[:, None] / FINER
+    ferns = make_noise(showdown.shape, 5 * FINER, 34 * FINER) * 0.16 + make_noise(showdown.shape, 34 * FINER) * 0.14
+    cold = (rows - 408) / 196 + ferns
+    canvas.put((214, 232, 246), showdown & (cold > 0.8))
+    canvas.put(frozen, showdown & (cold > 0.83))
 
     ice = hang_ice(winter_side, None, 9)
     canvas.put(INK, outline(ice, 1.8) & ~winter)
@@ -180,7 +170,6 @@ def main():
     page.paste(sword, ((SIZE[0] - sword.width) // 2, 356 - sword.height // 2))
     page = np.asarray(page.resize((SIZE[0] * FINER, SIZE[1] * FINER), Image.LANCZOS)).astype(float)
     solid = page[..., 3] > 128
-    canvas.put((240, 104, 28), np.clip(ndimage.gaussian_filter(solid.astype(float), 9 * FINER) * 0.45, 0, 1) * ~solid)
     canvas.put(INK, outline(solid, 2.5))
     canvas.put(page[..., :3], page[..., 3] / 255)
 

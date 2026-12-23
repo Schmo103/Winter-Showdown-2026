@@ -60,7 +60,7 @@ func _draw_buffs() -> void:
 			place % SIGNS_IN_A_ROW, floori(float(place) / SIGNS_IN_A_ROW)
 		) * SIGN_SIZE
 		var middle: Vector2 = corner + Vector2.ONE * SIGN_SIZE * 0.5
-		BuffSign.draw_on(_buffs, id, middle, SIGN_SIZE * 0.72, Ink.EMBER)
+		BuffSign.draw_on(_buffs, id, middle, SIGN_SIZE * 0.72, Ink.FROST)
 		if _build.taken[id] > 1:
 			Ink.draw_text(
 				_buffs, Ink.TEXT_FONT, corner + Vector2(SIGN_SIZE, SIGN_SIZE), str(_build.taken[id]),

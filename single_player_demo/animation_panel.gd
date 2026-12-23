@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	var current: ActionClip = character.get_action()
 	for clip: ActionClip in _buttons:
 		var playing: bool = current != null and current.id == clip.id
-		_buttons[clip].modulate = Color(1.0, 0.82, 0.4) if playing else Color.WHITE
+		_buttons[clip].modulate = Ink.FROST if playing else Color.WHITE
 	_continue_show(delta)
 
 

@@ -1,10 +1,10 @@
 @tool
 class_name MenuPlank
 extends Button
-## A big plank to choose from, which hangs on chains and catches fire when it is looked at. It says
+## A big plank to choose from, which hangs on chains and freezes over when it is looked at. It says
 ## [member Button.text] on the left and [member note] smaller on the right.
 
-const HOT: Texture2D = preload("res://ui/pictures/menu_plank_hot.png")
+const ICED: Texture2D = preload("res://ui/pictures/menu_plank_iced.png")
 const PLANKS: Array[Texture2D] = [
 	preload("res://ui/pictures/menu_plank_1.png"),
 	preload("res://ui/pictures/menu_plank_2.png"),
@@ -48,7 +48,7 @@ func _ready() -> void:
 	focus_exited.connect(queue_redraw)
 
 
-## There is only one burning plank, wherever the last look came from.
+## There is only one frozen plank, wherever the last look came from.
 func _on_mouse_entered() -> void:
 	if not disabled:
 		grab_focus()
@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var is_lit: bool = has_focus()
-	var picture: Texture2D = HOT if is_lit else PLANKS[get_index() % PLANKS.size()]
+	var picture: Texture2D = ICED if is_lit else PLANKS[get_index() % PLANKS.size()]
 	var tint: Color = Color(0.6, 0.6, 0.65) if disabled else Color.WHITE
 	Ink.draw_picture(self, picture, -CORNER, tint)
 	var color: Color = Color.WHITE if is_lit else Ink.CREAM
@@ -79,5 +79,5 @@ func _draw() -> void:
 	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(SIDE, 40.0), text, NAME_SIZE, color, HORIZONTAL_ALIGNMENT_LEFT, 8)
 	Ink.draw_text(
 		self, Ink.TEXT_FONT, Vector2(PLANK_SIZE.x - SIDE, 39.0), note, NOTE_SIZE,
-		Ink.EMBER if is_lit else Ink.FADED, HORIZONTAL_ALIGNMENT_RIGHT
+		Ink.FROST if is_lit else Ink.FADED, HORIZONTAL_ALIGNMENT_RIGHT
 	)

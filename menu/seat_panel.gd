@@ -1,7 +1,7 @@
 class_name SeatPanel
 extends Control
 ## One place on the join screen: a banner in the color of its player, the character they are looking
-## at, and a fire that burns once they are ready.
+## at, and ice that grows around them once they are ready.
 
 const PREVIEW_SCALE: float = 2.25
 const POLE: Texture2D = preload("res://ui/pictures/pole.png")
@@ -14,8 +14,6 @@ const LEDGE_WIDTH: float = 288.0
 ## Where the feet are, and how far above that the picture of the ledge starts.
 const GROUND: float = 392.0
 const SNOW_DEPTH: float = 12.0
-const BRAZIER_LEFT: float = 98.0
-const FIGHTER_RIGHT: float = 26.0
 const NOBODY: Color = Color(0.27, 0.29, 0.35)
 const COLORS_DEEP: float = 0.52
 const READY_DEEP: float = 0.3
@@ -27,7 +25,7 @@ var _color: Color = Color.WHITE
 var _is_taken: bool = false
 var _is_ready: bool = false
 
-@onready var _brazier: Brazier = $Brazier
+@onready var _crystals: IceCrystals = $Crystals
 @onready var _preview: FighterCharacter = $Preview
 @onready var _name: Label = $Name
 @onready var _hint: PromptLine = $Hint
@@ -70,8 +68,7 @@ func show_seat(seat: VersusSetup.Seat, name_line: String, hint: String, is_ready
 
 func _show_parts() -> void:
 	_empty_hint.visible = not _is_taken
-	_brazier.visible = _is_taken
-	_brazier.is_lit = _is_ready
+	_crystals.is_grown = _is_ready
 	_name.visible = _is_taken
 	_hint.visible = _is_taken
 	if not _is_taken:
@@ -81,8 +78,8 @@ func _show_parts() -> void:
 
 func _place() -> void:
 	var middle: float = size.x * 0.5
-	_brazier.position = Vector2(middle - BRAZIER_LEFT, GROUND)
-	_preview.position = Vector2(middle + FIGHTER_RIGHT, GROUND)
+	_crystals.position = Vector2(middle, GROUND + SNOW_DEPTH * 0.4)
+	_preview.position = Vector2(middle, GROUND)
 	_preview.reset_physics_interpolation()
 	queue_redraw()
 
@@ -102,4 +99,4 @@ func _draw() -> void:
 		return
 	Ink.draw_text(self, Ink.TEXT_FONT, Vector2(middle, 93.0), _device, 17, Ink.CREAM, center)
 	if _is_ready:
-		Ink.draw_text(self, Ink.TITLE_FONT, Vector2(middle, 128.0), "Ready", 30, Ink.EMBER, center, 9)
+		Ink.draw_text(self, Ink.TITLE_FONT, Vector2(middle, 128.0), "Ready", 30, Ink.FROST, center, 9)

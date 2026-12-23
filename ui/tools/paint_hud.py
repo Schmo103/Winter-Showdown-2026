@@ -1,16 +1,17 @@
-"""Paints the parts of the fight display that are not drawn: the blade of ice that is stamina, and the
-steel and skin of the small figures.
+"""Paints the parts of the fight display that are not drawn: the blade of ice that is stamina, the
+steel and skin of the small figures, and the crystals of who is ready.
 
     python ui/tools/paint_hud.py
 """
 import numpy as np
 from PIL import Image, ImageDraw
 
-from forge import FINER, INK, STEEL, Canvas, make_noise, outline, pick, shade
+from forge import FINER, ICE, INK, STEEL, Canvas, make_noise, outline, pick, shade
 
 SHOWN = 2 * FINER
-ICE = [(22, 62, 108), (36, 104, 156), (64, 156, 206), (112, 204, 240), (186, 238, 253), (250, 255, 255)]
-SKIN = [(70, 40, 34), (112, 70, 54), (150, 100, 74), (184, 132, 98), (212, 166, 126), (236, 200, 160)]
+# Deeper in color than the ice of the stamina, and grayer, so that it stands behind a fighter.
+CRYSTAL = [(24, 44, 72), (44, 84, 122), (82, 132, 168), (130, 180, 208), (190, 224, 240), (244, 251, 255)]
+SKIN = [(56, 40, 42), (92, 68, 64), (126, 98, 88), (160, 128, 112), (190, 158, 138), (220, 194, 172)]
 DARK_STEEL = [tuple(round(part * 0.62) for part in color) for color in STEEL]
 BAR = (248, 22)
 FIGURE = (46, 82)
@@ -43,6 +44,42 @@ def paint_stamina():
     canvas.save("stamina_ice")
 
 
+def paint_crystals():
+    """Ice that grows out of the ground around a player who is ready."""
+    size = (300, 190)
+    canvas = Canvas(size[0] * 2, size[1] * 2)
+    # Where each stands, how far it leans, how high and how wide it is. The last ones are in front.
+    shards = [
+        (46, -26, 128, 17), (254, 24, 134, 18), (78, -14, 168, 19), (222, 13, 160, 19),
+        (22, -30, 84, 15), (278, 30, 90, 15), (102, -8, 92, 14), (198, 8, 88, 14),
+        (60, -10, 66, 14), (240, 9, 62, 14), (38, -18, 44, 11), (262, 16, 46, 11), (88, 4, 36, 10),
+        (212, -5, 34, 10),
+    ]
+    blotches = make_noise((size[1] * SHOWN, size[0] * SHOWN), 26 * FINER)
+    streaks = make_noise(blotches.shape, 40 * FINER, 2 * FINER, 72)
+    for x, lean, high, wide in shards:
+        ground, tip = size[1], (x + lean, size[1] - high)
+        shoulder = high * 0.72
+        across = lean * 0.72
+        left = (x + across - wide * 0.62, ground - shoulder)
+        right = (x + across + wide * 0.62, ground - shoulder - high * 0.05)
+        ridge = (x + across + wide * 0.1, ground - shoulder + high * 0.07)
+        foot = (x + wide * 0.06, ground)
+        whole = cut(size, [(x - wide * 0.5, ground), left, tip, right, (x + wide * 0.5, ground)])
+        canvas.put(INK, outline(whole, 2.6))
+        for points, light in (
+            ([(x - wide * 0.5, ground), left, ridge, foot], 0.3),
+            ([foot, ridge, right, (x + wide * 0.5, ground)], 0.62),
+            ([left, tip, ridge], 0.5), ([ridge, tip, right], 0.88),
+        ):
+            face = cut(size, points)
+            tone = light + streaks * 0.13 + blotches * 0.1
+            canvas.put(pick(CRYSTAL, np.clip(tone, 0, 0.999)), face & whole)
+        edge = whole & ~np.roll(whole, (2 * FINER, -2 * FINER), (0, 1))
+        canvas.put(ICE[-1], edge)
+    canvas.save("crystals")
+
+
 def paint_figure():
     """Two plates of material, that [BodyFigure] cuts the parts of the body out of."""
     whole = np.ones((FIGURE[1] * SHOWN, FIGURE[0] * SHOWN), bool)
@@ -57,3 +94,4 @@ def paint_figure():
 if __name__ == "__main__":
     paint_stamina()
     paint_figure()
+    paint_crystals()

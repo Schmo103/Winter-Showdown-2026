@@ -36,7 +36,7 @@ class Seat:
 
 const MOST_PLAYERS: int = 4
 const COLORS: Array[Color] = [
-	Color(1.0, 0.62, 0.3), Color(0.42, 0.78, 1.0), Color(0.62, 0.92, 0.42), Color(0.95, 0.55, 0.9)
+	Color(0.95, 0.86, 0.66), Color(0.42, 0.78, 1.0), Color(0.62, 0.92, 0.42), Color(0.95, 0.55, 0.9)
 ]
 const MENU: String = "res://menu/main_menu.tscn"
 const JOIN_SCREEN: String = "res://menu/join_screen.tscn"

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://menu/seat_panel.gd" id="1_panel"]
 [ext_resource type="Script" path="res://turning/fighter_character.gd" id="2_char"]
-[ext_resource type="PackedScene" path="res://ui/brazier.tscn" id="3_brazier"]
+[ext_resource type="Script" path="res://ui/ice_crystals.gd" id="3_crystals"]
 [ext_resource type="Script" path="res://ui/prompt_line.gd" id="4_prompts"]
 [ext_resource type="Script" path="res://ui/slice_box.gd" id="5_box"]
 [ext_resource type="Texture2D" path="res://ui/pictures/plank.png" id="6_plank"]
@@ -27,7 +27,8 @@ size_flags_horizontal = 3
 mouse_filter = 2
 script = ExtResource("1_panel")
 
-[node name="Brazier" parent="." instance=ExtResource("3_brazier")]
+[node name="Crystals" type="Node2D" parent="."]
+script = ExtResource("3_crystals")
 
 [node name="Preview" type="Node2D" parent="."]
 visible = false

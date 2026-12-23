@@ -17,7 +17,7 @@ const UI_AREAS: Dictionary[String, Rect2] = {
 	"snow_cap": Rect2(0, 0, 400, 36),
 	"hilt": Rect2(-4, 0, 64, 44),
 	"ribbon": Rect2(0, 0, 32, 40),
-	"blade_hot": Rect2(-2, 0, 242, 32),
+	"blade_blood": Rect2(-2, 0, 242, 32),
 	"blade_cold": Rect2(-2, 0, 242, 32),
 	"bell": Rect2(0, 0, 24, 28),
 	"jaw": Rect2(-4, -6, 348, 72),

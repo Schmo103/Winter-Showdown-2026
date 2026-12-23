@@ -54,7 +54,7 @@ func _process(_delta: float) -> void:
 
 ## Returns the one thing that matters most about the fighter now, or "".
 func _describe() -> String:
-	_state_color = Color(1.0, 0.56, 0.48)
+	_state_color = Color(1.0, 0.62, 0.68)
 	if body.is_dead():
 		return "dead"
 	if body.is_down():
@@ -62,6 +62,7 @@ func _describe() -> String:
 	if body.is_staggered():
 		return "staggered"
 	if _stamina.fighter.stamina != null and _stamina.fighter.stamina.is_out_of_breath:
+		_state_color = Color(0.9, 0.72, 1.0)
 		return "out of breath"
 	return "bleeding" if body.vitals.bleeding > 0.0 else ""
 

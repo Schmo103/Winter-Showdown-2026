@@ -9,7 +9,7 @@ extends StyleBox
 @export var picture: Texture2D
 ## How much of each side is not stretched: left, top, right and bottom, as it is seen.
 @export var sides: Vector4 = Vector4(16.0, 16.0, 16.0, 16.0)
-## How far it reaches over the edges, on the same sides. For snow, and for the glow of embers.
+## How far it reaches over the edges, on the same sides. For snow, and for the glow of ice.
 @export var reach: Vector4 = Vector4.ZERO
 @export var tint: Color = Color.WHITE
 

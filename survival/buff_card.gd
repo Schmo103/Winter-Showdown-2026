@@ -1,10 +1,10 @@
 class_name BuffCard
 extends Control
-## One buff to pick, carved into a stone. The stone that is marked glows at its edges, and once it
+## One buff to pick, carved into a stone. The stone that is marked freezes over at its edges, and once it
 ## is picked the others go dark.
 
-const COLD: Texture2D = preload("res://ui/pictures/rune.png")
-const HOT: Texture2D = preload("res://ui/pictures/rune_hot.png")
+const PLAIN: Texture2D = preload("res://ui/pictures/rune.png")
+const ICED: Texture2D = preload("res://ui/pictures/rune_iced.png")
 const CARD_SIZE: Vector2 = Vector2(264.0, 108.0)
 const SIGN_PLACE: Vector2 = Vector2(39.0, 50.0)
 const SIGN_SIZE: float = 42.0
@@ -44,8 +44,8 @@ func show_state(is_marked: bool, is_done: bool) -> void:
 
 
 func _draw() -> void:
-	Ink.draw_picture(self, HOT if _is_marked else COLD, Vector2.ZERO)
-	BuffSign.draw_on(self, _buff.id, SIGN_PLACE, SIGN_SIZE, Ink.EMBER if _is_marked else CARVED)
+	Ink.draw_picture(self, ICED if _is_marked else PLAIN, Vector2.ZERO)
+	BuffSign.draw_on(self, _buff.id, SIGN_PLACE, SIGN_SIZE, Ink.FROST if _is_marked else CARVED)
 	var title_color: Color = Color.WHITE if _is_marked else Ink.CREAM
 	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(TEXT_LEFT, 29.0), _buff.title, TITLE_SIZE, title_color)
 	Ink.draw_text(
@@ -55,6 +55,6 @@ func _draw() -> void:
 	if _taken > 0:
 		Ink.draw_text(
 			self, Ink.TEXT_FONT, Vector2(CARD_SIZE.x - 14.0, 28.0), "have %d" % _taken, TEXT_SIZE - 1,
-			Ink.EMBER, HORIZONTAL_ALIGNMENT_RIGHT
+			Ink.FROST, HORIZONTAL_ALIGNMENT_RIGHT
 		)
 	_text.draw(get_canvas_item(), Vector2(TEXT_LEFT, TEXT_TOP), Ink.CREAM)

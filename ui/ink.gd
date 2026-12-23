@@ -11,11 +11,11 @@ const PICTURE_SCALE: float = 0.5
 const BLACK: Color = Color(0.05, 0.045, 0.063)
 const CREAM: Color = Color(0.95, 0.91, 0.83)
 const FADED: Color = Color(0.74, 0.72, 0.7)
-const EMBER: Color = Color(1.0, 0.72, 0.32)
-const BLOOD: Color = Color(0.86, 0.2, 0.16)
-const FROST: Color = Color(0.72, 0.87, 0.98)
+const BLOOD: Color = Color(0.78, 0.2, 0.28)
+## Marks what is chosen.
+const FROST: Color = Color(0.64, 0.89, 1.0)
 ## The cloth of an announcement that is nobody's in particular.
-const BANNER: Color = Color(0.66, 0.2, 0.17)
+const BANNER: Color = Color(0.56, 0.15, 0.21)
 
 
 ## Draws [param picture] at the size it is meant to be seen, with its top left corner at
