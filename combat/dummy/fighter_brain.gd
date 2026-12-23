@@ -157,7 +157,8 @@ func reset() -> void:
 func meet(me: FighterBody, opponent: FighterBody) -> void:
 	body = me
 	other = opponent
-	body.was_hit.connect(_on_struck)
+	if not body.was_hit.is_connected(_on_struck):
+		body.was_hit.connect(_on_struck)
 	if other != null:
 		other.was_hit.connect(_on_landed)
 

@@ -56,6 +56,11 @@ func aims_with_mouse() -> bool:
 	return not _uses_gamepad
 
 
+## Turns a fighter who aims with a stick to [param side], 1 for right and -1 for left.
+func face(side: float) -> void:
+	_stick_aim.face(side)
+
+
 ## Ignores what is held now until it is let go, so that the button that closed a menu does not
 ## also make the fighter jump.
 func ignore_held() -> void:

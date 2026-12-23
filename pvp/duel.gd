@@ -162,6 +162,7 @@ func _put_back(index: int) -> void:
 		(fighter as Dummy).mode = Dummy.Mode.STAND
 	else:
 		_devices[index].buttons_enabled = false
+		_devices[index].face(signf(_places[1 - index].position.x - _places[index].position.x))
 		(fighter.get_node(^"CombatControls") as AttackControls).reset()
 
 

@@ -8,10 +8,10 @@ The button picks the blow and the mouse says which way and how high it goes. How
 
 | | Mouse and keyboard | Gamepad |
 |---|---|---|
-| Thrust | left click | X |
-| Overhead, comes down | scroll up or R | Y |
-| Underhand, comes up | scroll down or V | left trigger |
-| Kick | F | right stick pressed |
+| Thrust | left click | RT |
+| Overhead, comes down | scroll up or R | RB |
+| Underhand, comes up | scroll down or V | LB |
+| Kick | F | X |
 
 One flick of the wheel is one attack. A button pressed during a blow counts as soon as that is over.
 
@@ -60,7 +60,7 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 
 ## Blocks, parries and kicks
 
-- **Block**: hold right click. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. A weapon that bounces off comes back a little later. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
+- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. A weapon that bounces off comes back a little later. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
 - **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). The attacker staggers long enough to be hit for free. Holding the block never parries, and raising it again within `parry_rest` doesn't either.
 - **Kick**: opens any block for a moment. Someone who does not block is knocked down. They can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike, and until they stand no kick knocks them down again.
 - **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
@@ -85,7 +85,7 @@ B shows the shapes that can be hit, the line of each weapon and where a blow is 
 - It rolls or jumps past the opponent to strike from behind, more often if they block a lot or if it stands with its back to an edge. It also dodges blows that way, jumps back after an attack, and rolls away while it gets up.
 - In defend mode it holds its ground and only strikes back. It does not follow onto other platforms.
 
-It is a `FighterController` like the player, with the same speeds, jump and stamina costs. Instead of a keyboard it holds the buttons of a `VirtualPad`. `FighterFootwork` presses them to get somewhere, and `LevelMap` knows the ways. That reads the floors, ladders and walls from the level when it is first needed, so a new map needs nothing extra as long as its floors are `StaticBody2D`s with rectangles that are not rotated.
+It is a `FighterController` like the player, with the same speeds, jump and stamina costs. It holds the buttons of its own `VirtualPad` (see `controls/README.md`). `FighterFootwork` presses them to get somewhere, and `LevelMap` knows the ways. That reads the floors, ladders and walls from the level when it is first needed, so a new map needs nothing extra as long as its floors are `StaticBody2D`s with rectangles that are not rotated.
 
 `skill`, `reaction_time`, `mobility` and the shares on the Brain node of `dummy/dummy.tscn` make it easier or harder.
 

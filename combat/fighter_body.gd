@@ -79,6 +79,8 @@ var down: float = 0.0
 var shove: float = 0.0
 
 var _body: CharacterBody2D
+## The physics layer that the others run into. A dead fighter is on none.
+var _layer: int = 0
 var _splatter: Splatter
 var _ragdoll: Ragdoll
 ## Zones that lost a limb, and how long they go on spurting.
@@ -103,6 +105,7 @@ var _falls: Dictionary[ActionClip, ActionClip] = {}
 func _ready() -> void:
 	add_to_group(GROUP)
 	_body = get_parent() as CharacterBody2D
+	_layer = _body.collision_layer
 	character.rebuilt.connect(_start_over)
 	character.action_started.connect(_on_action_started)
 	if character.get_rig_root() != null:
@@ -545,6 +548,18 @@ func _pass_through() -> void:
 			_step_apart(other)
 
 
+## Someone can stand where this fighter gets up again. The two then step apart.
+func _pass_overlapping() -> void:
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var other: CharacterBody2D = (node as FighterBody)._body
+		if other == null or other == _body or other in _passing:
+			continue
+		var gap: Vector2 = (other.global_position - _body.global_position).abs() / get_size()
+		if gap.x < CLEAR_OF and gap.y < BODY_HEIGHT:
+			_passing.append(other)
+			_ignore(other, true)
+
+
 ## Makes room between this fighter and [param other], whom they came to stand in.
 func _step_apart(other: CharacterBody2D) -> void:
 	var gap: Vector2 = _body.global_position - other.global_position
@@ -959,6 +974,7 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 	if _ragdoll == null:
 		character.play_action_by_id(COLLAPSE)
 	shove = 0.0
+	_body.collision_layer = 0
 	died.emit()
 
 
@@ -974,6 +990,8 @@ func _start_over() -> void:
 	for zone: int in BodyZone.COUNT:
 		if not character.has_zone(zone):
 			vitals.leave_out(zone)
+	_body.collision_layer = _layer
+	_pass_overlapping()
 	restored.emit()
 
 

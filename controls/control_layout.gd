@@ -25,6 +25,7 @@ const THROW: StringName = &"throw"
 ## Opens the pause menu. It belongs to no fighter.
 const PAUSE: StringName = &"pause"
 
+const ANY_GAMEPAD: int = -1
 const FIGHTER_ACTIONS: Array[StringName] = [
 	MOVE_LEFT, MOVE_RIGHT, MOVE_DOWN, CLIMB_UP, CLIMB_LEAVE, JUMP, RUN, CROUCH, ROLL, DASH,
 	THRUST, OVERHEAD, UNDERHAND, GUARD, KICK, THROW,
@@ -133,4 +134,8 @@ static func add_to_input_map() -> void:
 
 
 static func _add(action: StringName, events: Array[InputEvent], deadzone: float = 0.2) -> void:
+	for event: InputEvent in events:
+		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			# Any gamepad. Otherwise only the first one would count.
+			event.device = ANY_GAMEPAD
 	InputDefaults.add(action, events, deadzone)

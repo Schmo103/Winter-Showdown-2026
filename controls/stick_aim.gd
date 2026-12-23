@@ -19,7 +19,12 @@ const NOTICES_ABOVE: float = 130.0
 const STRAIGHT_AHEAD: float = 90.0
 const NEAREST: float = 30.0
 
+## The side it faces: 1 for right, -1 for left.
 var _side: float = 1.0
+
+
+func face(side: float) -> void:
+	_side = side
 
 
 ## Returns where [param fighter] aims with the right stick at [param stick], in world space.
