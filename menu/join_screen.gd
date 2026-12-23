@@ -362,12 +362,12 @@ func _describe_status() -> String:
 
 func _describe_name(place: Place) -> String:
 	var entry: Roster.Entry = _roster[place.index]
-	var line: String = "‹   %s   ›" % entry.name
+	var line: String = "‹   %s   ›" % (entry.name + (" (yours)" if entry.is_saved else ""))
 	if place.is_ready and not place.seat.is_computer:
 		line = entry.name
 	if place.seat.character == null:
 		return line + " (can't be read)"
-	return line + (", yours" if entry.is_saved else "")
+	return line
 
 
 func _describe_choices(place: Place) -> String:

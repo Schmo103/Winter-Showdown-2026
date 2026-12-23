@@ -75,6 +75,14 @@ func _dress_buttons() -> void:
 		_theme.set_stylebox(state, &"TileButton", _slice("tile_hot", TILE_SIDES, tile_margins))
 	# The one that is worn glows all around, the one that is only looked at has a pale edge.
 	_theme.set_stylebox(&"focus", &"TileButton", _edge(Ink.CREAM, 2, 3.0))
+	# A picker of colors is a square of its color in a dark edge.
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+		var frame: StyleBoxFlat = _fill(Ink.BLACK, 4)
+		frame.set_content_margin_all(3.0)
+		frame.border_color = Color(0.42, 0.4, 0.42) if state == &"normal" else Ink.CREAM
+		frame.set_border_width_all(2)
+		_theme.set_stylebox(state, &"ColorPickerButton", frame)
+	_theme.set_stylebox(&"focus", &"ColorPickerButton", _edge(Ink.EMBER, 2, -2.0))
 	# For long lists, such as moves and kinds of parts.
 	_theme.set_type_variation(&"SmallButton", &"Button")
 	_theme.set_font_size(&"font_size", &"SmallButton", 16)

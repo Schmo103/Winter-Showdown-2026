@@ -22,8 +22,13 @@ const TIRED_BRIGHT: Color = Color(3.4, 0.62, 0.42)
 const CASE_COOL: Color = Color(1.9, 0.7, 0.75)
 const CASE_HOT: Color = Color(4.4, 1.0, 0.95)
 const BEATS: float = 2.4
-const FADES_AFTER: float = 0.25
-const FADES_PER_SECOND: float = 0.8
+const FADES_AFTER: float = 0.2
+const FADES_PER_SECOND: float = 0.3
+const CATCHES_UP: float = 9.0
+## What is lost at once by a strike or a roll, as a share of the bar. It is seen for longer.
+const BLOW: float = 0.04
+## More than running takes per second, so that it does not count as a blow when frames are slow.
+const STEADY: float = 0.4
 ## Changes smaller than this, in pixels, are not drawn.
 const STEP: float = 0.4
 
@@ -31,6 +36,8 @@ const STEP: float = 0.4
 
 var _share: float = 1.0
 var _spent: float = 1.0
+## What it was a frame ago.
+var _last_share: float = 1.0
 var _wait: float = 0.0
 var _beat: float = 0.0
 var _is_tired: bool = false
@@ -48,11 +55,13 @@ func _process(delta: float) -> void:
 	var share: float = clampf(fighter.stamina.amount / maxf(fighter.stamina_rules.most, 1.0), 0.0, 1.0)
 	var is_tired: bool = fighter.stamina.is_out_of_breath
 	var needs_drawing: bool = is_tired or is_tired != _is_tired
-	if share < _share - 0.02:
+	if _last_share - share > BLOW + STEADY * delta:
 		_wait = FADES_AFTER
+	_last_share = share
 	_wait -= delta
-	if _spent > share and _wait <= 0.0:
-		_spent -= FADES_PER_SECOND * delta
+	if _spent > share and (_wait <= 0.0 or is_tired):
+		# The further behind it is the faster it follows, so that running never leaves a long trail.
+		_spent -= maxf(FADES_PER_SECOND, (_spent - share) * CATCHES_UP) * delta
 		needs_drawing = true
 	_spent = maxf(_spent, share)
 	if absf(share - _share) * size.x > STEP or (share != _share and (share == 0.0 or share == 1.0)):

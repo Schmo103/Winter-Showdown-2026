@@ -1,0 +1,32 @@
+# The look of the interface
+
+Everything the players read is made of things from the world of the game: planks and slabs on chains,
+torn banners, a sword that glows as long as there is health, a blade of ice that is stamina, a jaw
+that loses a tooth for every enemy. Fire always means "this one": what is chosen burns.
+
+## Where things are
+
+| | |
+| --- | --- |
+| `theme.tres` | What every button, field, slider, tab and window looks like. It is the theme of the project, so new screens get it by themselves. Label variations: `TitleLabel`, `FadedLabel`. Button variations: `SmallButton` for long lists, `TileButton` for pictures. |
+| `ink.gd` | The colors and fonts, and drawing text and pictures at the right size. |
+| `prompt_line.gd` | Text with keys and controller buttons in it: `[Space] jump   (A) jump`. |
+| `menu_plank.gd`, `hung_slab.gd`, `hung_chains.gd`, `brazier.tscn` | Parts of the menus. |
+| `hud/` | Parts of the fight display. They are only drawn again when something changed. |
+| `pictures/` | All pictures. They are twice as big as they are shown, to stay sharp on big screens. |
+| `pieces/` | What most pictures are baked from, drawn like the parts of a character. |
+| `fonts/` | Grenze and Grenze Gotisch, under the Open Font License. |
+
+## Making the pictures again
+
+```
+godot --path . -s res://ui/tools/bake_ui.gd -- plank tile     baked from pieces/, needs a window
+python ui/tools/paint_title.py                                the title
+python ui/tools/paint_hud.py                                  the ice of the stamina, steel and skin
+python ui/tools/paint_ui.py                                   what burns, and the frost
+godot --path . -s res://ui/tools/shoot_backdrop.gd            the mountains behind the menus
+godot --headless --path . -s res://ui/tools/make_theme.gd     theme.tres and the fonts
+```
+
+The painting tools need numpy, scipy and pillow. `theme.tres` is written by its tool, so change the
+tool and not the theme.

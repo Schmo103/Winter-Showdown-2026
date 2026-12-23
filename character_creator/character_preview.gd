@@ -89,6 +89,9 @@ func _strike() -> void:
 
 
 func _fit() -> void:
+	if size.y < 1.0:
+		# Not laid out yet. A character that starts with no size at all stays squashed.
+		return
 	_stage.position = Vector2(size.x * 0.45, size.y * GROUND)
 	_stage.scale = Vector2.ONE * size.y * FILLS / CHARACTER_HEIGHT
 	queue_redraw()
