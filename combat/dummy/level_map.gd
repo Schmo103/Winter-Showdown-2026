@@ -4,7 +4,8 @@ extends RefCounted
 ## that nobody plays finds its way with it.
 ##
 ## It is read from the level itself, so a new map needs nothing extra. Floors are the tops of
-## level rectangles that fighters stand on. Ladders and walls are what [ClimbFinder] knows.
+## level rectangles and of polygons, slopes included. Ladders and walls are what [ClimbFinder]
+## knows.
 
 enum Way { JUMP, LEAP, GRAB, LADDER, WALL, DROP, FALL }
 
@@ -23,26 +24,61 @@ const LOWEST_WALL: float = 75.0
 ## Steps in which the space below a floor is looked at.
 const STEP: float = 12.0
 const DEEPEST: float = 2000.0
+## The steepest slope that is still a floor, as rise over run.
+const STEEPEST: float = 1.0
+## How far off upright a wall of a polygon can be, from its foot to its top, in pixels.
+const PLUMB: float = 1.0
 
 
-## A level piece of ground.
+## A piece of ground that can be walked from end to end. It can go up and down.
 class Floor:
 	extends RefCounted
 	var left: float
 	var right: float
+	## Its y, on a sloping floor that of the middle.
 	var height: float
+	## The line of a floor that is not level, from left to right.
+	var profile: PackedVector2Array = []
 	var is_one_way: bool
 	var links: Array[Link] = []
 
 	func holds(place: Vector2, slack: float) -> bool:
 		return place.x >= left - EDGE_ROOM and place.x <= right + EDGE_ROOM \
-			and absf(place.y - height) <= slack
+			and absf(place.y - height_at(place.x)) <= slack
+
+	func height_at(x: float) -> float:
+		if profile.is_empty():
+			return height
+		if x <= profile[0].x:
+			return profile[0].y
+		for index: int in range(1, profile.size()):
+			var to: Vector2 = profile[index]
+			if x <= to.x:
+				var from: Vector2 = profile[index - 1]
+				return lerpf(from.y, to.y, (x - from.x) / (to.x - from.x))
+		return profile[-1].y
 
 	func nearest_x(x: float) -> float:
 		return clampf(x, minf(left + EDGE_ROOM, mid()), maxf(right - EDGE_ROOM, mid()))
 
 	func mid() -> float:
 		return (left + right) * 0.5
+
+
+## An upright face of something solid.
+class Wall:
+	extends RefCounted
+	var face: float
+	var top: float
+	var foot: float
+	## Which way to steer to run into it.
+	var side: float
+
+	func _init(at: float, from: float, to: float, toward: float) -> void:
+		face = at
+		top = from
+		foot = to
+		side = toward
 
 
 ## One way from a floor to another.
@@ -69,25 +105,31 @@ var _movement: PlatformerMovement
 ## Reads the level that [param body] is in, for someone who moves as [param movement] says.
 func _init(body: CharacterBody2D, movement: PlatformerMovement, climb_layers: int) -> void:
 	_movement = movement
-	var walls: Array[Rect2] = []
+	var walls: Array[Wall] = []
 	for node: Node in body.get_tree().root.find_children("*", "StaticBody2D", true, false):
 		var solid: StaticBody2D = node as StaticBody2D
+		var is_ground: bool = (solid.collision_layer & body.collision_mask) != 0
+		var is_wall: bool = (solid.collision_layer & (climb_layers | body.collision_mask)) != 0
 		for child: Node in solid.get_children():
+			var polygon: CollisionPolygon2D = child as CollisionPolygon2D
+			if polygon != null and not polygon.disabled:
+				_read_polygon(polygon, is_ground, walls if is_wall else ([] as Array[Wall]))
+				continue
 			var shape: CollisionShape2D = child as CollisionShape2D
 			if shape == null or shape.disabled or not shape.shape is RectangleShape2D:
 				continue
 			var box: Rect2 = shape.global_transform * shape.shape.get_rect()
-			if solid.collision_layer & body.collision_mask:
+			if is_ground:
 				_add_floor(box, shape.one_way_collision)
-			if solid.collision_layer & (climb_layers | body.collision_mask):
-				if not shape.one_way_collision:
-					walls.append(box)
+			if is_wall and not shape.one_way_collision:
+				walls.append(Wall.new(box.position.x, box.position.y, box.end.y, 1.0))
+				walls.append(Wall.new(box.end.x, box.position.y, box.end.y, -1.0))
 	for from: Floor in floors:
 		_link_down(from)
 		for to: Floor in floors:
 			if to != from:
 				_link_jump(from, to)
-	for wall: Rect2 in walls:
+	for wall: Wall in walls:
 		_link_wall(wall)
 	for node: Node in body.get_tree().get_nodes_in_group(ClimbFinder.LADDER_GROUP):
 		_link_ladder(node)
@@ -107,7 +149,8 @@ func floor_below(place: Vector2, except: Floor = null) -> Floor:
 	for floor: Floor in floors:
 		if floor == except or place.x < floor.left or place.x > floor.right:
 			continue
-		if floor.height >= place.y - 4.0 and (found == null or floor.height < found.height):
+		var height: float = floor.height_at(place.x)
+		if height >= place.y - 4.0 and (found == null or height < found.height_at(place.x)):
 			found = floor
 	return found
 
@@ -172,6 +215,55 @@ func _add_floor(box: Rect2, is_one_way: bool) -> void:
 	floors.append(floor)
 
 
+## Adds the floors along the top of [param polygon], and its upright faces to [param walls].
+func _read_polygon(polygon: CollisionPolygon2D, is_ground: bool, walls: Array[Wall]) -> void:
+	var points: PackedVector2Array = polygon.global_transform * polygon.polygon
+	var count: int = points.size()
+	if count < 3:
+		return
+	var area: float = 0.0
+	for index: int in count:
+		area += points[index].cross(points[(index + 1) % count])
+	# From here on the top runs from left to right.
+	if area < 0.0:
+		points.reverse()
+	var first: int = 0
+	for index: int in count:
+		if not _is_walkable(points[index - 1], points[index]):
+			first = index
+			break
+	var line: PackedVector2Array = []
+	for step: int in count + 1:
+		var from: Vector2 = points[(first + step) % count]
+		var to: Vector2 = points[(first + step + 1) % count]
+		if step < count and _is_walkable(from, to):
+			if line.is_empty():
+				line.append(from)
+			line.append(to)
+			continue
+		if is_ground and not line.is_empty():
+			_add_sloping_floor(line, polygon.one_way_collision)
+		line = PackedVector2Array()
+		var is_upright: bool = absf(from.x - to.x) <= PLUMB and absf(from.y - to.y) > PLUMB
+		if step < count and is_upright and not polygon.one_way_collision:
+			var side: float = 1.0 if to.y < from.y else -1.0
+			walls.append(Wall.new(from.x, minf(from.y, to.y), maxf(from.y, to.y), side))
+
+
+func _is_walkable(from: Vector2, to: Vector2) -> bool:
+	return to.x > from.x and absf(to.y - from.y) <= (to.x - from.x) * STEEPEST
+
+
+func _add_sloping_floor(line: PackedVector2Array, is_one_way: bool) -> void:
+	var floor: Floor = Floor.new()
+	floor.left = line[0].x
+	floor.right = line[-1].x
+	floor.profile = line
+	floor.height = floor.height_at(floor.mid())
+	floor.is_one_way = is_one_way
+	floors.append(floor)
+
+
 func _add_link(
 	way: Way, from: Floor, to: Floor, start: Vector2, side: float, end: float, time: float
 ) -> void:
@@ -189,25 +281,23 @@ func _add_link(
 
 
 func _link_jump(from: Floor, to: Floor) -> void:
-	var up: float = from.height - to.height
-	var shared: Vector2 = Vector2(
-		maxf(from.left, to.left) + EDGE_ROOM, minf(from.right, to.right) - EDGE_ROOM
-	)
 	var reach: float = _movement.jump_height * SURE_HEIGHT
-	if to.is_one_way and up > 0.0 and up <= reach:
-		_add_link(Way.JUMP, from, to, shared, 0.0, NAN, _movement.time_to_apex * 1.5)
+	if to.is_one_way:
+		_link_jump_through(from, to, reach)
 	for side: float in [-1.0, 1.0]:
 		var near: float = to.left if side > 0.0 else to.right
 		var last: float = from.right if side > 0.0 else from.left
+		var edge: float = to.height_at(near)
 		var gap: float = (near - last) * side
-		if gap > -EDGE_ROOM and gap < jump_width(up) - EDGE_ROOM * 2.0:
+		if gap > -EDGE_ROOM and gap < jump_width(from.height_at(last) - edge) - EDGE_ROOM * 2.0:
 			var brink: float = last - side * 4.0
 			_add_link(
 				Way.LEAP, from, to, Vector2(brink - 8.0, brink + 8.0), side,
 				to.nearest_x(near + side * EDGE_ROOM * 2.0), 0.6
 			)
+		var stand: float = near - side * GRAB_ROOM
+		var up: float = from.height_at(stand) - edge
 		if up > reach and up <= reach + GRAB_HEIGHT:
-			var stand: float = near - side * GRAB_ROOM
 			if stand > from.left + EDGE_ROOM and stand < from.right - EDGE_ROOM:
 				_add_link(
 					Way.GRAB, from, to, Vector2(stand - 6.0, stand + 6.0), side,
@@ -215,14 +305,32 @@ func _link_jump(from: Floor, to: Floor) -> void:
 				)
 
 
+## Adds the places from which a jump goes up through the platform [param to].
+func _link_jump_through(from: Floor, to: Floor, reach: float) -> void:
+	var first: float = maxf(from.left, to.left) + EDGE_ROOM
+	var last: float = minf(from.right, to.right) - EDGE_ROOM
+	var run: Vector2 = Vector2(INF, -INF)
+	var x: float = first
+	while x <= last:
+		var up: float = from.height_at(x) - to.height_at(x)
+		if up > 0.0 and up <= reach:
+			run = Vector2(minf(run.x, x), x)
+		elif run.x <= run.y:
+			_add_link(Way.JUMP, from, to, run, 0.0, NAN, _movement.time_to_apex * 1.5)
+			run = Vector2(INF, -INF)
+		# The last step ends right at the end.
+		x = last if x < last and x + STEP > last else x + STEP
+	_add_link(Way.JUMP, from, to, run, 0.0, NAN, _movement.time_to_apex * 1.5)
+
+
 ## Adds what a fighter gets to by dropping through [param from] or walking off its ends.
 func _link_down(from: Floor) -> void:
 	for side: float in [-1.0, 1.0]:
 		var end: float = from.right if side > 0.0 else from.left
-		var beyond: Vector2 = Vector2(end + side * EDGE_ROOM * 2.0, from.height + 8.0)
+		var beyond: Vector2 = Vector2(end + side * EDGE_ROOM * 2.0, from.height_at(end) + 8.0)
 		var below: Floor = floor_below(beyond, from)
 		if below != null:
-			var time: float = _fall_time(below.height - from.height)
+			var time: float = _fall_time(below.height_at(beyond.x) - from.height_at(end))
 			var brink: Vector2 = Vector2(end - 4.0, end + 4.0) - Vector2.ONE * side * 4.0
 			_add_link(Way.FALL, from, below, brink, side, below.nearest_x(beyond.x), time)
 	if not from.is_one_way:
@@ -230,7 +338,7 @@ func _link_down(from: Floor) -> void:
 	var runs: Dictionary[Floor, Vector2] = {}
 	var x: float = from.left + EDGE_ROOM
 	while x <= from.right - EDGE_ROOM:
-		var below: Floor = floor_below(Vector2(x, from.height + 8.0), from)
+		var below: Floor = floor_below(Vector2(x, from.height_at(x) + 8.0), from)
 		if below != null:
 			var span: Vector2 = runs.get(below, Vector2(x, x))
 			runs[below] = Vector2(minf(span.x, x), maxf(span.y, x))
@@ -240,25 +348,24 @@ func _link_down(from: Floor) -> void:
 		_add_link(Way.DROP, from, below, runs[below], 0.0, NAN, time)
 
 
-func _link_wall(wall: Rect2) -> void:
-	for side: float in [-1.0, 1.0]:
-		# Steering to [side] runs into the face on the other side of the wall.
-		var face: float = wall.position.x if side > 0.0 else wall.end.x
-		var stand: float = face - side * GRAB_ROOM
-		var top: Floor = floor_at(Vector2(face + side * EDGE_ROOM, wall.position.y), 16.0)
-		if top == null:
+func _link_wall(wall: Wall) -> void:
+	var side: float = wall.side
+	var stand: float = wall.face - side * GRAB_ROOM
+	var top: Floor = floor_at(Vector2(wall.face + side * EDGE_ROOM, wall.top), 16.0)
+	if top == null:
+		return
+	for from: Floor in floors:
+		var height: float = from.height_at(stand)
+		var up: float = height - wall.top
+		var is_beside: bool = height <= wall.foot + 8.0 and up >= LOWEST_WALL
+		if not is_beside or stand < from.left or stand > from.right:
 			continue
-		for from: Floor in floors:
-			var up: float = from.height - top.height
-			var is_beside: bool = from.height <= wall.end.y + 8.0 and up >= LOWEST_WALL
-			if not is_beside or stand < from.left or stand > from.right:
-				continue
-			if floor_below(Vector2(stand, top.height + 8.0)) != from:
-				continue
-			_add_link(
-				Way.WALL, from, top, Vector2(stand - 14.0, stand + 14.0), side,
-				top.nearest_x(face + side * EDGE_ROOM), 0.5 + up / CLIMB_SPEED
-			)
+		if floor_below(Vector2(stand, wall.top + 8.0)) != from:
+			continue
+		_add_link(
+			Way.WALL, from, top, Vector2(stand - 14.0, stand + 14.0), side,
+			top.nearest_x(wall.face + side * EDGE_ROOM), 0.5 + up / CLIMB_SPEED
+		)
 
 
 func _link_ladder(node: Node) -> void:

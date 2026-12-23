@@ -158,8 +158,12 @@ func _is_under_platform(from: float, to: float) -> bool:
 	# Only while it comes down from the top of the jump can a platform catch it.
 	var top: float = lerpf(from, to, COMES_DOWN.x)
 	var low: float = lerpf(from, to, COMES_DOWN.y)
+	var own: LevelMap.Floor = get_floor()
 	for floor: LevelMap.Floor in level.floors:
-		var up: float = feet - floor.height
+		if floor == own:
+			# It can go up, but there is nothing to land on above it.
+			continue
+		var up: float = feet - floor.height_at(floor.nearest_x((top + low) * 0.5))
 		var room: float = LevelMap.EDGE_ROOM
 		var is_beside: bool = (
 			floor.right + room < minf(top, low) or floor.left - room > maxf(top, low)
