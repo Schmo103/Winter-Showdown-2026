@@ -7,6 +7,114 @@
 [ext_resource type="Script" path="res://ui/menu_plank.gd" id="5_plank"]
 [ext_resource type="Script" path="res://ui/hung_chains.gd" id="6_chains"]
 [ext_resource type="Shader" path="res://ui/title.gdshader" id="7_title"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_plank_online.png" id="plank_online"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_frost_online.png" id="frost_online"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_plank_quit.png" id="plank_quit"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_frost_quit.png" id="frost_quit"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_plank_aim.png" id="plank_aim"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_frost_aim.png" id="frost_aim"]
+
+[sub_resource type="StyleBoxTexture" id="plank_online"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+texture = ExtResource("plank_online")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="plank_online_hover"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+texture = ExtResource("plank_online")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+modulate_color = Color(1.25, 1.22, 1.2, 1)
+
+[sub_resource type="StyleBoxTexture" id="frost_online"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+texture = ExtResource("frost_online")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="plank_quit"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+texture = ExtResource("plank_quit")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="plank_quit_hover"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+texture = ExtResource("plank_quit")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+modulate_color = Color(1.25, 1.22, 1.2, 1)
+
+[sub_resource type="StyleBoxTexture" id="frost_quit"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 20.0
+content_margin_bottom = 4.0
+texture = ExtResource("frost_quit")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="plank_aim"]
+content_margin_left = 38.0
+content_margin_top = 4.0
+content_margin_right = 36.0
+content_margin_bottom = 4.0
+texture = ExtResource("plank_aim")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="plank_aim_hover"]
+content_margin_left = 38.0
+content_margin_top = 4.0
+content_margin_right = 36.0
+content_margin_bottom = 4.0
+texture = ExtResource("plank_aim")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
+modulate_color = Color(1.25, 1.22, 1.2, 1)
+
+[sub_resource type="StyleBoxTexture" id="frost_aim"]
+content_margin_left = 38.0
+content_margin_top = 4.0
+content_margin_right = 36.0
+content_margin_bottom = 4.0
+texture = ExtResource("frost_aim")
+expand_margin_left = 16.0
+expand_margin_top = 14.0
+expand_margin_right = 16.0
+expand_margin_bottom = 20.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_title"]
 shader = ExtResource("7_title")
@@ -46,24 +154,25 @@ texture = ExtResource("4_rib")
 [node name="Chains" type="Control" parent="Interface"]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 95.0
+offset_left = 78.0
 offset_top = 268.0
-offset_right = 495.0
-offset_bottom = 600.0
+offset_right = 538.0
+offset_bottom = 690.0
 script = ExtResource("6_chains")
 
 [node name="List" type="VBoxContainer" parent="Interface"]
-offset_left = 95.0
+offset_left = 78.0
 offset_top = 290.0
-offset_right = 495.0
+offset_right = 538.0
 offset_bottom = 600.0
-theme_override_constants/separation = 8
+theme_override_constants/separation = 11
 
 [node name="BestOfFive" type="Button" parent="Interface/List"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Versus"
 script = ExtResource("5_plank")
+piece = "versus"
 note = "best of 5, 2 to 4 players"
 
 [node name="Free" type="Button" parent="Interface/List"]
@@ -71,6 +180,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Endless versus"
 script = ExtResource("5_plank")
+piece = "endless"
 note = "2 to 4 players"
 
 [node name="Survival" type="Button" parent="Interface/List"]
@@ -78,6 +188,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Survive the waves"
 script = ExtResource("5_plank")
+piece = "waves"
 note = "1 to 4, together"
 
 [node name="Practice" type="Button" parent="Interface/List"]
@@ -85,6 +196,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Practice"
 script = ExtResource("5_plank")
+piece = "practice"
 note = "hit the dummy"
 
 [node name="Creator" type="Button" parent="Interface/List"]
@@ -92,33 +204,49 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Create a character"
 script = ExtResource("5_plank")
+piece = "creator"
 note = "your own look"
 
 [node name="Small" type="HBoxContainer" parent="Interface"]
-offset_left = 95.0
-offset_top = 616.0
-offset_right = 495.0
-offset_bottom = 652.0
+offset_left = 78.0
+offset_top = 619.0
+offset_right = 538.0
+offset_bottom = 655.0
 theme_override_constants/separation = 8
 
 [node name="Online" type="Button" parent="Interface/Small"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("plank_online")
+theme_override_styles/hover = SubResource("plank_online_hover")
+theme_override_styles/pressed = SubResource("plank_online")
+theme_override_styles/hover_pressed = SubResource("plank_online_hover")
+theme_override_styles/focus = SubResource("frost_online")
 text = "Online test (old)"
 
 [node name="Quit" type="Button" parent="Interface/Small"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("plank_quit")
+theme_override_styles/hover = SubResource("plank_quit_hover")
+theme_override_styles/pressed = SubResource("plank_quit")
+theme_override_styles/hover_pressed = SubResource("plank_quit_hover")
+theme_override_styles/focus = SubResource("frost_quit")
 text = "Quit"
 
 [node name="NearMouse" type="CheckButton" parent="Interface"]
 unique_name_in_owner = true
-offset_left = 95.0
-offset_top = 660.0
-offset_right = 495.0
-offset_bottom = 698.0
+offset_left = 78.0
+offset_top = 668.0
+offset_right = 538.0
+offset_bottom = 704.0
+theme_override_styles/normal = SubResource("plank_aim")
+theme_override_styles/hover = SubResource("plank_aim_hover")
+theme_override_styles/pressed = SubResource("plank_aim")
+theme_override_styles/hover_pressed = SubResource("plank_aim_hover")
+theme_override_styles/focus = SubResource("frost_aim")
 text = "Mouse aim stays near the fighter"
 
 [node name="Title" type="TextureRect" parent="Interface"]

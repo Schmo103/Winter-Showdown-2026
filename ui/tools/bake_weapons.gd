@@ -16,6 +16,7 @@ const WEAPONS: Dictionary[String, String] = {
 	"spear": "weapon/hero_spear",
 	"bearded_axe": "weapon/hero_bearded_axe",
 	"sword": "weapon/hero_sword",
+	"flail": "weapon/hero_flail",
 	"round_shield": "shield/hero_round_shield",
 }
 ## How many pixels the longer side has.

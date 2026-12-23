@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw5ccecd6fgdv"
-path="res://.godot/imported/menu_plank_iced.png-ad7fc60c6f4c6ef43b0c7b10d01c4763.ctex"
+uid="uid://cfdcv4c3giyov"
+path="res://.godot/imported/menu_plank_waves.png-ae59a9a1d1eee3396f5e042934b95324.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/pictures/menu_plank_iced.png"
-dest_files=["res://.godot/imported/menu_plank_iced.png-ad7fc60c6f4c6ef43b0c7b10d01c4763.ctex"]
+source_file="res://ui/pictures/menu_plank_waves.png"
+dest_files=["res://.godot/imported/menu_plank_waves.png-ae59a9a1d1eee3396f5e042934b95324.ctex"]
 
 [params]
 

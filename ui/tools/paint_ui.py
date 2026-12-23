@@ -16,7 +16,6 @@ from scipy import ndimage
 PICTURES = Path(__file__).resolve().parent.parent / "pictures"
 # The picture that freezes, the result, and how far the ice reaches in, in pixels.
 FREEZING = [
-    ("menu_plank_1", "menu_plank_iced", 25.0),
     ("plank", "plank_iced", 15.0),
     ("tile", "tile_iced", 12.0),
     ("rune", "rune_iced", 18.0),

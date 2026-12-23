@@ -1,7 +1,7 @@
 class_name IceCrystals
 extends Node2D
-## Ice that grows out of the ground to say yes: first hoar creeps along the snow, then icicles push
-## up on both sides, each in its own time. Its origin is on the ground, in its middle.
+## Ice that grows out of the ground to say yes: first the snow is pushed up, then icicles come
+## out on both sides, each in its own time. Its origin is on the ground, in its middle.
 
 const PICTURE: Texture2D = preload("res://ui/pictures/ice.png")
 const GROWTH: Texture2D = preload("res://ui/pictures/ice_growth.png")

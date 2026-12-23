@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rfafglswlu3i"
-path="res://.godot/imported/menu_plank_3.png-93b41f0866bc5546a1c77466b9e2d0a8.ctex"
+uid="uid://8ag3ssxsl0y0"
+path="res://.godot/imported/menu_frost_creator.png-c382fc3da607a0cf15bc1b5314d06e5a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/pictures/menu_plank_3.png"
-dest_files=["res://.godot/imported/menu_plank_3.png-93b41f0866bc5546a1c77466b9e2d0a8.ctex"]
+source_file="res://ui/pictures/menu_frost_creator.png"
+dest_files=["res://.godot/imported/menu_frost_creator.png-c382fc3da607a0cf15bc1b5314d06e5a.ctex"]
 
 [params]
 
