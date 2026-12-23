@@ -5,16 +5,18 @@ extends RefCounted
 
 ## Every so many waves a boss comes along.
 const BOSS_EVERY: int = 5
-const FIRST_SOLDIERS: int = 2
+const FIRST_SOLDIERS: int = 3
 const FIRST_BRUTES: int = 4
 ## Most enemies on the map at once, whatever the wave. Every fighter costs time to animate.
-const MOST_AT_ONCE: int = 6
+const MOST_AT_ONCE: int = 5
 ## What each wave adds to the health and the damage of all enemies, up to the last rate.
 const HEALTH_PER_WAVE: float = 0.06
 const DAMAGE_PER_WAVE: float = 0.035
 const STRONGEST: float = 2.5
 ## Health that every player after the first one adds to a boss, as a share.
 const BOSS_HEALTH_PER_PLAYER: float = 0.6
+## The same for all enemies, because there can't be more of them at once for four players.
+const HEALTH_PER_PLAYER: float = 0.12
 
 var wave: int = 1
 ## Everyone who comes, in order.
@@ -43,7 +45,7 @@ static func create(for_wave: int, players: int) -> WavePlan:
 	var rate: float = for_wave - 1
 	for kind: EnemyKind in plan.enemies:
 		kind.strengthen(
-			minf(1.0 + rate * HEALTH_PER_WAVE, STRONGEST),
+			minf(1.0 + rate * HEALTH_PER_WAVE, STRONGEST) * (1.0 + HEALTH_PER_PLAYER * (players - 1)),
 			minf(1.0 + rate * DAMAGE_PER_WAVE, STRONGEST)
 		)
 	return plan
@@ -53,7 +55,7 @@ static func _pick(for_wave: int) -> EnemyKind:
 	var luck: float = randf()
 	if for_wave >= FIRST_BRUTES and luck < minf(0.08 * (for_wave - 2), 0.35):
 		return EnemyKind.brute()
-	if for_wave >= FIRST_SOLDIERS and luck < minf(0.2 * for_wave, 0.85):
+	if for_wave >= FIRST_SOLDIERS and luck < minf(0.18 * (for_wave - 1), 0.85):
 		return EnemyKind.soldier()
 	return EnemyKind.raider()
 

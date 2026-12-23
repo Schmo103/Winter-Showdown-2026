@@ -3,7 +3,7 @@ extends RefCounted
 ## One kind of enemy: how it looks, and how strong, quick and clever it is.
 
 var label: String = ""
-## Characters it can look like, by their file name.
+## Characters it can look like, by their file name. Those with little cloth cost the least time.
 var looks: Array[String] = []
 var health: float = 50.0
 ## Share of the damage a player does with the same weapon.
@@ -23,10 +23,18 @@ var mobility: float = 0.3
 var is_boss: bool = false
 
 
+static func all() -> Array[EnemyKind]:
+	return [raider(), soldier(), brute(), boss()]
+
+
+static func path_of(look: String) -> String:
+	return "res://characters/%s.tres" % look
+
+
 static func raider() -> EnemyKind:
 	var kind: EnemyKind = EnemyKind.new()
 	kind.label = "Raider"
-	kind.looks = ["wolf_raider", "sellsword", "witch_hunter", "horned_exile"]
+	kind.looks = ["wolf_raider", "horned_exile", "huntress"]
 	kind.health = 40.0
 	kind.damage = 0.5
 	kind.speed = 0.85
@@ -42,7 +50,7 @@ static func raider() -> EnemyKind:
 static func soldier() -> EnemyKind:
 	var kind: EnemyKind = EnemyKind.new()
 	kind.label = "Soldier"
-	kind.looks = ["huntress", "shieldmaiden", "ash_drake", "oathkeeper", "storm_dancer", "wanderer"]
+	kind.looks = ["shieldmaiden", "ash_drake", "storm_dancer"]
 	kind.health = 65.0
 	kind.damage = 0.65
 	kind.speed = 0.95
@@ -57,7 +65,7 @@ static func soldier() -> EnemyKind:
 static func brute() -> EnemyKind:
 	var kind: EnemyKind = EnemyKind.new()
 	kind.label = "Brute"
-	kind.looks = ["orc_warlord", "stonebound", "lantern_keeper", "exiled_king"]
+	kind.looks = ["orc_warlord", "stonebound", "lantern_keeper"]
 	kind.health = 120.0
 	kind.damage = 0.85
 	kind.speed = 0.75

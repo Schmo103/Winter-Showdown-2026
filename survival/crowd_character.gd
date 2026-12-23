@@ -2,8 +2,8 @@
 class_name CrowdCharacter
 extends DamageableCharacter
 ## The drawing of one enemy of many. Moving the bones is most of what a fighter costs, so while the
-## computer can't keep up it moves them only every other tick, but never in a blow, a block or a
-## fall. The body itself still moves every tick.
+## computer can't keep up it moves them only every other tick, but never in a blow or while it falls.
+## The body itself still moves every tick.
 
 ## True while time has to be saved. [Crowd] sets it for all enemies at once.
 static var saves_time: bool = false
@@ -24,10 +24,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _can_wait() -> bool:
-	return (
-		get_action() == null
-		and not recoil.is_stopped()
-		and hit_layer != null
-		and hit_layer.ragdoll == null
-		and not _rebuild_queued
-	)
+	if _rebuild_queued or recoil.is_stopped() or hit_layer == null:
+		return false
+	if hit_layer.ragdoll != null:
+		return hit_layer.ragdoll._time > Ragdoll.LIMP_TIME
+	var clip: ActionClip = get_action()
+	return clip == null or clip.kind == ActionClip.Kind.DEFENSE

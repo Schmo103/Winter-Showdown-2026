@@ -26,7 +26,7 @@ const COMES_FROM: float = 380.0
 const TOO_SLOW: float = 8.5
 const QUICK_AGAIN: float = 4.0
 ## From here on fewer of them are on the map at a time.
-const FAR_TOO_SLOW: float = 12.5
+const FAR_TOO_SLOW: float = 14.0
 const FEWEST_AT_ONCE: int = 2
 
 ## Where they come in.
@@ -42,6 +42,8 @@ var _to_dress: Array[WaveEnemy] = []
 var _next_in: float = 0.0
 var _is_fighting: bool = false
 var _last_entrance: Vector2 = Vector2.INF
+## Every look there is, so that none has to be read from the disk in a fight.
+var _looks: Array[Resource] = []
 var _load: WorkMeter = WorkMeter.new()
 var _at_most: int = WavePlan.MOST_AT_ONCE
 
@@ -59,6 +61,9 @@ func _exit_tree() -> void:
 
 ## Builds [param count] enemies. Do it before the fight, it takes a moment.
 func fill(count: int) -> void:
+	for kind: EnemyKind in EnemyKind.all():
+		for look: String in kind.looks:
+			_looks.append(load(EnemyKind.path_of(look)))
 	for index: int in count:
 		var enemy: WaveEnemy = ENEMY.instantiate()
 		enemy.name = "Enemy%d" % (index + 1)
@@ -66,7 +71,7 @@ func fill(count: int) -> void:
 		enemy.position = entrances[index % entrances.size()]
 		var kind: EnemyKind = EnemyKind.raider()
 		(enemy.get_node(^"Character") as CrowdCharacter).definition = load(
-			"res://characters/%s.tres" % kind.looks[index % kind.looks.size()]
+			EnemyKind.path_of(kind.looks[index % kind.looks.size()])
 		)
 		add_child(enemy)
 		(enemy.character as CrowdCharacter).rests_first = index % 2 == 0
@@ -155,21 +160,25 @@ func _count_alive() -> int:
 	return count
 
 
-## Sends in the next one of the wave, as somebody who already looks like it if possible.
+## Sends in one of the wave. Somebody who already looks right goes first, because dressing up takes
+## a moment.
 func _send_in() -> void:
-	var kind: EnemyKind = _waiting[0]
-	var found: WaveEnemy = null
-	for enemy: WaveEnemy in _enemies:
-		if enemy.is_out:
-			continue
-		if enemy.kind == kind:
-			found = enemy
-			break
-		if found == null or enemy.kind.label == kind.label:
-			found = enemy
-	if found == null:
+	var free: Array[WaveEnemy] = _enemies.filter(
+		func(enemy: WaveEnemy) -> bool: return not enemy.is_out
+	)
+	if free.is_empty():
 		return
-	_waiting.pop_front()
+	var kind: EnemyKind = _waiting[0]
+	var found: WaveEnemy = free[0]
+	for wanted: EnemyKind in _waiting:
+		var fitting: int = free.find_custom(
+			func(enemy: WaveEnemy) -> bool: return enemy.looks_like(wanted)
+		)
+		if fitting >= 0:
+			kind = wanted
+			found = free[fitting]
+			break
+	_waiting.erase(kind)
 	if found.kind != kind:
 		found.become(kind)
 	found.come_in(_pick_entrance())
@@ -266,8 +275,9 @@ func _on_died(enemy: WaveEnemy) -> void:
 func _on_measured(milliseconds: float) -> void:
 	if milliseconds > TOO_SLOW:
 		if CrowdCharacter.saves_time and milliseconds > FAR_TOO_SLOW:
-			_at_most = maxi(_at_most - 1, FEWEST_AT_ONCE)
+			_at_most = maxi(_at_most - 1, maxi(FEWEST_AT_ONCE, players.size()))
 		CrowdCharacter.saves_time = true
-	elif milliseconds < QUICK_AGAIN:
+		return
+	_at_most = mini(_at_most + 1, WavePlan.MOST_AT_ONCE)
+	if milliseconds < QUICK_AGAIN:
 		CrowdCharacter.saves_time = false
-		_at_most = mini(_at_most + 1, WavePlan.MOST_AT_ONCE)

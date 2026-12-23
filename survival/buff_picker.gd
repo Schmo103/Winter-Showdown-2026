@@ -67,7 +67,7 @@ func _ready() -> void:
 
 ## Shows what [param seats], the players of [param builds], can pick, under [param heading].
 func open(
-	heading: String, seats: Array[VersusSetup.Seat], builds: Array[PlayerBuild], colors: Array[Color]
+	heading: String, seats: Array[VersusSetup.Seat], builds: Array[PlayerBuild]
 ) -> void:
 	_heading.text = heading
 	_time = 0.0
@@ -82,7 +82,7 @@ func open(
 		choice.buffs = builds[index].offer(CHOICES)
 		choice.is_done = choice.buffs.is_empty()
 		_choices.append(choice)
-		_add_column(choice, "Player %d" % (choice.seat.number + 1), colors[index])
+		_add_column(choice, choice.seat.get_player_name(), choice.seat.get_color())
 	show()
 	set_process(true)
 	set_process_input(true)

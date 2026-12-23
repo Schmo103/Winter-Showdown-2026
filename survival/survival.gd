@@ -43,9 +43,9 @@ var _bodies: Array[FighterBody] = []
 var _devices: Array[PlayerDevice] = []
 var _builds: Array[PlayerBuild] = []
 var _panels: Array[PlayerPanel] = []
-var _colors: Array[Color] = []
 ## How long each player has been dead.
 var _dead_times: PackedFloat32Array = []
+var _plan: WavePlan
 var _spawns: Array[Vector2] = []
 var _phase_time: float = 0.0
 var _fall_limit: float = 0.0
@@ -90,6 +90,7 @@ func _ready() -> void:
 		func(device: PlayerDevice) -> bool: return device.kind != PlayerDevice.Kind.GAMEPAD
 	)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if has_mouse else Input.MOUSE_MODE_HIDDEN
+	_plan_next_wave()
 	_start_wave()
 	_camera.targets.assign(_fighters)
 	_camera.snap.call_deferred()
@@ -150,8 +151,8 @@ func _add_player(index: int, seat: VersusSetup.Seat) -> void:
 	fighter.collision_mask = GROUND_LAYER | ENEMY_LAYER
 	(fighter.get_node(^"Character") as DamageableCharacter).definition = seat.character
 	var build: PlayerBuild = PlayerBuild.new(fighter)
-	var color: Color = VersusSetup.COLORS[seat.number % VersusSetup.COLORS.size()]
-	var title: String = "Player %d" % (seat.number + 1)
+	var color: Color = seat.get_color()
+	var title: String = seat.get_player_name()
 	var device: PlayerDevice = fighter.get_node(^"Device")
 	device.kind = seat.kind
 	device.gamepad = seat.gamepad
@@ -173,15 +174,12 @@ func _add_player(index: int, seat: VersusSetup.Seat) -> void:
 	_devices.append(device)
 	_builds.append(build)
 	_panels.append(panel)
-	_colors.append(color)
 	_dead_times.append(0.0)
 
 
 ## Gets everyone on their feet and announces the next wave.
 func _start_wave() -> void:
 	wave += 1
-	var plan: WavePlan = WavePlan.create(wave, _fighters.size())
-	_crowd.prepare(plan)
 	for piece: Node in get_tree().get_nodes_in_group(LoosePiece.GROUP):
 		piece.queue_free()
 	for index: int in _fighters.size():
@@ -194,9 +192,15 @@ func _start_wave() -> void:
 		_devices[index].ignore_held()
 	_set_phase(Phase.GET_READY)
 	_banner.text = "Wave %d" % wave
-	if plan.has_boss():
+	if _plan.has_boss():
 		_banner.text += "\nA warlord is coming"
-	_status.text = "Wave %d    Enemies: %d" % [wave, plan.enemies.size()]
+	_status.text = "Wave %d    Enemies: %d" % [wave, _plan.enemies.size()]
+
+
+## Works out the wave after this one while there is time for it.
+func _plan_next_wave() -> void:
+	_plan = WavePlan.create(wave + 1, _fighters.size())
+	_crowd.prepare(_plan)
 
 
 func _begin_wave() -> void:
@@ -214,7 +218,8 @@ func _let_pick() -> void:
 	_banner.text = ""
 	for index: int in _fighters.size():
 		_devices[index].buttons_enabled = false
-	_picker.open("Wave %d beaten. Pick a buff" % wave, _seats, _builds, _colors)
+	_plan_next_wave()
+	_picker.open("Wave %d beaten. Pick a buff" % wave, _seats, _builds)
 
 
 func _lose() -> void:

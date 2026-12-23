@@ -35,7 +35,7 @@ var _layers: Vector2i = Vector2i.ZERO
 func _ready() -> void:
 	super()
 	body.team = TEAM
-	body.was_hit.connect(_on_was_hit)
+	body.was_hit.connect(_remember_attacker)
 	_layers = Vector2i(collision_layer, collision_mask)
 
 
@@ -58,7 +58,11 @@ func become(new_kind: EnemyKind) -> void:
 	brain.defender_answers = Vector3(0.58, 0.2 * kind.skill, 0.1) * kind.answers * 1.1
 	if not _look in kind.looks:
 		_look = kind.looks.pick_random()
-		character.definition = load("res://characters/%s.tres" % _look)
+		character.definition = load(EnemyKind.path_of(_look))
+
+
+func looks_like(other: EnemyKind) -> bool:
+	return _look in other.looks
 
 
 ## Puts it on the map at [param place], whole.
@@ -105,7 +109,7 @@ func go_for(new_target: FighterController) -> void:
 		opponent = null
 		mode = Mode.STAND
 		return
-	face_off(target)
+	face_off(target.get_node(^"Body") as FighterBody)
 	mode = Mode.ATTACK
 
 
@@ -172,5 +176,5 @@ func _create_rules() -> CombatRules:
 	return rules
 
 
-func _on_was_hit(blow: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> void:
+func _remember_attacker(blow: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> void:
 	last_attacker = blow.attacker
