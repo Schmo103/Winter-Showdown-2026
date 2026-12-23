@@ -129,7 +129,7 @@ func mark(
 	var parts: Array = _zone_parts[zone]
 	if on_plate:
 		parts = parts.filter(func(part: BodyPart) -> bool: return _is_armor(part, zone))
-	_mark_parts(parts, zone, _marks_at(BodyZone.all()[zone].bone, point, way, size), kind)
+	_mark_parts(parts, zone, _marks_at(get_zone_bone(zone), point, way, size), kind)
 
 
 ## Smears blood along the weapon at [param point].
@@ -168,7 +168,7 @@ func take_plates(zone: int) -> Array[BodyPart]:
 ## Takes the whole limb from [param zone] on off, and returns its parts. What the hand
 ## holds goes with it.
 func take_limb(zone: int) -> Array[BodyPart]:
-	var bones: Array[StringName] = get_bones_from(BodyZone.all()[zone].bone)
+	var bones: Array[StringName] = get_bones_from(get_zone_bone(zone))
 	var shown: Array = _own.parts.filter(
 		func(part: BodyPart) -> bool: return bones.has(part.bone_name) and _is_shown(part)
 	)
@@ -308,6 +308,38 @@ func _process(delta: float) -> void:
 			if is_instance_valid(renderer):
 				renderer.self_modulate = Color.WHITE
 		_lit.clear()
+
+
+## Returns whether this body has [param zone]. One that is not built like a human has only a torso.
+func has_zone(zone: int) -> bool:
+	return zone == BodyZone.Id.TORSO or _has_human_body() and get_bone(get_zone_bone(zone)) != null
+
+
+## Returns the bone [param zone] is on. The torso of a body without a spine is the first bone on
+## its root.
+func get_zone_bone(zone: int) -> StringName:
+	if zone != BodyZone.Id.TORSO or _has_human_body():
+		return BodyZone.all()[zone].bone
+	for bone: BoneDefinition in definition.rig.bones:
+		if not bone.parent_name.is_empty():
+			return bone.name
+	return &""
+
+
+## Returns the ends of the middle line of [param zone] in world space. Empty if it is not there.
+func get_zone_line(zone: int) -> PackedVector2Array:
+	var bone: Node2D = get_bone(get_zone_bone(zone)) if has_zone(zone) else null
+	if bone == null:
+		return []
+	var info: BodyZone = BodyZone.all()[zone]
+	if _has_human_body():
+		return PackedVector2Array([bone.to_global(info.start), bone.to_global(info.end)])
+	var tip: Vector2 = definition.rig.find_bone(bone.name).tip
+	return PackedVector2Array([bone.global_position, bone.to_global(tip)])
+
+
+func _has_human_body() -> bool:
+	return definition.rig.find_bone(BodyZone.all()[BodyZone.Id.TORSO].bone) != null
 
 
 func has_shield() -> bool:
@@ -490,8 +522,10 @@ func _sort_parts() -> void:
 	for index: int in _own.parts.size():
 		order[_own.parts[index]] = _own.parts[index].z_index * 1000 + index
 	for zone: BodyZone in BodyZone.all():
-		var bones: Array[StringName] = [zone.bone]
-		if zone.id == BodyZone.Id.TORSO:
+		var bones: Array[StringName] = [get_zone_bone(zone.id)]
+		if not has_zone(zone.id):
+			bones.clear()
+		elif zone.id == BodyZone.Id.TORSO:
 			bones.append(&"hips")
 		elif BodyZone.is_leg(zone.id):
 			bones.append(StringName(String(zone.bone).replace("shin", "foot")))
@@ -594,7 +628,7 @@ func _add_stumps() -> void:
 	_stumps.clear()
 	for zone: BodyZone in BodyZone.all():
 		var bone: BoneDefinition = _own.rig.find_bone(zone.bone)
-		if zone.id == BodyZone.Id.TORSO or bone == null:
+		if zone.id == BodyZone.Id.TORSO or bone == null or not has_zone(zone.id):
 			continue
 		var depth: int = STUMP_NEAR_DEPTH
 		for part: BodyPart in _zone_parts[zone.id]:
@@ -681,12 +715,12 @@ func _is_armor(part: BodyPart, zone: int) -> bool:
 
 
 func _to_bone(zone: int, point: Vector2) -> Vector2:
-	return get_bone(BodyZone.all()[zone].bone).global_transform.affine_inverse() * point
+	return get_bone(get_zone_bone(zone)).global_transform.affine_inverse() * point
 
 
 ## Returns whether [param part] is drawn at [param place], in the space of the zone's bone.
 func _covers(part: BodyPart, zone: int, place: Vector2) -> bool:
-	var spot: Vector2 = _to_part(part, BodyZone.all()[zone].bone) * place
+	var spot: Vector2 = _to_part(part, get_zone_bone(zone)) * place
 	if part is ClothPart:
 		return Rect2(0.0, 0.0, 1.0, 1.0).has_point((part as ClothPart).share_at(spot))
 	return part is ShapePart and Geometry2D.is_point_in_polygon(spot, (part as ShapePart).points)
@@ -716,7 +750,7 @@ func _mark_parts(parts: Array, zone: int, marks: DamageMarks, kind: StringName) 
 				hit.append(part)
 	if hit.is_empty() and not seen.is_empty():
 		hit.append(seen[-1])
-	_paint(hit.slice(0, MARKED_PARTS), BodyZone.all()[zone].bone, marks, kind)
+	_paint(hit.slice(0, MARKED_PARTS), get_zone_bone(zone), marks, kind)
 
 
 ## Paints one mark on all of [param parts]. It is made in the space of [param bone].

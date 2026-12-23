@@ -45,6 +45,11 @@ func has(zone: int) -> bool:
 	return lost & (1 << zone) == 0
 
 
+## Says that this body never had [param zone].
+func leave_out(zone: int) -> void:
+	lost |= 1 << zone
+
+
 ## Takes [param blow]. [param on_armor] says whether it landed on the armor of its zone and
 ## not on a gap in it.
 func take(blow: Blow, on_armor: bool, rules: CombatRules) -> Outcome:

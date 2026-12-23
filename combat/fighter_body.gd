@@ -148,15 +148,15 @@ func get_velocity() -> Vector2:
 
 ## Returns the middle line of [param zone] in world space. Empty if it is gone.
 func get_zone_line(zone: BodyZone) -> PackedVector2Array:
-	var bone: Node2D = character.get_bone(zone.bone)
-	if bone == null or not vitals.has(zone.id):
-		return []
-	return PackedVector2Array([bone.to_global(zone.start), bone.to_global(zone.end)])
+	return character.get_zone_line(zone.id) if vitals.has(zone.id) else PackedVector2Array()
 
 
+## Returns the middle of [param zone] in world space, or that of the torso if it is not there.
 func get_zone_place(zone: int) -> Vector2:
-	var info: BodyZone = BodyZone.all()[zone]
-	return character.get_bone(info.bone).to_global((info.start + info.end) * 0.5)
+	var line: PackedVector2Array = character.get_zone_line(zone)
+	if line.is_empty():
+		line = character.get_zone_line(BodyZone.Id.TORSO)
+	return (line[0] + line[1]) * 0.5
 
 
 ## Returns the part of the body that is seen at [param point], at most [param room] beside it, or
@@ -648,7 +648,7 @@ func _pause(blow: Blow, seconds: float) -> void:
 
 
 func _push_back(blow: Blow) -> void:
-	var bone: Node2D = character.get_bone(BodyZone.all()[blow.zone].bone)
+	var bone: Node2D = character.get_bone(character.get_zone_bone(blow.zone))
 	var to_rig: Transform2D = character.get_rig_root().global_transform.affine_inverse()
 	character.hit_layer.knock(
 		bone.name,
@@ -755,7 +755,7 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 		if not vitals.has(gone.id):
 			missing.append(gone.bone)
 	_ragdoll = Ragdoll.create(
-		character, missing, get_velocity(), BodyZone.all()[zone].bone, push, point
+		character, missing, get_velocity(), character.get_zone_bone(zone), push, point
 	)
 	character.hit_layer.ragdoll = _ragdoll
 	if _ragdoll == null:
@@ -774,6 +774,9 @@ func _start_over() -> void:
 	down = 0.0
 	safe = 0.0
 	vitals = Vitals.new(rules, character.armor_strengths, character.has_shield())
+	for zone: int in BodyZone.COUNT:
+		if not character.has_zone(zone):
+			vitals.leave_out(zone)
 	restored.emit()
 
 
