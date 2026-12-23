@@ -29,14 +29,14 @@ colors = Dictionary[StringName, Color]({
 
 [sub_resource type="Resource" id="Resource_om2ie"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-51.75, -252.3, -50.8, -251.05, -51, -248.75, -52.25, -247.7, -53.2, -248.95, -53, -251.25)
+points = PackedVector2Array(-34.55, -252.3, -33.7, -250.95, -34.15, -248.65001, -35.45, -247.7, -36.3, -249.05, -35.850002, -251.35)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_54kih"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-51.100002, -253.85, -51.15, -253.05, -51.3, -251.8, -51.4, -250.8, -51.5, -249.5, -51.600002, -248.75)
+points = PackedVector2Array(-33.8, -253.8, -33.95, -253.05, -34.15, -251.8, -34.350002, -250.8, -34.600002, -249.55, -34.75, -248.8)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -47,7 +47,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_8npqt"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-51.55, -254.6, -49.100002, -252.5, -49.65, -246.95, -52.45, -245.40001, -54.9, -247.5, -54.350002, -253.05)
+points = PackedVector2Array(-34.15, -254.55, -31.9, -252.25, -32.95, -246.75, -35.850002, -245.45, -38.100002, -247.75, -37.05, -253.25)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_om2ie"), SubResource("Resource_54kih")])
@@ -56,7 +56,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_s6rwf"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-51.75, -247.15001, -51.8, -246.65001, -51.9, -245.35, -52, -244.35, -52.15, -243.1, -52.2, -242.3)
+points = PackedVector2Array(-35.05, -247.2, -35.15, -246.6, -35.4, -245.35, -35.600002, -244.35, -35.850002, -243.1, -36, -242.35)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -67,7 +67,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_pr3w5"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-52.2, -248.2, -51.350002, -246.25, -51.9, -240.7, -53.100002, -238.95, -53.95, -240.90001, -53.4, -246.45)
+points = PackedVector2Array(-35.350002, -248.1, -34.7, -246.1, -35.75, -240.65001, -37.100002, -239, -37.75, -241, -36.75, -246.5)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_s6rwf")])
@@ -76,14 +76,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_tus16"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-53.05, -239.45, -52.05, -238.2, -52.3, -235.85, -53.5, -234.85, -54.5, -236.1, -54.25, -238.40001)
+points = PackedVector2Array(-37, -239.40001, -36.15, -238.05, -36.600002, -235.8, -37.9, -234.85, -38.75, -236.2, -38.350002, -238.5)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_5b3qf"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-52.350002, -240.95, -52.45, -240.2, -52.55, -238.95, -52.65, -237.90001, -52.8, -236.65001, -52.850002, -235.90001)
+points = PackedVector2Array(-36.25, -240.95, -36.4, -240.15001, -36.65, -238.90001, -36.8, -237.90001, -37.05, -236.65001, -37.2, -235.90001)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -94,7 +94,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_rf5ks"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-52.8, -241.75, -50.350002, -239.65001, -50.9, -234.1, -53.75, -232.5, -56.15, -234.65001, -55.600002, -240.15001)
+points = PackedVector2Array(-36.600002, -241.7, -34.350002, -239.35, -35.4, -233.90001, -38.350002, -232.6, -40.55, -234.90001, -39.5, -240.35)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_tus16"), SubResource("Resource_5b3qf")])
@@ -103,7 +103,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_n0nma"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-53, -234.35, -53.05, -233.8, -53.2, -232.55, -53.3, -231.55, -53.4, -230.25, -53.5, -229.5)
+points = PackedVector2Array(-37.5, -234.35, -37.600002, -233.8, -37.850002, -232.55, -38.05, -231.5, -38.3, -230.25, -38.45, -229.5)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -114,7 +114,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_6g2jn"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-53.45, -235.35, -52.600002, -233.40001, -53.15, -227.85, -54.350002, -226.1, -55.2, -228.05, -54.65, -233.6)
+points = PackedVector2Array(-37.8, -235.3, -37.15, -233.3, -38.2, -227.8, -39.55, -226.2, -40.25, -228.2, -39.2, -233.65001)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_n0nma")])
@@ -123,14 +123,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_tuqi5"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-54.3, -226.7, -53.350002, -225.45, -53.55, -223.1, -54.8, -222.1, -55.75, -223.35, -55.55, -225.65001)
+points = PackedVector2Array(-39.45, -226.65001, -38.600002, -225.3, -39.05, -223.05, -40.350002, -222.1, -41.2, -223.45, -40.8, -225.75)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_0ct7d"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-53.600002, -228.2, -53.7, -227.45, -53.8, -226.2, -53.95, -225.15001, -54.05, -223.90001, -54.15, -223.15001)
+points = PackedVector2Array(-38.7, -228.2, -38.850002, -227.40001, -39.100002, -226.15001, -39.25, -225.15001, -39.5, -223.90001, -39.65, -223.15001)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -141,7 +141,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_n7i0p"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-54.100002, -229, -51.65, -226.90001, -52.2, -221.35, -55, -219.75, -57.45, -221.90001, -56.9, -227.40001)
+points = PackedVector2Array(-39, -228.95, -36.8, -226.6, -37.850002, -221.15001, -40.8, -219.85, -43.05, -222.15001, -41.95, -227.6)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_tuqi5"), SubResource("Resource_0ct7d")])
@@ -150,7 +150,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_p7p5s"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-54.25, -221.7, -54.350002, -221.15001, -54.45, -219.90001, -54.55, -218.85, -54.7, -217.6, -54.75, -216.85)
+points = PackedVector2Array(-39.95, -221.7, -40.05, -221.15001, -40.3, -219.85, -40.5, -218.85, -40.75, -217.6, -40.9, -216.85)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -161,7 +161,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_2ow8p"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-54.7, -222.7, -53.850002, -220.75, -54.45, -215.2, -55.65, -213.45, -56.5, -215.40001, -55.95, -220.95)
+points = PackedVector2Array(-40.25, -222.65001, -39.600002, -220.6, -40.65, -215.15001, -42.05, -213.55, -42.7, -215.55, -41.600002, -221)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_p7p5s")])
@@ -170,14 +170,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_w1b4x"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-55.600002, -214.15001, -54.600002, -212.90001, -54.850002, -210.6, -56.05, -209.55, -57.05, -210.8, -56.8, -213.1)
+points = PackedVector2Array(-41.9, -214.15001, -41.05, -212.8, -41.5, -210.5, -42.8, -209.6, -43.7, -210.95, -43.25, -213.2)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_yadio"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-54.9, -215.7, -54.95, -214.95, -55.100002, -213.65001, -55.2, -212.65001, -55.350002, -211.35, -55.4, -210.6)
+points = PackedVector2Array(-41.15, -215.65001, -41.3, -214.90001, -41.55, -213.65001, -41.75, -212.65001, -42, -211.40001, -42.100002, -210.65001)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -188,7 +188,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_qcrc3"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-55.350002, -216.45, -52.9, -214.35, -53.5, -208.8, -56.3, -207.25, -58.75, -209.35, -58.15, -214.90001)
+points = PackedVector2Array(-41.45, -216.40001, -39.25, -214.05, -40.3, -208.6, -43.25, -207.3, -45.5, -209.65001, -44.4, -215.1)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_w1b4x"), SubResource("Resource_yadio")])
@@ -197,7 +197,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_5d42q"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-55.55, -209.3, -55.600002, -208.75, -55.75, -207.5, -55.850002, -206.5, -55.95, -205.2, -56.05, -204.45)
+points = PackedVector2Array(-42.4, -209.35, -42.5, -208.75, -42.75, -207.5, -42.95, -206.5, -43.2, -205.25, -43.350002, -204.5)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -208,7 +208,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_hitxa"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-55.95, -210.3, -55.15, -208.35, -55.7, -202.85, -56.95, -201.1, -57.8, -203.05, -57.2, -208.6)
+points = PackedVector2Array(-42.7, -210.25, -42, -208.25, -43.100002, -202.75, -44.5, -201.15001, -45.15, -203.2, -44.05, -208.65001)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_5d42q")])
@@ -217,14 +217,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_rhyea"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-56.850002, -201.95, -55.850002, -200.65001, -56.100002, -198.35, -57.350002, -197.35, -58.3, -198.6, -58.05, -200.90001)
+points = PackedVector2Array(-44.350002, -201.90001, -43.5, -200.55, -43.95, -198.3, -45.3, -197.35, -46.15, -198.7, -45.65, -201)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_robpm"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-56.15, -203.45, -56.25, -202.7, -56.350002, -201.45, -56.45, -200.40001, -56.600002, -199.15001, -56.7, -198.40001)
+points = PackedVector2Array(-43.55, -203.40001, -43.7, -202.65001, -44, -201.40001, -44.2, -200.40001, -44.45, -199.15001, -44.600002, -198.40001)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -235,7 +235,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_5xfqk"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-56.600002, -204.25, -54.15, -202.1, -54.75, -196.6, -57.600002, -195, -60, -197.15001, -59.4, -202.7)
+points = PackedVector2Array(-43.9, -204.2, -41.65, -201.85, -42.8, -196.40001, -45.75, -195.1, -47.95, -197.45, -46.850002, -202.90001)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_rhyea"), SubResource("Resource_robpm")])
@@ -244,7 +244,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_vqyw2"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-56.8, -197.25, -56.850002, -196.75, -57, -195.45, -57.100002, -194.45, -57.25, -193.15001, -57.350002, -192.40001)
+points = PackedVector2Array(-44.8, -197.3, -44.95, -196.7, -45.2, -195.45, -45.4, -194.45, -45.65, -193.2, -45.8, -192.45)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -255,7 +255,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_4v60w"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-57.25, -198.25, -56.4, -196.3, -57, -190.8, -58.2, -189.05, -59.05, -191, -58.45, -196.55)
+points = PackedVector2Array(-45.100002, -198.2, -44.45, -196.15001, -45.600002, -190.7, -47, -189.1, -47.65, -191.15001, -46.5, -196.6)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_vqyw2")])
@@ -264,14 +264,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_gtyeo"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-58.100002, -190.1, -57.15, -188.8, -57.4, -186.5, -58.600002, -185.45, -59.600002, -186.75, -59.350002, -189.05)
+points = PackedVector2Array(-46.8, -190.05, -45.95, -188.7, -46.45, -186.40001, -47.75, -185.5, -48.600002, -186.85, -48.100002, -189.15001)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_enwvw"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-57.4, -191.6, -57.5, -190.85, -57.65, -189.6, -57.75, -188.55, -57.9, -187.3, -57.95, -186.55)
+points = PackedVector2Array(-46, -191.55, -46.15, -190.8, -46.4, -189.55, -46.65, -188.55, -46.9, -187.3, -47.05, -186.55)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -282,7 +282,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_wrew8"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-57.850002, -192.40001, -55.45, -190.25, -56.05, -184.7, -58.850002, -183.15001, -61.3, -185.3, -60.7, -190.85)
+points = PackedVector2Array(-46.3, -192.3, -44.100002, -189.95, -45.25, -184.5, -48.25, -183.25, -50.45, -185.6, -49.3, -191.05)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_gtyeo"), SubResource("Resource_enwvw")])
@@ -291,7 +291,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_dlmwx"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-58.05, -185.6, -58.15, -185.05, -58.25, -183.8, -58.4, -182.8, -58.5, -181.5, -58.600002, -180.75)
+points = PackedVector2Array(-47.25, -185.6, -47.4, -185.05, -47.65, -183.8, -47.850002, -182.8, -48.15, -181.55, -48.3, -180.8)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -302,7 +302,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_rimoe"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-58.5, -186.6, -57.65, -184.65001, -58.25, -179.1, -59.5, -177.40001, -60.350002, -179.35, -59.75, -184.90001)
+points = PackedVector2Array(-47.55, -186.55, -46.9, -184.5, -48.05, -179.05, -49.45, -177.45, -50.100002, -179.5, -48.95, -184.95)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_dlmwx")])
@@ -311,14 +311,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_im43o"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-59.4, -178.65001, -58.4, -177.35, -58.65, -175.05, -59.9, -174, -60.850002, -175.3, -60.600002, -177.6)
+points = PackedVector2Array(-49.25, -178.6, -48.4, -177.2, -48.9, -174.95, -50.2, -174.05, -51.05, -175.45, -50.55, -177.7)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_wqhju"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-58.65, -180.15001, -58.75, -179.40001, -58.9, -178.1, -59, -177.1, -59.15, -175.85, -59.25, -175.1)
+points = PackedVector2Array(-48.45, -180.1, -48.600002, -179.35, -48.850002, -178.1, -49.100002, -177.1, -49.350002, -175.85, -49.5, -175.1)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -329,7 +329,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_5euba"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-59.100002, -180.95, -56.7, -178.8, -57.350002, -173.25, -60.15, -171.7, -62.55, -173.85, -61.95, -179.40001)
+points = PackedVector2Array(-48.75, -180.85, -46.55, -178.5, -47.75, -173.05, -50.7, -171.8, -52.9, -174.15001, -51.7, -179.6)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_im43o"), SubResource("Resource_wqhju")])
@@ -338,7 +338,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_40wuk"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-59.3, -174.35, -59.4, -173.8, -59.55, -172.55, -59.65, -171.55, -59.8, -170.25, -59.9, -169.5)
+points = PackedVector2Array(-49.7, -174.40001, -49.8, -173.75, -50.100002, -172.55, -50.3, -171.55, -50.600002, -170.3, -50.75, -169.55)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -349,7 +349,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_ute1j"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-59.75, -175.35, -58.9, -173.40001, -59.55, -167.85, -60.8, -166.15001, -61.600002, -168.1, -61, -173.65001)
+points = PackedVector2Array(-49.95, -175.3, -49.350002, -173.25, -50.55, -167.8, -51.95, -166.2, -52.55, -168.25, -51.350002, -173.7)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_40wuk")])
@@ -358,14 +358,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_vb30m"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-60.65, -167.55, -59.65, -166.3, -59.95, -164, -61.2, -162.95, -62.15, -164.25, -61.9, -166.55)
+points = PackedVector2Array(-51.65, -167.55, -50.850002, -166.15001, -51.350002, -163.90001, -52.7, -163, -53.5, -164.40001, -53, -166.65001)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_n8d4y"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-59.95, -169.1, -60, -168.35, -60.15, -167.05, -60.3, -166.05, -60.45, -164.8, -60.55, -164.05)
+points = PackedVector2Array(-50.850002, -169.05, -51.05, -168.3, -51.3, -167.05, -51.55, -166.05, -51.8, -164.8, -52, -164.05)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -376,7 +376,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_d8hj0"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-60.350002, -169.90001, -57.95, -167.75, -58.600002, -162.2, -61.45, -160.65001, -63.850002, -162.8, -63.2, -168.35)
+points = PackedVector2Array(-51.15, -169.8, -49, -167.40001, -50.2, -161.95, -53.2, -160.75, -55.350002, -163.15001, -54.15, -168.55)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_vb30m"), SubResource("Resource_n8d4y")])
@@ -385,7 +385,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_l3f75"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-60.600002, -163.5, -60.65, -162.95, -60.8, -161.7, -60.9, -160.65001, -61.05, -159.40001, -61.15, -158.65001)
+points = PackedVector2Array(-52.100002, -163.55, -52.25, -162.90001, -52.55, -161.65001, -52.75, -160.65001, -53.05, -159.40001, -53.25, -158.7)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -396,7 +396,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_qwuuu"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-61, -164.5, -60.2, -162.55, -60.850002, -157, -62.100002, -155.3, -62.9, -157.25, -62.25, -162.75)
+points = PackedVector2Array(-52.350002, -164.40001, -51.75, -162.35, -53, -156.95, -54.45, -155.35, -55.05, -157.40001, -53.8, -162.85)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_l3f75")])
@@ -405,14 +405,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_oaiha"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-61.9, -156.90001, -60.95, -155.6, -61.2, -153.3, -62.45, -152.3, -63.4, -153.55, -63.15, -155.85)
+points = PackedVector2Array(-54.100002, -156.85, -53.3, -155.45, -53.8, -153.2, -55.15, -152.35, -56, -153.7, -55.45, -155.95)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_gu52s"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-61.2, -158.40001, -61.3, -157.65001, -61.45, -156.40001, -61.55, -155.35, -61.7, -154.1, -61.8, -153.35)
+points = PackedVector2Array(-53.3, -158.35, -53.45, -157.6, -53.75, -156.35, -54, -155.35, -54.3, -154.1, -54.45, -153.40001)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -423,7 +423,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_g0unr"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-61.600002, -159.2, -59.25, -157.05, -59.9, -151.5, -62.75, -150, -65.15, -152.15001, -64.450005, -157.65001)
+points = PackedVector2Array(-53.600002, -159.1, -51.45, -156.7, -52.7, -151.25, -55.7, -150.05, -57.850002, -152.45, -56.55, -157.90001)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_oaiha"), SubResource("Resource_gu52s")])
@@ -432,7 +432,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_0d37o"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-61.850002, -152.95, -61.9, -152.45, -62.05, -151.15001, -62.2, -150.15001, -62.350002, -148.90001, -62.45, -148.1)
+points = PackedVector2Array(-54.55, -153, -54.7, -152.40001, -55, -151.15001, -55.2, -150.15001, -55.5, -148.90001, -55.7, -148.15001)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -443,7 +443,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_hdxk3"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-62.25, -153.95, -61.45, -152, -62.15, -146.45, -63.4, -144.75, -64.200005, -146.75, -63.5, -152.25)
+points = PackedVector2Array(-54.8, -153.90001, -54.2, -151.85, -55.5, -146.40001, -56.95, -144.85, -57.5, -146.90001, -56.25, -152.3)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_0d37o")])
@@ -452,14 +452,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_1sb6c"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-63.15, -146.5, -62.2, -145.2, -62.5, -142.90001, -63.75, -141.90001, -64.700005, -143.2, -64.4, -145.5)
+points = PackedVector2Array(-56.55, -146.45, -55.75, -145.1, -56.3, -142.8, -57.65, -141.95, -58.45, -143.35, -57.9, -145.6)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_e243o"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-62.45, -148.05, -62.55, -147.25, -62.7, -146, -62.850002, -145, -63, -143.7, -63.100002, -142.95)
+points = PackedVector2Array(-55.75, -147.95, -55.9, -147.2, -56.2, -146, -56.45, -145, -56.75, -143.75, -56.9, -143)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -470,7 +470,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_bujd2"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-62.9, -148.8, -60.5, -146.65001, -61.2, -141.1, -64.05, -139.6, -66.4, -141.75, -65.75, -147.3)
+points = PackedVector2Array(-56, -148.7, -53.850002, -146.3, -55.15, -140.90001, -58.15, -139.7, -60.3, -142.1, -59, -147.55)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_1sb6c"), SubResource("Resource_e243o")])
@@ -479,7 +479,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_t7v3k"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-63.100002, -142.75, -63.2, -142.15001, -63.350002, -140.90001, -63.45, -139.90001, -63.65, -138.6, -63.7, -137.85)
+points = PackedVector2Array(-57, -142.7, -57.15, -142.1, -57.45, -140.90001, -57.65, -139.90001, -57.95, -138.65001, -58.15, -137.90001)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -490,7 +490,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_q4rxp"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-63.5, -143.7, -62.7, -141.75, -63.4, -136.2, -64.65, -134.5, -65.450005, -136.45, -64.8, -142)
+points = PackedVector2Array(-57.25, -143.6, -56.65, -141.55, -57.95, -136.15001, -59.4, -134.6, -60, -136.65001, -58.65, -142.05)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_t7v3k")])
@@ -499,14 +499,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_d5stx"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-64.450005, -136.35, -63.5, -135.05, -63.75, -132.75, -65, -131.75, -65.950005, -133.05, -65.700005, -135.35)
+points = PackedVector2Array(-59, -136.3, -58.2, -134.90001, -58.75, -132.65001, -60.100002, -131.8, -60.9, -133.2, -60.350002, -135.45)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_odrwu"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-63.7, -137.85, -63.8, -137.1, -64, -135.85, -64.1, -134.85, -64.25, -133.55, -64.35, -132.8)
+points = PackedVector2Array(-58.2, -137.8, -58.350002, -137.05, -58.65, -135.8, -58.9, -134.85, -59.2, -133.6, -59.4, -132.85)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -517,7 +517,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_1yx0o"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-64.15, -138.65001, -61.75, -136.5, -62.45, -130.95, -65.3, -129.45, -67.700005, -131.6, -67, -137.15001)
+points = PackedVector2Array(-58.45, -138.55, -56.3, -136.15001, -57.65, -130.7, -60.65, -129.55, -62.75, -131.95, -61.45, -137.40001)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_d5stx"), SubResource("Resource_odrwu")])
@@ -526,7 +526,7 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_xasix"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-64.4, -132.6, -64.450005, -132.1, -64.6, -130.8, -64.75, -129.8, -64.9, -128.55, -65, -127.75)
+points = PackedVector2Array(-59.45, -132.65001, -59.600002, -132.05, -59.9, -130.8, -60.15, -129.8, -60.45, -128.55, -60.600002, -127.8)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -537,7 +537,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_mte6v"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-64.8, -133.6, -64, -131.65001, -64.700005, -126.1, -65.950005, -124.4, -66.75, -126.4, -66.05, -131.90001)
+points = PackedVector2Array(-59.65, -133.5, -59.100002, -131.45, -60.4, -126.05, -61.850002, -124.5, -62.45, -126.55, -61.100002, -131.95)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_xasix")])
@@ -546,14 +546,14 @@ bone_name = &"root"
 
 [sub_resource type="Resource" id="Resource_vjtkh"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-65.700005, -126.3, -64.75, -125, -65.05, -122.700005, -66.3, -121.700005, -67.25, -123, -66.950005, -125.3)
+points = PackedVector2Array(-61.45, -126.25, -60.65, -124.85, -61.2, -122.6, -62.55, -121.75, -63.350002, -123.15, -62.8, -125.4)
 smoothing = 2
 color_slot = &"deep"
 pressures = PackedFloat32Array()
 
 [sub_resource type="Resource" id="Resource_7bs02"]
 script = ExtResource("5_v5fdi")
-points = PackedVector2Array(-65, -127.8, -65.1, -127.05, -65.25, -125.8, -65.4, -124.8, -65.55, -123.5, -65.65, -122.75)
+points = PackedVector2Array(-60.65, -127.75, -60.8, -127, -61.100002, -125.75, -61.350002, -124.8, -61.65, -123.55, -61.850002, -122.8)
 smoothing = 0
 color_slot = &"iron_light"
 line_width = 0.5
@@ -564,7 +564,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_j2s8a"]
 resource_name = "Link"
 script = ExtResource("6_0ktw0")
-points = PackedVector2Array(-65.4, -128.6, -63.05, -126.450005, -63.75, -120.9, -66.6, -119.4, -68.950005, -121.55, -68.25, -127.1)
+points = PackedVector2Array(-60.9, -128.5, -58.75, -126.1, -60.100002, -120.65, -63.100002, -119.5, -65.25, -121.9, -63.9, -127.35)
 smoothing = 2
 color_slot = &"iron"
 details = Array[ExtResource("5_v5fdi")]([SubResource("Resource_vjtkh"), SubResource("Resource_7bs02")])

@@ -135,6 +135,9 @@ func _wait_for_turn() -> void:
 	var was_waiting: bool = _is_waiting
 	if has_turn:
 		_is_waiting = false
+	elif absf(target.global_position.y - global_position.y) > FighterBrain.LEVEL_WITH:
+		# Above or below them it would only stand there. It gets to where they are first.
+		_is_waiting = false
 	elif gap < WAITS_AT.x:
 		_is_waiting = true
 	elif gap > WAITS_AT.y:

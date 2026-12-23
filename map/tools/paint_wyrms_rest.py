@@ -8,6 +8,7 @@ Needs numpy, scipy and pillow. Name what to paint, or nothing for all of it:
 The rock follows the collision in the scene. After moving ground there, change GROUND too.
 """
 
+import math
 import sys
 from pathlib import Path
 
@@ -46,28 +47,63 @@ BACKDROP = {
 }
 
 DEEP = 400
+
+
+def soften(line, reach=70, steps=7):
+    """Rounds the bends of a surface, as they are in the scene."""
+    out = [line[0]]
+    for before, bend, after in zip(line, line[1:], line[2:]):
+        ends = []
+        for other in (before, after):
+            far = math.dist(other, bend)
+            share = min(reach, far * 0.48) / far
+            ends.append([b + (o - b) * share for o, b in zip(other, bend)])
+        for i in range(steps + 1):
+            t = i / steps
+            out.append(tuple(u * (1 - t) ** 2 + 2 * b * t * (1 - t) + v * t * t for u, b, v in zip(ends[0], bend, ends[1])))
+    return out + [line[-1]]
+
+
+def face(x, top, foot, out, seed):
+    """An upright face from top to foot. It bulges out by a few pixels here and there, so that it looks like rock."""
+    rng = painter.np.random.default_rng(seed)
+    line, y = [(x, top)], top + 12
+    while y < foot - 8:
+        line.append((x + out * rng.uniform(0, 9), y))
+        y += rng.uniform(9, 26)
+    return line + [(x, foot)]
+
+
 # The rock is one painting, cut into the parts that can be on the screen at once. The outline follows
 # the collision, apart from the bulges around the upper doorways, which fighters walk in front of.
 GROUND = [
     [(-1640, -900), (-1628, -840), (-1602, -806), (-1597, -760), (-1570, -722), (-1573, -684), (-1540, -640), (-1537, -598),
-     (-1502, -560), (-1498, -512), (-1470, -470), (-1474, -430), (-1440, -392), (-1436, -352), (-1398, -322),
-     (-1340, -312), (-1296, -288), (-1268, -240), (-1262, -190), (-1254, -150), (-1200, -150), (-1200, 0), (-1020, 0),
-     (-910, -38), (-790, -38), (-690, -12), (-690, -92), (-480, -92), (-350, -44), (-20, -44), (-20, 56), (150, 56),
-     (330, -14), (440, -14), (440, DEEP), (-1640, DEEP)],
-    [(540, DEEP), (540, -14), (640, -14), (810, -76), (960, -76), (1060, -50), (1200, -50), (1200, -220), (1252, -220),
-     (1262, -262), (1270, -312), (1300, -360), (1346, -384), (1396, -392), (1412, -430), (1444, -462), (1442, -508),
-     (1474, -546), (1476, -590), (1510, -628), (1508, -672), (1542, -712), (1548, -756), (1580, -796), (1640, -900),
-     (1640, DEEP)],
+     (-1502, -560), (-1498, -512), (-1470, -470), (-1474, -430), (-1440, -392), (-1436, -352), (-1410, -326),
+     (-1376, -316), (-1352, -292), (-1346, -262), (-1326, -236), (-1320, -190), (-1308, -150)]
+    + face(-1200, -150, 0, 1, 1)
+    + soften([(-1200, 0), (-1020, 0), (-910, -38), (-790, -38), (-690, -12)])
+    + face(-690, -92, -12, -1, 2)[::-1]
+    + soften([(-690, -92), (-480, -92), (-350, -44), (-20, -44)])
+    + face(-20, -44, 56, 1, 3)
+    + soften([(-20, 56), (150, 56), (330, -14), (440, -14)])
+    + face(440, -14, DEEP, 1, 4)
+    + [(-1640, DEEP)],
+    face(540, -14, DEEP, -1, 5)[::-1]
+    + soften([(540, -14), (640, -14), (810, -76), (960, -76), (1060, -50), (1200, -50)])
+    + face(1200, -220, -50, -1, 6)[::-1]
+    + [(1308, -220), (1318, -262), (1326, -306), (1344, -334), (1352, -362), (1376, -386), (1410, -396), (1436, -430), (1444, -462),
+       (1442, -508), (1474, -546), (1476, -590), (1510, -628), (1508, -672), (1542, -712), (1548, -756), (1580, -796),
+       (1640, -900), (1640, DEEP)],
 ]
 PARTS = {
-    "rock_west": (-1640, -800, 440, 1200), "ground_west": (-1204, -96, 1186, 496), "ground_mid": (-22, -18, 464, 418),
-    "ground_east": (538, -80, 664, 480), "rock_east": (1200, -800, 440, 1200),
+    "rock_west": (-1640, -800, 452, 1200), "ground_west": (-1204, -96, 1196, 496), "ground_mid": (-22, -18, 474, 418),
+    "ground_east": (528, -80, 674, 480), "rock_east": (1188, -800, 452, 1200),
 }
 ROCK = {
     "seed": 61, "scale": 1.5, "area": (-1640, -800, 3280, 1200), "shape": GROUND, "parts": PARTS, "bare_below": -330,
     "rock": [(.075, .07, .105), (.165, .16, .21), (.275, .265, .32), (.41, .375, .41), (.60, .52, .50)],
     "white": [(.27, .28, .39), (.42, .43, .54), (.60, .59, .66), (.80, .73, .74), (.94, .84, .79)],
-    "cuts": (22, 54, 83, 95.5), "snow_above": 13,
+    "cuts": (22, 56, 87, 98), "snow_above": 13,
     "mist": (120, 380), "mist_most": 0.9, "air": ((.40, .39, .47), (.55, .51, .56)),
 }
 

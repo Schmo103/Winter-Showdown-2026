@@ -18,7 +18,7 @@ The run ends when all players are down. Players can't hurt each other, and neith
 - `enemy_kind.gd`: raider, soldier, brute and warlord: their looks, health, damage, speed and how clever they are.
 - `buff.gd`: every buff. A new one goes into `all()` and `apply_to()`.
 - `player_build.gd`: what a player's buffs add up to. Every player has their own copy of the combat, stamina and movement rules, so a buff never touches the shared files.
-- `crowd.gd`: sends enemies in, picks whom each one goes for, and gives turns. Only one enemy (two from wave 4 on) goes for the same player at a time. The others wait nearby, blocking.
+- `crowd.gd`: sends enemies in, picks whom each one goes for, and gives turns. Only one enemy (two from wave 4 on) goes for the same player at a time. The others get to where that player stands and wait nearby, blocking.
 - `wave_enemy.gd`: an enemy. It is the dummy from `combat/dummy/`, so changes to that AI reach it too.
 - `buff_picker.gd`, `buff_card.gd`, `player_panel.gd`, `enemy_health.gd`: what is on the screen.
 

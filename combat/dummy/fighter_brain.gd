@@ -20,7 +20,7 @@ const NO_BLOW: int = -1
 const CLOSEST: float = 30.0
 ## How near to its goal the mouse has to be before it strikes, in pixels.
 const ON_TARGET: float = 6.0
-## Someone this much higher or lower is out of reach, in character pixels.
+## Someone this much higher or lower is out of reach, in pixels.
 const LEVEL_WITH: float = 70.0
 ## Distances from which it jumps over the opponent, in pixels.
 const LEAP_FROM: Vector2 = Vector2(78.0, 125.0)
@@ -219,7 +219,7 @@ func _go_after(sight: Sight, gap: float, delta: float) -> bool:
 	var mine: LevelMap.Floor = footwork.get_floor()
 	if sight.is_grounded or _their_floor == null:
 		_their_floor = footwork.find_floor(sight.place)
-	var is_level: bool = absf(sight.place.y - _place().y) <= LEVEL_WITH * body.get_size()
+	var is_level: bool = absf(sight.place.y - _place().y) <= LEVEL_WITH
 	var is_apart: bool = mine != null and _their_floor != null and mine != _their_floor
 	if is_level and (not is_apart or gap < _reach_of(body)):
 		if footwork.move == FighterFootwork.Move.TRAVEL:

@@ -272,7 +272,7 @@ def paint_cliff(name, spec):
     edge = step + (fbm(shape, (40 * s, 70 * s), rng, 3) - 0.5) * 12 > spec["snow_above"]
     if "bare_below" in spec:
         # The ground gets its snow from the foreground pieces.
-        edge &= (y + top < spec["bare_below"]) | ndimage.binary_erosion(solid, iterations=int(26 * s))
+        edge &= y + top < spec["bare_below"]
     names, count = ndimage.label(edge)
     wide = [part[1].stop - part[1].start > 24 * s for part in ndimage.find_objects(names)]
     edge = np.array([False] + wide)[names]

@@ -39,7 +39,7 @@ pressures = PackedFloat32Array()
 [sub_resource type="Resource" id="Resource_xuw34"]
 resource_name = "Trunk"
 script = ExtResource("6_ceu0l")
-points = PackedVector2Array(-5, 2, 5, 2, 2, -135, 0.6, -270, -0.6, -270, -2.4, -135)
+points = PackedVector2Array(-5, 2, 5, 2, 2, -135, 0.6, -252.45, -0.6, -252.45, -2.4, -135)
 smoothing = 0
 color_slot = &"bark"
 details = Array[ExtResource("5_ywq6l")]([SubResource("Resource_775hq")])
