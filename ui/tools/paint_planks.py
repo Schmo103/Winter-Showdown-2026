@@ -259,7 +259,9 @@ class Piece:
         part = np.clip((y - top) / np.maximum(low - top, 1), 0, 1)
         tone = 0.98 - part * 0.95 + self.noise(16, 0.8, 62) * 0.24
         shades = SNOW[(np.clip(tone, 0, 0.999) * len(SNOW)).astype(int)]
+        # The cold spreads unevenly, along the grain.
         born = np.clip(np.minimum(x, wide - x) / (wide / 2), 0, 1) * 0.55
+        born = np.clip(born + self.noise(60, 9) * 0.10 + self.noise(30, 2.5) * 0.06, 0, 1)
         for where, paint in ((outline, INK), (crust, shades)):
             ice.born = np.where(where, np.minimum(born, np.where(ice.alpha > 0, ice.born, 1)), ice.born)
             ice.color = np.where(where[..., None], paint, ice.color)
