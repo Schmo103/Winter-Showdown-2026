@@ -42,8 +42,13 @@ func _ready() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	add_child(column)
 	var title: Label = Label.new()
-	title.text = "Animations (P to hide)"
+	title.text = "Animations"
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override(&"font_size", 24)
+	var hint: PromptLine = PromptLine.new()
+	hint.text = "[P] hide"
 	column.add_child(title)
+	column.add_child(hint)
 	column.add_child(_make_button("Play all", _show_all))
 	column.add_child(_make_speed_row())
 	var scroll: ScrollContainer = ScrollContainer.new()
@@ -77,7 +82,7 @@ func show_character(shown: ProceduralCharacter2D, played_by: CombatControls) -> 
 		heading.text = KIND_NAMES[kind]
 		if kind == ActionClip.Kind.ATTACK and weapon != null:
 			heading.text = "%s: %s" % [KIND_NAMES[kind], weapon.display_name]
-		heading.theme_type_variation = &"HeaderSmall"
+		heading.theme_type_variation = &"FadedLabel"
 		_list.add_child(heading)
 		for clip: ActionClip in clips:
 			var button: Button = _make_button(
@@ -175,6 +180,7 @@ func _name_button(action: StringName) -> String:
 func _make_button(text: String, pressed: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = text
+	button.theme_type_variation = &"SmallButton"
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# Keeps the arrow keys and Space for the character.
 	button.focus_mode = Control.FOCUS_NONE

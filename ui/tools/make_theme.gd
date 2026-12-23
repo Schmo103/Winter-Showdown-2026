@@ -75,6 +75,15 @@ func _dress_buttons() -> void:
 		_theme.set_stylebox(state, &"TileButton", _slice("tile_hot", TILE_SIDES, tile_margins))
 	# The one that is worn glows all around, the one that is only looked at has a pale edge.
 	_theme.set_stylebox(&"focus", &"TileButton", _edge(Ink.CREAM, 2, 3.0))
+	# For long lists, such as moves and kinds of parts.
+	_theme.set_type_variation(&"SmallButton", &"Button")
+	_theme.set_font_size(&"font_size", &"SmallButton", 16)
+	var tight: Vector4 = Vector4(10.0, 3.0, 10.0, 4.0)
+	_theme.set_stylebox(&"normal", &"SmallButton", _slice("plank", PLANK_SIDES, tight))
+	_theme.set_stylebox(&"hover", &"SmallButton", _slice("plank", PLANK_SIDES, tight, Color(1.3, 1.25, 1.2)))
+	for state: StringName in [&"pressed", &"hover_pressed"]:
+		_theme.set_stylebox(state, &"SmallButton", _slice("plank_hot", PLANK_SIDES, tight))
+	_theme.set_stylebox(&"focus", &"SmallButton", _edge(Ink.CREAM, 2, 1.0))
 	var type: StringName = &"CheckButton"
 	_set_button_colors(type)
 	for state: StringName in [&"normal", &"pressed", &"hover", &"hover_pressed", &"disabled"]:

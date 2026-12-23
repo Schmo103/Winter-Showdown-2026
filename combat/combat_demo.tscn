@@ -8,7 +8,9 @@
 [ext_resource type="PackedScene" path="res://combat/dummy/dummy.tscn" id="6_dummy"]
 [ext_resource type="Script" path="res://combat/splatter.gd" id="7_blood"]
 [ext_resource type="Script" path="res://combat/combat_demo.gd" id="8_fight"]
-[ext_resource type="Script" path="res://combat/vitals_view.gd" id="9_view"]
+[ext_resource type="PackedScene" path="res://ui/hud/fighter_plate.tscn" id="9_plate"]
+[ext_resource type="Script" path="res://ui/prompt_line.gd" id="18_prompts"]
+[ext_resource type="FontVariation" path="res://ui/fonts/text.tres" id="19_font"]
 [ext_resource type="Script" path="res://combat/attack_controls.gd" id="10_ctrl"]
 [ext_resource type="Resource" path="res://combat/fighting_stamina.tres" id="11_stam"]
 [ext_resource type="Script" path="res://combat/attacks_view.gd" id="12_attacks"]
@@ -18,9 +20,10 @@
 [ext_resource type="Script" path="res://menu/menu_exit.gd" id="17_exit"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_text"]
-font_size = 14
-outline_size = 5
-outline_color = Color(0.05, 0.06, 0.1, 0.85)
+font = ExtResource("19_font")
+font_size = 17
+outline_size = 6
+outline_color = Color(0.05, 0.045, 0.063, 1)
 
 [node name="CombatDemo" instance=ExtResource("1_demo")]
 
@@ -62,60 +65,58 @@ script = ExtResource("7_blood")
 [node name="Cues" type="Node2D" parent="." index="4"]
 script = ExtResource("14_cues")
 
-[node name="Fight" type="Node" parent="." index="5" node_paths=PackedStringArray("player", "dummy", "splatter", "log_label")]
+[node name="Fight" type="Node" parent="." index="5" node_paths=PackedStringArray("player", "dummy", "splatter", "log_label", "player_plate", "dummy_plate")]
 script = ExtResource("8_fight")
 player = NodePath("../Player")
 dummy = NodePath("../Dummy")
 splatter = NodePath("../Splatter")
 log_label = NodePath("../Interface/CombatLog")
+player_plate = NodePath("../Interface/PlayerPlate")
+dummy_plate = NodePath("../Interface/DummyPlate")
 
 [node name="Help" parent="Interface" index="0"]
-text = "Mouse: aim blows, and block high, mid or low    M: free the mouse, to click the list    B: show the hit shapes    Q: roll    E: dash, or backstep while going backward
-A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
-S + A/D + Space: roll    The same while running: slide    G: throw    Esc: main menu
-Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
+text = "[A] [D] move   [Shift] run   [Space] jump, hold for higher   [S] drop through a platform, or fall faster   [Ctrl] or [C] hold to crouch
+[Q] roll   [E] dash, or backstep while going backward   [S] + [A] [D] + [Space] roll, or slide while running   [G] throw
+[W] hold to climb a ladder, wall or ledge, tap to hang from a ledge   [S] climb down   [Space] jump off
+The mouse aims blows, and blocks high, mid or low   [M] free the mouse, to click the list   [B] show the hit shapes   [Esc] main menu"
+
+[node name="CharacterName" parent="Interface" index="1"]
+offset_top = 132.0
+offset_bottom = 156.0
 
 [node name="Stamina" parent="Interface" index="2"]
-offset_top = 160.0
-offset_bottom = 182.0
+visible = false
+process_mode = 4
 
-[node name="PlayerVitals" type="Label" parent="Interface" index="4" node_paths=PackedStringArray("body")]
-offset_left = 20.0
-offset_top = 188.0
-offset_right = 260.0
-offset_bottom = 210.0
-label_settings = SubResource("LabelSettings_text")
-script = ExtResource("9_view")
-body = NodePath("../../Player/Body")
-title = "You"
+[node name="PlayerPlate" parent="Interface" index="4" instance=ExtResource("9_plate")]
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 354.0
+offset_bottom = 100.0
 
-[node name="DummyVitals" type="Label" parent="Interface" index="5" node_paths=PackedStringArray("body")]
-offset_left = 290.0
-offset_top = 188.0
-offset_right = 560.0
-offset_bottom = 210.0
-label_settings = SubResource("LabelSettings_text")
-script = ExtResource("9_view")
-body = NodePath("../../Dummy/Body")
-title = "Dummy"
+[node name="DummyPlate" parent="Interface" index="5" instance=ExtResource("9_plate")]
+offset_left = 400.0
+offset_top = 10.0
+offset_right = 740.0
+offset_bottom = 100.0
 
-[node name="CombatLog" type="Label" parent="Interface" index="6"]
+[node name="CombatLog" type="Control" parent="Interface" index="6"]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -160.0
-offset_right = 900.0
-offset_bottom = -14.0
+offset_top = -140.0
+offset_right = 1020.0
+offset_bottom = -116.0
 grow_vertical = 0
-label_settings = SubResource("LabelSettings_text")
-vertical_alignment = 2
+script = ExtResource("18_prompts")
+font_size = 16
 
 [node name="Attacks" type="HBoxContainer" parent="Interface" index="7" node_paths=PackedStringArray("body", "device")]
 offset_left = 20.0
-offset_top = 132.0
+offset_top = 106.0
 offset_right = 1000.0
-offset_bottom = 154.0
+offset_bottom = 128.0
 script = ExtResource("12_attacks")
 body = NodePath("../../Player/Body")
 device = NodePath("../../Player/Device")

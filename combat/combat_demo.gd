@@ -19,7 +19,9 @@ const NO_SHIELD: PartKit = preload(
 @export var player: FighterController
 @export var dummy: Dummy
 @export var splatter: Splatter
-@export var log_label: Label
+@export var log_label: PromptLine
+@export var player_plate: FighterPlate
+@export var dummy_plate: FighterPlate
 ## What the dummy can look like. Any saved character works.
 @export_dir var looks_folder: String = "res://characters"
 
@@ -33,6 +35,8 @@ var _look: int = 0
 
 
 func _ready() -> void:
+	player_plate.watch(player, _body, "You", VersusSetup.COLORS[0])
+	dummy_plate.watch(dummy, dummy.body, "Dummy", Ink.CREAM)
 	_looks.append(dummy.character.definition)
 	for file: String in DirAccess.get_files_at(looks_folder):
 		var path: String = looks_folder.path_join(file.trim_suffix(".remap"))
@@ -134,6 +138,6 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String
 func _show_log() -> void:
 	log_label.text = (
 		"\n".join(_log)
-		+ "\nDummy (%s) %s.    H: put it back whole    J: stand, attack or defend    K: next look    L: shield"
+		+ "\nThe dummy (now %s) %s.   [H] put it back whole   [J] stand, attack or defend   [K] next look   [L] shield"
 		% [_looks[_look].display_name, Dummy.MODE_NAMES[dummy.mode]]
 	)

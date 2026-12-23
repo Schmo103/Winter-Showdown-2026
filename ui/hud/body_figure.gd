@@ -4,10 +4,14 @@ extends Control
 ## off, red where the flesh is cut, and nothing where a limb is gone.
 
 const FIGURE_SIZE: Vector2 = Vector2(46.0, 82.0)
-const SKIN: Color = Color(0.55, 0.42, 0.33)
-const HURT: Color = Color(0.72, 0.13, 0.1)
+## The parts of the body are cut out of these, as if they were cloth.
+const STEEL_PLATE: Texture2D = preload("res://ui/pictures/figure_steel.png")
+const SKIN_PLATE: Texture2D = preload("res://ui/pictures/figure_skin.png")
+const HURT: Color = Color(1.15, 0.24, 0.2)
+const WORN: Color = Color(0.5, 0.5, 0.56)
 const STEEL: Color = Color(0.66, 0.73, 0.82)
 const WORN_STEEL: Color = Color(0.36, 0.38, 0.44)
+const IN_SHADE: Color = Color(0.5, 0.48, 0.58)
 const WOOD: Color = Color(0.56, 0.4, 0.26)
 const GONE: Color = Color(0.05, 0.045, 0.063, 0.45)
 const LINE: float = 2.4
@@ -104,11 +108,13 @@ func _draw() -> void:
 			draw_polyline(edge, GONE, 1.5, true)
 			continue
 		draw_polyline(edge, Ink.BLACK, LINE * 2.0, true)
-		var color: Color = SKIN.lerp(HURT, state / 100.0)
-		if state >= 200:
-			color = WORN_STEEL.lerp(STEEL, (state - 200) / 100.0)
-		draw_colored_polygon(shape, color)
-		_draw_light(shape, color)
+		var is_steel: bool = state >= 200
+		var tint: Color = Color.WHITE.lerp(HURT, state / 100.0)
+		if is_steel:
+			tint = WORN.lerp(Color.WHITE, (state - 200) / 100.0)
+		var plate: Texture2D = STEEL_PLATE if is_steel else SKIN_PLATE
+		_draw_cut(shape, plate, tint)
+		_draw_shade(shape, plate, tint * IN_SHADE)
 		if state >= 200:
 			_draw_cracks(shape, (state - 200) / 100.0)
 	if _drawn[BodyZone.COUNT] > 0:
@@ -118,19 +124,29 @@ func _draw() -> void:
 		_draw_drop(Vector2(45.0, 75.0))
 
 
-## The light comes from the upper right, like on the fighters.
-func _draw_light(shape: PackedVector2Array, color: Color) -> void:
+func _draw_cut(shape: PackedVector2Array, plate: Texture2D, tint: Color) -> void:
+	var places: PackedVector2Array = []
+	for point: Vector2 in shape:
+		places.append(point / FIGURE_SIZE)
+	draw_colored_polygon(shape, tint, places, plate)
+
+
+## The light comes from the upper right, like on the fighters, so the left side is dark.
+func _draw_shade(shape: PackedVector2Array, plate: Texture2D, tint: Color) -> void:
 	var box: Rect2 = Rect2(shape[0], Vector2.ZERO)
 	for point: Vector2 in shape:
 		box = box.expand(point)
-	var middle: Vector2 = box.get_center()
-	var shade: PackedVector2Array = []
-	for point: Vector2 in shape:
-		shade.append(Vector2(minf(point.x, lerpf(box.position.x, middle.x, 0.7)), point.y))
-	var part: Array[PackedVector2Array] = Geometry2D.intersect_polygons(shape, shade)
-	for piece: PackedVector2Array in part:
+	var x: float = box.position.x + box.size.x * 0.42
+	var half: PackedVector2Array = [
+		Vector2(box.position.x - 1.0, box.position.y - 1.0),
+		Vector2(x - 1.5, box.position.y - 1.0),
+		Vector2(x + 1.5, box.get_center().y),
+		Vector2(x - 0.5, box.end.y + 1.0),
+		Vector2(box.position.x - 1.0, box.end.y + 1.0),
+	]
+	for piece: PackedVector2Array in Geometry2D.intersect_polygons(shape, half):
 		if piece.size() >= 3:
-			draw_colored_polygon(piece, color.darkened(0.38))
+			_draw_cut(piece, plate, tint)
 
 
 func _draw_cracks(shape: PackedVector2Array, left: float) -> void:

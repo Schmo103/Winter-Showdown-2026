@@ -1,21 +1,39 @@
 class_name StaminaBar
 extends Control
-## The stamina of [member fighter] as a chain: pale links are breath that is left, dark ones are
-## spent. It turns red while the fighter is out of breath.
+## The stamina of [member fighter] as a blade of ice in an iron case, under the hot one of its health.
+##
+## It gets shorter as breath is spent, and what was just spent lights up white for a moment. While
+## the fighter is out of breath it glows red and beats, until they can act again.
 
-const LINKS: Texture2D = preload("res://ui/pictures/links.png")
-const LENGTH: float = 238.0
-const HIGH: float = 18.0
-const FULL_TINT: Color = Color(0.66, 0.9, 1.0)
-const SPENT_TINT: Color = Color(0.2, 0.21, 0.27)
-const TIRED_TINT: Color = Color(1.0, 0.36, 0.3)
-const NUMBER_SIZE: int = 17
+const CASE: Texture2D = preload("res://ui/pictures/stamina_case.png")
+const ICE: Texture2D = preload("res://ui/pictures/stamina_ice.png")
+const HIGH: float = 22.0
+## How long the pictures are, and between where the ice lies in them.
+const LENGTH: float = 248.0
+const ICE_END: float = 238.5
+const TOP: float = 3.0
+const CASE_HIGH: float = 15.0
+const EDGE: float = 2.0
+## The bright end of the ice, from its top to its bottom.
+const FRONT: Vector2 = Vector2(5.4, 15.6)
+const SPENT_TINT: Color = Color(3.0, 3.0, 3.0)
+const TIRED_DARK: Color = Color(1.9, 0.34, 0.26)
+const TIRED_BRIGHT: Color = Color(3.4, 0.62, 0.42)
+const CASE_COOL: Color = Color(1.9, 0.7, 0.75)
+const CASE_HOT: Color = Color(4.4, 1.0, 0.95)
+const BEATS: float = 2.4
+const FADES_AFTER: float = 0.25
+const FADES_PER_SECOND: float = 0.8
+## Changes smaller than this, in pixels, are not drawn.
+const STEP: float = 0.4
 
 @export var fighter: FighterController
 
-## What was drawn last, to draw it again only when that has changed.
-var _drawn: Vector2i = Vector2i(-1, -1)
-var _was_tired: bool = false
+var _share: float = 1.0
+var _spent: float = 1.0
+var _wait: float = 0.0
+var _beat: float = 0.0
+var _is_tired: bool = false
 
 
 func _init() -> void:
@@ -23,26 +41,48 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	visible = fighter != null and fighter.stamina != null
 	if not visible:
 		return
-	var now: Vector2i = Vector2i(roundi(fighter.stamina.amount), roundi(fighter.stamina_rules.most))
+	var share: float = clampf(fighter.stamina.amount / maxf(fighter.stamina_rules.most, 1.0), 0.0, 1.0)
 	var is_tired: bool = fighter.stamina.is_out_of_breath
-	if now == _drawn and is_tired == _was_tired:
-		return
-	_drawn = now
-	_was_tired = is_tired
-	queue_redraw()
+	var needs_drawing: bool = is_tired or is_tired != _is_tired
+	if share < _share - 0.02:
+		_wait = FADES_AFTER
+	_wait -= delta
+	if _spent > share and _wait <= 0.0:
+		_spent -= FADES_PER_SECOND * delta
+		needs_drawing = true
+	_spent = maxf(_spent, share)
+	if absf(share - _share) * size.x > STEP or (share != _share and (share == 0.0 or share == 1.0)):
+		_share = share
+		needs_drawing = true
+	_is_tired = is_tired
+	_beat = fmod(_beat + delta * BEATS, 1.0) if is_tired else 0.0
+	if needs_drawing:
+		queue_redraw()
 
 
 func _draw() -> void:
 	var length: float = minf(size.x, LENGTH)
-	var end: float = length * clampf(float(_drawn.x) / maxf(_drawn.y, 1.0), 0.0, 1.0)
-	var tint: Color = TIRED_TINT if _was_tired else FULL_TINT
-	Ink.draw_part(self, LINKS, Vector2(end, 0.0), Rect2(end, 0.0, length - end, HIGH), SPENT_TINT)
-	Ink.draw_part(self, LINKS, Vector2.ZERO, Rect2(0.0, 0.0, end, HIGH), tint)
-	Ink.draw_text(
-		self, Ink.TEXT_FONT, Vector2(10.0, 14.5), str(maxi(_drawn.x, 0)), NUMBER_SIZE,
-		Color(1.0, 0.75, 0.7) if _was_tired else Color.WHITE
-	)
+	# A shorter one is cut at the left, so that it keeps its tip.
+	var skipped: float = LENGTH - length
+	var usable: float = ICE_END - skipped - EDGE
+	var glow: float = 0.5 + 0.5 * cos(_beat * TAU)
+	var case_tint: Color = CASE_COOL.lerp(CASE_HOT, glow) if _is_tired else Color.WHITE
+	Ink.draw_part(self, CASE, Vector2.ZERO, Rect2(skipped, 0.0, length, HIGH), case_tint)
+	draw_rect(Rect2(0.0, TOP - 1.5, EDGE, CASE_HIGH + 3.0), Ink.BLACK)
+	var end: float = usable * _share
+	var spent_end: float = usable * _spent
+	var tint: Color = TIRED_DARK.lerp(TIRED_BRIGHT, glow) if _is_tired else Color.WHITE
+	_draw_ice(skipped, 0.0, end, tint)
+	if spent_end > end:
+		_draw_ice(skipped, end, spent_end, SPENT_TINT)
+	elif _share > 0.0 and _share < 0.97:
+		draw_line(Vector2(EDGE + end, FRONT.x), Vector2(EDGE + end, FRONT.y), Color.WHITE, 2.0)
+
+
+func _draw_ice(skipped: float, from: float, to: float, tint: Color) -> void:
+	var part: Rect2 = Rect2(skipped + EDGE + from, 0.0, to - from, HIGH)
+	Ink.draw_part(self, ICE, Vector2(EDGE + from, 0.0), part, tint)

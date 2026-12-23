@@ -2,10 +2,10 @@ extends "res://map/tools/bake.gd"
 ## Turns the drawings in [code]ui/pieces[/code] into the pictures the interface shows.
 ##
 ## Run it like the tool it extends:
-## [codeblock]godot -s res://ui/tools/bake_ui.gd -- title plank[/codeblock]
+## [codeblock]godot -s res://ui/tools/bake_ui.gd -- title_sword plank[/codeblock]
 
 const UI_AREAS: Dictionary[String, Rect2] = {
-	"title": Rect2(-6, -6, 640, 284),
+	"title_sword": Rect2(-6, -6, 640, 60),
 	"menu_plank_1": Rect2(-4, -2, 408, 68),
 	"menu_plank_2": Rect2(-4, -2, 408, 68),
 	"menu_plank_3": Rect2(-4, -2, 408, 68),
@@ -19,7 +19,6 @@ const UI_AREAS: Dictionary[String, Rect2] = {
 	"ribbon": Rect2(0, 0, 32, 40),
 	"blade_hot": Rect2(-2, 0, 242, 32),
 	"blade_cold": Rect2(-2, 0, 242, 32),
-	"links": Rect2(-4, 0, 242, 18),
 	"bell": Rect2(0, 0, 24, 28),
 	"jaw": Rect2(-4, -6, 348, 72),
 	"tooth": Rect2(0, 0, 21, 31),
