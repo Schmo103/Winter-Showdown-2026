@@ -143,6 +143,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var weapon_bounce: float = 0.7
 @export_range(0.0, 1.0, 0.01) var armor_bounce: float = 0.5
 @export_range(0.0, 1.0, 0.01) var stone_bounce: float = 0.45
+## The same for something blunt that is pushed into a body.
+@export_range(0.0, 1.0, 0.01) var body_bounce: float = 0.2
 ## A blow that goes less straight into the surface than this glances off and goes on. 0 is
 ## along it, 1 is head-on.
 @export_range(0.0, 1.0, 0.01) var glance_below: float = 0.34

@@ -19,7 +19,6 @@
 [ext_resource type="Resource" path="res://combat/moves/sword_cleave.tres" id="15_cn7fi"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_wrath.tres" id="15_gh21p"]
 [ext_resource type="Resource" path="res://combat/moves/sword_lunge.tres" id="16_4p0du"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_plunge.tres" id="16_xpsb4"]
 [ext_resource type="Resource" path="res://combat/moves/sword_heave.tres" id="17_d4hx7"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_sweep.tres" id="17_wak2e"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_high_guard.tres" id="18_058i6"]
@@ -54,6 +53,7 @@
 [ext_resource type="Resource" path="res://combat/moves/greatsword_high_guard.tres" id="40_xt733"]
 [ext_resource type="Resource" path="res://combat/moves/cleaver_rise.tres" id="41_lflyv"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_mid_guard.tres" id="42_jh068"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_drive.tres" id="46_d4hx7"]
 [ext_resource type="Resource" path="res://combat/moves/hammer_high_guard.tres" id="46_h2t52"]
 [ext_resource type="Resource" path="res://combat/moves/hammer_mid_guard.tres" id="48_oiy44"]
 [ext_resource type="Resource" path="res://combat/moves/hammer_crush.tres" id="49_4p0du"]
@@ -157,7 +157,7 @@ sharp_from = 0.35
 
 [sub_resource type="Resource" id="Resource_i8ixf"]
 script = ExtResource("3_7pnhs")
-thrust = ExtResource("16_xpsb4")
+thrust = ExtResource("46_d4hx7")
 overhead = ExtResource("15_gh21p")
 underhand = ExtResource("17_wak2e")
 low_guard = ExtResource("14_i4hgb")

@@ -28,7 +28,7 @@ How long each weapon takes to start and to end each kind is in `attack_book.tres
 Every blow is drawn in the same four parts:
 
 - **Standing pose**: it starts there and ends there.
-- **Wind-up**: it jumps far back in the first ticks, so the click is answered and the opponent can read it. Then the weapon creeps on back until the strike and never stands still (`HANGS` and `DRIFTS` in `attack_book.gd`).
+- **Wind-up**: it jumps far back in the first ticks, so the click is answered and the opponent can read it. Then the weapon creeps on back until the strike and never stands still (`HANGS` and `DRIFTS` in `attack_book.gd`). A clip with its own drawn wind-up keeps it.
 - **Contact**: the pose is at its fullest when the blow lands.
 - **Follow-through**: the weapon flies on, settles and comes back. From `next_from` of the clip the fighter can walk, jump, roll or strike before the pose is over.
 
@@ -40,17 +40,21 @@ Reach is the largest distance between two fighters at which the blow still hits,
 
 | | Reach | Hits after (s) | Damage | The thrust is |
 |---|---|---|---|---|
-| Sabre | 120 / 112 / 112 | .20 / .43 / .38 | 19 / 50 / 30 | a lunge |
-| Sword | 112 / 120 / 120 | .23 / .45 / .40 | 22 / 56 / 29 | a lunge from the hip |
-| Twinblade | 120 / 88 / 112 | .22 / .43 / .38 | 18 / 49 / 26 | a two-handed lance |
-| Mace | 120 / 104 / 112 | .30 / .45 / .38 | 22 / 41 / 23 | a flat swipe |
-| Axe | 96 / 112 / 112 | .30 / .45 / .40 | 22 / 44 / 32 | a flat swipe |
-| Cleaver | 120 / 112 / 120 | .30 / .47 / .38 | 24 / 57 / 31 | a flat swipe |
-| War hammer | 104 / 112 / 112 | .30 / .52 / .43 | 30 / 85 / 33 | a ram with the head |
-| Scythe | 104 / 120 / 120 | .32 / .50 / .48 | 32 / 80 / 35 | a mowing swipe |
-| Spear | 136 / 136 / 128 | .23 / .47 / .47 | 38 / 46 / 26 | a two-handed stab |
-| Greatsword | 136 / 128 / 144 | .23 / .52 / .50 | 26 / 84 / 26 | a stab |
-| Flail | 128 / 128 / 136 | .33 / .45 / .45 | 37 / 83 / 38 | a flat swing of the ball |
+| Sabre | 120 / 112 / 112 | .17 / .43 / .38 | 19 / 50 / 30 | a lunge from beside the head |
+| Sword | 128 / 120 / 120 | .20 / .45 / .40 | 27 / 56 / 29 | a lunge from the hip |
+| Twinblade | 128 / 88 / 112 | .20 / .43 / .38 | 19 / 49 / 26 | a two-handed lance |
+| Mace | 120 / 104 / 112 | .28 / .45 / .38 | 21 / 41 / 23 | a flat swing |
+| Axe | 96 / 112 / 112 | .28 / .45 / .40 | 23 / 44 / 32 | a flat hew from the shoulder |
+| Cleaver | 104 / 112 / 120 | .28 / .47 / .38 | 26 / 57 / 31 | a flat hew from the shoulder |
+| War hammer | 120 / 112 / 112 | .25 / .52 / .43 | 30 / 85 / 33 | a ram with the head |
+| Scythe | 104 / 120 / 120 | .30 / .50 / .48 | 34 / 80 / 35 | a mowing swing |
+| Spear | 136 / 136 / 128 | .22 / .47 / .47 | 24 / 46 / 26 | a two-handed stab |
+| Greatsword | 136 / 128 / 144 | .22 / .52 / .50 | 26 / 84 / 26 | a two-handed drive from the hip |
+| Flail | 120 / 128 / 136 | .32 / .45 / .45 | 34 / 72 / 38 | a flat swing of the ball |
+
+The left click is drawn for each kind of weapon, after how it is really used. Stabs load on the rear leg with the hand at the hip, then the arm goes first, the rear leg pushes and the front foot lands last. Axe, mace, cleaver, scythe and flail load over the rear shoulder like a baseball bat, the hips turn first, and the weapon swings flat past the viewer at the height of the mouse. All go a little past their goal and pull back. A flat swing gets no extra damage for being faster than a stab.
+
+`SwingStreak` draws the streak: a crescent behind a swing, a point with speed lines on a stab. It takes the place of the addon's trail. Capes and skirts are made heavier in combat (`_weigh_down` in `damageable_character.gd`), so a lunge does not throw them over the head.
 
 What hits is the weapon as it is drawn (`WeaponShape`): its real length, and the outer edge of its head. Below `sharp_from` it is only a haft, which hurts less (`haft_damage`). A thrust that is a flat swipe (`swipes`) still lands where the mouse is, like any other. It hits only while it is close to that line, so that it doesn't catch a leg on the way to the head.
 
@@ -114,6 +118,7 @@ Damage is the weapon's `cut`, `stab` and `blunt`, scaled by how fast the weapon 
 - A blow along a surface glances off and goes on.
 - If both fighters strike with the same kind of blow at the same time, such as two overheads, the weapons clash: both bounce off, nobody is hurt, both slide back a little and can act again at the same moment. The later blow has to strike within `clash_window` of the first, or the first one lands.
 - If two different blows meet on the way, both bounce.
+- A blow that bounced stays where it was stopped while the arm comes back. It does not go on toward the opponent. A ram with something blunt always stops at the body (`body_bounce`).
 - Flesh, and armor or a shield that breaks, only slow the weapon down.
 
 None of this knows what swings the weapon. It gets the weapon's place now and a tick ago.

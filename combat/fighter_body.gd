@@ -643,8 +643,13 @@ func _step_recoil(delta: float) -> void:
 	if recoil.flight > 0.0 and _broken_off != null and clip != _broken_off:
 		# Something else, such as staggering, took over.
 		recoil.flight = 0.0
-	if recoil.step(delta) and clip != null and clip == _broken_off:
-		character.stop_action()
+	var is_pulled_in: bool = recoil.step(delta)
+	var is_fading: bool = is_pulled_in or (recoil.flight <= 0.0 and recoil.is_stopped())
+	if clip != null and clip == _broken_off and is_fading:
+		if is_pulled_in:
+			character.stop_action()
+		# It fades from where it was stopped, instead of going on toward the opponent.
+		character.hold_action_back(delta * clip.speed)
 	elif clip != null and clip.strikes() and recoil.get_drag() > 0.0:
 		character.hold_action_back(delta * clip.speed * recoil.get_drag())
 
@@ -686,6 +691,8 @@ func take(blow: Blow) -> void:
 	if on_armor and not outcome.armor_broke:
 		if outcome.stopped >= blow.total() * rules.armor_holds:
 			blow.bounce = rules.armor_bounce
+	if blow.bounce < 0.0 and _is_ram(blow):
+		blow.bounce = rules.body_bounce
 	_pause(blow, rules.hit_pause)
 	_show_blow(blow, outcome, on_armor)
 	var is_armor_hit: bool = on_armor and outcome.stopped > outcome.health_lost
@@ -709,6 +716,15 @@ func take(blow: Blow) -> void:
 		_push_back(blow)
 		_flinch()
 	was_hit.emit(blow, outcome, false)
+
+
+## Returns whether [param blow] pushes something blunt straight ahead, which can't go through.
+func _is_ram(blow: Blow) -> bool:
+	return (
+		blow.kind == AttackBook.Kind.THRUST
+		and blow.blunt > blow.cut + blow.stab
+		and not rules.attacks.is_swipe(blow.attacker.character.definition, blow.clip)
+	)
 
 
 ## Whoever is hit first loses the blow they were striking.

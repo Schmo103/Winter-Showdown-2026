@@ -30,6 +30,17 @@ const CHAIN: String = "weapon_"
 const STEP_BACK_SPEED: float = 130.0
 ## Seconds that the body moves on when its pose is only shown again.
 const SHORT_STEP: float = 0.0001
+## How much heavier capes and skirts are than drawn, and how much less they feel the body move.
+const CLOTH_WEIGHT: float = 1.5
+const CLOTH_CALM: float = 0.6
+const CLOTH_DRAG: float = 0.28
+const CLOTH_STIFFNESS: float = 0.24
+## It bends no further than this from row to row, so it does not roll up.
+const CLOTH_BEND: float = deg_to_rad(28.0)
+## The streak of a swing and of a stab starts at this share of the wind-up. It ends this long
+## after the strike.
+const STREAK_FROM: Vector2 = Vector2(0.97, 0.9)
+const STREAK_AFTER: float = 0.01
 ## How far in front of the body a guard stops a weapon, in character pixels.
 const GUARD_GAP: float = 12.0
 const BARE_GUARD_GAP: float = 5.0
@@ -73,6 +84,7 @@ var _painted: Dictionary[BodyPart, int] = {}
 ## Where the shield is drawn, in the space of its bone.
 var _shield_box: Rect2
 var _rest: Dictionary[StringName, Transform2D] = {}
+var _streak: SwingStreak
 
 
 func _init() -> void:
@@ -310,6 +322,24 @@ func _process(delta: float) -> void:
 		_lit.clear()
 
 
+## Draws the streak of a blow, instead of the one of the addon.
+func animate(delta: float) -> void:
+	super(delta)
+	if _streak == null or rules == null or delta <= SHORT_STEP:
+		return
+	var clip: ActionClip = get_action()
+	var is_on: bool = clip != null and clip.leaves_streak() and not recoil.is_stopped()
+	var line: PackedVector2Array = []
+	if is_on:
+		var is_thrust: bool = rules.attacks.kind_of(clip) == AttackBook.Kind.THRUST
+		_streak.is_stab = is_thrust and not rules.attacks.is_swipe(definition, clip)
+		var from: float = STREAK_FROM.y if _streak.is_stab else STREAK_FROM.x
+		var time: float = get_action_time()
+		is_on = time >= clip.strike_from * from and time <= clip.strike_to + STREAK_AFTER
+		line = get_blade_lines()[0]
+	_streak.follow(line, is_on, delta)
+
+
 ## Returns whether this body has [param zone]. One that is not built like a human has only a torso.
 func has_zone(zone: int) -> bool:
 	return zone == BodyZone.Id.TORSO or _has_human_body() and get_bone(get_zone_bone(zone)) != null
@@ -389,6 +419,11 @@ func _rebuild() -> void:
 	super()
 	if _action_layer == null or _rig_root == null:
 		return
+	if _streak == null:
+		_streak = SwingStreak.new()
+		add_child(_streak, false, Node.INTERNAL_MODE_BACK)
+	_streak.clear()
+	show_swing_trail = false
 	var recoil_layer: RecoilLayer = RecoilLayer.new()
 	recoil_layer.recoil = recoil
 	recoil_layer.forearm = _action_layer.near_forearm
@@ -514,9 +549,20 @@ func _copy(saved: CharacterDefinition) -> CharacterDefinition:
 		if twin is FilledPart:
 			(twin as FilledPart).details = (part as FilledPart).details.duplicate()
 			_painted[twin] = (twin as FilledPart).details.size()
+		if twin is ClothPart:
+			_weigh_down(twin as ClothPart)
 		parts.append(twin)
 	copy.parts = parts
 	return copy
+
+
+## Makes [param cloth] heavy enough that a lunge does not throw it over the head.
+func _weigh_down(cloth: ClothPart) -> void:
+	cloth.gravity *= CLOTH_WEIGHT
+	cloth.inertia *= CLOTH_CALM
+	cloth.drag = maxf(cloth.drag, CLOTH_DRAG)
+	cloth.stiffness = maxf(cloth.stiffness, CLOTH_STIFFNESS)
+	cloth.max_bend = minf(cloth.max_bend, CLOTH_BEND)
 
 
 func _sort_parts() -> void:
