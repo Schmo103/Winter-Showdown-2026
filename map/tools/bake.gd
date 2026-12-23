@@ -57,23 +57,29 @@ const HAZE: Dictionary[String, Vector2] = {
 	"clapper": Vector2(0.12, 0.12),
 }
 
+## What is baked. A tool for another map extends this one and sets them.
+var pieces: String = PIECES
+var textures: String = TEXTURES
+var areas: Dictionary[String, Rect2] = AREAS
+var haze: Dictionary[String, Vector2] = HAZE
+
 
 func _initialize() -> void:
 	var chosen: PackedStringArray = OS.get_cmdline_user_args()
-	for piece: String in AREAS:
+	for piece: String in areas:
 		if chosen.is_empty() or chosen.has(piece):
 			await _bake(piece)
 	quit()
 
 
 func _bake(piece: String) -> void:
-	var area: Rect2 = AREAS[piece]
+	var area: Rect2 = areas[piece]
 	var size: Vector2i = Vector2i(area.size * SCALE)
 	var zoom: float = float(size.x * OVERSAMPLING) / area.size.x
 
 	var drawing: SubViewport = _add_viewport(size * OVERSAMPLING)
 	var character: ProceduralCharacter2D = ProceduralCharacter2D.new()
-	character.definition = load(PIECES % piece)
+	character.definition = load(pieces % piece)
 	character.scale = Vector2.ONE * zoom
 	character.position = -area.position * zoom
 	drawing.add_child(character)
@@ -91,16 +97,16 @@ func _bake(piece: String) -> void:
 	picture.scale = Vector2.ONE / OVERSAMPLING
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SHRINK
-	var haze: Vector2 = HAZE.get(piece, Vector2.ZERO)
+	var air: Vector2 = haze.get(piece, Vector2.ZERO)
 	material.set_shader_parameter(&"air", AIR)
-	material.set_shader_parameter(&"air_at_top", haze.x)
-	material.set_shader_parameter(&"air_at_bottom", haze.y)
+	material.set_shader_parameter(&"air_at_top", air.x)
+	material.set_shader_parameter(&"air_at_bottom", air.y)
 	picture.material = material
 	shrunk.add_child(picture)
 	for frame: int in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	var error: Error = shrunk.get_texture().get_image().save_png(TEXTURES % piece)
+	var error: Error = shrunk.get_texture().get_image().save_png(textures % piece)
 	print("%s: %s" % [piece, error_string(error)])
 	drawing.queue_free()
 	shrunk.queue_free()
