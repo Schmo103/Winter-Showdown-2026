@@ -358,7 +358,7 @@ func flash(zone: int, color: Color) -> void:
 	for part: BodyPart in _zone_parts[zone]:
 		if _is_shown(part):
 			_lit.append(_renderers[part])
-			_renderers[part].self_modulate = color
+			_tint(_renderers[part], color)
 	_lit_left = FLASH_TIME
 
 
@@ -380,7 +380,7 @@ func _put_out() -> void:
 	_lit_left = 0.0
 	for renderer: Node2D in _lit:
 		if is_instance_valid(renderer):
-			renderer.self_modulate = Color.WHITE
+			_tint(renderer, Color.WHITE)
 	_lit.clear()
 
 
@@ -915,6 +915,14 @@ func _paint(parts: Array, bone: StringName, marks: DamageMarks, kind: StringName
 		_repaint(part)
 
 
+## Colors one part. Its details and lines are drawn by nodes below [param renderer].
+func _tint(renderer: Node2D, color: Color) -> void:
+	renderer.self_modulate = color
+	for painted: Node in renderer.get_children():
+		if painted is CanvasItem:
+			(painted as CanvasItem).self_modulate = color
+
+
 ## Paints one part again, with the details it has now.
 func _repaint(part: FilledPart) -> void:
 	var renderer: Node2D = _renderers.get(part)
@@ -926,7 +934,8 @@ func _repaint(part: FilledPart) -> void:
 		(renderer as BendPartRenderer)._paint = null
 	elif renderer is ClothPartRenderer:
 		(renderer as ClothPartRenderer)._painter.setup(part, _own.palette, style)
-		(renderer as ClothPartRenderer)._pieces.clear()
+		for piece: ClothPartRenderer.Piece in (renderer as ClothPartRenderer)._pieces:
+			piece.paint = null
 	elif renderer is ShapePartRenderer:
 		(renderer as ShapePartRenderer)._painter.setup(part, _own.palette, style)
 	renderer.queue_redraw()

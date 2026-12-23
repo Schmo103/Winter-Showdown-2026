@@ -99,6 +99,6 @@ func _take_pose(character: DamageableCharacter) -> void:
 	_drawing.get_rig_root().scale = character.get_rig_root().scale
 	for bone: StringName in _drawing.get_bone_names():
 		_drawing.get_bone(bone).transform = character.get_bone(bone).transform
-	_drawing._layers.follow_bones(_drawing.get_rig_root())
+	_drawing._layers.follow_bones(_drawing._bones.values())
 	for part: PosedPartRenderer in _drawing._posed_parts:
 		part.show_rest(_drawing._bones)
