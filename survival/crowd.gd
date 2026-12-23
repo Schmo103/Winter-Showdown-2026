@@ -144,12 +144,32 @@ func _physics_process(delta: float) -> void:
 	if Engine.get_physics_frames() % THINK_EVERY == 0:
 		_choose_targets()
 		_give_turns()
+		_dress_ahead()
 
 
 func _dress_next() -> void:
 	var enemy: WaveEnemy = _to_dress.pop_front()
 	var place: int = _enemies.find(enemy)
 	enemy.become(_plan.enemies[place])
+
+
+## Lets one of those who are off the map dress up for what the wave still needs. If they only did that
+## when they are sent in, everybody would see the game stop for a moment.
+func _dress_ahead() -> void:
+	var needed: Array[EnemyKind] = _waiting.duplicate()
+	var idle: WaveEnemy = null
+	for enemy: WaveEnemy in _enemies:
+		if enemy.is_out:
+			continue
+		var fitting: int = needed.find_custom(
+			func(wanted: EnemyKind) -> bool: return enemy.looks_like(wanted)
+		)
+		if fitting >= 0:
+			needed.remove_at(fitting)
+		else:
+			idle = enemy
+	if idle != null and not needed.is_empty():
+		idle.become(needed[0])
 
 
 func _count_alive() -> int:

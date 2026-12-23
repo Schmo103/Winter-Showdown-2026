@@ -24,7 +24,7 @@ The run ends when all players are down. Players can't hurt each other, and neith
 
 ## Speed
 
-Animating is most of what a fighter costs, so no more than five enemies are on the map at once. They are all built before the first wave and used again, because building one takes long enough to notice. `WorkMeter` measures how long a tick takes. If the computer can't keep up, `CrowdCharacter` moves the limbs of enemies that don't strike only every other tick, and if that is not enough, fewer enemies are sent at once. The wave stays as long as it was.
+Animating is most of what a fighter costs, so no more than five enemies are on the map at once. They are all built before the first wave and used again, because building one takes long enough to notice. While one is off the map it already dresses up for what the wave still needs (`Crowd._dress_ahead`). `WorkMeter` measures how long a tick takes. If the computer can't keep up, `CrowdCharacter` moves the limbs of enemies that don't strike only every other tick, and if that is not enough, fewer enemies are sent at once. The wave stays as long as it was.
 
 ## A new map
 
