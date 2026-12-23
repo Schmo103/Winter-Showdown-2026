@@ -24,6 +24,8 @@ const PAST: float = 46.0
 ## The part of the way of a jump in which it can come down on a platform.
 const COMES_DOWN: Vector2 = Vector2(0.4, 1.0)
 const LONGEST_MOVE: float = 1.6
+## How near to the end of a floor it leaps from if a step is in the way, in pixels.
+const STEP_ROOM: float = 20.0
 ## Distance to the middle of someone from which it falls past them, in pixels.
 const CLEAR_OF: float = 25.0
 ## With its feet this far above theirs, it is on top of someone.
@@ -189,6 +191,7 @@ func step(delta: float) -> void:
 	if _avoid_left <= 0.0:
 		_avoided.clear()
 	_check_passing()
+	_squeeze_past()
 	if _slide_off():
 		return
 	if not is_busy():
@@ -244,7 +247,9 @@ func _run_off(link: LevelMap.Link, may_run: bool) -> void:
 	var brink: float = (link.start.x + link.start.y) * 0.5
 	var is_leap: bool = link.way == LevelMap.Way.LEAP
 	_steer(link.side, may_run or is_leap)
-	if (here + _body.velocity.x * FORESIGHT * 0.5 - brink) * link.side >= -4.0:
+	# Against a step it can't get any nearer than its own width.
+	var is_against_step: bool = is_leap and _body.is_on_wall() and absf(here - brink) < STEP_ROOM
+	if is_against_step or (here + _body.velocity.x * FORESIGHT * 0.5 - brink) * link.side >= -4.0:
 		_begin(Move.TRAVEL)
 
 
@@ -338,7 +343,7 @@ func _slide_off() -> bool:
 		return false
 	if move != Move.SLIDE_OFF:
 		var who: CharacterBody2D = _find_body_under()
-		if who == null:
+		if who == null or who == _passed:
 			return false
 		# They are in the way there, so it comes from somewhere else.
 		_give_up()
@@ -352,6 +357,18 @@ func _slide_off() -> bool:
 		return false
 	_steer(_landing, true)
 	return true
+
+
+## On its way to another level, lets it past whoever stands above or below it. Their feet or their
+## head would hold it back under a platform that is lower than it is tall.
+func _squeeze_past() -> void:
+	if move != Move.TRAVEL or _passed != null:
+		return
+	for index: int in _body.get_slide_collision_count():
+		var who: CharacterBody2D = _body.get_slide_collision(index).get_collider() as CharacterBody2D
+		if who != null and absf(who.global_position.y - _body.global_position.y) > SHOULDERS:
+			_pass_by(who)
+			return
 
 
 ## Lets it past [param who] until it is clear of them. Between them and the end of a platform it

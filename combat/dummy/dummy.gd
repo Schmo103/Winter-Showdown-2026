@@ -16,6 +16,8 @@ const BACKSTEP: StringName = &"backstep"
 const STAYS_WITH: float = 0.6
 ## How far a blow can carry it, in pixels.
 const LONGEST_LUNGE: float = 90.0
+## How much the ground can rise over a step for it to walk on, in pixels.
+const SLOPE_ROOM: float = 14.0
 
 @export var mode: Mode = Mode.STAND:
 	set(value):
@@ -244,7 +246,9 @@ func _has_floor_behind() -> bool:
 
 ## Returns whether it can go [param side] without walking off or into something.
 func _has_floor_at(side: float) -> bool:
-	var ahead: Transform2D = global_transform.translated(Vector2(side * 18.0, 0.0))
-	if test_move(global_transform, Vector2(side * 18.0, 0.0)):
+	# Looked at from a little higher, because a slope is no wall.
+	var from: Transform2D = global_transform.translated(Vector2(0.0, -SLOPE_ROOM))
+	var way: Vector2 = Vector2(side * 18.0, 0.0)
+	if test_move(from, way):
 		return false
-	return test_move(ahead, Vector2(0.0, 24.0))
+	return test_move(from.translated(way), Vector2(0.0, SLOPE_ROOM + 24.0))
