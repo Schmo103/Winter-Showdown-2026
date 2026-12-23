@@ -26,7 +26,6 @@ extends Resource
 @export_range(0.0, 200.0, 1.0) var attack: float = 12.0
 ## The heavy attack, which is also the last blow of a combo.
 @export_range(0.0, 200.0, 1.0) var heavy_attack: float = 24.0
-## On the ground and in the air.
 @export_range(0.0, 200.0, 1.0) var roll: float = 18.0
 @export_range(0.0, 200.0, 1.0) var slide: float = 15.0
 ## Dashes and backsteps.
@@ -44,7 +43,7 @@ extends Resource
 ## Returns what starting [param clip] costs a fighter who looks like [param definition].
 func cost_of(clip: ActionClip, definition: CharacterDefinition) -> float:
 	match clip.id:
-		FighterController.ROLL_CLIP, FighterController.AIR_ROLL_CLIP:
+		FighterController.ROLL_CLIP:
 			return roll
 		FighterController.SLIDE_CLIP:
 			return slide

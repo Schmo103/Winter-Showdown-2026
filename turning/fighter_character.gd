@@ -2,14 +2,12 @@
 class_name FighterCharacter
 extends ProceduralCharacter2D
 ## The addon's character with what this game adds to its motion: a [TurnLayer], its own
-## rolls and faster moves.
+## roll and faster moves.
 
 ## Smooths turning around. Empty turns the drawing around at once.
 @export var turn_layer: TurnLayer = TurnLayer.new()
 ## Played in place of the addon's roll, unless the character has its own. Empty keeps the addon's.
 @export var ground_roll: ActionClip = preload("res://rolling/roll.tres")
-## The same for a roll that starts in the air.
-@export var air_roll: ActionClip = preload("res://rolling/air_roll.tres")
 ## How many times faster than drawn a move plays, by the id of its clip. Its hit comes sooner too.
 @export var action_rates: Dictionary[StringName, float] = {&"kick": 1.7}
 
@@ -24,12 +22,11 @@ func animate(delta: float) -> void:
 
 
 func _own_roll(clip: ActionClip) -> ActionClip:
-	if clip == null or clip.id != FighterController.ROLL_CLIP:
+	if clip == null or clip.id != FighterController.ROLL_CLIP or ground_roll == null:
 		return clip
 	if definition != null and definition.find_own_action(clip.id) != null:
 		return clip
-	var roll: ActionClip = ground_roll if _context.input.on_floor else air_roll
-	return roll if roll != null else clip
+	return ground_roll
 
 
 func _at_own_rate(clip: ActionClip) -> ActionClip:

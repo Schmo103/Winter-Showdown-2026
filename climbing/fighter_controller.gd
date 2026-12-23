@@ -4,7 +4,7 @@ extends PlatformerController2D
 ## dropping through one-way platforms with down, a slide that keeps its speed, and room for
 ## [ClimbControls] to move the body.
 ##
-## Jump and down together while running slide. Jump again in the air rolls.
+## Jump and down together roll the way the player steers, or slide in a run.
 
 ## How long a platform lets the body through, in seconds.
 const DROP_TIME: float = 0.25
@@ -12,12 +12,13 @@ const DROP_TIME: float = 0.25
 const FOOTPRINT: Vector2 = Vector2(22.0, 6.0)
 const SLIDE_CLIP: StringName = &"slide"
 const ROLL_CLIP: StringName = &"roll"
-const AIR_ROLL_CLIP: StringName = &"air_roll"
 const DODGE_CLIPS: Array[StringName] = [ROLL_CLIP, &"dash", &"backstep"]
 ## Jump and down count as pressed together within this time, in seconds.
 const TOGETHER: float = 0.08
-## A runner who presses down only drops through a platform after this time, in case jump follows.
-const DROP_WAIT: float = 0.05
+## Down only drops through a platform after this time, in case the rest of a roll or slide follows.
+## With a direction held it is more likely to, so that waits longer.
+const DROP_WAIT: float = 0.08
+const STEERING_DROP_WAIT: float = 0.15
 ## The moment of the slide clip when the body is all the way down.
 const SLIDE_DOWN: float = 0.42
 ## Slower than this, in pixels per second, nothing is left of a slide.
@@ -43,13 +44,13 @@ var _speed_before: float = 0.0
 ## Speed of the slide, or 0 while there is none.
 var _slide_speed: float = 0.0
 var _was_sliding: bool = false
-## Seconds since a running jump started.
+## Seconds since a jump off the ground started.
 var _since_jump: float = INF
-## Seconds until down does what it does by itself, or INF while it is not waiting.
-var _down_wait: float = INF
-## True while the body goes back to the ground to slide, because down came just after jump.
+## Seconds since down was pressed, or INF once it has done what it does by itself.
+var _since_down: float = INF
+## True while the body goes back to the ground to roll or slide, because down or the direction came
+## just after jump.
 var _is_diving: bool = false
-var _air_rolls_left: int = 0
 var _was_climbing: bool = false
 ## True for a frame in which the jump button did something else than jump.
 var _is_jump_taken: bool = false
@@ -87,6 +88,8 @@ func _physics_process(delta: float) -> void:
 
 ## A fighter who is out of breath waits with everything that costs stamina.
 func can_start(clip: ActionClip) -> bool:
+	if clip.id == ROLL_CLIP and not is_on_floor():
+		return false
 	return super(clip) and _has_breath_for(clip)
 
 
@@ -107,7 +110,7 @@ func force_direction(side: float, seconds: float) -> void:
 
 
 func jump() -> void:
-	_since_jump = 0.0 if _is_sprinting() else INF
+	_since_jump = 0.0 if is_on_floor() else INF
 	super()
 
 
@@ -147,27 +150,28 @@ func _tire(delta: float) -> void:
 
 ## Down gets onto a ladder from its top, or drops through a platform.
 func _read_down(delta: float) -> void:
-	_down_wait -= delta
+	_since_down += delta
 	if _just_pressed(move_down_action):
-		_down_wait = DROP_WAIT if _is_sprinting() else 0.0
-		if _since_jump <= TOGETHER and not is_on_floor() and velocity.y < 0.0:
-			_is_diving = true
-	if _down_wait > 0.0:
+		_since_down = 0.0
+	var is_steering: bool = _axis() != 0.0 and not _is_sprinting()
+	if is_inf(_since_down) or _since_down < (STEERING_DROP_WAIT if is_steering else DROP_WAIT):
 		return
-	_down_wait = INF
+	_since_down = INF
 	if _can_drop() and not (climbing != null and climbing.climb_down()):
 		_drop()
 
 
-## Jump slides while down is held in a run, and rolls in the air.
+## Jump rolls while down and a direction are held, or slides in a run. The three can come in any
+## order.
 func _read_jump(delta: float) -> void:
 	_since_jump += delta
-	if is_on_floor() or _is_climbing():
-		_air_rolls_left = movement.air_rolls if movement is FighterMovement else 0
+	var is_asked: bool = _pressed(move_down_action) and _axis() != 0.0
+	if is_asked and _since_jump <= TOGETHER and velocity.y < 0.0 and _can_act():
+		_is_diving = not is_on_floor() and not _is_climbing()
 	if _is_diving:
 		if is_on_floor():
 			_is_diving = false
-			_play(SLIDE_CLIP)
+			_play(SLIDE_CLIP if _is_sprinting() else ROLL_CLIP)
 		else:
 			velocity.y = movement.fast_fall_max_speed
 			_jump_held = false
@@ -175,22 +179,22 @@ func _read_jump(delta: float) -> void:
 		return
 	if is_on_floor():
 		_is_jump_taken = (
-			_pressed(move_down_action) and _is_sprinting() and _can_act() and _play(SLIDE_CLIP)
+			is_asked and _can_act() and _play(SLIDE_CLIP if _is_sprinting() else ROLL_CLIP)
 		)
-	elif _coyote_left <= 0.0 and _air_rolls_left > 0 and _can_act() and not _is_landing():
-		_is_jump_taken = _play(ROLL_CLIP)
-		_air_rolls_left -= int(_is_jump_taken)
 	if _is_jump_taken:
-		_down_wait = INF
+		_since_down = INF
 
 
-## Plays the clip called [param id] the way the body goes, if the character has it.
+## Plays the clip called [param id] the way the player steers. Returns false if the character does
+## not have it. One who is out of breath has it, but does nothing.
 func _play(id: StringName) -> bool:
 	var clip: ActionClip = null
 	if character != null and character.definition != null:
 		clip = character.definition.find_action(id)
-	if clip == null or not _has_breath_for(clip):
+	if clip == null:
 		return false
+	if not _has_breath_for(clip):
+		return true
 	var side: float = _axis()
 	character.play_action(clip, side if side != 0.0 else signf(velocity.x))
 	return true
@@ -208,13 +212,6 @@ func _is_climbing() -> bool:
 
 func _can_act() -> bool:
 	return character == null or character.can_act()
-
-
-## Returns whether the ground is so near that a press of jump is meant for the next jump.
-func _is_landing() -> bool:
-	if velocity.y <= 0.0:
-		return false
-	return test_move(global_transform, Vector2(0.0, velocity.y * movement.jump_buffer_time))
 
 
 func _just_pressed(action: StringName) -> bool:

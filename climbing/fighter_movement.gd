@@ -1,7 +1,7 @@
 class_name FighterMovement
 extends PlatformerMovement
-## How a [FighterController] moves: everything the addon's movement has, plus the ground slide,
-## faster dodges and the roll in the air.
+## How a [FighterController] moves: everything the addon's movement has, plus the ground slide
+## and faster dodges.
 
 @export_group("Speed")
 ## Time to ease down from a run to a walk when only run is let go of.
@@ -19,10 +19,6 @@ extends PlatformerMovement
 ## How much further dashes and backsteps go than their animations were drawn. They and rolls
 ## also keep the speed of a run, slowing down like a slide.
 @export_range(0.5, 4.0, 0.05) var dodge_rate: float = 1.0
-
-@export_group("Air roll")
-## How often a fighter can roll in the air before touching the ground or climbing again.
-@export_range(0, 10, 1) var air_rolls: int = 1
 
 ## True while a slide still carries the body. [FighterController] sets it just for its own step.
 var is_coasting: bool = false
