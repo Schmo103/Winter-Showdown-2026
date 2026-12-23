@@ -5,6 +5,9 @@ extends PlatformerController2D
 ## [ClimbControls] to move the body.
 ##
 ## Jump and down together roll the way the player steers, or slide in a run.
+##
+## It reads its buttons and its aim from [member pad] and nothing else, so it does not matter who
+## presses them.
 
 ## How long a platform lets the body through, in seconds.
 const DROP_TIME: float = 0.25
@@ -29,6 +32,9 @@ const SLIDE_OVER: float = 20.0
 
 ## What is left of the fighter's stamina, or null without [member stamina_rules].
 var stamina: Stamina
+
+## The buttons of this fighter. A [PlayerDevice] or the fighter itself presses them.
+var pad: VirtualPad = VirtualPad.new()
 
 ## Does the climbing, if there is any. [ClimbControls] fills it in.
 var climbing: ClimbControls
@@ -57,8 +63,8 @@ var _is_jump_taken: bool = false
 
 
 func _ready() -> void:
-	# The addon also jumps with W and up, which climb here.
-	InputDefaults.add(jump_action, [InputDefaults.key(KEY_SPACE), InputDefaults.pad(JOY_BUTTON_A)])
+	# The addon has other defaults, such as jumping with W, which climbs here.
+	ControlLayout.add_to_input_map()
 	if stamina_rules != null:
 		stamina = Stamina.new(stamina_rules)
 	super()
@@ -215,7 +221,31 @@ func _can_act() -> bool:
 
 
 func _just_pressed(action: StringName) -> bool:
-	return not (_is_jump_taken and action == jump_action) and super(action)
+	if _is_jump_taken and action == jump_action:
+		return false
+	return input_enabled and pad.is_just_pressed(action)
+
+
+func _pressed(action: StringName) -> bool:
+	return input_enabled and pad.is_pressed(action)
+
+
+func _strength(action: StringName) -> float:
+	return pad.get_strength(action)
+
+
+## Faces and looks to where the pad aims.
+func _aim_at_pointer() -> void:
+	if character == null:
+		return
+	character.motion.has_look_target = pad.has_aim
+	if not pad.has_aim:
+		character.aim = 0.0
+		return
+	character.motion.look_target = pad.aim
+	var way: Vector2 = pad.aim - global_position
+	if absf(way.x) > POINTER_MARGIN + absf(way.y) * STEEP_MARGIN:
+		character.aim = way.x
 
 
 ## Lets a jump or an edge break off a slide, and lets the body coast on after one.

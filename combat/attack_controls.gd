@@ -3,9 +3,9 @@ extends CombatControls
 ## The addon's controls with a button for each way to strike: a thrust, an overhead that comes
 ## down and an underhand that comes up. The mouse decides where it lands. The guard button blocks
 ## high, in the middle or low, whichever the mouse is nearest to.
+##
+## The buttons come from the [VirtualPad] of the fighter.
 
-## Turning the wheel counts once. It counts again after it was still for this long, in seconds.
-const WHEEL_REST: float = 0.12
 ## Added to the time that a pressed button is remembered for, and the longest that can be.
 const SPARE_TIME: float = 0.2
 const LONGEST_MEMORY: float = 0.8
@@ -13,8 +13,7 @@ const LONGEST_MEMORY: float = 0.8
 @export var body: FighterBody
 @export var underhand_action: StringName = &"underhand"
 
-var _wheel_button: MouseButton = MOUSE_BUTTON_NONE
-var _wheel_time: float = -WHEEL_REST
+@onready var _fighter: FighterController = get_parent() as FighterController
 
 
 func get_actions() -> Array[StringName]:
@@ -23,23 +22,28 @@ func get_actions() -> Array[StringName]:
 	return actions
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button != null and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		if not button.pressed or not _starts_turning(button.button_index):
-			return
-	if input_enabled and event.is_action_pressed(guard_action):
-		body.parry.press(body.rules)
-	super(event)
+func _physics_process(delta: float) -> void:
+	if input_enabled and character != null and character.definition != null:
+		_read_buttons()
+	super(delta)
 
 
-## A flick of the wheel, and even more of two fingers on a trackpad, comes as many small steps.
-func _starts_turning(button: MouseButton) -> bool:
-	var now: float = float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second
-	var is_new: bool = button != _wheel_button or now - _wheel_time > WHEEL_REST
-	_wheel_button = button
-	_wheel_time = now
-	return is_new
+# The pad has the buttons.
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+
+func _read_buttons() -> void:
+	for action: StringName in get_actions():
+		if not _fighter.pad.is_just_pressed(action):
+			continue
+		if action == guard_action:
+			body.parry.press(body.rules)
+		_press(action)
+
+
+func _is_held(action: StringName) -> bool:
+	return input_enabled and _fighter.pad.is_pressed(action)
 
 
 ## A button pressed during a blow counts as soon as that is over, however early it came.
@@ -69,22 +73,6 @@ func _clip_for(action: StringName) -> ActionClip:
 	return book.prepare(clip) if is_blow else clip
 
 
+
 func _add_default_bindings() -> void:
-	InputDefaults.add(
-		heavy_attack_action,
-		[
-			InputDefaults.mouse(MOUSE_BUTTON_WHEEL_UP),
-			InputDefaults.mouse(MOUSE_BUTTON_MIDDLE),
-			InputDefaults.key(KEY_R),
-			InputDefaults.pad(JOY_BUTTON_Y),
-		]
-	)
-	InputDefaults.add(
-		underhand_action,
-		[
-			InputDefaults.mouse(MOUSE_BUTTON_WHEEL_DOWN),
-			InputDefaults.key(KEY_V),
-			InputDefaults.stick(JOY_AXIS_TRIGGER_LEFT, 1.0),
-		]
-	)
-	super()
+	ControlLayout.add_to_input_map()

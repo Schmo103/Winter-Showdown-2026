@@ -17,6 +17,10 @@ const STAGGER: StringName = &"stagger"
 const KNOCKDOWN: StringName = &"knockdown"
 ## Distance between the middles of two fighters from which they no longer touch, in character pixels.
 const CLEAR_OF: float = 26.0
+## How fast fighters who overlap get out of each other, in pixels per second, and how far down
+## someone's body the feet have to be for that, in character pixels.
+const APART_SPEED: float = 130.0
+const BODY_HEIGHT: float = 90.0
 const COLLAPSE: StringName = &"collapse"
 ## How long a stump spurts, and how often per second.
 const SPURT_TIME: float = 2.2
@@ -140,6 +144,14 @@ func is_dead() -> bool:
 ## Nothing hits a fighter who rolls.
 func can_be_hit() -> bool:
 	return not is_dead() and not is_rolling()
+
+
+## Ends the fight for this fighter without a blow, as a fall off the level does.
+func kill() -> void:
+	if is_dead():
+		return
+	vitals.health = 0.0
+	_die(Vector2.ZERO, BodyZone.Id.TORSO, get_zone_place(BodyZone.Id.TORSO))
 
 
 ## Returns true from the start of a roll until the fighter is back on their feet.
@@ -509,7 +521,8 @@ func _get_up(delta: float) -> void:
 		down = 0.0
 
 
-## Lets a fighter who rolls through the others, until they are clear of them.
+## Lets a fighter who rolls through the others, until they are clear of them. Nobody stands on a head
+## either: they come down beside it.
 func _pass_through() -> void:
 	if is_rolling():
 		for node: Node in get_tree().get_nodes_in_group(GROUP):
@@ -518,12 +531,40 @@ func _pass_through() -> void:
 				_passing.append(other)
 				_ignore(other, true)
 		return
+	var under: CharacterBody2D = _find_body_under()
+	if under != null and not under in _passing:
+		_passing.append(under)
+		_ignore(under, true)
 	for other: CharacterBody2D in _passing.duplicate():
 		var is_gone: bool = not is_instance_valid(other)
 		if is_gone or absf(other.global_position.x - _body.global_position.x) > CLEAR_OF * get_size():
 			_passing.erase(other)
 			if not is_gone:
 				_ignore(other, false)
+		else:
+			_step_apart(other)
+
+
+## Makes room between this fighter and [param other], whom they came to stand in.
+func _step_apart(other: CharacterBody2D) -> void:
+	var gap: Vector2 = _body.global_position - other.global_position
+	if absf(gap.y) > BODY_HEIGHT * get_size() or character.is_action_moving_body():
+		return
+	var side: float = signf(gap.x)
+	if side == 0.0:
+		side = 1.0 if _body.get_index() > other.get_index() else -1.0
+	_body.move_and_collide(Vector2(side * APART_SPEED * _body.get_physics_process_delta_time(), 0.0))
+
+
+## Returns whoever this fighter stands on, or null.
+func _find_body_under() -> CharacterBody2D:
+	for index: int in _body.get_slide_collision_count():
+		var touched: KinematicCollision2D = _body.get_slide_collision(index)
+		var other: CharacterBody2D = touched.get_collider() as CharacterBody2D
+		if other != null and touched.get_normal().y < -0.1:
+			if other.global_position.y - _body.global_position.y > BODY_HEIGHT * 0.5 * get_size():
+				return other
+	return null
 
 
 func _ignore(other: CharacterBody2D, is_ignored: bool) -> void:

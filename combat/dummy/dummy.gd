@@ -31,7 +31,6 @@ const LONGEST_LUNGE: float = 90.0
 ## Falling below this height puts it back at the start.
 @export var fall_limit: float = 500.0
 
-var pad: VirtualPad = VirtualPad.new()
 var footwork: FighterFootwork
 
 var _down_time: float = 0.0
@@ -48,8 +47,6 @@ var _was_blocking: bool = false
 
 func _ready() -> void:
 	super()
-	var climbs: PadClimbControls = $ClimbControls
-	climbs.pad = pad
 	footwork = FighterFootwork.new(self, pad)
 	brain.footwork = footwork
 	body.died.connect(_on_died)
@@ -80,11 +77,6 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if stamina != null and stamina.is_out_of_breath:
 		_lower_guard()
-
-
-# The player's buttons and mouse do nothing here.
-func _input(_event: InputEvent) -> void:
-	pass
 
 
 ## Puts it back where it started, whole.
@@ -192,18 +184,6 @@ func _on_action_started(clip: ActionClip) -> void:
 func _on_died() -> void:
 	footwork.stop()
 	climbing.let_go()
-
-
-func _strength(action: StringName) -> float:
-	return pad.get_strength(action)
-
-
-func _pressed(action: StringName) -> bool:
-	return pad.is_pressed(action)
-
-
-func _just_pressed(action: StringName) -> bool:
-	return not (_is_jump_taken and action == jump_action) and pad.is_just_pressed(action)
 
 
 func _has_breath() -> bool:

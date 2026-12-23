@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pvp/duel.gd" id="1_duel"]
+[ext_resource type="PackedScene" path="res://map/bell_gate/bell_gate.tscn" id="2_map"]
+[ext_resource type="Script" path="res://combat/splatter.gd" id="3_blood"]
+[ext_resource type="Script" path="res://combat/fight_cues.gd" id="4_cues"]
+[ext_resource type="Script" path="res://combat/hit_view.gd" id="5_shapes"]
+[ext_resource type="Script" path="res://pvp/shared_camera.gd" id="6_camera"]
+[ext_resource type="PackedScene" path="res://pvp/fighter_panel.tscn" id="7_panel"]
+[ext_resource type="Script" path="res://pvp/pause_menu.gd" id="8_pause"]
+[ext_resource type="LabelSettings" path="res://menu/debug_text.tres" id="9_text"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_banner"]
+font_size = 44
+outline_size = 12
+outline_color = Color(0.05, 0.06, 0.1, 0.85)
+
+[node name="Duel" type="Node2D"]
+script = ExtResource("1_duel")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+z_index = -10
+
+[node name="Splatter" type="Node2D" parent="."]
+script = ExtResource("3_blood")
+
+[node name="Cues" type="Node2D" parent="."]
+script = ExtResource("4_cues")
+
+[node name="HitView" type="Node2D" parent="."]
+script = ExtResource("5_shapes")
+
+[node name="Camera" type="Camera2D" parent="."]
+physics_interpolation_mode = 2
+position = Vector2(0, -95)
+script = ExtResource("6_camera")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Panel1" parent="Interface" instance=ExtResource("7_panel")]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 320.0
+offset_bottom = 214.0
+
+[node name="Panel2" parent="Interface" instance=ExtResource("7_panel")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 14.0
+offset_right = -20.0
+offset_bottom = 214.0
+grow_horizontal = 0
+
+[node name="Banner" type="Label" parent="Interface"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 110.0
+offset_bottom = 175.0
+grow_horizontal = 2
+label_settings = SubResource("LabelSettings_banner")
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="Interface"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -130.0
+offset_right = -20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+label_settings = ExtResource("9_text")
+vertical_alignment = 2
+
+[node name="PauseMenu" type="PanelContainer" parent="Interface" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "menu_button")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -120.0
+offset_right = 170.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_pause")
+title = NodePath("Margin/List/Title")
+resume_button = NodePath("Margin/List/Resume")
+rematch_button = NodePath("Margin/List/Rematch")
+characters_button = NodePath("Margin/List/Characters")
+menu_button = NodePath("Margin/List/Menu")
+
+[node name="Margin" type="MarginContainer" parent="Interface/PauseMenu"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="List" type="VBoxContainer" parent="Interface/PauseMenu/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Interface/PauseMenu/Margin/List"]
+layout_mode = 2
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Interface/PauseMenu/Margin/List"]
+layout_mode = 2
+text = "Go on"
+
+[node name="Rematch" type="Button" parent="Interface/PauseMenu/Margin/List"]
+layout_mode = 2
+text = "Start the match over"
+
+[node name="Characters" type="Button" parent="Interface/PauseMenu/Margin/List"]
+layout_mode = 2
+text = "Change players or characters"
+
+[node name="Menu" type="Button" parent="Interface/PauseMenu/Margin/List"]
+layout_mode = 2
+text = "Main menu"

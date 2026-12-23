@@ -33,12 +33,16 @@ func _ready() -> void:
 	# After every blow of the tick has landed.
 	process_physics_priority = 20
 	for node: Node in get_tree().get_nodes_in_group(FighterBody.GROUP):
-		var fighter: FighterBody = node as FighterBody
-		fighter.was_hit.connect(_on_hit.bind(fighter))
+		watch(node as FighterBody)
 
 
 func _exit_tree() -> void:
-	_let_go()
+	let_go()
+
+
+## Also shows the blows that land on [param fighter], for one who came after this view.
+func watch(fighter: FighterBody) -> void:
+	fighter.was_hit.connect(_on_hit.bind(fighter))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -49,7 +53,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func turn_on(on: bool) -> void:
 	_is_on = on
-	_let_go()
+	let_go()
 	queue_redraw()
 
 
@@ -64,12 +68,13 @@ func _physics_process(_delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if _frozen_since >= 0 and Time.get_ticks_msec() - _frozen_since > FREEZE_MSEC:
-		_let_go()
+		let_go()
 	if _is_on:
 		queue_redraw()
 
 
-func _let_go() -> void:
+## Lets the game go on if a blow stopped it.
+func let_go() -> void:
 	if _frozen_since >= 0:
 		get_tree().paused = false
 	_frozen_since = -1

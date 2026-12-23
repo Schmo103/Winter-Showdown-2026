@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://combat/fight_cues.gd" id="14_cues"]
 [ext_resource type="Script" path="res://combat/hit_view.gd" id="15_shapes"]
 [ext_resource type="Script" path="res://combat/reach_cursor.gd" id="16_reach"]
+[ext_resource type="Script" path="res://menu/menu_exit.gd" id="17_exit"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_text"]
 font_size = 14
@@ -43,8 +44,12 @@ rules = ExtResource("3_rules")
 script = ExtResource("5_blows")
 body = NodePath("../Body")
 
-[node name="Reach" type="Node2D" parent="Player" index="6" node_paths=PackedStringArray("body")]
+[node name="Reach" type="Node2D" parent="Player" index="6" node_paths=PackedStringArray("body", "device")]
 script = ExtResource("16_reach")
+body = NodePath("../Body")
+device = NodePath("../Device")
+
+[node name="Device" parent="Player" index="7" node_paths=PackedStringArray("body")]
 body = NodePath("../Body")
 
 [node name="Dummy" parent="." index="2" node_paths=PackedStringArray("opponent") instance=ExtResource("6_dummy")]
@@ -67,7 +72,7 @@ log_label = NodePath("../Interface/CombatLog")
 [node name="Help" parent="Interface" index="0"]
 text = "Mouse: aim blows, and block high, mid or low    B: show the hit shapes    Q: roll    E: dash, or backstep while going backward
 A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
-S + A/D + Space: roll    The same while running: slide    G: throw
+S + A/D + Space: roll    The same while running: slide    G: throw    Esc: main menu
 Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
 
 [node name="Stamina" parent="Interface" index="2"]
@@ -106,14 +111,18 @@ grow_vertical = 0
 label_settings = SubResource("LabelSettings_text")
 vertical_alignment = 2
 
-[node name="Attacks" type="HBoxContainer" parent="Interface" index="7" node_paths=PackedStringArray("body")]
+[node name="Attacks" type="HBoxContainer" parent="Interface" index="7" node_paths=PackedStringArray("body", "device")]
 offset_left = 20.0
 offset_top = 132.0
 offset_right = 1000.0
 offset_bottom = 154.0
 script = ExtResource("12_attacks")
 body = NodePath("../../Player/Body")
+device = NodePath("../../Player/Device")
 label_settings = SubResource("LabelSettings_text")
 
 [node name="HitView" type="Node2D" parent="." index="8"]
 script = ExtResource("15_shapes")
+
+[node name="MenuExit" type="Node" parent="." index="9"]
+script = ExtResource("17_exit")

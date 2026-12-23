@@ -108,19 +108,6 @@ var _entry_steering: float = 0.0
 func _ready() -> void:
 	# Decides before the controller moves the body.
 	process_physics_priority = -5
-	(
-		InputDefaults
-		. add(
-			up_action,
-			[
-				InputDefaults.key(KEY_W),
-				InputDefaults.key(KEY_UP),
-				InputDefaults.stick(JOY_AXIS_LEFT_Y, -1.0),
-			],
-			0.5
-		)
-	)
-	InputDefaults.add(leave_action, [InputDefaults.key(KEY_SPACE), InputDefaults.pad(JOY_BUTTON_A)])
 	if character == null:
 		character = ProceduralCharacter2D.find_near(self)
 	if _body == null or character == null:
@@ -613,8 +600,8 @@ func _is_steering_away() -> bool:
 
 
 func _held(action: StringName) -> bool:
-	return input_enabled and InputMap.has_action(action) and Input.is_action_pressed(action)
+	return input_enabled and _body.pad.is_pressed(action)
 
 
 func _just_pressed(action: StringName) -> bool:
-	return input_enabled and InputMap.has_action(action) and Input.is_action_just_pressed(action)
+	return input_enabled and _body.pad.is_just_pressed(action)

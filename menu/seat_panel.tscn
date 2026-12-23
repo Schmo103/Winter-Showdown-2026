@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://menu/seat_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://turning/fighter_character.gd" id="2_char"]
+
+[node name="SeatPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(440, 0)
+size_flags_horizontal = 3
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="List" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Player"
+horizontal_alignment = 1
+
+[node name="Device" type="Label" parent="Margin/List"]
+layout_mode = 2
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Stage" type="Control" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Preview" type="Node2D" parent="Margin/List/Stage"]
+visible = false
+script = ExtResource("2_char")
+
+[node name="Name" type="Label" parent="Margin/List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+horizontal_alignment = 1

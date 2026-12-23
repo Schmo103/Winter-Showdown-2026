@@ -53,7 +53,7 @@ static func find_target(body: FighterBody, mouse: Vector2) -> FighterBody:
 		var away: float = shoulder.distance_to(Vector2(there.x, mouse.y))
 		if (there.x - here) * side <= 0.0 or away >= nearest:
 			continue
-		var span: Vector2 = _span_of(other)
+		var span: Vector2 = span_of(other)
 		var room: float = HEIGHT_ROOM * other.get_size()
 		if mouse.y < span.x - room or mouse.y > span.y + room:
 			continue
@@ -70,7 +70,7 @@ static func place_on(
 	if not is_heavy and target.find_zone_at(mouse, 2.0) != null:
 		return mouse
 	var size: float = target.get_size()
-	var span: Vector2 = _span_of(target)
+	var span: Vector2 = span_of(target)
 	var height: float = clampf(mouse.y, span.x + BITE * size, span.y - BITE * size)
 	var middle: float = target.character.global_position.x
 	var way: float = 1.0 if middle >= from else -1.0
@@ -113,7 +113,7 @@ static func _is_on(target: FighterBody, parts: Array[BodyZone], point: Vector2) 
 
 
 ## Returns the top and the bottom of [param target] in world space.
-static func _span_of(target: FighterBody) -> Vector2:
+static func span_of(target: FighterBody) -> Vector2:
 	var span: Vector2 = Vector2(INF, -INF)
 	for zone: BodyZone in _parts_of(target):
 		var radius: float = zone.radius * target.get_size()

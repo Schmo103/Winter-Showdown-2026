@@ -1,0 +1,72 @@
+class_name PauseMenu
+extends PanelContainer
+## Stops the fight and offers what can be done, also once the match is over. The mouse, the arrow
+## keys and every controller work in it.
+
+signal resumed
+signal opened
+
+@export var title: Label
+@export var resume_button: Button
+@export var rematch_button: Button
+@export var characters_button: Button
+@export var menu_button: Button
+
+var _was_mouse_hidden: bool = false
+## True once the match is over: there is nothing to go back to.
+var _is_final: bool = false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	hide()
+	resume_button.pressed.connect(close)
+	rematch_button.pressed.connect(_go_to.bind(VersusSetup.DUEL))
+	characters_button.pressed.connect(_go_to.bind(VersusSetup.JOIN_SCREEN))
+	menu_button.pressed.connect(_go_to.bind(VersusSetup.MENU))
+
+
+func _exit_tree() -> void:
+	if visible:
+		get_tree().paused = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _is_final or event.is_echo() or not event.is_action_pressed(ControlLayout.PAUSE):
+		return
+	get_viewport().set_input_as_handled()
+	if visible:
+		close()
+	else:
+		open("Paused")
+
+
+## Stops the game under [param heading]. With [param is_final] it can't go on from here.
+func open(heading: String, is_final: bool = false) -> void:
+	if _is_final:
+		return
+	_is_final = is_final
+	title.text = heading
+	resume_button.visible = not is_final
+	if not visible:
+		_was_mouse_hidden = Input.mouse_mode == Input.MOUSE_MODE_HIDDEN
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	show()
+	opened.emit()
+	# The fallen body and the winner go on moving behind the end of a match.
+	get_tree().paused = not is_final
+	(rematch_button if is_final else resume_button).grab_focus()
+
+
+func close() -> void:
+	hide()
+	get_tree().paused = false
+	if _was_mouse_hidden:
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	resumed.emit()
+
+
+func _go_to(scene: String) -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(scene)

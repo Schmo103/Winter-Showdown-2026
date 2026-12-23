@@ -1,0 +1,71 @@
+class_name StickAim
+extends RefCounted
+## Turns the right stick of a gamepad into a place to aim at, as the mouse gives one.
+##
+## Up is the head, the middle the torso and down the legs, and everything between them is there too.
+## Sideways turns the fighter. A stick that is left alone aims at the torso of the nearest opponent.
+
+## How far the stick has to go to a side to turn the fighter, and up or down to get to the head or
+## the feet.
+const TURNS_FROM: float = 0.35
+const FULL_HEIGHT: float = 0.75
+const SLACK: float = 0.12
+## An opponent up to this far away is faced and aimed at, in pixels, and one at most this much
+## higher or lower.
+const NOTICES: float = 330.0
+const NOTICES_ABOVE: float = 130.0
+## How far away it aims when nobody is there, in pixels, and the nearest it aims to the middle of the
+## fighter.
+const STRAIGHT_AHEAD: float = 90.0
+const NEAREST: float = 30.0
+
+var _side: float = 1.0
+
+
+## Returns where [param fighter] aims with the right stick at [param stick], in world space.
+func find(fighter: FighterController, body: FighterBody, stick: Vector2) -> Vector2:
+	var here: Vector2 = fighter.global_position
+	var target: FighterBody = _find_opponent(body)
+	_turn(fighter, target, stick)
+	var rules: CombatRules = body.rules
+	var pushed: float = maxf(absf(stick.y) - SLACK, 0.0) / (FULL_HEIGHT - SLACK)
+	var goal: float = rules.low_guard_at if stick.y > 0.0 else rules.high_guard_at
+	var height: float = lerpf(rules.guard_at, goal, minf(pushed, 1.0))
+	var unit: float = body.character.get_leg_length() * body.get_size()
+	if target == null or (target.character.global_position.x - here.x) * _side <= 0.0:
+		return here + Vector2(_side * STRAIGHT_AHEAD, -height * unit)
+	var there: Vector2 = target.character.global_position
+	var away: float = maxf(absf(there.x - here.x), NEAREST)
+	if fighter.pad.is_pressed(ControlLayout.GUARD):
+		# A block covers the fighter's own body.
+		return Vector2(here.x + _side * away, here.y - height * unit)
+	# Someone who crouches or lies there is still aimed at.
+	var span: Vector2 = AutoRange.span_of(target)
+	var y: float = clampf(there.y - height * unit, span.x, span.y)
+	return Vector2(here.x + _side * away, y)
+
+
+func _turn(fighter: FighterController, target: FighterBody, stick: Vector2) -> void:
+	var steering: float = signf(fighter.get_move_direction())
+	if absf(stick.x) >= TURNS_FROM:
+		_side = signf(stick.x)
+	elif steering != 0.0 and (target == null or fighter.pad.is_pressed(ControlLayout.RUN)):
+		_side = steering
+	elif target != null:
+		var gap: float = target.character.global_position.x - fighter.global_position.x
+		_side = signf(gap) if absf(gap) > PlatformerController2D.POINTER_MARGIN else _side
+
+
+func _find_opponent(body: FighterBody) -> FighterBody:
+	var here: Vector2 = body.character.global_position
+	var best: FighterBody = null
+	var nearest: float = NOTICES
+	for node: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
+		var other: FighterBody = node as FighterBody
+		if other == body or other.is_dead():
+			continue
+		var gap: Vector2 = other.character.global_position - here
+		if absf(gap.y) <= NOTICES_ABOVE and absf(gap.x) < nearest:
+			nearest = absf(gap.x)
+			best = other
+	return best

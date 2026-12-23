@@ -9,12 +9,21 @@ const MOVES: Array[String] = [
 	"F: kick",
 	"Right click: block at the mouse",
 ]
+const GAMEPAD_MOVES: Array[String] = [
+	"RT: thrust",
+	"RB: overhead",
+	"LB: underhand",
+	"X: kick",
+	"LT: block at the stick",
+]
 const BLOCK: int = 4
 const RESTING: Color = Color(0.82, 0.85, 0.9, 0.85)
 const GOING_ON: Color = Color(1.0, 0.82, 0.35)
 const GAP: int = 22
 
 @export var body: FighterBody
+## Says whose buttons to name.
+@export var device: PlayerDevice
 @export var label_settings: LabelSettings
 
 var _labels: Array[Label] = []
@@ -32,7 +41,11 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var going_on: int = _find_move()
+	var names: Array[String] = MOVES
+	if device != null and not device.aims_with_mouse():
+		names = GAMEPAD_MOVES
 	for index: int in _labels.size():
+		_labels[index].text = names[index]
 		_labels[index].modulate = GOING_ON if index == going_on else RESTING
 
 
