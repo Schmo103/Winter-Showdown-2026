@@ -81,9 +81,13 @@ B shows the shapes that can be hit, the line of each weapon and where a blow is 
 - It remembers how often and in which stance the opponent blocks, and how high they strike. It kicks those who block a lot.
 - It punishes blows that missed, and anyone who was parried, kicked open or knocked down. It goes on after a hit and steps out after a blocked blow.
 - It answers blows with a block, a parry, a step back, or not at all, and backs off when it is tired.
-- In defend mode it holds its ground and only strikes back.
+- It runs after an opponent who is far away and follows them onto other platforms. It jumps, drops, climbs ladders and walls and pulls itself up on edges, and does not always take the same way.
+- It rolls or jumps past the opponent to strike from behind, more often if they block a lot or if it stands with its back to an edge. It also dodges blows that way, jumps back after an attack, and rolls away while it gets up.
+- In defend mode it holds its ground and only strikes back. It does not follow onto other platforms.
 
-`skill`, `reaction_time` and the shares on the Brain node of `dummy/dummy.tscn` make it easier or harder.
+It is a `FighterController` like the player, with the same speeds, jump and stamina costs. Instead of a keyboard it holds the buttons of a `VirtualPad`. `FighterFootwork` presses them to get somewhere, and `LevelMap` knows the ways. That reads the floors, ladders and walls from the level when it is first needed, so a new map needs nothing extra as long as its floors are `StaticBody2D`s with rectangles that are not rotated.
+
+`skill`, `reaction_time`, `mobility` and the shares on the Brain node of `dummy/dummy.tscn` make it easier or harder.
 
 ## How a fighter falls
 

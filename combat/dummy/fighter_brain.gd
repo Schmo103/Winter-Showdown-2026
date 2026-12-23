@@ -6,10 +6,12 @@ extends Node
 ## It sees its opponent a moment late, as people do, and aims by moving its mouse at a limited
 ## speed and a little off. It looks for parts of the body that the opponent's block leaves
 ## open, remembers how high they usually block and strike, punishes blows that missed or were
-## parried, and answers blows with a block, a parry or a step back.
+## parried, and answers blows with a block, a parry, a step back, a roll or a jump over them.
+##
+## [FighterFootwork] gets it to where the opponent is, also onto other platforms, and past them.
 
 ## What it does about a blow that it sees coming.
-enum Answer { NONE, BLOCK, PARRY, STEP_BACK }
+enum Answer { NONE, BLOCK, PARRY, STEP_BACK, ROLL, LEAP }
 ## What it is up to when nothing is coming.
 enum Plan { WATCH, GO_IN, BACK_OFF }
 
@@ -18,6 +20,16 @@ const NO_BLOW: int = -1
 const CLOSEST: float = 30.0
 ## How near to its goal the mouse has to be before it strikes, in pixels.
 const ON_TARGET: float = 6.0
+## Someone this much higher or lower is out of reach, in character pixels.
+const LEVEL_WITH: float = 70.0
+## Distances from which it jumps over the opponent, in pixels.
+const LEAP_FROM: Vector2 = Vector2(78.0, 125.0)
+## How often it gets behind them with a jump rather than a roll, where there is room for both.
+const JUMPS: float = 0.75
+## Ground it wants to have behind it, in pixels.
+const ROOM_BEHIND: float = 55.0
+## It runs if it has this much further to go than its weapon reaches, in pixels.
+const RUN_FROM: float = 55.0
 ## Parts it aims at: the head, the chest, the thigh and the shin that is in front.
 const TARGETS: Array[int] = [
 	BodyZone.Id.HEAD, BodyZone.Id.TORSO, BodyZone.Id.NEAR_THIGH, BodyZone.Id.NEAR_SHIN
@@ -39,6 +51,7 @@ class Sight:
 	## Can do nothing: parried, kicked open, or lying down.
 	var is_helpless: bool
 	var is_untouchable: bool
+	var is_grounded: bool
 
 
 ## How well it picks its blows, times its parries and sees through a block. 0 is a beginner.
@@ -68,11 +81,17 @@ class Sight:
 @export_range(0.0, 1.0, 0.01) var dodge_kick_share: float = 0.65
 ## How often it strikes back after a block. After a parry it always does.
 @export_range(0.0, 1.0, 0.01) var riposte_share: float = 0.5
+## How often it gets out of the way or behind the opponent with a roll or a jump, where it could
+## also step back or stay. 0 only walks and runs.
+@export_range(0.0, 1.0, 0.01) var mobility: float = 0.6
+## The least and the most time between two thoughts of getting behind the opponent.
+@export var move_pause: Vector2 = Vector2(0.7, 1.7)
 ## Shares of its stamina at which it backs off to rest, and comes back.
 @export var rest_shares: Vector2 = Vector2(0.25, 0.65)
 
 ## What it wants now. [Dummy] reads these every tick.
 var walk: float = 0.0
+var runs: bool = false
 var mouse: Vector2 = Vector2.ZERO
 var blocks: bool = false
 var steps_back: bool = false
@@ -81,6 +100,8 @@ var blow: int = NO_BLOW
 
 var body: FighterBody
 var other: FighterBody
+## Its legs. [Dummy] fills it in.
+var footwork: FighterFootwork
 ## True to go for the opponent, false to only defend itself and strike back.
 var is_attacker: bool = false
 
@@ -100,6 +121,14 @@ var _watched_time: float = 0.0
 var _answer: Answer = Answer.NONE
 var _punishes: bool = false
 var _is_resting: bool = false
+var _energy: float = 1.0
+var _move_wait: float = 1.0
+## True while it rolls or jumps past the opponent, to strike from there.
+var _gets_behind: bool = false
+## True if it jumps back before anything else.
+var _hops: bool = false
+var _is_getting_up: bool = false
+var _their_floor: LevelMap.Floor
 ## How often the opponent blocks, how often in each stance, and how high they usually strike.
 var _their_blocking: float = 0.3
 var _their_stances: PackedFloat32Array = [0.25, 0.5, 0.25]
@@ -116,6 +145,11 @@ func reset() -> void:
 	_watched = null
 	_punishes = false
 	_is_resting = false
+	_gets_behind = false
+	_hops = false
+	_their_floor = null
+	if footwork != null:
+		footwork.stop()
 	_let_go()
 
 
@@ -142,26 +176,109 @@ func think(delta: float, energy: float) -> void:
 		_is_resting = true
 	elif energy >= rest_shares.y:
 		_is_resting = false
+	_energy = energy
+	_move_wait -= delta
 	var gap: float = absf(sight.place.x - _place().x)
-	if absf(sight.place.y - _place().y) > 70.0 * body.get_size():
-		_move_mouse(sight.place - Vector2(0.0, 60.0), delta)
+	if footwork.is_busy():
+		_move_mouse(sight.place - Vector2(0.0, _their_aim), delta)
 		return
-	if _is_striking():
+	if _gets_behind:
+		_gets_behind = false
+		_plan = Plan.GO_IN
+		_next_blow = NO_BLOW
+	if _is_striking() or _roll_up(sight):
+		return
+	if _go_after(sight, gap, delta):
 		return
 	_notice_blow(sight)
 	if _watched != null and gap < _reach_of(other) + 25.0 and _answer != Answer.NONE:
-		_do_answer(sight, delta)
+		_do_answer(sight, gap, delta)
 		return
 	if _can_punish(sight, gap):
 		_go_for(sight, gap, delta)
 		return
 	_punishes = false
+	if _get_behind(sight, gap):
+		return
 	if _is_resting:
 		_keep_away(sight, gap, 50.0, delta)
 	elif is_attacker or _plan == Plan.GO_IN:
 		_attack(sight, gap, delta)
 	else:
 		_hold_ground(sight, gap, delta)
+
+
+## Follows an opponent who is out of reach above or below, or on another platform. Returns false
+## if they are on its level.
+func _go_after(sight: Sight, gap: float, delta: float) -> bool:
+	var mine: LevelMap.Floor = footwork.get_floor()
+	if sight.is_grounded or _their_floor == null:
+		_their_floor = footwork.find_floor(sight.place)
+	var is_level: bool = absf(sight.place.y - _place().y) <= LEVEL_WITH * body.get_size()
+	var is_apart: bool = mine != null and _their_floor != null and mine != _their_floor
+	if is_level and (not is_apart or gap < _reach_of(body)):
+		if footwork.move == FighterFootwork.Move.TRAVEL:
+			footwork.stop()
+		return false
+	_watched = null
+	_move_mouse(sight.place - Vector2(0.0, 60.0), delta)
+	if not is_attacker or not body.character.can_act():
+		return true
+	if is_apart and footwork.travel(_their_floor, sight.place.x, _can_run()):
+		return true
+	footwork.stop()
+	# They are in the air or climb, so it waits below them.
+	if gap > _reach_of(body) * 0.7:
+		walk = 1.0
+		runs = gap > _reach_of(body) + RUN_FROM and _can_run()
+	return true
+
+
+## Rolls out of the way while it gets up from the ground. Returns whether it does.
+func _roll_up(sight: Sight) -> bool:
+	var was_getting_up: bool = _is_getting_up
+	_is_getting_up = body.is_down() and body.character.can_act()
+	if not _is_getting_up or was_getting_up or randf() > mobility:
+		return false
+	return _roll(sight, randf() < 0.5)
+
+
+## From time to time gets to the other side of the opponent, more often if they block a lot or if
+## it has no ground left behind it. Returns whether it does.
+func _get_behind(sight: Sight, gap: float) -> bool:
+	if _move_wait > 0.0 or sight.is_untouchable or sight.is_helpless:
+		return false
+	if gap > LEAP_FROM.y or not body.character.can_act():
+		return false
+	_move_wait = randf_range(move_pause.x, move_pause.y)
+	var way: float = signf(sight.place.x - _place().x)
+	var is_cornered: bool = not footwork.is_safe(_place().x - way * ROOM_BEHIND)
+	var wish: float = 0.5 * _their_blocking + (0.8 if is_cornered else 0.0)
+	wish += 0.4 if is_attacker else 0.0
+	if randf() > wish * mobility:
+		return false
+	return _pass(sight, gap, JUMPS)
+
+
+## Gets past the opponent, by a jump rather than a roll as often as [param leap_share] says.
+func _pass(sight: Sight, gap: float, leap_share: float) -> bool:
+	var leaps: bool = gap >= LEAP_FROM.x and gap <= LEAP_FROM.y and randf() < leap_share
+	if leaps:
+		_gets_behind = footwork.leap_over(other.character.body, sight.place.x)
+	if not _gets_behind and gap + 20.0 < footwork.get_roll_length():
+		_gets_behind = _roll(sight, false)
+	return _gets_behind
+
+
+## Rolls past the opponent, or away from them. If there is no ground there, the other way.
+func _roll(sight: Sight, away: bool) -> bool:
+	if _energy <= rest_shares.x * 0.5:
+		return false
+	return footwork.roll(sight.place.x, away) or footwork.roll(sight.place.x, not away)
+
+
+func _can_run() -> bool:
+	return _energy > rest_shares.x + 0.1 and not _is_resting
 
 
 ## Returns whether it holds the blow that is playing back for a moment.
@@ -171,6 +288,7 @@ func wants_tell() -> bool:
 
 func _let_go() -> void:
 	walk = 0.0
+	runs = false
 	blocks = false
 	steps_back = false
 	blow = NO_BLOW
@@ -189,12 +307,20 @@ func _look(delta: float) -> Sight:
 	now.is_guarding = other.is_guarding()
 	now.stance = other.stance
 	now.is_untouchable = other.is_rolling()
+	now.is_grounded = _is_grounded(character.body)
 	now.is_helpless = not now.is_untouchable and (other.is_staggered() or other.is_down())
 	_seen.append(now)
 	var late: int = roundi(reaction_time / delta)
 	while _seen.size() > late + 1:
 		_seen.remove_at(0)
 	return _seen[0]
+
+
+func _is_grounded(of: CharacterBody2D) -> bool:
+	var fighter: FighterController = of as FighterController
+	if fighter != null and fighter.climbing != null and fighter.climbing.is_climbing():
+		return false
+	return of.is_on_floor()
 
 
 func _learn(sight: Sight, delta: float) -> void:
@@ -219,8 +345,9 @@ func _notice_blow(sight: Sight) -> void:
 		return
 	_watched = clip
 	_error = randfn(0.0, block_error)
-	if body.rules.attacks.kind_of(clip) == AttackBook.Kind.KICK:
-		_answer = Answer.STEP_BACK if randf() < dodge_kick_share else Answer.NONE
+	var kind: AttackBook.Kind = body.rules.attacks.kind_of(clip)
+	if kind == AttackBook.Kind.KICK:
+		_answer = _pick_dodge(kind) if randf() < dodge_kick_share else Answer.NONE
 		return
 	_their_aim = lerpf(_their_aim, _height_of(sight.look), 0.35)
 	var shares: Vector3 = attacker_answers if is_attacker else defender_answers
@@ -231,10 +358,17 @@ func _notice_blow(sight: Sight) -> void:
 	elif luck < shares.x + shares.y:
 		_answer = Answer.PARRY
 	elif luck < shares.x + shares.y + shares.z:
-		_answer = Answer.STEP_BACK
+		_answer = _pick_dodge(kind)
 
 
-func _do_answer(sight: Sight, delta: float) -> void:
+## Only a heavy attack takes long enough to jump over whoever strikes it.
+func _pick_dodge(kind: AttackBook.Kind) -> Answer:
+	if randf() > mobility:
+		return Answer.STEP_BACK
+	return Answer.LEAP if AttackBook.is_heavy(kind) and randf() < 0.4 else Answer.ROLL
+
+
+func _do_answer(sight: Sight, gap: float, delta: float) -> void:
 	# Blocks go where the opponent aims, on the part of the body that is nearest to it.
 	var spot: Vector2 = body.nearest_to(sight.look) + Vector2(0.0, _error)
 	_move_mouse(Vector2(_front(), spot.y), delta, 1.6)
@@ -248,6 +382,13 @@ func _do_answer(sight: Sight, delta: float) -> void:
 		Answer.STEP_BACK:
 			steps_back = true
 			walk = -1.0
+		Answer.ROLL, Answer.LEAP:
+			if not body.character.can_act():
+				return
+			var leap_share: float = 1.0 if _answer == Answer.LEAP else 0.0
+			var passes: bool = randf() < 0.6 and _pass(sight, gap, leap_share)
+			if not passes and not _roll(sight, true):
+				_answer = Answer.STEP_BACK
 
 
 ## Keeps its block up near an opponent and lets them come.
@@ -281,6 +422,10 @@ func _attack(sight: Sight, gap: float, delta: float) -> void:
 	var near: float = _reach_of(other) + 16.0
 	match _plan:
 		Plan.BACK_OFF:
+			if _hops and body.character.can_act():
+				_hops = false
+				if footwork.hop_back(sight.place.x):
+					return
 			_keep_away(sight, gap, 20.0, delta)
 			if _wait <= 0.0 or gap >= near + 4.0:
 				_plan = Plan.WATCH
@@ -289,6 +434,7 @@ func _attack(sight: Sight, gap: float, delta: float) -> void:
 			blocks = gap < near and not sight.is_untouchable
 			if gap > near + 10.0:
 				walk = 1.0
+				runs = gap > near + RUN_FROM and _can_run()
 			elif gap < near - 14.0 or sight.is_untouchable:
 				walk = -0.6
 			if _wait <= 0.0 and not sight.is_untouchable:
@@ -310,6 +456,7 @@ func _go_for(sight: Sight, gap: float, delta: float) -> void:
 	var reach: float = _kick_reach() if is_kick else _reach_of(body) - 6.0
 	if gap > reach:
 		walk = 1.0
+		runs = gap > reach + RUN_FROM and _can_run()
 		return
 	if gap < CLOSEST * body.get_size() and not _punishes:
 		# Chest to chest there is no room to swing.
@@ -445,6 +592,7 @@ func _step_out() -> void:
 	_in_a_row = 0
 	_plan = Plan.BACK_OFF
 	_next_blow = NO_BLOW
+	_hops = randf() < mobility * 0.35
 	_wait = randf_range(attack_pause.x, attack_pause.y)
 
 

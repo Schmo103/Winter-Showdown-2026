@@ -1,10 +1,10 @@
 class_name Dummy
-extends CharacterBody2D
+extends FighterController
 ## Someone to fight. It turns to its opponent and stands there, attacks, or defends itself, and
 ## gets up again after it was killed.
 ##
 ## [FighterBrain] decides what it does, and this presses the buttons: it has the same blows,
-## blocks, parries, steps and stamina as the player.
+## blocks, parries, steps and stamina as the player, and moves, jumps, rolls and climbs like them.
 
 enum Mode { STAND, ATTACK, DEFEND }
 
@@ -12,6 +12,8 @@ const MODE_NAMES: Dictionary[Mode, String] = {
 	Mode.STAND: "stands still", Mode.ATTACK: "attacks", Mode.DEFEND: "defends itself"
 }
 const BACKSTEP: StringName = &"backstep"
+## How far a blow can carry it, in pixels.
+const LONGEST_LUNGE: float = 90.0
 
 @export var mode: Mode = Mode.STAND:
 	set(value):
@@ -24,32 +26,33 @@ const BACKSTEP: StringName = &"backstep"
 @export var opponent: Node2D
 ## Time until it gets up again. 0 leaves it lying.
 @export_range(0.0, 60.0, 0.5, "suffix:s") var get_up_time: float = 5.0
-@export_range(0.0, 1000.0, 5.0, "suffix:px/s") var walk_speed: float = 150.0
+## How fast it walks while it blocks.
 @export_range(0.0, 1000.0, 5.0, "suffix:px/s") var guarded_speed: float = 75.0
-## How fast it gets to its walking speed.
-@export_range(0.0, 10000.0, 10.0, "suffix:px/s²") var acceleration: float = 1100.0
-@export var stamina_rules: StaminaRules
+## Falling below this height puts it back at the start.
+@export var fall_limit: float = 500.0
 
-var stamina: Stamina
+var pad: VirtualPad = VirtualPad.new()
+var footwork: FighterFootwork
 
 var _down_time: float = 0.0
-var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 ## True while the blow that is playing was not held back yet.
 var _is_telling: bool = false
 ## Whether it held the block button a tick ago. Only pressing it again can parry.
 var _was_blocking: bool = false
 
 @onready var brain: FighterBrain = $Brain
-@onready var character: DamageableCharacter = $Character
 @onready var body: FighterBody = $Body
 @onready var _start: Vector2 = position
 @onready var _book: AttackBook = body.rules.attacks
 
 
 func _ready() -> void:
-	if stamina_rules != null:
-		stamina = Stamina.new(stamina_rules)
-	character.action_started.connect(_on_action_started)
+	super()
+	var climbs: PadClimbControls = $ClimbControls
+	climbs.pad = pad
+	footwork = FighterFootwork.new(self, pad)
+	brain.footwork = footwork
+	body.died.connect(_on_died)
 	var other: FighterBody = null
 	if opponent != null:
 		other = opponent.get_node_or_null(^"Body") as FighterBody
@@ -64,19 +67,24 @@ func _physics_process(delta: float) -> void:
 		if get_up_time > 0.0 and _down_time >= get_up_time:
 			get_up()
 		return
-	velocity.y += _gravity * delta
-	_tire(delta)
-	var walk: float = 0.0
+	if position.y > fall_limit:
+		get_up()
+	pad.next()
 	if opponent != null:
-		_face_opponent()
 		if mode != Mode.STAND:
+			footwork.step(delta)
 			brain.think(delta, _energy())
-			character.motion.look_target = brain.mouse
-			walk = _press_buttons()
-	velocity.x = move_toward(velocity.x, walk, acceleration * delta)
-	if character.is_action_moving_body():
-		velocity.x = character.plan_action_velocity(delta).x
-	move_and_slide()
+			_press_buttons()
+		_face()
+	(climbing as PadClimbControls).step(delta)
+	super(delta)
+	if stamina != null and stamina.is_out_of_breath:
+		_lower_guard()
+
+
+# The player's buttons and mouse do nothing here.
+func _input(_event: InputEvent) -> void:
+	pass
 
 
 ## Puts it back where it started, whole.
@@ -91,38 +99,58 @@ func get_up() -> void:
 	body.restore()
 
 
-func _face_opponent() -> void:
+## Turns to the opponent, or to where it goes while it is on its way to them.
+func _face() -> void:
 	var gap: float = opponent.global_position.x - global_position.x
+	var is_on_its_way: bool = footwork.move == FighterFootwork.Move.TRAVEL and footwork.side != 0.0
+	character.motion.has_look_target = true
+	if is_on_its_way:
+		character.aim = footwork.side
+		character.motion.look_target = global_position + Vector2(footwork.side * 80.0, -70.0)
+		return
 	if absf(gap) > 8.0 and character.can_act():
 		character.aim = gap
 	character.motion.look_target = opponent.global_position - Vector2(0.0, 60.0)
 	if mode != Mode.STAND and brain.mouse != Vector2.ZERO:
 		character.motion.look_target = brain.mouse
-	character.motion.has_look_target = true
 
 
-## Does what the brain wants, as far as it can. Returns the speed to walk at.
-func _press_buttons() -> float:
+## Does what the brain wants, as far as it can.
+func _press_buttons() -> void:
 	_hold_back()
+	if footwork.is_busy() or footwork.move == FighterFootwork.Move.TRAVEL:
+		_lower_guard()
+		_was_blocking = false
+		return
 	if brain.blocks:
 		_raise_guard()
 	else:
 		_lower_guard()
 	_was_blocking = brain.blocks
-	if character.can_act() and not body.is_staggered() and _has_breath():
+	if character.can_act() and not body.is_staggered() and _has_breath() and is_on_floor():
 		if brain.blow != FighterBrain.NO_BLOW:
-			_strike(brain.blow)
-		elif brain.steps_back and is_on_floor() and _has_floor_behind():
+			if _can_lunge():
+				_strike(brain.blow)
+		elif brain.steps_back and _has_floor_behind():
 			character.play_action(character.definition.find_action(BACKSTEP))
 	var side: float = signf(opponent.global_position.x - global_position.x) * brain.walk
 	if side == 0.0 or not character.can_act() and not body.is_guarding():
-		return 0.0
+		return
 	if not _has_floor_at(side):
-		return 0.0
-	var speed: float = guarded_speed if body.is_guarding() else walk_speed
-	if stamina != null and stamina_rules != null:
-		speed *= lerpf(stamina_rules.tired_walk, 1.0, stamina.vigor)
-	return side * speed
+		return
+	var share: float = absf(side)
+	if body.is_guarding():
+		share *= guarded_speed / movement.walk_speed
+	pad.press(move_right_action if side > 0.0 else move_left_action, share)
+	if brain.runs and not body.is_guarding():
+		pad.press(run_action)
+
+
+## Returns whether a blow that steps in would not take it over the end of the level.
+func _can_lunge() -> bool:
+	var gap: float = opponent.global_position.x - global_position.x
+	var step: Vector2 = Vector2(clampf(gap, -LONGEST_LUNGE, LONGEST_LUNGE), 0.0)
+	return footwork.find_floor(global_position + step) != null
 
 
 func _strike(kind: AttackBook.Kind) -> void:
@@ -157,9 +185,25 @@ func _lower_guard() -> void:
 
 
 func _on_action_started(clip: ActionClip) -> void:
+	super(clip)
 	_is_telling = clip.strikes() and brain.wants_tell()
-	if stamina != null:
-		stamina.pay(stamina_rules.cost_of(clip, character.definition), stamina_rules)
+
+
+func _on_died() -> void:
+	footwork.stop()
+	climbing.let_go()
+
+
+func _strength(action: StringName) -> float:
+	return pad.get_strength(action)
+
+
+func _pressed(action: StringName) -> bool:
+	return pad.is_pressed(action)
+
+
+func _just_pressed(action: StringName) -> bool:
+	return not (_is_jump_taken and action == jump_action) and pad.is_just_pressed(action)
 
 
 func _has_breath() -> bool:
@@ -171,14 +215,6 @@ func _energy() -> float:
 	if stamina == null:
 		return 1.0
 	return 0.0 if stamina.is_out_of_breath else stamina.amount / stamina_rules.most
-
-
-func _tire(delta: float) -> void:
-	if stamina == null:
-		return
-	stamina.step(delta, stamina_rules.guard if body.is_guarding() else 0.0, stamina_rules)
-	if stamina.is_out_of_breath:
-		_lower_guard()
 
 
 func _has_floor_behind() -> bool:
