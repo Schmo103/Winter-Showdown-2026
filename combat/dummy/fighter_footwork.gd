@@ -22,7 +22,7 @@ const AVOID_TIME: float = 6.0
 ## How far past the opponent it wants to land, in pixels.
 const PAST: float = 46.0
 ## The part of the way of a jump in which it can come down on a platform.
-const COMES_DOWN: Vector2 = Vector2(0.4, 0.85)
+const COMES_DOWN: Vector2 = Vector2(0.4, 1.0)
 const LONGEST_MOVE: float = 1.6
 ## Distance to the middle of someone from which it falls past them, in pixels.
 const CLEAR_OF: float = 25.0
@@ -160,7 +160,10 @@ func _is_under_platform(from: float, to: float) -> bool:
 	var low: float = lerpf(from, to, COMES_DOWN.y)
 	for floor: LevelMap.Floor in level.floors:
 		var up: float = feet - floor.height
-		var is_beside: bool = floor.right < minf(top, low) or floor.left > maxf(top, low)
+		var room: float = LevelMap.EDGE_ROOM
+		var is_beside: bool = (
+			floor.right + room < minf(top, low) or floor.left - room > maxf(top, low)
+		)
 		if up > 8.0 and up < _body.movement.jump_height + 4.0 and not is_beside:
 			return true
 	return false
