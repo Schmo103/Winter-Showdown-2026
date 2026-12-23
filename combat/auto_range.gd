@@ -45,7 +45,7 @@ static func find_target(body: FighterBody, mouse: Vector2) -> FighterBody:
 	var nearest: float = body.get_reach() * NOTICES
 	for node: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
 		var other: FighterBody = node as FighterBody
-		if other == body or not other.can_be_hit():
+		if other == body or other.is_dead():
 			continue
 		var there: Vector2 = other.character.global_position
 		var away: float = shoulder.distance_to(Vector2(there.x, mouse.y))

@@ -55,7 +55,8 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 
 - **Block**: hold right click. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. A weapon that bounces off comes back a little later. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
 - **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). The attacker staggers long enough to be hit for free. Holding the block never parries, and raising it again within `parry_rest` doesn't either.
-- **Kick**: opens any block for a moment. Someone who does not block is knocked down. They can be hit until they start to get up, and then not until shortly after they stand. They look see-through for that time.
+- **Kick**: opens any block for a moment. Someone who does not block is knocked down. They can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike, and until they stand no kick knocks them down again.
+- **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).
 
@@ -113,7 +114,7 @@ Under the `CharacterBody2D`: a `DamageableCharacter` instead of a `ProceduralCha
 
 ## For online play
 
-`Vitals` is plain numbers that change only in `take`, `block` and `step`, and `WeaponRecoil` is the same with `strike`, `jolt`, `slow` and `step`, so a rollback can store and restore them. So are `ParryTiming`, and `stance`, `guard_height`, `down` and `safe` of `FighterBody`. `FighterBrain` uses random numbers, so only one side should run it. Hits depend on the pose, so they need the same pose on both sides. Marks, blood, loose pieces and the falling body are only for show.
+`Vitals` is plain numbers that change only in `take`, `block` and `step`, and `WeaponRecoil` is the same with `strike`, `jolt`, `slow` and `step`, so a rollback can store and restore them. So are `ParryTiming`, and `stance`, `guard_height` and `down` of `FighterBody`. `FighterBrain` uses random numbers, so only one side should run it. Hits depend on the pose, so they need the same pose on both sides. Marks, blood, loose pieces and the falling body are only for show.
 
 `BlowFinder` and `FighterBody` still run in `_physics_process`, so they have to be called from the rollback tick instead.
 

@@ -74,10 +74,11 @@ extends Resource
 @export_group("Knocking down")
 ## Speed that the kick gives a fighter who did not block it and falls.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
-## How long a fighter who fell can still be hit. From then on nothing hits until they are up.
-@export_range(0.0, 5.0, 0.05, "suffix:s") var down_time: float = 1.05
-## How long nothing hits a fighter who just got up.
-@export_range(0.0, 5.0, 0.05, "suffix:s") var safe_time: float = 0.6
+## How long they lie there, and how many times faster than drawn they get up.
+@export_range(0.0, 5.0, 0.01, "suffix:s") var lying_time: float = 0.08
+@export_range(0.5, 5.0, 0.05) var get_up_speed: float = 2.2
+## How long before they stand they can already roll away, block or strike.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var breaks_off: float = 0.2
 @export_group("Losing limbs")
 ## Cutting damage a zone takes before it comes off, for each [enum BodyZone.Id]. 0 never does.
 @export var limb_strengths: PackedFloat32Array = [

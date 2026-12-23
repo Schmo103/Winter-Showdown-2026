@@ -188,7 +188,7 @@ func _look(delta: float) -> Sight:
 	now.clip_time = character.get_action_time()
 	now.is_guarding = other.is_guarding()
 	now.stance = other.stance
-	now.is_untouchable = other.is_down() and other.down <= 0.0
+	now.is_untouchable = other.is_rolling()
 	now.is_helpless = not now.is_untouchable and (other.is_staggered() or other.is_down())
 	_seen.append(now)
 	var late: int = roundi(reaction_time / delta)

@@ -37,8 +37,10 @@ func _describe_state() -> String:
 	var dummy: Dummy = body.get_parent() as Dummy
 	if dummy != null and dummy.stamina != null:
 		state = "    stamina %d" % roundi(dummy.stamina.amount)
+	if body.is_rolling():
+		return state + "    rolls, cannot be hit"
 	if body.is_down():
-		return state + ("    knocked down" if body.down > 0.0 else "    cannot be hit")
+		return state + "    knocked down"
 	if body.is_staggered():
 		return state + "    staggered"
 	if body.is_guarding():

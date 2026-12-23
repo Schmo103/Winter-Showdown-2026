@@ -15,11 +15,11 @@ signal restored
 const GROUP: StringName = &"fighter_bodies"
 const STAGGER: StringName = &"stagger"
 const KNOCKDOWN: StringName = &"knockdown"
+## Distance between the middles of two fighters from which they no longer touch, in character pixels.
+const CLEAR_OF: float = 26.0
 const COLLAPSE: StringName = &"collapse"
 ## How long a stump spurts, and how often per second.
 const SPURT_TIME: float = 2.2
-## How much of a fighter is seen while nothing can hit them.
-const SAFE_ALPHA: float = 0.55
 const SPURT_RATE: float = 2.6
 const HIT_FLASH: Color = Color(2.6, 1.9, 1.7)
 const ARMOR_FLASH: Color = Color(2.0, 2.2, 2.6)
@@ -61,10 +61,8 @@ var stance: GuardStance.Id = GuardStance.Id.MID
 ## How high the hands of a block are, in character pixels above the ground. It only follows
 ## [member stance].
 var guard_height: float = 0.0
-## Seconds that a fighter who was knocked down can still be hit.
+## Seconds until a fighter who was knocked down stands again.
 var down: float = 0.0
-## Seconds until a fighter who was knocked down can be hit again.
-var safe: float = 0.0
 ## Speed the blows gave the body, on top of how it moves itself.
 var shove: float = 0.0
 
@@ -84,6 +82,10 @@ var _was_guarding: bool = false
 var _clicked: Vector2 = Vector2.ZERO
 var _target: FighterBody
 var _clicked_from: float = 0.0
+## Fighters this one rolled into and is not clear of yet.
+var _passing: Array[CharacterBody2D] = []
+## The fall as it is played, for each one that is drawn.
+var _falls: Dictionary[ActionClip, ActionClip] = {}
 
 
 func _ready() -> void:
@@ -105,6 +107,7 @@ func _physics_process(delta: float) -> void:
 	_keep_range()
 	_go_to_meet(delta)
 	_get_up(delta)
+	_pass_through()
 	_step_recoil(delta)
 	if vitals.step(delta, rules):
 		_die(Vector2.ZERO, BodyZone.Id.TORSO, get_zone_place(BodyZone.Id.TORSO))
@@ -126,8 +129,19 @@ func is_dead() -> bool:
 	return vitals == null or vitals.is_dead()
 
 
+## Nothing hits a fighter who rolls.
 func can_be_hit() -> bool:
-	return not is_dead() and (safe <= 0.0 or down > 0.0)
+	return not is_dead() and not is_rolling()
+
+
+## Returns true from the start of a roll until the fighter is back on their feet.
+func is_rolling() -> bool:
+	var clip: ActionClip = character.get_action()
+	return (
+		clip != null
+		and clip.id == FighterController.ROLL_CLIP
+		and character.get_action_time() < clip.lead_out()
+	)
 
 
 ## Returns whether the fighter still has what [param clip] hits with.
@@ -193,7 +207,7 @@ func is_staggered() -> bool:
 
 
 func is_down() -> bool:
-	return safe > 0.0
+	return down > 0.0
 
 
 ## Returns whether the block that is up covers [param zone], hit at [param place] in world space.
@@ -282,7 +296,7 @@ func _on_action_started(clip: ActionClip) -> void:
 ## During the wind-up the distance follows whoever the blow is meant for. The height stays.
 func _keep_range() -> void:
 	var clip: ActionClip = character.get_action()
-	if _target == null or clip == null or not clip.strikes() or not _target.can_be_hit():
+	if _target == null or clip == null or not clip.strikes() or _target.is_dead():
 		_target = null
 		return
 	if character.get_action_time() > clip.strike_from * FOLLOWS_UNTIL:
@@ -300,7 +314,7 @@ func _keep_range() -> void:
 func _find_front(goal: Vector2) -> Vector2:
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other: FighterBody = node as FighterBody
-		if other == self or not other.can_be_hit() or other.find_zone_at(goal, 2.0) == null:
+		if other == self or other.is_dead() or other.find_zone_at(goal, 2.0) == null:
 			continue
 		var way: Vector2 = Vector2(signf(goal.x - character.global_position.x), 0.0)
 		for step: int in range(FRONT_ROOM, 0, -1):
@@ -395,28 +409,91 @@ func _expect_blow(goal: Vector2, other: FighterBody, delta: float) -> void:
 	character.meeting.expect(place, way, delta)
 
 
-## Falls over. Nothing hits a fighter who is getting up, so kicks cannot go on forever.
+## Falls over and gets up again. The last bit of that can be broken off with a roll or anything
+## else, and until the end of it nobody falls again, so kicks cannot go on forever.
 func _fall_down(blow: Blow) -> void:
-	var clip: ActionClip = character.definition.find_action(KNOCKDOWN)
+	var clip: ActionClip = _find_fall()
 	if clip == null:
 		_stagger_for(rules.broken_time, rules.hit_pause)
 		return
 	_broken_off = null
 	character.play_action(clip)
 	character.recoil.wait = rules.hit_pause
-	character.recoil.out_of_control = clip.length / clip.speed
+	character.recoil.out_of_control = clip.next_from
 	character.pause_action(rules.hit_pause)
-	down = rules.down_time
-	safe = clip.length / clip.speed + rules.safe_time
+	down = clip.length + rules.hit_pause
 	shove += signf(blow.direction.x) * rules.knockdown_push
 	_show_cue(blow.point, FightCues.BREAK, 20.0, "Knocked down")
 
 
+func _find_fall() -> ActionClip:
+	var drawn: ActionClip = character.definition.find_action(KNOCKDOWN)
+	if drawn == null:
+		return null
+	if not _falls.has(drawn):
+		_falls[drawn] = _quicken_fall(drawn)
+	return _falls[drawn]
+
+
+## Returns [param drawn] so that the fighter lies there and gets up as fast as the rules say. How they
+## fall stays as it was drawn.
+func _quicken_fall(drawn: ActionClip) -> ActionClip:
+	var lands: float = 0.0
+	var rises: float = 0.0
+	for index: int in range(1, drawn.keys.size()):
+		var key: ActionKey = drawn.keys[index]
+		var before: ActionKey = drawn.keys[index - 1]
+		if key.hips.is_equal_approx(before.hips) and is_equal_approx(key.spin, before.spin):
+			lands = before.time
+			rises = key.time
+	if rises <= lands:
+		return drawn
+	var moved: Callable = func(time: float) -> float:
+		var lies: float = clampf(inverse_lerp(lands, rises, time), 0.0, 1.0) * rules.lying_time
+		return minf(time, lands) + lies + maxf(time - rises, 0.0) / rules.get_up_speed
+	var clip: ActionClip = drawn.duplicate() as ActionClip
+	var keys: Array[ActionKey] = []
+	for key: ActionKey in drawn.keys:
+		var other: ActionKey = key.duplicate() as ActionKey
+		other.time = moved.call(key.time)
+		keys.append(other)
+	clip.keys = keys
+	clip.length = moved.call(drawn.length)
+	clip.next_from = clip.length - rules.breaks_off
+	return clip
+
+
 func _get_up(delta: float) -> void:
 	down = maxf(down - delta, 0.0)
-	safe = maxf(safe - delta, 0.0)
-	var is_safe: bool = safe > 0.0 and down <= 0.0
-	character.modulate.a = SAFE_ALPHA if is_safe else 1.0
+	var clip: ActionClip = character.get_action()
+	if clip == null or clip.id != KNOCKDOWN:
+		down = 0.0
+
+
+## Lets a fighter who rolls through the others, until they are clear of them.
+func _pass_through() -> void:
+	if is_rolling():
+		for node: Node in get_tree().get_nodes_in_group(GROUP):
+			var other: CharacterBody2D = (node as FighterBody)._body
+			if other != _body and not other in _passing:
+				_passing.append(other)
+				_ignore(other, true)
+		return
+	for other: CharacterBody2D in _passing.duplicate():
+		var is_gone: bool = not is_instance_valid(other)
+		if is_gone or absf(other.global_position.x - _body.global_position.x) > CLEAR_OF * get_size():
+			_passing.erase(other)
+			if not is_gone:
+				_ignore(other, false)
+
+
+func _ignore(other: CharacterBody2D, is_ignored: bool) -> void:
+	if is_ignored:
+		_body.add_collision_exception_with(other)
+		other.add_collision_exception_with(_body)
+	else:
+		_body.remove_collision_exception_with(other)
+		other.remove_collision_exception_with(_body)
 
 
 ## Returns true while the weapon is on its way in a blow.
@@ -787,7 +864,6 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 	character.recoil.reset()
 	parry.reset()
 	down = 0.0
-	safe = 0.0
 	for parts: Array[BodyPart] in [character.take_weapon(), character.take_shield()]:
 		LoosePiece.create(
 			character, parts, push * 0.4 + Vector2(0.0, -90.0), randf_range(-6.0, 6.0)
@@ -814,7 +890,6 @@ func _start_over() -> void:
 	_cracked = 0
 	shove = 0.0
 	down = 0.0
-	safe = 0.0
 	vitals = Vitals.new(rules, character.armor_strengths, character.has_shield())
 	for zone: int in BodyZone.COUNT:
 		if not character.has_zone(zone):
