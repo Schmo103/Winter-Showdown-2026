@@ -600,6 +600,60 @@ func is_swinging() -> bool:
 	return time >= clip.strike_from and time <= clip.strike_to and not character.recoil.is_stopped()
 
 
+## Returns whether this fighter and [param other] strike at each other with the same kind of blow at
+## the same time, so that the weapons meet and neither blow lands.
+func clashes_with(other: FighterBody) -> bool:
+	var kind: int = _get_clashing_kind()
+	if kind < 0 or kind != other._get_clashing_kind():
+		return false
+	var way: float = other.character.global_position.x - character.global_position.x
+	return way * character.get_facing() > 0.0 and way * other.character.get_facing() < 0.0
+
+
+## Returns the kind of the weapon blow that strikes now or in a moment, or -1.
+func _get_clashing_kind() -> int:
+	var clip: ActionClip = character.get_action()
+	if clip == null or not clip.strikes() or clip.moves_shield:
+		return -1
+	if clip.strikes_with != ActionClip.Striker.WEAPON or character.recoil.is_stopped():
+		return -1
+	var left: float = (clip.strike_from - character.get_action_time()) / clip.speed
+	var is_over: bool = character.get_action_time() > clip.strike_to
+	return -1 if is_over or left > rules.clash_window else rules.attacks.kind_of(clip)
+
+
+## Throws the weapons of this fighter and [param other] off each other at [param place]. Both slide
+## back, neither is hurt, and both can act again at the same moment.
+func clash(other: FighterBody, place: Vector2) -> void:
+	_bounce_off(other)
+	other._bounce_off(self)
+	if _splatter != null:
+		_splatter.spark(place, Vector2(-150.0, -130.0), 12)
+		_splatter.spark(place, Vector2(150.0, -130.0), 12)
+	_show_cue(place, FightCues.PARRY, 22.0, "Clash")
+
+
+func _bounce_off(other: FighterBody) -> void:
+	var clip: ActionClip = character.get_action()
+	var recoil: WeaponRecoil = character.recoil
+	recoil.wait = rules.clash_pause
+	recoil.flight = rules.clash_flight
+	recoil.out_of_control = rules.clash_time
+	if rules.attacks.kind_of(clip) == AttackBook.Kind.OVERHEAD:
+		recoil.turn_speed = rules.clash_turn
+	elif rules.attacks.is_swipe(character.definition, clip):
+		recoil.turn_speed = -rules.clash_turn
+	elif rules.attacks.kind_of(clip) == AttackBook.Kind.UNDERHAND:
+		recoil.turn_speed = -rules.clash_turn
+	else:
+		# Two points slide off each other and up.
+		recoil.turn_speed = rules.clash_turn * 0.6
+	recoil.shift_speed = Vector2(-WeaponRecoil.FASTEST_SHIFT, 0.0)
+	character.pause_action(rules.clash_pause + rules.clash_flight)
+	_broken_off = clip
+	shove = signf(character.global_position.x - other.character.global_position.x) * rules.clash_push
+
+
 ## Leaves the fighter open after [param clip] bounced off something with [param strength],
 ## from 0 to 1. The next blow comes later than if it had not.
 func lose_control(clip: ActionClip, strength: float) -> void:

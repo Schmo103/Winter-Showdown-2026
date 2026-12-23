@@ -112,7 +112,8 @@ Damage is the weapon's `cut`, `stab` and `blunt`, scaled by how fast the weapon 
 
 - A shield, a guard, whole armor and stone throw the weapon back the way it came, harder the faster and the more head-on it hit. The attacker cannot strike or block until then.
 - A blow along a surface glances off and goes on.
-- If both fighters strike and the weapons meet, both bounce.
+- If both fighters strike with the same kind of blow at the same time, such as two overheads, the weapons clash: both bounce off, nobody is hurt, both slide back a little and can act again at the same moment. The later blow has to strike within `clash_window` of the first, or the first one lands.
+- If two different blows meet on the way, both bounce.
 - Flesh, and armor or a shield that breaks, only slow the weapon down.
 
 None of this knows what swings the weapon. It gets the weapon's place now and a tick ago.

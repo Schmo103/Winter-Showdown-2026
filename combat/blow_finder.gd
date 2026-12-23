@@ -23,6 +23,10 @@ const STILL_FAST: float = 0.4
 const REACH: float = 5.0
 ## How near a weapon has to come to another one, in character pixels.
 const CLASH_ROOM: float = 5.0
+## The same for two blows of the same kind.
+const MEETS_ROOM: float = 9.0
+## The most ticks that a weapon which strikes a moment later catches up.
+const MOST_TICKS_AHEAD: int = 14
 ## How far beside a part of the body the mouse still aims at it, and how far a blow goes on past a
 ## limb behind that part, in character pixels.
 const AIM_ROOM: float = 3.0
@@ -111,7 +115,8 @@ func _is_live(clip: ActionClip, time: float, tip: Vector2, speed: float) -> bool
 
 ## Shows that a blow which is over touched nothing.
 func _finish() -> void:
-	if _was_live and not _touched_something:
+	# One that was broken off did not miss.
+	if _was_live and not _touched_something and not body.character.recoil.is_stopped():
 		body.show_miss(_last_lines[0][1])
 	_was_live = false
 
@@ -146,6 +151,9 @@ func _sweep(clip: ActionClip, lines: Array[PackedVector2Array], delta: float) ->
 		var gap: Vector2 = target.character.global_position - body.character.global_position
 		if gap.length() > reach:
 			continue
+		var clashes: bool = body.clashes_with(target)
+		if clashes and _clash(lines, target):
+			return
 		var first: Touch = null
 		for index: int in lines.size():
 			first = _sooner(first, _find_weapon(clip, lines, index, target, delta))
@@ -153,9 +161,64 @@ func _sweep(clip: ActionClip, lines: Array[PackedVector2Array], delta: float) ->
 		if first == null:
 			continue
 		_hit.append(target.get_instance_id())
+		if clashes:
+			_meet_early(first, target)
+			return
 		_land(first, target)
 		if body.character.recoil.is_stopped():
 			return
+
+
+## Lets the weapons of two blows of the same kind bounce off each other once they are near. Returns
+## whether they did.
+func _clash(lines: Array[PackedVector2Array], target: FighterBody) -> bool:
+	var other: PackedVector2Array = target.character.get_weapon_line()
+	if other.is_empty():
+		return false
+	for line: PackedVector2Array in lines:
+		var near: PackedVector2Array = Geometry2D.get_closest_points_between_segments(
+			line[0], line[1], other[0], other[1]
+		)
+		if near[0].distance_to(near[1]) <= MEETS_ROOM * body.get_size():
+			_meet((near[0] + near[1]) * 0.5, target)
+			return true
+	return false
+
+
+## The weapon got to [param target] before theirs was there to meet it. Theirs is so close to its
+## strike that it catches up now, in the moment where both stand still.
+func _meet_early(first: Touch, target: FighterBody) -> void:
+	var tick: float = get_physics_process_delta_time()
+	body.character.go_back((1.0 - first.share) * tick)
+	var clip: ActionClip = target.character.get_action()
+	var least: float = INF
+	var best_time: float = target.character.get_action_time()
+	var place: Vector2 = first.blow.point
+	for step: int in MOST_TICKS_AHEAD:
+		if target.character.get_action_time() > clip.strike_to:
+			break
+		var ours: PackedVector2Array = body.character.get_weapon_line()
+		var theirs: PackedVector2Array = target.character.get_weapon_line()
+		if ours.is_empty() or theirs.is_empty():
+			break
+		var near: PackedVector2Array = Geometry2D.get_closest_points_between_segments(
+			ours[0], ours[1], theirs[0], theirs[1]
+		)
+		var gap: float = near[0].distance_to(near[1])
+		if gap < least:
+			least = gap
+			best_time = target.character.get_action_time()
+			place = (near[0] + near[1]) * 0.5
+		if gap <= MEETS_ROOM * body.get_size():
+			break
+		target.character.go_back(-tick)
+	target.character.go_back((target.character.get_action_time() - best_time) / clip.speed)
+	_meet(place, target)
+
+
+func _meet(place: Vector2, target: FighterBody) -> void:
+	_touched_something = true
+	body.clash(target, place)
 
 
 func _sooner(one: Touch, other: Touch) -> Touch:
