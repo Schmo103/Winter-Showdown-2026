@@ -20,6 +20,8 @@ const PLATE_EDGE: float = 1.0
 const MARKED_PARTS: int = 3
 ## How much stronger armor of several layers is than its strongest one.
 const LAYERED: float = 1.2
+## How much of a suit of armor each zone is, by its id.
+const ZONE_WEIGHTS: PackedFloat32Array = [0.15, 0.35, 0.05, 0.05, 0.05, 0.05, 0.08, 0.08, 0.07, 0.07]
 ## Things worn at the waist are no armor.
 const NO_ARMOR_GROUPS: Array[StringName] = [&"waist", &"weapon", &"shield", &"back"]
 const STUMP_NEAR_DEPTH: int = 9
@@ -49,6 +51,8 @@ const BARE_GUARD_GAP: float = 5.0
 
 ## How much damage the armor of each zone takes, 0 where there is none.
 var armor_strengths: PackedFloat32Array = []
+## How heavy the armor of each zone is. A whole suit of steel weighs 1.
+var armor_weights: PackedFloat32Array = []
 ## Bends the body when it is hit.
 var hit_layer: HitLayer
 ## Lets the weapon bounce back from what it hits.
@@ -865,6 +869,8 @@ func _find_armor() -> void:
 	_mail.clear()
 	_under.clear()
 	armor_strengths.resize(BodyZone.COUNT)
+	armor_weights.resize(BodyZone.COUNT)
+	var heaviest: float = rules.materials.values().max()
 	for zone: BodyZone in BodyZone.all():
 		var plates: Array[BodyPart] = []
 		var mail: Array[BodyPart] = []
@@ -902,6 +908,7 @@ func _find_armor() -> void:
 			strength = 0.0
 			for part: BodyPart in plates:
 				strength = maxf(strength, rules.materials.get((part as FilledPart).color_slot, 0.0))
+		armor_weights[zone.id] = strength / heaviest * ZONE_WEIGHTS[zone.id]
 		if plates.size() + mail.size() > 1:
 			strength *= LAYERED
 		_plates.append(plates)

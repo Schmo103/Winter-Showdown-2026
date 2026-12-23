@@ -21,13 +21,16 @@ const STEP: float = 2.0
 const OWN_WIDTH: float = 6.0
 
 
-## Returns where a blow of [param body] lands for a mouse at [param mouse], both in world space.
-static func find(body: FighterBody, mouse: Vector2, is_heavy: bool) -> Vector2:
+## Returns where a blow of [param body] lands for a mouse at [param mouse], both in world space. If it
+## [param is_chasing] someone who runs, only the height of the mouse counts.
+static func find(
+	body: FighterBody, mouse: Vector2, is_heavy: bool, is_chasing: bool = false
+) -> Vector2:
 	var target: FighterBody = find_target(body, mouse)
 	var shoulder: Vector2 = body.get_shoulder()
 	var place: Vector2 = mouse
 	if target != null:
-		place = place_on(target, mouse, body.character.global_position.x, is_heavy)
+		place = place_on(target, mouse, body.character.global_position.x, is_heavy, is_chasing)
 	var way: Vector2 = place - shoulder
 	if way.is_zero_approx():
 		way = Vector2(body.character.get_facing(), 0.0)
@@ -65,9 +68,9 @@ static func find_target(body: FighterBody, mouse: Vector2) -> FighterBody:
 ## Returns the place on [param target] at the height of [param mouse]. A swing from [param from]
 ## lands on the front of them, or it would run into what is above or below.
 static func place_on(
-	target: FighterBody, mouse: Vector2, from: float, is_heavy: bool
+	target: FighterBody, mouse: Vector2, from: float, is_heavy: bool, is_chasing: bool = false
 ) -> Vector2:
-	if not is_heavy and target.find_zone_at(mouse, 2.0) != null:
+	if not is_heavy and not is_chasing and target.find_zone_at(mouse, 2.0) != null:
 		return mouse
 	var size: float = target.get_size()
 	var span: Vector2 = span_of(target)
@@ -91,6 +94,9 @@ static func place_on(
 			break
 		off += STEP
 	if front == INF:
+		return Vector2(middle, height)
+	if is_heavy and is_chasing and mouse.y > (span.x + span.y) * 0.5:
+		# Legs that run are never long where they were.
 		return Vector2(middle, height)
 	if is_heavy:
 		return Vector2(front + way * minf(BITE * size, absf(back - front)), height)

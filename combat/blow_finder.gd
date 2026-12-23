@@ -224,6 +224,7 @@ func _meet_early(first: Touch, target: FighterBody) -> void:
 
 func _meet(place: Vector2, target: FighterBody) -> void:
 	_touched_something = true
+	body.end_chase()
 	body.clash(target, place)
 
 
@@ -377,6 +378,7 @@ func _hit_walls(clip: ActionClip, lines: Array[PackedVector2Array], delta: float
 		touch.blade = lines[0]
 		touch.blow.bounce = body.rules.stone_bounce
 		_touched_something = true
+		body.end_chase()
 		body.show_stone_hit(touch.blow)
 		_react(touch)
 		return
@@ -394,6 +396,7 @@ func _get_fighters() -> Array[RID]:
 
 func _land(touch: Touch, target: FighterBody) -> void:
 	_touched_something = true
+	body.end_chase()
 	var blow: Blow = touch.blow
 	# The weapon stands still where it touched, not where it would be at the end of the tick.
 	body.character.go_back((1.0 - touch.share) * get_physics_process_delta_time())
@@ -508,6 +511,9 @@ func _measure(
 		speed_share = minf(speed_share, 1.0)
 		speed_share *= rules.attacks.find_set(body.character.definition).swipe_power
 	var power: float = speed_share * rules.kind_damage[blow.kind]
+	var known: AttackSet = rules.attacks.find_set(body.character.definition)
+	if known != null and blow.kind != AttackBook.Kind.KICK:
+		power *= known.power
 	# An edge cuts across its length. A point stabs along it.
 	var along: float = maxf(blow.direction.dot(axis), 0.0)
 	var is_stab: bool = along > 0.7 and share > 0.5 and not is_swipe

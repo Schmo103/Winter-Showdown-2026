@@ -23,7 +23,7 @@ The mouse is a dot, or a ring while the opponent is too far away. When the mouse
 - An overhead comes from above. It suits the head and the shoulders. Aimed at the legs of someone who stands up, it meets what is over them.
 - An underhand comes from below. It suits the legs and the belly.
 
-How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`; `warning` is added to every start), and how much stamina it costs (`tiring`).
+How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`), and how much stamina it costs (`tiring`).
 
 Every blow is drawn in the same four parts:
 
@@ -36,21 +36,23 @@ The overhead and the underhand are heavy attacks. They wind up longer than a thr
 
 ### The weapons
 
-Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor. Here the thrust hits the torso, the overhead the head and the underhand a leg. No single blow takes more than `strongest_blow`.
+Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor, and counts what armor takes. Here the thrust hits the torso, the overhead the head and the underhand a leg. No single blow takes more than `strongest_blow`.
+
+Light blows land after .3 to .5 seconds and heavy ones after .5 to .7. A slow weapon hits a little harder than its numbers in `combat_rules.tres` say and a quick one a little softer (`power`). A thrust pulls back early and waits there, so that others see it coming, and then goes as fast as it was drawn (`_wait_drawn_back`).
 
 | | Reach | Hits after (s) | Damage | The thrust is |
 |---|---|---|---|---|
-| Sabre | 120 / 112 / 112 | .21 / .48 / .43 | 19 / 50 / 30 | a lunge from beside the head |
-| Sword | 128 / 120 / 120 | .24 / .50 / .45 | 27 / 56 / 29 | a lunge from the hip |
-| Twinblade | 128 / 88 / 112 | .24 / .48 / .43 | 19 / 49 / 26 | a two-handed lance |
-| Mace | 120 / 104 / 112 | .32 / .50 / .43 | 21 / 41 / 23 | a flat swing |
-| Axe | 96 / 112 / 112 | .32 / .50 / .45 | 23 / 44 / 32 | a flat hew from the shoulder |
-| Cleaver | 104 / 112 / 120 | .32 / .52 / .43 | 26 / 57 / 31 | a flat hew from the shoulder |
-| War hammer | 120 / 112 / 112 | .29 / .57 / .48 | 32 / 86 / 34 | a sledge swing off the shoulder |
-| Scythe | 104 / 120 / 120 | .34 / .55 / .53 | 34 / 80 / 35 | a mowing swing |
-| Spear | 136 / 136 / 128 | .26 / .52 / .52 | 24 / 46 / 26 | a two-handed stab |
-| Greatsword | 136 / 128 / 144 | .26 / .57 / .55 | 26 / 84 / 26 | a two-handed drive from the hip |
-| Flail | 120 / 128 / 136 | .36 / .50 / .50 | 34 / 72 / 38 | a flat swing of the ball |
+| Sabre | 120 / 112 / 112 | .30 / .50 / .52 | 17 / 64 / 21 | a lunge from beside the head |
+| Sword | 128 / 120 / 120 | .35 / .55 / .58 | 21 / 48 / 19 | a lunge from the hip |
+| Twinblade | 128 / 88 / 112 | .33 / .53 / .55 | 19 / 44 / 21 | a two-handed lance |
+| Mace | 120 / 104 / 112 | .38 / .57 / .58 | 21 / 51 / 18 | a flat swing |
+| Axe | 104 / 112 / 112 | .42 / .60 / .62 | 27 / 69 / 24 | a flat hew from the shoulder |
+| Cleaver | 120 / 112 / 120 | .43 / .62 / .63 | 27 / 65 / 24 | a flat hew from the shoulder |
+| War hammer | 104 / 112 / 112 | .50 / .70 / .72 | 35 / 77 / 31 | a sledge swing off the shoulder |
+| Scythe | 104 / 120 / 120 | .45 / .65 / .67 | 36 / 80 / 39 | a mowing swing |
+| Spear | 136 / 136 / 128 | .38 / .58 / .60 | 24 / 50 / 26 | a two-handed stab |
+| Greatsword | 136 / 128 / 144 | .45 / .63 / .65 | 27 / 92 / 34 | a two-handed drive from the hip |
+| Flail | 120 / 128 / 136 | .48 / .67 / .67 | 36 / 77 / 36 | a flat swing of the ball |
 
 The left click is drawn for each kind of weapon, after how it is really used. Stabs load on the rear leg with the hand at the hip, then the arm goes first, the rear leg pushes and the front foot lands last. Axe, mace, cleaver, scythe and flail load over the rear shoulder like a baseball bat, the hips turn first, and the weapon swings flat past the viewer at the height of the mouse. All go a little past their goal and pull back. A flat swing gets no extra damage for being faster than a stab.
 
@@ -69,6 +71,10 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 - **Kick**: opens any block for a moment. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`. Every kick shoves them back, with a block or without (`broken_push`, `kick_push`).
 - **Knocked down**: they can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike.
 - **Miss**: a blow that touches nothing plays to its end and can't be cut short (`missed_time`), long enough for a quick answer.
+- **Running away**: a blow at someone takes along the speed with which its fighter comes at them, a little faster if it has to, and follows them until it lands (`FighterBody._chase`). One that misses slides on. It never carries anyone over an edge.
+- **In the back**: does more (`back_damage`) and makes them stumble for `stun_time`, but not twice in a row (`steady_time`).
+- **Backing up**: whoever faces an opponent nearby only backs away at a walk.
+- **Armor**: a whole suit of steel takes a fifth of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
 - **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).

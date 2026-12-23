@@ -1,6 +1,6 @@
 # Climbing
 
-`ClimbControls` lets a fighter climb ladders, walls and ledges with the Character Designer's climbing animations. Put it beside the character, under a `FighterController`, which is the addon's platformer controller plus sprinting backward, dropping through platforms and room for climbing. W and Up are not jump there.
+`ClimbControls` lets a fighter climb ladders, walls and ledges with the Character Designer's climbing animations. Put it beside the character, under a `FighterController`, which is the addon's platformer controller plus sprinting backward while no opponent is in front, wings that float, dropping through platforms and room for climbing. W and Up are not jump there.
 
 - W, Up or stick up: climb the nearest ladder, wall or, in the air, ledge. A wall is grabbed from up to 60 px to either side of its edge (`wall_reach`), so also from in front of a tower, and the fighter moves over to it.
 - Without W, the fighter walks, runs and jumps past ladders and towers.
