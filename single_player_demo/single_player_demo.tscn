@@ -74,7 +74,7 @@ offset_right = 1030.0
 offset_bottom = 105.0
 text = "Mouse: face    Left click: attack    Middle click or R: heavy attack    Hold right click: guard    Q: roll    E: dash, or backstep while going backward
 A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
-Space + S while running: slide    Space again in the air: roll    F: kick    G: throw
+S + A/D + Space: roll    The same while running: slide    F: kick    G: throw
 Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
 label_settings = SubResource("LabelSettings_text")
 
