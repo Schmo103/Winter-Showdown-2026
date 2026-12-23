@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://combat/dummy/dummy.tscn" id="1_dummy"]
+[ext_resource type="Script" path="res://survival/wave_enemy.gd" id="2_enemy"]
+[ext_resource type="Script" path="res://survival/crowd_character.gd" id="3_char"]
+[ext_resource type="Script" path="res://survival/enemy_health.gd" id="4_health"]
+
+[node name="WaveEnemy" instance=ExtResource("1_dummy")]
+collision_layer = 8
+script = ExtResource("2_enemy")
+get_up_time = 0.0
+fall_limit = inf
+
+[node name="Character" parent="."]
+script = ExtResource("3_char")
+
+[node name="Health" type="Node2D" parent="." node_paths=PackedStringArray("enemy")]
+script = ExtResource("4_health")
+enemy = NodePath("..")
