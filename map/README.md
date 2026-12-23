@@ -8,6 +8,19 @@ Ladders are `Area2D`s in the group `ladder`, under `Ladders`. Each area reaches 
 
 It is drawn behind the fighters. The backdrop follows whichever `Camera2D` is current and has room for a zoom of 0.8 or closer in a 1280 x 720 view.
 
+## Wyrm's Rest
+
+`wyrms_rest/wyrms_rest.tscn` is a snowy pass with the bones of a dragon, made for up to four players against groups of enemies. It is about 2800 wide, twice the Bell Gate, with slopes up to 22 degrees, a broken step, a hollow and one pit with a bridge over it.
+
+- `Spawns` has places for four players, `EnemySpawns` seven for enemies: caves at both ends, the doorways above them, and higher ground.
+- `Area` is a `ReferenceRect` around what a camera should show. The backdrop has room for a zoom of 0.6.
+- Each unbroken stretch of ground is one body with a `CollisionPolygon2D`. The cliffs at the ends lean back too far to climb.
+- The standing stone can be climbed and walked past, like the towers and ladders of the Bell Gate.
+
+Its pieces are made with `map/tools/bake_wyrms_rest.gd` and its land with `map/tools/paint_wyrms_rest.py`, which work like the tools below. The rock is painted to fit the collision, so after moving ground change `GROUND` in the painting script as well. It borrows the sky, wind, fire, pines and snow from `bell_gate`, so keep that folder.
+
+The rest of this page is about the Bell Gate.
+
 ## Backdrop
 
 From back to front: the sky, two mountain ranges, a wooded valley, and dark cliffs with pines at the sides. Each is a `BackdropLayer`; its `distance` sets how much it trails the camera.

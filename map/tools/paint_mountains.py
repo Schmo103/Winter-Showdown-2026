@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 OUT = Path("map/bell_gate/textures")
@@ -238,10 +238,17 @@ def paint_cliff(name, spec):
 
     # Whole stones are in or out, so the outline is as angular as the rest.
     down = seeds_y + top
-    reach = np.interp(down, [p[0] for p in spec["outline"]], [p[1] for p in spec["outline"]])
+    outline = spec.get("outline", [(0, 1)])
+    reach = np.interp(down, [p[0] for p in outline], [p[1] for p in outline])
     stands = np.abs(seeds_x + left) < reach + rng.uniform(-16, 16, down.size)
     solid = ndimage.binary_fill_holes(stands[big])
     solid = ndimage.binary_opening(solid, iterations=int(3 * s))
+    if "shape" in spec:
+        # Ground that fighters stand on has to be just where its collision is.
+        plan = Image.new("1", (shape[1], shape[0]))
+        for corners in spec["shape"]:
+            ImageDraw.Draw(plan).polygon([((x - left) * s, (y - top) * s) for x, y in corners], fill=1)
+        solid = np.array(plan)
     relief = np.where(solid, relief, -60)
 
     dy, dx = np.gradient(ndimage.gaussian_filter(relief, 1.3 * s), 1 / s)
@@ -263,6 +270,9 @@ def paint_cliff(name, spec):
     k = int(3 * s)
     step = ndimage.uniform_filter1d(np.roll(relief, -k, 0) - np.roll(relief, k, 0), int(17 * s), axis=1)
     edge = step + (fbm(shape, (40 * s, 70 * s), rng, 3) - 0.5) * 12 > spec["snow_above"]
+    if "bare_below" in spec:
+        # The ground gets its snow from the foreground pieces.
+        edge &= (y + top < spec["bare_below"]) | ndimage.binary_erosion(solid, iterations=int(26 * s))
     names, count = ndimage.label(edge)
     wide = [part[1].stop - part[1].start > 24 * s for part in ndimage.find_objects(names)]
     edge = np.array([False] + wide)[names]
@@ -289,7 +299,11 @@ def paint_cliff(name, spec):
     ink = np.clip(np.maximum(np.maximum(hatch * 0.7, edge * 0.95 * ~lip), rim * 0.95), 0, 1)[..., None]
     color = color * (1 - ink) + INK * ink
     amount, air = mist(spec, np.zeros(shape), y + top, streaks, rng)
-    save(name, color * (1 - amount) + air * amount, solid.astype(np.float32))
+    color = color * (1 - amount) + air * amount
+    # One big painting can be saved as several pictures, so nothing shows where they meet.
+    for part, (at_x, at_y, wide, high) in spec.get("parts", {name: spec["area"]}).items():
+        cut = np.s_[int((at_y - top) * s) : int((at_y + high - top) * s), int((at_x - left) * s) : int((at_x + wide - left) * s)]
+        save(part, color[cut], solid[cut].astype(np.float32))
 
 
 def plant(spec, seen, height, rng):
