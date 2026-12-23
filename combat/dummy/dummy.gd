@@ -106,7 +106,7 @@ func choose_opponent(bodies: Array[FighterBody]) -> void:
 	var best: FighterBody = null
 	var nearest: float = INF
 	for other: FighterBody in bodies:
-		if other == body or other.is_dead():
+		if not body.is_against(other) or other.is_dead():
 			continue
 		var gap: float = other.character.global_position.distance_to(global_position)
 		if other == current:
