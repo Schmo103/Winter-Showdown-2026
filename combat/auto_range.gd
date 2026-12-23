@@ -74,13 +74,17 @@ static func place_on(
 	var height: float = clampf(mouse.y, span.x + BITE * size, span.y - BITE * size)
 	var middle: float = target.character.global_position.x
 	var way: float = 1.0 if middle >= from else -1.0
-	var parts: Array[BodyZone] = _parts_of(target)
+	var lines: Array[PackedVector2Array] = []
+	var reaches: PackedFloat32Array = []
+	for zone: BodyZone in _parts_of(target):
+		lines.append(target.get_zone_line(zone))
+		reaches.append(zone.radius * size)
 	var front: float = INF
 	var back: float = INF
 	var off: float = -HALF_WIDTH
 	while off <= HALF_WIDTH:
 		var x: float = middle + way * off * size
-		if _is_on(target, parts, Vector2(x, height)):
+		if _is_on(lines, reaches, Vector2(x, height)):
 			front = x if front == INF else front
 			back = x
 		elif front != INF:
@@ -103,11 +107,14 @@ static func _parts_of(target: FighterBody) -> Array[BodyZone]:
 	return parts
 
 
-static func _is_on(target: FighterBody, parts: Array[BodyZone], point: Vector2) -> bool:
-	for zone: BodyZone in parts:
-		var line: PackedVector2Array = target.get_zone_line(zone)
+## Returns whether [param point] is no further from one of [param lines] than its reach.
+static func _is_on(
+	lines: Array[PackedVector2Array], reaches: PackedFloat32Array, point: Vector2
+) -> bool:
+	for index: int in lines.size():
+		var line: PackedVector2Array = lines[index]
 		var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(point, line[0], line[1])
-		if nearest.distance_to(point) <= zone.radius * target.get_size():
+		if nearest.distance_to(point) <= reaches[index]:
 			return true
 	return false
 

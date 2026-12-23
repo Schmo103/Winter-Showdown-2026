@@ -13,7 +13,10 @@ const WHEEL: Array[MouseButton] = [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOW
 ## How far a stick has to move before it counts as being used.
 const STICK_IN_USE: float = 0.3
 
-@export var kind: Kind = Kind.ANY
+@export var kind: Kind = Kind.ANY:
+	set(value):
+		kind = value
+		_events.clear()
 ## Which gamepad, if [member kind] is one.
 @export var gamepad: int = 0
 @export var body: FighterBody
@@ -32,6 +35,9 @@ var _taps: Dictionary[StringName, bool] = {}
 var _stale: Dictionary[StringName, bool] = {}
 ## A gamepad player clicks the stick once to run and goes on until they stop.
 var _keeps_running: bool = false
+## The keys and buttons of this player for each action, and how far a stick has to go for it.
+var _events: Dictionary[StringName, Array] = {}
+var _deadzones: Dictionary[StringName, float] = {}
 var _wheel_button: MouseButton = MOUSE_BUTTON_NONE
 var _wheel_time: float = -WHEEL_REST
 
@@ -142,10 +148,12 @@ func _aim(pad: VirtualPad) -> void:
 func _read(action: StringName) -> float:
 	if kind == Kind.ANY:
 		return Input.get_action_strength(action)
+	if not _events.has(action):
+		_events[action] = InputMap.action_get_events(action).filter(_is_of_kind)
+		_deadzones[action] = InputMap.action_get_deadzone(action)
 	var most: float = 0.0
-	for event: InputEvent in InputMap.action_get_events(action):
-		if _is_of_kind(event):
-			most = maxf(most, _read_event(event, InputMap.action_get_deadzone(action)))
+	for event: InputEvent in _events[action]:
+		most = maxf(most, _read_event(event, _deadzones[action]))
 	return most
 
 

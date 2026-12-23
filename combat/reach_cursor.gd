@@ -28,6 +28,8 @@ var _is_near: bool = true
 var _has_mark: bool = false
 ## True while the dot is drawn for a stick.
 var _has_dot: bool = false
+## The tick that this was last worked out for. The aim and the bodies only move in ticks.
+var _tick: int = -1
 
 
 func _ready() -> void:
@@ -36,6 +38,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if Engine.get_physics_frames() == _tick:
+		return
+	_tick = Engine.get_physics_frames()
 	_has_mark = false
 	_has_dot = false
 	queue_redraw()
