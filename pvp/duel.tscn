@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://combat/fight_cues.gd" id="4_cues"]
 [ext_resource type="Script" path="res://combat/hit_view.gd" id="5_shapes"]
 [ext_resource type="Script" path="res://pvp/shared_camera.gd" id="6_camera"]
-[ext_resource type="PackedScene" path="res://pvp/fighter_panel.tscn" id="7_panel"]
 [ext_resource type="Script" path="res://pvp/pause_menu.gd" id="8_pause"]
 [ext_resource type="LabelSettings" path="res://menu/debug_text.tres" id="9_text"]
 
@@ -37,27 +36,22 @@ script = ExtResource("6_camera")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
-[node name="Panel1" parent="Interface" instance=ExtResource("7_panel")]
-offset_left = 20.0
-offset_top = 14.0
-offset_right = 320.0
-offset_bottom = 214.0
-
-[node name="Panel2" parent="Interface" instance=ExtResource("7_panel")]
-anchors_preset = 1
-anchor_left = 1.0
+[node name="Panels" type="HBoxContainer" parent="Interface"]
+anchors_preset = 10
 anchor_right = 1.0
-offset_left = -320.0
+offset_left = 20.0
 offset_top = 14.0
 offset_right = -20.0
 offset_bottom = 214.0
-grow_horizontal = 0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
 
 [node name="Banner" type="Label" parent="Interface"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 110.0
-offset_bottom = 175.0
+offset_top = 130.0
+offset_bottom = 195.0
 grow_horizontal = 2
 label_settings = SubResource("LabelSettings_banner")
 horizontal_alignment = 1

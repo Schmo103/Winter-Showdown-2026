@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://turning/fighter_character.gd" id="2_char"]
 
 [node name="SeatPanel" type="PanelContainer"]
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(280, 0)
 size_flags_horizontal = 3
 script = ExtResource("1_panel")
 
@@ -33,6 +33,7 @@ clip_text = true
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 size_flags_vertical = 3
+clip_contents = true
 
 [node name="Preview" type="Node2D" parent="Margin/List/Stage"]
 visible = false
@@ -42,8 +43,9 @@ script = ExtResource("2_char")
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
+clip_text = true
 
 [node name="Hint" type="Label" parent="Margin/List"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 horizontal_alignment = 1
