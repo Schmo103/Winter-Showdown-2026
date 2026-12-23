@@ -407,7 +407,10 @@ func animate(delta: float) -> void:
 
 ## Returns whether this body has [param zone]. One that is not built like a human has only a torso.
 func has_zone(zone: int) -> bool:
-	return zone == BodyZone.Id.TORSO or _has_human_body() and get_bone(get_zone_bone(zone)) != null
+	if zone == BodyZone.Id.TORSO:
+		return true
+	# The rig knows this before the bones are built.
+	return _has_human_body() and definition.rig.find_bone(get_zone_bone(zone)) != null
 
 
 ## Returns the bone [param zone] is on. The torso of a body without a spine is the first bone on
