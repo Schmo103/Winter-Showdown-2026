@@ -24,27 +24,25 @@
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_sweep.tres" id="17_wak2e"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_high_guard.tres" id="18_058i6"]
 [ext_resource type="Resource" path="res://combat/moves/axe_low_guard.tres" id="18_slpub"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_chop.tres" id="19_f3ahe"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_mid_guard.tres" id="20_lflyv"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_hook.tres" id="20_mkhvt"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_wheel.tres" id="21_cn7fi"]
 [ext_resource type="Resource" path="res://combat/moves/mace_low_guard.tres" id="21_ufi4q"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_lunge_point.tres" id="22_i8ixf"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/mace/mace_smash.tres" id="22_yseeu"]
 [ext_resource type="Resource" path="res://combat/moves/sabre_rise.tres" id="23_5wm2r"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/mace/mace_swing.tres" id="23_cvlyc"]
 [ext_resource type="Resource" path="res://combat/moves/axe_high_guard.tres" id="24_27ale"]
 [ext_resource type="Resource" path="res://combat/moves/hammer_low_guard.tres" id="24_jrua4"]
 [ext_resource type="Resource" path="res://combat/moves/axe_mid_guard.tres" id="26_kauua"]
+[ext_resource type="Resource" path="res://combat/moves/axe_fall.tres" id="27_d4hx7"]
 [ext_resource type="Resource" path="res://combat/moves/flail_low_guard.tres" id="27_w5juf"]
 [ext_resource type="Resource" path="res://combat/moves/axe_swipe.tres" id="28_70l34"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_crush.tres" id="28_jlnxj"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_sweep.tres" id="29_62d3w"]
+[ext_resource type="Resource" path="res://combat/moves/axe_rise.tres" id="29_pxnhq"]
 [ext_resource type="Resource" path="res://combat/moves/spear_low_guard.tres" id="30_lswon"]
 [ext_resource type="Resource" path="res://combat/moves/mace_high_guard.tres" id="30_mny7q"]
 [ext_resource type="Resource" path="res://combat/moves/mace_mid_guard.tres" id="32_6px3g"]
 [ext_resource type="Resource" path="res://combat/moves/scythe_low_guard.tres" id="33_g23ov"]
-[ext_resource type="Resource" path="res://combat/moves/mace_backhand.tres" id="34_n1ctj"]
+[ext_resource type="Resource" path="res://combat/moves/mace_fall.tres" id="33_jq72r"]
+[ext_resource type="Resource" path="res://combat/moves/mace_swipe.tres" id="34_n1ctj"]
+[ext_resource type="Resource" path="res://combat/moves/mace_rise.tres" id="35_euh01"]
 [ext_resource type="Resource" path="res://combat/moves/twin_low_guard.tres" id="36_f2tho"]
 [ext_resource type="Resource" path="res://combat/moves/cleaver_high_guard.tres" id="36_g6goe"]
 [ext_resource type="Resource" path="res://combat/moves/cleaver_low_guard.tres" id="37_2dkp4"]
@@ -52,7 +50,9 @@
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_rise.tres" id="38_cn7fi"]
 [ext_resource type="Resource" path="res://combat/moves/cleaver_mid_guard.tres" id="38_jqy36"]
 [ext_resource type="Resource" path="res://combat/moves/cleaver_swipe.tres" id="39_6w8lm"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_fall.tres" id="39_058i6"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_high_guard.tres" id="40_xt733"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_rise.tres" id="41_lflyv"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_mid_guard.tres" id="42_jh068"]
 [ext_resource type="Resource" path="res://combat/moves/hammer_high_guard.tres" id="46_h2t52"]
 [ext_resource type="Resource" path="res://combat/moves/hammer_mid_guard.tres" id="48_oiy44"]
@@ -72,11 +72,13 @@
 [ext_resource type="Resource" path="res://combat/moves/flail_high_guard.tres" id="64_xt8cp"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_guard.tres" id="66_4hk8n"]
 [ext_resource type="Resource" path="res://combat/moves/flail_cast.tres" id="68_dsr1s"]
+[ext_resource type="Resource" path="res://combat/moves/flail_fall.tres" id="69_d4hx7"]
 [ext_resource type="Resource" path="res://combat/moves/twin_high_guard.tres" id="70_vgl3a"]
+[ext_resource type="Resource" path="res://combat/moves/flail_rise.tres" id="71_pxnhq"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_guard.tres" id="72_kqwyv"]
 [ext_resource type="Resource" path="res://combat/moves/twin_lance.tres" id="74_f7k58"]
 
-[sub_resource type="Resource" id="Resource_cn7fi"]
+[sub_resource type="Resource" id="Resource_d4hx7"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("4_m2nlk")
 overhead = ExtResource("2_hjgm5")
@@ -89,7 +91,7 @@ end_times = Vector3(0.07, 0.12, 0.09)
 tiring = 0.8
 sharp_from = 0.0
 
-[sub_resource type="Resource" id="Resource_4p0du"]
+[sub_resource type="Resource" id="Resource_pxnhq"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("16_4p0du")
 overhead = ExtResource("15_cn7fi")
@@ -101,7 +103,7 @@ start_times = Vector3(0.2, 0.37, 0.32)
 end_times = Vector3(0.07, 0.12, 0.09)
 sharp_from = 0.25
 
-[sub_resource type="Resource" id="Resource_d4hx7"]
+[sub_resource type="Resource" id="Resource_jq72r"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("22_i8ixf")
 overhead = ExtResource("21_cn7fi")
@@ -114,11 +116,11 @@ end_times = Vector3(0.06, 0.11, 0.08)
 tiring = 0.85
 sharp_from = 0.25
 
-[sub_resource type="Resource" id="Resource_pxnhq"]
+[sub_resource type="Resource" id="Resource_euh01"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("28_70l34")
-overhead = ExtResource("19_f3ahe")
-underhand = ExtResource("20_mkhvt")
+overhead = ExtResource("27_d4hx7")
+underhand = ExtResource("29_pxnhq")
 low_guard = ExtResource("18_slpub")
 mid_guard = ExtResource("26_kauua")
 high_guard = ExtResource("24_27ale")
@@ -127,11 +129,11 @@ tiring = 1.05
 swipes = true
 sharp_from = 0.4
 
-[sub_resource type="Resource" id="Resource_jq72r"]
+[sub_resource type="Resource" id="Resource_058i6"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("34_n1ctj")
-overhead = ExtResource("22_yseeu")
-underhand = ExtResource("23_cvlyc")
+overhead = ExtResource("33_jq72r")
+underhand = ExtResource("35_euh01")
 low_guard = ExtResource("21_ufi4q")
 mid_guard = ExtResource("32_6px3g")
 high_guard = ExtResource("30_mny7q")
@@ -139,11 +141,11 @@ start_times = Vector3(0.2, 0.37, 0.3)
 swipes = true
 sharp_from = 0.4
 
-[sub_resource type="Resource" id="Resource_euh01"]
+[sub_resource type="Resource" id="Resource_lflyv"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("39_6w8lm")
-overhead = ExtResource("22_yseeu")
-underhand = ExtResource("23_cvlyc")
+overhead = ExtResource("39_058i6")
+underhand = ExtResource("41_lflyv")
 low_guard = ExtResource("37_2dkp4")
 mid_guard = ExtResource("38_jqy36")
 high_guard = ExtResource("36_g6goe")
@@ -153,7 +155,7 @@ tiring = 1.15
 swipes = true
 sharp_from = 0.35
 
-[sub_resource type="Resource" id="Resource_058i6"]
+[sub_resource type="Resource" id="Resource_i8ixf"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("16_xpsb4")
 overhead = ExtResource("15_gh21p")
@@ -166,7 +168,7 @@ end_times = Vector3(0.13, 0.17, 0.14)
 tiring = 1.35
 sharp_from = 0.35
 
-[sub_resource type="Resource" id="Resource_lflyv"]
+[sub_resource type="Resource" id="Resource_5wm2r"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("50_yfwp8")
 overhead = ExtResource("49_4p0du")
@@ -179,7 +181,7 @@ end_times = Vector3(0.14, 0.17, 0.15)
 tiring = 1.4
 sharp_from = 0.45
 
-[sub_resource type="Resource" id="Resource_i8ixf"]
+[sub_resource type="Resource" id="Resource_27ale"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("56_uw7rm")
 overhead = ExtResource("55_pxnhq")
@@ -193,7 +195,7 @@ tiring = 1.25
 swipes = true
 sharp_from = 0.5
 
-[sub_resource type="Resource" id="Resource_5wm2r"]
+[sub_resource type="Resource" id="Resource_kauua"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("62_058i6")
 overhead = ExtResource("61_euh01")
@@ -206,11 +208,11 @@ end_times = Vector3(0.11, 0.15, 0.12)
 tiring = 1.05
 sharp_from = 0.5
 
-[sub_resource type="Resource" id="Resource_27ale"]
+[sub_resource type="Resource" id="Resource_70l34"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("68_dsr1s")
-overhead = ExtResource("28_jlnxj")
-underhand = ExtResource("29_62d3w")
+overhead = ExtResource("69_d4hx7")
+underhand = ExtResource("71_pxnhq")
 low_guard = ExtResource("27_w5juf")
 mid_guard = ExtResource("66_4hk8n")
 high_guard = ExtResource("64_xt8cp")
@@ -220,7 +222,7 @@ tiring = 1.2
 swipes = true
 sharp_from = 0.55
 
-[sub_resource type="Resource" id="Resource_kauua"]
+[sub_resource type="Resource" id="Resource_mny7q"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("74_f7k58")
 overhead = ExtResource("37_k2dlv")
@@ -236,19 +238,19 @@ sharp_from = 0.25
 [resource]
 script = ExtResource("6_kah4y")
 weapons = Dictionary[StringName, ExtResource("3_7pnhs")]({
-&"axe": SubResource("Resource_pxnhq"),
-&"cleaver": SubResource("Resource_euh01"),
-&"flail": SubResource("Resource_27ale"),
-&"greatsword": SubResource("Resource_058i6"),
-&"mace": SubResource("Resource_jq72r"),
-&"sabre": SubResource("Resource_d4hx7"),
-&"scythe": SubResource("Resource_i8ixf"),
-&"spear": SubResource("Resource_5wm2r"),
-&"sword": SubResource("Resource_4p0du"),
-&"twinblade": SubResource("Resource_kauua"),
-&"war_hammer": SubResource("Resource_lflyv")
+&"axe": SubResource("Resource_euh01"),
+&"cleaver": SubResource("Resource_lflyv"),
+&"flail": SubResource("Resource_70l34"),
+&"greatsword": SubResource("Resource_i8ixf"),
+&"mace": SubResource("Resource_058i6"),
+&"sabre": SubResource("Resource_jq72r"),
+&"scythe": SubResource("Resource_27ale"),
+&"spear": SubResource("Resource_kauua"),
+&"sword": SubResource("Resource_pxnhq"),
+&"twinblade": SubResource("Resource_mny7q"),
+&"war_hammer": SubResource("Resource_5wm2r")
 })
-bare_hands = SubResource("Resource_cn7fi")
+bare_hands = SubResource("Resource_d4hx7")
 shield_low_guard = ExtResource("7_alwev")
 shield_mid_guard = ExtResource("11_pxnhq")
 shield_high_guard = ExtResource("9_d4hx7")

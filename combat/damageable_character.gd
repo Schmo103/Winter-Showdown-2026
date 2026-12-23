@@ -400,6 +400,7 @@ func _rebuild() -> void:
 	aim_layer.far_forearm = _action_layer.far_forearm
 	aim_layer.item_bone = _action_layer.item_bone
 	aim_layer.spine_bone = _action_layer.spine_bone
+	aim_layer.front_foot = _action_layer.far_foot
 	aim_layer.length = _find_length()
 	stance_layer = StanceLayer.new()
 	stance_layer.rules = rules

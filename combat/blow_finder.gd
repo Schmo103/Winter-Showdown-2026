@@ -35,6 +35,8 @@ const NEAR_ENOUGH: float = 0.7
 const SWIPE_CUT: float = 0.65
 ## A weapon that turns further than this in a tick, in radians, did not turn but came past the viewer.
 const TURNED_OVER: float = 2.4
+## A flat swipe hits once it is this near to its line, in radians.
+const LEVEL: float = 0.3
 const WALL_MASK: int = 1
 ## Speed that a weapon passes on to the one it hits.
 const PASSED_ON: float = 0.35
@@ -196,6 +198,7 @@ func _find_part(
 	var steps: int = _steps(from, to)
 	var size: float = target.get_size()
 	var aimed: BodyZone = target.find_zone_at(body.get_aim(), AIM_ROOM)
+	var is_swipe: bool = body.rules.attacks.is_swipe(body.character.definition, clip)
 	var zones: Array[BodyZone] = []
 	var places: Array[PackedVector2Array] = []
 	for zone: BodyZone in BodyZone.all():
@@ -207,6 +210,8 @@ func _find_part(
 		var contact: WeaponContact = null
 		var front: BodyZone = null
 		var blade: PackedVector2Array = between(from, to, float(step) / steps)
+		if is_swipe and not _is_level(blade):
+			continue
 		for place: int in zones.size():
 			if front != null and zones[place].depth >= front.depth:
 				continue
@@ -231,6 +236,13 @@ func _find_part(
 			touch.blow.normal = -touch.blow.direction
 		return touch
 	return null
+
+
+## A flat swipe comes around from the side of the viewer and only gets to where it is aimed at its
+## end, however low it looks before that.
+func _is_level(blade: PackedVector2Array) -> bool:
+	var way: Vector2 = blade[1] - blade[0]
+	return absf(way.angle_to(body.get_aim() - blade[0])) < LEVEL
 
 
 ## Returns whether the weapon goes in front of [param zone] to what it is aimed at. That is so
@@ -285,9 +297,13 @@ func _hit_walls(clip: ActionClip, lines: Array[PackedVector2Array], delta: float
 		var touch: Touch = _touch_at(
 			contact, clip, _last_lines[index], lines[index], Vector2.ZERO, delta
 		)
-		var sweeps: bool = touch.blow.kind == AttackBook.Kind.UNDERHAND and contact.normal.y < -0.7
+		var is_low: bool = (
+			touch.blow.kind == AttackBook.Kind.UNDERHAND
+			or body.rules.attacks.is_swipe(body.character.definition, clip)
+		)
+		var sweeps: bool = is_low and contact.normal.y < -0.7
 		if sweeps or touch.blow.speed * touch.blow.directness() < body.rules.stone_speed:
-			# An underhand brushes over the ground.
+			# An underhand or a flat swipe brushes over the ground.
 			continue
 		touch.blade = lines[0]
 		touch.blow.bounce = body.rules.stone_bounce

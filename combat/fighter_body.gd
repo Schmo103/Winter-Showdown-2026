@@ -46,6 +46,14 @@ const STRAIGHT_AHEAD: Vector2 = Vector2(1.2, -1.5)
 ## Height of the shoulder, and how far the arm and the step into a blow reach, in leg lengths.
 const SHOULDER_AT: float = -1.45
 const ARM_AND_STEP: float = 1.25
+## How far the arm alone reaches, and how far a whole step brings it, in leg lengths.
+const ARM: float = 0.68
+const WHOLE_STEP: float = 0.55
+## Share of the step that is always taken, and of the length of the weapon that passes its goal.
+const LEAST_STEP: float = 0.35
+const PASSES_BY: float = 0.93
+## Most that the step changes in one tick, when the opponent moves during the wind-up.
+const STEP_CHANGE: float = 0.08
 ## Share of its speed a fighter who can do nothing keeps each tick.
 const STUNNED_SPEED: float = 0.15
 ## Below this share of its strength, armor shows cracks.
@@ -269,6 +277,20 @@ func get_reach() -> float:
 	return (character.aim_layer.length + ARM_AND_STEP * character.get_leg_length()) * get_size()
 
 
+## Returns how far from the shoulder the weapon gets with no more than a small step.
+func get_easy_reach() -> float:
+	var arm: float = (ARM + LEAST_STEP * WHOLE_STEP) * character.get_leg_length()
+	return (character.aim_layer.length * PASSES_BY + arm) * get_size()
+
+
+## Returns how much of a step a blow at [param goal] takes, from 0 to 1.
+func _find_step(goal: Vector2) -> float:
+	var arm: float = ARM * character.get_leg_length()
+	var near: float = (character.aim_layer.length * PASSES_BY + arm) * get_size()
+	var whole: float = WHOLE_STEP * character.get_leg_length() * get_size()
+	return clampf((get_shoulder().distance_to(goal) - near) / whole, LEAST_STEP, 1.0)
+
+
 ## Returns where the blow that is playing goes, in world space.
 func get_aim() -> Vector2:
 	if character.aim_layer.aim_at != Vector2.INF:
@@ -291,6 +313,20 @@ func _on_action_started(clip: ActionClip) -> void:
 	else:
 		_target = null
 		character.aim_layer.aim_at = _find_front(_clicked) if is_heavy else _clicked
+	character.aim_layer.step = _find_step(character.aim_layer.aim_at)
+	character.aim_layer.is_free = _is_way_free(clip)
+
+
+## Returns whether [param clip] can swing wide: at nobody, at the first thing in its way, or flat.
+func _is_way_free(clip: ActionClip) -> bool:
+	if _target == null or rules.attacks.is_swipe(character.definition, clip):
+		return true
+	var zone: BodyZone = _target.find_zone_at(character.aim_layer.aim_at, 2.0, false)
+	if zone == null:
+		return true
+	if rules.attacks.kind_of(clip) == AttackBook.Kind.OVERHEAD:
+		return zone.id == BodyZone.Id.HEAD
+	return zone.id in BodyZone.LEGS
 
 
 ## During the wind-up the distance follows whoever the blow is meant for. The height stays.
@@ -306,7 +342,10 @@ func _keep_range() -> void:
 	var mouse: Vector2 = _clicked + Vector2(moved, 0.0)
 	if AutoRange.find_target(self, mouse) == _target:
 		var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
-		character.aim_layer.move_aim(AutoRange.find(self, mouse, is_heavy))
+		var goal: Vector2 = AutoRange.find(self, mouse, is_heavy)
+		character.aim_layer.move_aim(goal)
+		var way: float = _find_step(goal) - character.aim_layer.step
+		character.aim_layer.step += clampf(way, -STEP_CHANGE, STEP_CHANGE)
 
 
 ## Returns where a swing at [param goal] meets whoever stands there, at the same height. A swing that

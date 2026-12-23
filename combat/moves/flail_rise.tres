@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_dxy0o"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_hgwph"]
+
+[sub_resource type="Resource" id="Resource_folin"]
+script = ExtResource("1_dxy0o")
+time = 0.17
+hips = Vector2(-4, 11)
+torso = 14.0
+head = 2.0
+chest_turn = -0.6
+hips_turn = -0.3
+near_arm = Vector2(-34, 84)
+far_arm = Vector2(39.2, 64)
+weapon_angle = -46.0
+near_foot_pitch = 6.0
+far_foot = Vector2(6, -5)
+far_foot_pitch = -8.0
+
+[sub_resource type="Resource" id="Resource_kle4s"]
+script = ExtResource("1_dxy0o")
+time = 0.28
+hips = Vector2(12, 8)
+torso = 8.0
+head = 1.0
+chest_turn = 0.4
+hips_turn = 0.5
+near_arm = Vector2(40, 94)
+far_arm = Vector2(4.2, 64)
+weapon_angle = 44.0
+near_foot_pitch = 18.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_ybud8"]
+script = ExtResource("1_dxy0o")
+time = 0.35
+hips = Vector2(18, 1)
+torso = -4.0
+head = -4.0
+chest_turn = 0.8
+hips_turn = 0.9
+near_arm = Vector2(104, 97)
+far_arm = Vector2(-23.8, 74)
+weapon_angle = 128.0
+near_foot_pitch = 32.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_ijfmk"]
+script = ExtResource("1_dxy0o")
+time = 0.46
+hips = Vector2(17, -1)
+torso = -9.0
+head = -5.0
+chest_turn = 0.7
+hips_turn = 0.9
+near_arm = Vector2(142, 86)
+far_arm = Vector2(-32.2, 78)
+weapon_angle = 186.0
+near_foot_pitch = 34.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_wnkpn"]
+script = ExtResource("1_dxy0o")
+time = 0.68
+hips = Vector2(7, 4)
+chest_turn = 0.2
+hips_turn = 0.2
+near_arm = Vector2(72, 68)
+far_arm = Vector2(-5.6, 86)
+weapon_angle = 152.0
+near_foot_pitch = 10.0
+far_foot = Vector2(10, -6)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_xlsr0"]
+script = ExtResource("1_dxy0o")
+time = 0.82
+hips = Vector2(1, 5)
+torso = 2.0
+near_arm = Vector2(30, 76)
+far_arm = Vector2(-5.6, 86)
+weapon_angle = 130.0
+
+[resource]
+script = ExtResource("2_hgwph")
+id = &"flail_rise"
+display_name = "Sweep"
+length = 0.9
+next_from = 0.5
+keys = Array[ExtResource("1_dxy0o")]([SubResource("Resource_folin"), SubResource("Resource_kle4s"), SubResource("Resource_ybud8"), SubResource("Resource_ijfmk"), SubResource("Resource_wnkpn"), SubResource("Resource_xlsr0")])
+strike_from = 0.22
+strike_to = 0.44

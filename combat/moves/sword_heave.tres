@@ -69,15 +69,15 @@ far_foot = Vector2(30, 0)
 
 [sub_resource type="Resource" id="Resource_o7q2u"]
 script = ExtResource("1_e5kty")
-time = 0.58
-hips = Vector2(20, 1)
-torso = -7.0
+time = 0.56
+hips = Vector2(21, 1)
+torso = -9.0
 head = -5.0
-chest_turn = 0.2
+chest_turn = 0.1
 hips_turn = 0.8
-near_arm = Vector2(126, 78)
-weapon_angle = 186.0
-weapon_roll = 150.0
+near_arm = Vector2(140, 76)
+weapon_angle = 206.0
+weapon_roll = 160.0
 far_hand_on_weapon = 1.0
 far_grip = -7.0
 near_foot_pitch = 30.0
@@ -85,12 +85,12 @@ far_foot = Vector2(30, 0)
 
 [sub_resource type="Resource" id="Resource_k1x8h"]
 script = ExtResource("1_e5kty")
-time = 0.78
-hips = Vector2(8, 6)
+time = 0.74
+hips = Vector2(10, 6)
 hips_turn = 0.2
-near_arm = Vector2(56, 68)
-weapon_angle = 114.0
-weapon_roll = 50.0
+near_arm = Vector2(76, 66)
+weapon_angle = 140.0
+weapon_roll = 60.0
 far_hand_on_weapon = 1.0
 far_grip = -7.0
 near_foot_pitch = 10.0

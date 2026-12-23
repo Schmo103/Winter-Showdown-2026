@@ -4,10 +4,11 @@ extends RefCounted
 ##
 ## It lands on whoever stands on the side of the mouse, at the height of the mouse. If the mouse is
 ## on them, it lands right there. Without anyone near, it goes toward the mouse as far as the weapon
-## reaches. [CombatRules] can turn this off.
+## reaches with a small step. The long lunge is only for someone who can't be reached without it.
+## [CombatRules] can turn this off.
 
 ## Someone up to this much further away than the weapon reaches is still struck at.
-const NOTICES: float = 1.6
+const NOTICES: float = 1.25
 ## How far above the head or below the feet the mouse may be and still count, and how deep a swing
 ## goes in, in character pixels.
 const HEIGHT_ROOM: float = 12.0
@@ -30,8 +31,9 @@ static func find(body: FighterBody, mouse: Vector2, is_heavy: bool) -> Vector2:
 	var way: Vector2 = place - shoulder
 	if way.is_zero_approx():
 		way = Vector2(body.character.get_facing(), 0.0)
-	var reach: float = body.get_reach()
-	return shoulder + (way.limit_length(reach) if target != null else way.normalized() * reach)
+	if target == null:
+		return shoulder + way.normalized() * body.get_easy_reach()
+	return shoulder + way.limit_length(body.get_reach())
 
 
 ## Returns the nearest one a blow could be meant for, or null.

@@ -7,7 +7,11 @@ enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK }
 
 const KICK: StringName = &"kick"
 ## From when to when the weapon hangs in the air before a blow, as shares of the wind-up.
-const HANGS: Vector2 = Vector2(0.6, 0.86)
+const HANGS: Vector2 = Vector2(0.42, 0.88)
+## How far it goes on back meanwhile: the weapon, the hand and the torso, in degrees.
+const DRIFTS: Vector3 = Vector3(16.0, 10.0, 4.0)
+## Share of its drawn time that what is drawn between there and the strike takes.
+const SWINGS_FASTER: float = 0.9
 ## How far the hips sink back meanwhile, in hundredths of a leg length, and how much further the
 ## chest turns away.
 const COILS: Vector2 = Vector2(-4.0, 3.0)
@@ -133,7 +137,7 @@ func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) ->
 		var other: ActionKey = key.duplicate() as ActionKey
 		other.time = moved.call(key.time)
 		keys.append(other)
-	_hang(keys, start)
+	_hang(keys, start, moved.call(clip.strike_to))
 	changed.keys = keys
 	changed.speed = 1.0
 	changed.length = moved.call(clip.length)
@@ -142,23 +146,53 @@ func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) ->
 	changed.strike_to = moved.call(clip.strike_to)
 
 
-## Lets the weapon get to where it is drawn back to sooner, and stay there for an instant. That is
-## what others see the blow coming by. The time until the strike stays the same.
-func _hang(keys: Array[ActionKey], start: float) -> void:
-	var back: int = -1
-	for index: int in keys.size():
-		if keys[index].time <= start:
-			back = index
+## Lets the weapon get to where it is drawn back to sooner. From there it goes on back a little and
+## slower, until it strikes. That is what others see the blow coming by, and it never stands still.
+## The time until the strike stays the same.
+func _hang(keys: Array[ActionKey], start: float, strike_to: float) -> void:
+	var back: int = _furthest_back(keys, start, strike_to)
 	if back < 0:
 		return
+	var from: float = keys[back].time
+	var until: float = minf(start * HANGS.y, start - (start - from) * SWINGS_FASTER)
+	var toward: ActionKey = keys[mini(back + 1, keys.size() - 1)]
 	var hang: ActionKey = keys[back].duplicate() as ActionKey
-	hang.time = start * HANGS.y
+	hang.time = until
 	hang.hips += COILS
 	hang.chest_turn = clampf(hang.chest_turn * COILS_CHEST, -1.0, 1.0)
-	var faster: float = start * HANGS.x / keys[back].time
+	hang.torso += clampf(hang.torso - toward.torso, -DRIFTS.z, DRIFTS.z)
+	hang.weapon_angle += clampf(hang.weapon_angle - toward.weapon_angle, -DRIFTS.x, DRIFTS.x)
+	hang.near_arm.x += clampf(hang.near_arm.x - toward.near_arm.x, -DRIFTS.y, DRIFTS.y)
+	var faster: float = minf(start * HANGS.x, until * 0.75) / from
+	for index: int in range(back + 1, keys.size()):
+		if keys[index].time < start:
+			keys[index].time = lerpf(until, start, inverse_lerp(from, start, keys[index].time))
 	for index: int in back + 1:
 		keys[index].time *= faster
 	keys.insert(back + 1, hang)
+
+
+## Returns the key before the strike from which the weapon has the longest way to go, or -1.
+func _furthest_back(keys: Array[ActionKey], start: float, strike_to: float) -> int:
+	var end: ActionKey = keys[0]
+	for key: ActionKey in keys:
+		if key.time <= strike_to:
+			end = key
+	var best: int = -1
+	var longest: float = -1.0
+	for index: int in keys.size():
+		if keys[index].time > start:
+			break
+		var way: float = absf(end.weapon_angle - keys[index].weapon_angle)
+		way += _hand_of(end).distance_to(_hand_of(keys[index]))
+		if way >= longest:
+			longest = way
+			best = index
+	return best
+
+
+func _hand_of(key: ActionKey) -> Vector2:
+	return Vector2.from_angle(deg_to_rad(key.near_arm.x)) * key.near_arm.y
 
 
 func _times(known: AttackSet, kind: int) -> Vector2:

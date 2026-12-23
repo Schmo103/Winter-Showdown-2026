@@ -17,6 +17,8 @@ const STEEPEST: float = 0.12
 ## How far off the mouse a swing still is, in radians, when the arm is all the way out and when it
 ## starts to go out.
 const STRIKES_AT: Vector2 = Vector2(0.06, 0.4)
+## The latter when there is nothing on the way that the weapon must not touch, which looks smoother.
+const FREELY: float = 1.0
 ## The same for when the hand is where this layer wants it, and still where the clip has it.
 const HELD_FROM: Vector2 = Vector2(0.9, 1.7)
 ## How far the weapon stays from the mouse until then, in character pixels.
@@ -36,16 +38,15 @@ const BACK_LENGTH: float = 0.5
 const LOWEST_AIM: float = PI * 0.25
 ## Share of the wind-up after which the weapon is on its line.
 const ON_LINE_BY: float = 0.55
-## The same for a stab, from where to where. Until then the weapon is drawn back the way it is drawn.
-const THRUST_ON_LINE: Vector2 = Vector2(0.35, 0.95)
-## The same for a flat swipe, which is all the way back first.
-const SWIPE_ON_LINE: Vector2 = Vector2(0.62, 0.96)
-## How soon the hand of a flat swipe is on the line as the weapon turns to the front.
-const OFF_LINE_POWER: float = 10.0
-## How far off the line it is while the weapon points at the viewer, as a share of how it is drawn.
-const OFF_LINE: float = 0.5
+## The same for a stab: from when to when its point turns to the mouse.
+const POINTS_AT: Vector2 = Vector2(0.1, 0.8)
+## The hand of a stab comes from the hip. How far the arm is out, as a share of its length, where the
+## hand starts to go to the line from the shoulder to the mouse, and where it is on it.
+const ON_LINE_AT: Vector2 = Vector2(0.45, 0.92)
 ## Share of the wind-up after which a swing is on its way to the mouse.
 const COMES_DOWN_FROM: float = 0.8
+## Share of the crouch that goes with the step.
+const STANDS_UP: float = 0.5
 
 var rules: CombatRules
 var definition: CharacterDefinition
@@ -53,6 +54,11 @@ var near_forearm: StringName
 var far_forearm: StringName
 var item_bone: StringName
 var spine_bone: StringName
+var front_foot: StringName
+## How much of the step into the blow is taken, from 0 to 1.
+var step: float = 1.0
+## Whether nothing is in the way of a swing that it must not touch.
+var is_free: bool = false
 ## Where the blow that is playing goes, in world space. It is set when the blow starts and does not
 ## follow the mouse from then on.
 var aim_at: Vector2 = Vector2.INF:
@@ -101,10 +107,10 @@ func _aim_blow(pose: Pose, context: MotionContext, clip: ActionClip) -> void:
 	if arm == null or pose.held == null:
 		return
 	var is_thrust: bool = rules.attacks.kind_of(clip) == AttackBook.Kind.THRUST
-	var is_swipe: bool = is_thrust and rules.attacks.is_swipe(definition, clip)
-	var on_line: Vector2 = Vector2(0.0, ON_LINE_BY)
-	if is_thrust:
-		on_line = SWIPE_ON_LINE if is_swipe else THRUST_ON_LINE
+	var is_stab: bool = is_thrust and not rules.attacks.is_swipe(definition, clip)
+	_shorten_step(pose, context)
+	arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)
+	var on_line: Vector2 = POINTS_AT if is_stab else Vector2(0.0, ON_LINE_BY)
 	on_line *= clip.strike_from
 	var ready: float = smoothstep(on_line.x, on_line.y, context.action.time)
 	var amount: float = ready * stays * context.action.weight * rules.attacks.mouse_aim
@@ -113,7 +119,7 @@ func _aim_blow(pose: Pose, context: MotionContext, clip: ActionClip) -> void:
 	)
 	var whole: float = length + pose.held.slide
 	var full: float = whole * SWEET_SPOT
-	full += arm.length() * (STEPS_IN_TO.x if is_thrust else STEPS_IN_TO.y)
+	full += arm.length() * (STEPS_IN_TO.x if is_stab else STEPS_IN_TO.y)
 	room_ahead = (to_mouse.length() - full) * absf(context.rig_to_world.get_scale().x)
 	if room_ahead < 0.0:
 		_lean_back(pose, context, -room_ahead / absf(context.rig_to_world.get_scale().x), amount)
@@ -127,24 +133,43 @@ func _aim_blow(pose: Pose, context: MotionContext, clip: ActionClip) -> void:
 		_bend_down(pose, context, bend, amount)
 		arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)
 		to_mouse = context.rig_to_world.affine_inverse() * aim_at - arm.shoulder
-	if is_thrust:
-		to_mouse.x = maxf(to_mouse.x, absf(to_mouse.y) * STEEPEST + 0.01)
-		var line: Vector2 = to_mouse.normalized()
-		var out: float = (arm.hand - arm.shoulder).dot(line)
-		var angle: float = atan2(line.x, line.y)
-		var goal: Vector2 = arm.shoulder + line * out
-		if is_swipe:
-			# It comes around the body in a flat circle: from behind, past the viewer, to the front.
-			# While it points at the viewer the hand is in front of the body and not on the line.
-			if sin(pose.held.angle) < 0.0:
-				angle += PI
-			goal = goal.lerp(
-				arm.hand, OFF_LINE * pow(sin(pose.held.tilt), OFF_LINE_POWER)
-			)
-		pose.held.angle = lerp_angle(pose.held.angle, angle, amount)
-		ArmSolver.reach(context, pose, arm, arm.hand.lerp(goal, amount))
+	if is_stab:
+		_stab_at(pose, context, arm, to_mouse, amount)
 		return
 	_swing_at(pose, context, arm, to_mouse, whole, amount)
+
+
+## Points the weapon at the mouse all the way. The hand goes from where it is drawn back to onto the line
+## from the shoulder to the mouse as the arm stretches.
+func _stab_at(
+	pose: Pose, context: MotionContext, arm: ArmSolver.Arm, to_mouse: Vector2, amount: float
+) -> void:
+	to_mouse.x = maxf(to_mouse.x, absf(to_mouse.y) * STEEPEST + 0.01)
+	var line: Vector2 = to_mouse.normalized()
+	var hand: Vector2 = arm.hand - arm.shoulder
+	var out: float = hand.length() * signf(hand.dot(line))
+	var stretched: float = smoothstep(ON_LINE_AT.x, ON_LINE_AT.y, out / arm.length())
+	hand = hand.lerp(line * out, stretched * amount)
+	var way: Vector2 = to_mouse - hand
+	if way.dot(line) < 1.0:
+		way = line
+	pose.held.angle = lerp_angle(pose.held.angle, atan2(way.x, way.y), amount)
+	ArmSolver.reach(context, pose, arm, arm.shoulder + hand)
+
+
+## Takes back what the clip steps in further than it has to.
+func _shorten_step(pose: Pose, context: MotionContext) -> void:
+	var standing: float = context.action.weight * (1.0 - context.air_amount)
+	var less: float = (1.0 - step) * standing * (1.0 - context.run_amount)
+	if less <= 0.0:
+		return
+	var unit: float = context.leg_length / 100.0
+	var frame: ActionFrame = context.action.frame
+	var hips: Vector2 = frame.pair(ActionFrame.HIPS_X).max(Vector2.ZERO) * unit
+	pose.offsets[&"hips"] = pose.get_offset(&"hips") - hips * Vector2(less, less * STANDS_UP)
+	if pose.foot_targets.has(front_foot):
+		var foot: Pose.FootTarget = pose.foot_targets[front_foot]
+		foot.ground_point.x -= maxf(frame.at(ActionFrame.FAR_FOOT_X), 0.0) * unit * less
 
 
 ## Brings the outer end of a swing to the mouse, and not into what is above or below it. The
@@ -165,7 +190,7 @@ func _swing_at(
 		_last_off = off
 	var out: float = 1.0
 	if not _has_passed:
-		out = 1.0 - smoothstep(STRIKES_AT.x, STRIKES_AT.y, away)
+		out = 1.0 - smoothstep(STRIKES_AT.x, FREELY if is_free else STRIKES_AT.y, away)
 	var held_back: float = to_mouse.length() - ROOM - whole * cos(away)
 	var full: float = to_mouse.length() - whole * SWEET_SPOT
 	var way: float = clampf(
