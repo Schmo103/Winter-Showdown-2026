@@ -139,4 +139,13 @@ Under the `CharacterBody2D`: a `DamageableCharacter` instead of a `ProceduralCha
 
 ## When the addon is updated
 
-`damageable_character.gd` and `loose_piece.gd` use private members of the addon's character and part renderers, because it has no way to repaint or hide one part. Check those two first. The addon itself is unchanged.
+`damageable_character.gd`, `loose_piece.gd`, `cloth_crew.gd` and everything named `swift_` use private members of the addon's character and part renderers. Check those first. The addon itself is unchanged.
+
+### Keeping it quick
+
+Moving bones and cloth is most of what a fight costs, so:
+
+- `ClothCrew` lets cloth, sleeves and trousers follow the bones once for every picture, not in every physics tick. Nothing in the rules reads them. The steps of hanging cloth run on all processor cores.
+- `SwiftCloth` and `SwiftDrape` do the math of the addon's `VerletCloth` and `GarmentDrape` in one method without calls. After an addon update, run `godot --headless --path . -s res://combat/tools/swift_cloth_test.gd`: the cloth of both must be 0 apart. If it is not, copy what changed.
+- `SwiftGround` keeps limbs out of the ground like `BodyGround`, and skips what is nowhere near it.
+- Marks are painted a few parts per frame, and enemies are painted before they come in, so neither makes the game stop for a moment.

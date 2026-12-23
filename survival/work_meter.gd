@@ -1,6 +1,7 @@
 class_name WorkMeter
 extends Node
-## Measures how long the physics ticks of the game take, all nodes together.
+## Measures how long the physics ticks of the game take, all nodes together. What [ClothCrew] does
+## for each picture belongs to them.
 
 ## The average of the last ticks, in milliseconds.
 signal measured(milliseconds: float)
@@ -32,6 +33,8 @@ func _physics_process(_delta: float) -> void:
 	_count += 1
 	if _count < TICKS:
 		return
+	_total += ClothCrew.time_spent
+	ClothCrew.time_spent = 0
 	measured.emit(_total / 1000.0 / _count)
 	_total = 0
 	_count = 0

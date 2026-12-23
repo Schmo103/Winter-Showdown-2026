@@ -92,8 +92,34 @@ var _zone_nodes: Array[Node2D] = []
 var _zone_lines: Array[PackedVector2Array] = []
 ## Whether the zones were read while the bones were there. Without them no armor is found on limbs.
 var _is_measured: bool = false
-## True while cloth, sleeves and trousers still have to follow a pose that changed after the tick.
+## True while the drawing, cloth, sleeves and trousers still have to follow the bones, and how much
+## time went by since they last did. [ClothCrew] lets them catch up once before every picture.
 var _parts_are_late: bool = false
+var _parts_time: float = 0.0
+## True if they were not moved for a while, because nobody saw them.
+var _parts_are_stale: bool = false
+## Whether there is a [ClothCrew] that moves them.
+var _has_crew: bool = false
+var _is_animating: bool = false
+## The bones, parents first, and the place of the parent of each in here, or -1.
+var _carriers: Array[Node2D] = []
+var _carrier_parents: PackedInt32Array = []
+## How they moved, for the parts that bend with several of them.
+var _moves: SwiftBendRenderer.Moves
+## What is drawn on the bones, on which one, and where on it.
+var _carried: Array[Node2D] = []
+var _carried_by: PackedInt32Array = []
+var _carried_at: Array[Transform2D] = []
+## Whether something is drawn that hangs on no bone.
+var _has_loose_layers: bool = false
+## Those of the parts that hang.
+var _cloth_renderers: Array[SwiftClothRenderer] = []
+## Parts whose look has changed, or that have not been painted yet though nobody sees them.
+var _to_paint: Array[FilledPart] = []
+## Those of them that were just built.
+var _is_new: Dictionary[FilledPart, bool] = {}
+## Asks the physics where the ground is. Made once, as it is asked dozens of times a tick.
+var _ground_query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.new()
 var _streak: SwingStreak
 
 
@@ -103,6 +129,97 @@ func _init() -> void:
 	# it had before.
 	for connection: Dictionary in get_incoming_connections():
 		(connection["signal"] as Signal).disconnect(connection["callable"])
+
+
+func _enter_tree() -> void:
+	_has_crew = not Engine.is_editor_hint()
+	if _has_crew:
+		ClothCrew.join(self)
+
+
+func _exit_tree() -> void:
+	if _has_crew:
+		ClothCrew.leave(self)
+	_has_crew = false
+
+
+## Returns whether what is drawn still has to follow the bones.
+func has_late_parts() -> bool:
+	return _parts_are_late
+
+
+## Moves everything that is drawn to where the bones are now.
+func update_parts() -> void:
+	_parts_are_late = false
+	var tick: float = _context.delta
+	_context.delta = maxf(_parts_time, SHORT_STEP)
+	_parts_time = 0.0
+	super._stack_arms()
+	_follow_bones()
+	for part: PosedPartRenderer in _posed_parts:
+		if _parts_are_stale:
+			part.settle(_bones, _context)
+		part.update_pose(_bones, _context)
+	_parts_are_stale = false
+	_moves.are_known = false
+	_context.delta = tick
+
+
+## Does what [method PartLayers.follow_bones] does while nobody turns around.
+func _follow_bones() -> void:
+	if _carriers.size() != _context.bones_parent_first.size():
+		_find_carriers()
+	if not _layers._surfaces.is_empty() and _layers._inherited_modulate() != _layers._shown_modulate:
+		# It passes the new color on.
+		_layers.follow_bones(_bones.values())
+		return
+	var places: Array[Transform2D] = _moves.places
+	places.clear()
+	for index: int in _carriers.size():
+		var parent: int = _carrier_parents[index]
+		var place: Transform2D = _carriers[index].transform
+		places.append(places[parent] * place if parent >= 0 else place)
+	var least: Vector2 = Vector2.INF
+	var most: Vector2 = -Vector2.INF
+	for index: int in _carried.size():
+		var spot: Transform2D = places[_carried_by[index]] * _carried_at[index]
+		_carried[index].transform = spot
+		least = least.min(spot.origin)
+		most = most.max(spot.origin)
+	if _has_loose_layers:
+		least = least.min(Vector2.ZERO)
+		most = most.max(Vector2.ZERO)
+	_layers._cover_with_reset(Rect2(least, most - least))
+	_moves.update()
+
+
+## Writes down which bone carries what, for [method _follow_bones].
+func _find_carriers() -> void:
+	_carriers.clear()
+	_carrier_parents.clear()
+	_carried.clear()
+	_carried_by.clear()
+	_carried_at.clear()
+	_has_loose_layers = false
+	_moves = SwiftBendRenderer.Moves.new(_context.bones_parent_first, _rest)
+	for part: PosedPartRenderer in _posed_parts:
+		if part is SwiftBendRenderer:
+			(part as SwiftBendRenderer).moves = _moves
+	for bone: BoneDefinition in _context.bones_parent_first:
+		var node: Node2D = _bones[bone.name]
+		_carrier_parents.append(_carriers.find(node.get_parent()))
+		_carriers.append(node)
+	for layer: PartLayers.Layer in _layers._layers:
+		if layer.bone == null:
+			_has_loose_layers = true
+			continue
+		_carried.append(layer.item)
+		_carried_by.append(_carriers.find(layer.bone))
+		_carried_at.append(layer.on_bone)
+
+
+func get_cloth_renderers() -> Array[SwiftClothRenderer]:
+	return _cloth_renderers
 
 
 ## A fighter whose weapon just bounced off something, or whose blow missed, is open for a moment.
@@ -153,7 +270,10 @@ func _mend() -> void:
 		_show(part, part.visible)
 		if _painted.has(part) and (part as FilledPart).details.size() > _painted[part]:
 			(part as FilledPart).details.resize(_painted[part])
-			_repaint(part as FilledPart)
+			if is_visible_in_tree():
+				_repaint(part as FilledPart)
+			else:
+				_repaint_soon(part as FilledPart)
 	_measure_shield()
 	_own.disabled_actions = _saved.disabled_actions.duplicate()
 	for part: PosedPartRenderer in _posed_parts:
@@ -163,6 +283,8 @@ func _mend() -> void:
 			(part as ClothPartRenderer)._tangled = 0.0
 	show_rest_pose()
 	_parts_are_late = false
+	_parts_time = 0.0
+	_parts_are_stale = false
 	rebuilt.emit()
 
 
@@ -306,17 +428,9 @@ func get_guard_gap() -> float:
 	return BARE_GUARD_GAP if is_bare else GUARD_GAP
 
 
-## Shows the pose again after something about it has changed, in the same tick. A blow can do that
-## a dozen times, so what only follows the bones waits until the pose is drawn.
+## Shows the pose again after something about it has changed, in the same tick.
 func refresh() -> void:
-	if _rebuild_queued or _context.is_turning():
-		animate(SHORT_STEP)
-		return
-	var followers: Array[PosedPartRenderer] = _posed_parts
-	_posed_parts = []
 	animate(SHORT_STEP)
-	_posed_parts = followers
-	_parts_are_late = true
 
 
 ## Returns the shield from top to bottom in world space. Empty if there is none on the arm.
@@ -367,10 +481,6 @@ func flash(zone: int, color: Color) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if _parts_are_late:
-		_parts_are_late = false
-		for part: PosedPartRenderer in _posed_parts:
-			part.update_pose(_bones, _context)
 	if _lit_left <= 0.0:
 		return
 	_lit_left -= delta
@@ -387,12 +497,18 @@ func _put_out() -> void:
 	_lit.clear()
 
 
-## Draws the streak of a blow, instead of the one of the addon.
+## Moves the bones. What only follows them is left for [method update_parts]. Also draws the streak
+## of a blow, instead of the one of the addon.
 func animate(delta: float) -> void:
+	_is_animating = _has_crew
+	if delta > SHORT_STEP:
+		_parts_time += delta
 	super(delta)
+	_is_animating = false
+	# It was the time for the parts.
+	_context.delta = delta
 	if delta <= SHORT_STEP:
 		return
-	_parts_are_late = false
 	if _streak == null or rules == null:
 		return
 	var clip: ActionClip = get_action()
@@ -406,6 +522,60 @@ func animate(delta: float) -> void:
 		is_on = time >= clip.strike_from * from and time <= clip.strike_to + STREAK_AFTER
 		line = get_blade_lines()[0]
 	_streak.follow(line, is_on, delta)
+
+
+## The addon asks this once the bones are in place, and leaves out everything that follows them if
+## the answer is yes. That is how it all waits for [method update_parts], except partway through a
+## turn: the bones are then moved on to where they are seen, and the parts have to go first.
+func is_unseen() -> bool:
+	var is_hidden: bool = super()
+	if not _is_animating:
+		return is_hidden
+	_parts_are_late = not is_hidden
+	if is_hidden:
+		_parts_are_stale = true
+		_parts_time = 0.0
+		return true
+	if not _context.is_turning():
+		return true
+	_parts_are_late = false
+	super._stack_arms()
+	_was_unseen = _parts_are_stale
+	_parts_are_stale = false
+	_context.delta = maxf(_parts_time, SHORT_STEP)
+	_parts_time = 0.0
+	return false
+
+
+## Which arm is in front is only seen, so it waits for [method update_parts].
+func _stack_arms() -> void:
+	if not _is_animating:
+		super()
+
+
+## Returns whether the ground is looked for in the physics of the world.
+func sees_real_ground() -> bool:
+	return not ground_probe_override.is_valid() and not Engine.is_editor_hint()
+
+
+func _physics_ground_probe(from: Vector2, to: Vector2, mask: int) -> Dictionary:
+	_ground_query.from = from
+	_ground_query.to = to
+	_ground_query.collision_mask = mask
+	if body != null and _ground_query.exclude.is_empty():
+		_ground_query.exclude = [body.get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(_ground_query)
+
+
+func _find_ground_layers() -> void:
+	super()
+	if _ground == null:
+		return
+	_ground = SwiftGround.new(self)
+	for layer: MotionLayer in definition.motion_set.layers:
+		if layer is LegIKLayer:
+			_ground.setup(definition, _action_layer, (layer as LegIKLayer).ground_mask)
+	_context.ground = _ground.profile
 
 
 ## Returns whether this body has [param zone]. One that is not built like a human has only a torso.
@@ -475,7 +645,12 @@ func _rebuild() -> void:
 	_zone_nodes.clear()
 	_zone_lines.clear()
 	_parts_are_late = false
+	_parts_time = 0.0
 	_renderers.clear()
+	_cloth_renderers.clear()
+	_carriers.clear()
+	_to_paint.clear()
+	_is_new.clear()
 	_gone.clear()
 	_painted.clear()
 	if Engine.is_editor_hint() or definition == null or definition.rig == null or rules == null:
@@ -529,6 +704,11 @@ func _rebuild() -> void:
 		place = _own_and_shared_layers.find(_shield_layer) + 1
 		_own_and_shared_layers.insert(place, _create_guard_layer(true))
 	_find_zones()
+	if not is_visible_in_tree():
+		for part: BodyPart in _renderers:
+			if part is FilledPart and _is_shown(part):
+				_is_new[part as FilledPart] = true
+				_to_paint.append(part as FilledPart)
 
 
 ## Remembers what [method get_zone_line] works with.
@@ -807,14 +987,28 @@ func _create_posed_renderer(
 	rest: Dictionary[StringName, Transform2D],
 	style: ArtStyle
 ) -> PosedPartRenderer:
-	var renderer: PosedPartRenderer = super(part, built, rest, style)
+	var renderer: PosedPartRenderer
+	if part is ClothPart:
+		renderer = SwiftClothRenderer.new()
+		(renderer as SwiftClothRenderer).setup(part as ClothPart, built, rest, style)
+		_cloth_renderers.append(renderer)
+	elif part is BendPart:
+		renderer = SwiftBendRenderer.new()
+		(renderer as SwiftBendRenderer).setup(part as BendPart, built, rest, style)
+	else:
+		renderer = super(part, built, rest, style)
 	if renderer != null:
 		_renderers[part] = renderer
 	return renderer
 
 
 func _create_renderer(part: BodyPart, palette: Palette, style: ArtStyle) -> Node2D:
-	var renderer: Node2D = super(part, palette, style)
+	var renderer: Node2D
+	if part is ShapePart:
+		renderer = SwiftShapeRenderer.new()
+		(renderer as SwiftShapeRenderer).setup(part as ShapePart, palette, style)
+	else:
+		renderer = super(part, palette, style)
 	if renderer != null:
 		_renderers[part] = renderer
 	return renderer
@@ -916,7 +1110,7 @@ func _paint(parts: Array, bone: StringName, marks: DamageMarks, kind: StringName
 			part.details.append(own)
 		while part.details.size() > _painted.get(part, 0) + MOST_DETAILS:
 			part.details.remove_at(_painted.get(part, 0))
-		_repaint(part)
+		_repaint_soon(part)
 
 
 ## Colors one part. Its details and lines are drawn by nodes below [param renderer].
@@ -929,17 +1123,59 @@ func _tint(renderer: Node2D, color: Color) -> void:
 
 ## Paints one part again, with the details it has now.
 func _repaint(part: FilledPart) -> void:
-	var renderer: Node2D = _renderers.get(part)
-	if renderer == null:
+	if _read_look(part):
+		_forget_paint(_renderers[part])
+
+
+## Paints [param part] again as soon as there is time for it. Until then it looks as before.
+func _repaint_soon(part: FilledPart) -> void:
+	if not _read_look(part):
 		return
-	var style: ArtStyle = style_override if style_override != null else _own.style
-	if renderer is BendPartRenderer:
-		(renderer as BendPartRenderer)._painter.setup(part, _own.palette, style)
-		(renderer as BendPartRenderer)._paint = null
+	_is_new.erase(part)
+	if not _to_paint.has(part):
+		_to_paint.append(part)
+
+
+## Reads the colors and details of [param part] again. Returns false if it is not drawn.
+func _read_look(part: FilledPart) -> bool:
+	var renderer: Node2D = _renderers.get(part)
+	var painter: PartPainter
+	if renderer is ShapePartRenderer:
+		painter = (renderer as ShapePartRenderer)._painter
+	elif renderer is BendPartRenderer:
+		painter = (renderer as BendPartRenderer)._painter
 	elif renderer is ClothPartRenderer:
-		(renderer as ClothPartRenderer)._painter.setup(part, _own.palette, style)
-		for piece: ClothPartRenderer.Piece in (renderer as ClothPartRenderer)._pieces:
-			piece.paint = null
-	elif renderer is ShapePartRenderer:
-		(renderer as ShapePartRenderer)._painter.setup(part, _own.palette, style)
-	renderer.queue_redraw()
+		painter = (renderer as ClothPartRenderer)._painter
+	else:
+		return false
+	painter.setup(part, _own.palette, style_override if style_override != null else _own.style)
+	return true
+
+
+func _forget_paint(renderer: Node2D) -> void:
+	if renderer is SwiftShapeRenderer:
+		(renderer as SwiftShapeRenderer).forget_paint()
+	elif renderer is SwiftBendRenderer:
+		(renderer as SwiftBendRenderer).forget_paint()
+	elif renderer is SwiftClothRenderer:
+		(renderer as SwiftClothRenderer).forget_paint()
+
+
+## Paints one of the parts that wait for it. Returns false if there are none. [ClothCrew] calls this
+## as often as there is time for. All at once, the marks of a single blow would be a hitch.
+func paint_next() -> bool:
+	if _to_paint.is_empty() or _rebuild_queued or _rig_root == null:
+		return false
+	var part: FilledPart = _to_paint.pop_front()
+	var renderer: Node2D = _renderers.get(part)
+	if renderer == null or not renderer.is_inside_tree():
+		return true
+	if not _is_new.erase(part):
+		_forget_paint(renderer)
+	if renderer is SwiftShapeRenderer:
+		(renderer as SwiftShapeRenderer).paint_ahead()
+	elif renderer is SwiftBendRenderer:
+		(renderer as SwiftBendRenderer).paint_ahead()
+	elif renderer is SwiftClothRenderer:
+		(renderer as SwiftClothRenderer).paint_ahead()
+	return true
