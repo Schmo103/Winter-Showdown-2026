@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 ## The first screen: picks a mode. The mouse, the arrow keys and every controller work in it. Behind
-## it is the map of the waves, with its snow and fire.
+## it is a quiet valley where a fight was lost long ago (ui/menu_scene.tscn).
 
 const PRACTICE: String = "res://combat/combat_demo.tscn"
 const CREATOR: String = "res://character_creator/character_creator.tscn"
