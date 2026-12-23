@@ -5,6 +5,11 @@ extends Node
 ##
 ## Which button does what is in [ControlLayout].
 
+## Menus that need the mouse while the game goes on are in this group. It is theirs while they show.
+const MENU_GROUP: StringName = &"mouse_menus"
+## Changes between the mouse that stays near the fighter and the free one.
+const FREE_MOUSE_KEY: Key = KEY_M
+
 enum Kind { ANY, MOUSE_AND_KEYBOARD, GAMEPAD }
 
 ## Turning the wheel counts once. It counts again after it was still for this long, in seconds.
@@ -29,6 +34,10 @@ var _last_gamepad: int = 0
 ## Where the mouse is in the window.
 var _pointer: Vector2 = Vector2.ZERO
 var _stick_aim: StickAim = StickAim.new()
+var _mouse_aim: MouseAim = MouseAim.new()
+## True while the mouse moves nothing but the aim of this player.
+var _holds_mouse: bool = false
+var _has_focus: bool = true
 ## What was pressed since the last tick, even if it was let go again.
 var _taps: Dictionary[StringName, bool] = {}
 ## What was held when the fighter was handed back to the player. It counts once it was let go.
@@ -62,9 +71,15 @@ func aims_with_mouse() -> bool:
 	return not _uses_gamepad
 
 
-## Turns a fighter who aims with a stick to [param side], 1 for right and -1 for left.
+## Returns whether the player aims with a cursor that goes anywhere on the screen.
+func has_free_cursor() -> bool:
+	return not _uses_gamepad and not _keeps_mouse_near()
+
+
+## Turns a fighter who does not aim with a free cursor to [param side], 1 for right and -1 for left.
 func face(side: float) -> void:
 	_stick_aim.face(side)
+	_mouse_aim.face(side)
 
 
 ## Ignores what is held now until it is let go, so that the button that closed a menu does not
@@ -76,8 +91,48 @@ func ignore_held() -> void:
 			_stale[action] = true
 
 
+func _exit_tree() -> void:
+	_hold_mouse(false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_has_focus = false
+		_hold_mouse(false)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_has_focus = true
+
+
+func _process(_delta: float) -> void:
+	if kind != Kind.GAMEPAD:
+		_hold_mouse(_has_focus and _keeps_mouse_near() and not _is_menu_open())
+
+
+func _keeps_mouse_near() -> bool:
+	return body != null and not MouseAim.is_free()
+
+
+func _is_menu_open() -> bool:
+	return get_tree().get_nodes_in_group(MENU_GROUP).any(
+		func(menu: Node) -> bool: return (menu as CanvasItem).is_visible_in_tree()
+	)
+
+
+## Takes the mouse for the aim, or gives it back. A menu can have shown it in the meantime.
+func _hold_mouse(on: bool) -> void:
+	if on and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif _holds_mouse and not on:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_holds_mouse = on
+
+
 func _input(event: InputEvent) -> void:
 	if not _is_mine(event):
+		return
+	if event is InputEventMouseMotion and _holds_mouse:
+		_mouse_aim.move((event as InputEventMouseMotion).screen_relative)
+		_uses_gamepad = false
 		return
 	if event is InputEventMouse:
 		_pointer = (event as InputEventMouse).position
@@ -91,6 +146,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# A stick or trigger sends an event for every bit it moves, so those are only read each tick.
 	if not _is_mine(event) or event.is_echo() or event is InputEventJoypadMotion:
 		return
+	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and key.physical_keycode == FREE_MOUSE_KEY:
+		MouseAim.set_free(not MouseAim.is_free())
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.button_index in WHEEL:
 		if not button.pressed or not _starts_turning(button.button_index):
@@ -103,13 +161,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_keeps_running = not _keeps_running
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var pad: VirtualPad = _fighter.pad
 	pad.next()
 	if buttons_enabled:
 		_press_buttons(pad)
 	_taps.clear()
-	_aim(pad)
+	_aim(pad, delta)
 
 
 func _press_buttons(pad: VirtualPad) -> void:
@@ -132,8 +190,11 @@ func _press_buttons(pad: VirtualPad) -> void:
 		pad.press(ControlLayout.RUN)
 
 
-func _aim(pad: VirtualPad) -> void:
+func _aim(pad: VirtualPad, delta: float) -> void:
 	pad.has_aim = true
+	if not _uses_gamepad and _keeps_mouse_near():
+		pad.aim = _mouse_aim.step(_fighter, body, delta)
+		return
 	if not _uses_gamepad:
 		pad.aim = _fighter.get_canvas_transform().affine_inverse() * _pointer
 		return

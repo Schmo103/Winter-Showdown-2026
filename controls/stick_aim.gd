@@ -30,7 +30,8 @@ func face(side: float) -> void:
 ## Returns where [param fighter] aims with the right stick at [param stick], in world space.
 func find(fighter: FighterController, body: FighterBody, stick: Vector2) -> Vector2:
 	var here: Vector2 = fighter.global_position
-	var target: FighterBody = _find_opponent(body)
+	var wanted: float = signf(stick.x) if absf(stick.x) >= TURNS_FROM else 0.0
+	var target: FighterBody = _find_opponent(body, wanted)
 	_turn(fighter, target, stick)
 	var rules: CombatRules = body.rules
 	var pushed: float = maxf(absf(stick.y) - SLACK, 0.0) / (FULL_HEIGHT - SLACK)
@@ -61,16 +62,26 @@ func _turn(fighter: FighterController, target: FighterBody, stick: Vector2) -> v
 		_side = signf(gap) if absf(gap) > PlatformerController2D.POINTER_MARGIN else _side
 
 
-func _find_opponent(body: FighterBody) -> FighterBody:
+## Returns the nearest opponent, before all others one on [param side] if that is not 0.
+func _find_opponent(body: FighterBody, side: float) -> FighterBody:
 	var here: Vector2 = body.character.global_position
 	var best: FighterBody = null
-	var nearest: float = NOTICES
+	var nearest: float = INF
 	for node: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
 		var other: FighterBody = node as FighterBody
 		if not body.is_against(other) or other.is_dead():
 			continue
 		var gap: Vector2 = other.character.global_position - here
-		if absf(gap.y) <= NOTICES_ABOVE and absf(gap.x) < nearest:
-			nearest = absf(gap.x)
+		if absf(gap.y) > NOTICES_ABOVE or absf(gap.x) >= NOTICES:
+			continue
+		var away: float = absf(gap.x)
+		if side != 0.0 and not _is_on_side(body, other, side):
+			away += NOTICES
+		if away < nearest:
+			nearest = away
 			best = other
 	return best
+
+
+func _is_on_side(body: FighterBody, other: FighterBody, side: float) -> bool:
+	return (other.character.global_position.x - body.character.global_position.x) * side > 0.0

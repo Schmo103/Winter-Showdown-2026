@@ -70,7 +70,7 @@ splatter = NodePath("../Splatter")
 log_label = NodePath("../Interface/CombatLog")
 
 [node name="Help" parent="Interface" index="0"]
-text = "Mouse: aim blows, and block high, mid or low    B: show the hit shapes    Q: roll    E: dash, or backstep while going backward
+text = "Mouse: aim blows, and block high, mid or low    M: free the mouse, to click the list    B: show the hit shapes    Q: roll    E: dash, or backstep while going backward
 A/D: move    Shift: run    Space: jump (hold for higher)    S: drop through a platform, or fall faster    Hold Ctrl or C: crouch
 S + A/D + Space: roll    The same while running: slide    G: throw    Esc: main menu
 Hold W: climb a ladder, wall or ledge    Tap W: hang from a ledge    S: climb down, also from the top    Space: jump off"
