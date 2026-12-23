@@ -1,6 +1,7 @@
 class_name FighterController
 extends PlatformerController2D
-## The addon's platformer controller with what this game adds: sprinting backward at full speed,
+## The addon's platformer controller with what this game adds: sprinting backward at full speed
+## when no opponent is in front,
 ## dropping through one-way platforms with down, a slide that keeps its speed, and room for
 ## [ClimbControls] to move the body.
 ##
@@ -38,6 +39,10 @@ var pad: VirtualPad = VirtualPad.new()
 
 ## Share of its speed that the fighter loses to the armor it wears.
 var burden: float = 0.0
+## Speed of the run that a blow takes along, or 0.
+var carried: float = 0.0
+## True while an opponent is in front of the fighter, who then backs away no faster than a walk.
+var faces_opponent: bool = false
 
 ## Does the climbing, if there is any. [ClimbControls] fills it in.
 var climbing: ClimbControls
@@ -86,9 +91,10 @@ func _physics_process(delta: float) -> void:
 	_leave_slide()
 	if movement is FighterMovement:
 		(movement as FighterMovement).burden = burden
+		(movement as FighterMovement).carried = carried
 		(movement as FighterMovement).has_wings = character != null and character.has_wings()
 	# The addon asks this to keep a body that backs away from running.
-	_is_moving = true
+	_is_moving = not faces_opponent
 	super(delta)
 	_is_moving = false
 	_is_jump_taken = false
@@ -97,6 +103,7 @@ func _physics_process(delta: float) -> void:
 		(movement as FighterMovement).is_coasting = false
 		(movement as FighterMovement).vigor = 1.0
 		(movement as FighterMovement).burden = 0.0
+		(movement as FighterMovement).carried = 0.0
 		(movement as FighterMovement).has_wings = false
 
 
@@ -281,6 +288,9 @@ func _is_sliding() -> bool:
 
 func _move_with_clip(delta: float, on_floor: bool) -> void:
 	super(delta, on_floor)
+	if carried != 0.0 and on_floor:
+		velocity.x = carried
+		return
 	var rules: FighterMovement = movement as FighterMovement
 	if rules == null:
 		return

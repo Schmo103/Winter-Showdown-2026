@@ -40,11 +40,15 @@ var tired_walk: float = 1.0
 ## [FighterController] sets both just for its own step.
 var burden: float = 0.0
 var has_wings: bool = false
+## Speed at which a blow carries the body along the ground, or 0. [FighterController] sets it too.
+var carried: float = 0.0
 
 
 func next_speed(
 	speed: float, input: float, running: bool, on_floor: bool, at_apex: bool, delta: float
 ) -> float:
+	if carried != 0.0 and on_floor:
+		return carried
 	var fresh_walk: float = walk_speed
 	var fresh_run: float = run_speed
 	walk_speed = fresh_walk * lerpf(tired_walk, 1.0, vigor)

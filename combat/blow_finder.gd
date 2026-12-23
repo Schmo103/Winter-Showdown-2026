@@ -224,6 +224,7 @@ func _meet_early(first: Touch, target: FighterBody) -> void:
 
 func _meet(place: Vector2, target: FighterBody) -> void:
 	_touched_something = true
+	body.end_chase()
 	body.clash(target, place)
 
 
@@ -377,6 +378,7 @@ func _hit_walls(clip: ActionClip, lines: Array[PackedVector2Array], delta: float
 		touch.blade = lines[0]
 		touch.blow.bounce = body.rules.stone_bounce
 		_touched_something = true
+		body.end_chase()
 		body.show_stone_hit(touch.blow)
 		_react(touch)
 		return
@@ -394,6 +396,7 @@ func _get_fighters() -> Array[RID]:
 
 func _land(touch: Touch, target: FighterBody) -> void:
 	_touched_something = true
+	body.end_chase()
 	var blow: Blow = touch.blow
 	# The weapon stands still where it touched, not where it would be at the end of the tick.
 	body.character.go_back((1.0 - touch.share) * get_physics_process_delta_time())

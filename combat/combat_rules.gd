@@ -107,6 +107,8 @@ extends Resource
 @export var materials: Dictionary[StringName, float] = {
 	&"steel": 24.0, &"brass": 22.0, &"iron": 20.0, &"bone": 17.0, &"wood": 17.0, &"leather": 9.0
 }
+## What a blow in the back does, compared to one from the front. It makes them stumble as well.
+@export_range(1.0, 3.0, 0.05) var back_damage: float = 1.3
 ## Share of its speed that a fighter loses who wears steel from head to foot. Less armor, and
 ## lighter one, slows down less, and what has broken off no longer does.
 @export_range(0.0, 1.0, 0.01) var armor_burden: float = 0.2
