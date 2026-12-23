@@ -9,6 +9,19 @@ const MOST: int = 12
 const GROUND_MASK: int = 1
 const THINNEST: float = 2.0
 
+
+## Draws parts like a fighter does, with what is painted already.
+class Drawing:
+	extends ProceduralCharacter2D
+
+	func _create_renderer(part: BodyPart, palette: Palette, style: ArtStyle) -> Node2D:
+		if not part is ShapePart:
+			return super(part, palette, style)
+		var renderer: SwiftShapeRenderer = SwiftShapeRenderer.new()
+		renderer.setup(part as ShapePart, palette, style)
+		return renderer
+
+
 ## Draws the piece, in the style of the character it came from.
 var _drawing: ProceduralCharacter2D
 
@@ -85,7 +98,7 @@ func _draw_like(character: DamageableCharacter, parts: Array[BodyPart]) -> void:
 	definition.palette = character.definition.palette
 	definition.style = character.definition.style
 	definition.parts = parts
-	_drawing = ProceduralCharacter2D.new()
+	_drawing = Drawing.new()
 	_drawing.auto_animate = false
 	_drawing.style_override = character.style_override
 	_drawing.definition = definition
