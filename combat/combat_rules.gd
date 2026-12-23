@@ -125,6 +125,18 @@ extends Resource
 ## Stamina a guard costs for each point of damage it stops.
 @export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.6
 
+@export_group("Clashing")
+## Two blows of the same kind clash if the later one strikes within this time of the other one.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var clash_window: float = 0.1
+## Speed that it gives both fighters, away from each other.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var clash_push: float = 205.0
+## How long both are held still, how long their weapons fly back, and when both can act again.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var clash_pause: float = 0.1
+@export_range(0.0, 1.0, 0.01, "suffix:s") var clash_flight: float = 0.16
+@export_range(0.0, 2.0, 0.01, "suffix:s") var clash_time: float = 0.34
+## How fast the weapons turn away from each other, in radians per second.
+@export_range(0.0, 24.0, 0.5) var clash_turn: float = 11.0
+
 @export_group("Bouncing off")
 ## How fast a weapon comes back from what it hits head-on, as a share of how fast it came.
 @export_range(0.0, 1.0, 0.01) var shield_bounce: float = 0.65
