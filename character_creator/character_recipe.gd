@@ -48,6 +48,7 @@ func build() -> CharacterDefinition:
 	for group: StringName in KitShelf.KitLibrary.sort_groups(kits.keys()):
 		var kit: PartKit = KitShelf.find_kit(group, kits[group])
 		if kit != null:
+			_make_room(definition.rig, kit)
 			_fitted(kit, fit).put_on(definition)
 	for slot: StringName in colors:
 		if definition.palette.colors.has(slot):
@@ -152,6 +153,15 @@ static func get_schemes() -> Array[Palette]:
 static func _dictionary_in(data: Dictionary, key: String) -> Dictionary:
 	var value: Variant = data.get(key)
 	return value if value is Dictionary else {}
+
+
+## Takes the bones out of [param rig] that [param kit] brings itself. Some characters have the bone
+## of their shield without a group, so the kit would add a second one.
+static func _make_room(rig: RigDefinition, kit: PartKit) -> void:
+	var brought: Array = kit.bones.map(func(bone: BoneDefinition) -> StringName: return bone.name)
+	rig.bones = rig.bones.filter(
+		func(bone: BoneDefinition) -> bool: return not brought.has(bone.name)
+	)
 
 
 ## Returns how the bones of [param rig] differ from the body the kits are drawn for.

@@ -1,0 +1,230 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://character_creator/character_creator.gd" id="1_screen"]
+[ext_resource type="Script" path="res://character_creator/character_preview.gd" id="2_preview"]
+[ext_resource type="Script" path="res://combat/damageable_character.gd" id="3_char"]
+[ext_resource type="Resource" path="res://combat/combat_rules.tres" id="4_rules"]
+[ext_resource type="Script" path="res://character_creator/parts_page.gd" id="5_parts"]
+[ext_resource type="Script" path="res://character_creator/colors_page.gd" id="6_colors"]
+[ext_resource type="Script" path="res://character_creator/build_page.gd" id="7_build"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.21, 0.21, 0.23, 1)
+
+[node name="CharacterCreator" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_screen")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.42, 0.43, 0.46, 1)
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 0
+
+[node name="Left" type="PanelContainer" parent="Columns"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Columns/Left"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Column" type="VBoxContainer" parent="Columns/Left/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Columns/Left/Margin/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Character creator"
+
+[node name="Surprise" type="Button" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Make up a new character from random parts, colors and proportions."
+text = "Surprise me"
+
+[node name="New" type="Button" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "New character"
+
+[node name="LooksLabel" type="Label" parent="Columns/Left/Margin/Column"]
+layout_mode = 2
+text = "Start from"
+
+[node name="Looks" type="OptionButton" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="Columns/Left/Margin/Column"]
+layout_mode = 2
+text = "Name"
+
+[node name="Name" type="LineEdit" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Save" type="Button" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save"
+
+[node name="Message" type="Label" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="SavedLabel" type="Label" parent="Columns/Left/Margin/Column"]
+layout_mode = 2
+text = "Your characters"
+
+[node name="Nobody" type="Label" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+text = "None saved yet"
+
+[node name="Scroll" type="ScrollContainer" parent="Columns/Left/Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Saved" type="VBoxContainer" parent="Columns/Left/Margin/Column/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Delete" type="Button" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Delete"
+
+[node name="Back" type="Button" parent="Columns/Left/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"
+
+[node name="Middle" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Preview" type="Control" parent="Columns/Middle"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("2_preview")
+
+[node name="Stage" type="Node2D" parent="Columns/Middle/Preview"]
+
+[node name="Character" type="Node2D" parent="Columns/Middle/Preview/Stage"]
+script = ExtResource("3_char")
+rules = ExtResource("4_rules")
+
+[node name="Summary" type="Label" parent="Columns/Middle"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Moves" type="HFlowContainer" parent="Columns/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+
+[node name="Space" type="Control" parent="Columns/Middle"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Tabs" type="TabContainer" parent="Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(450, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_page")
+current_tab = 0
+
+[node name="Parts" type="VBoxContainer" parent="Columns/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("5_parts")
+
+[node name="Groups" type="HFlowContainer" parent="Columns/Tabs/Parts"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Columns/Tabs/Parts"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Columns/Tabs/Parts/Scroll"]
+layout_mode = 2
+
+[node name="Colors" type="ScrollContainer" parent="Columns/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+script = ExtResource("6_colors")
+
+[node name="Column" type="VBoxContainer" parent="Columns/Tabs/Colors"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Schemes" type="HFlowContainer" parent="Columns/Tabs/Colors/Column"]
+layout_mode = 2
+
+[node name="Rows" type="GridContainer" parent="Columns/Tabs/Colors/Column"]
+layout_mode = 2
+columns = 2
+
+[node name="Build" type="VBoxContainer" parent="Columns/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("7_build")
+
+[node name="Rows" type="GridContainer" parent="Columns/Tabs/Build"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 3
+
+[node name="Reset" type="Button" parent="Columns/Tabs/Build"]
+layout_mode = 2
+text = "Back to 100%"
+
+[node name="Question" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Please confirm"
+size = Vector2i(380, 130)
+ok_button_text = "Yes"
+dialog_autowrap = true
+cancel_button_text = "No"
