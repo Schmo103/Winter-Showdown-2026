@@ -39,7 +39,7 @@ const KEYBOARD_HELP: String = (
 	"A/D: move    W: climb    S: drop    Shift: run    Mouse: aim high, mid or low"
 	+ "\nLeft click: thrust    Scroll up or R: overhead    Scroll down or V: underhand"
 	+ "    Right click: block    F: kick"
-	+ "\nSpace: jump    Q: roll    E: dash    Ctrl or C: crouch    G: throw    Esc: pause"
+	+ "\nSpace: jump    Q: roll    E: dash    Ctrl or C: crouch    G: throw    M: free or near mouse    Esc: pause"
 )
 
 
