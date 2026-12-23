@@ -44,6 +44,10 @@ enabled=PackedStringArray("res://addons/character_designer/plugin.cfg", "res://a
 
 import/blender/enabled=false
 
+[gui]
+
+theme/custom="res://ui/theme.tres"
+
 [input]
 
 ui_accept={

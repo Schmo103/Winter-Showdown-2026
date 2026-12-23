@@ -116,7 +116,7 @@ func _draw_ring(cue: Cue) -> void:
 
 func _draw_word(cue: Cue) -> void:
 	var share: float = cue.age / WORD_TIME
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = Ink.TITLE_FONT
 	var width: float = font.get_string_size(
 		cue.word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE
 	).x

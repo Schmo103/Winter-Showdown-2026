@@ -1,0 +1,169 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_wkiax"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_pqfhk"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="3_wevmc"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="4_vsn7k"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="5_gii5p"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="6_43072"]
+[ext_resource type="Script" path="res://addons/character_designer/data/references/reference_image.gd" id="7_iyw1m"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="8_s2jcn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/rig_definition.gd" id="9_nl00u"]
+[ext_resource type="Script" path="res://addons/character_designer/data/character_definition.gd" id="10_qhi0x"]
+[ext_resource type="Resource" path="res://map/styles/heavy_ink_scenery.tres" id="11_2hho3"]
+
+[sub_resource type="Resource" id="Resource_55ied"]
+script = ExtResource("3_wevmc")
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.051, 0.047, 0.063, 1),
+&"outline": Color(0.051, 0.047, 0.063, 1),
+&"snow": Color(0.7, 0.714, 0.73, 1),
+&"snow_light": Color(0.87, 0.86, 0.82, 1),
+&"snow_shade": Color(0.435, 0.455, 0.54, 1)
+})
+
+[sub_resource type="Resource" id="Resource_vjg8g"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(393, 18.65, 383.25, 25.300001, 377.55002, 20.5, 364.25, 28.050001, 358.95, 21.050001, 345.15, 30.7, 340.6, 20.050001, 331, 29.800001, 323.75, 30.15, 316.30002, 18.4, 301.85, 26.35, 295.45, 19.85, 281.05002, 25.800001, 275.45, 19.2, 263.35, 25.2, 255.5, 29.45, 249.95, 19.5, 235.65001, 30.050001, 230.15001, 21.550001, 216, 22.65, 203.55, 23.15, 195.6, 26.75, 191.35, 20.65, 183.6, 31, 175.90001, 19.7, 163.7, 25.35, 158.1, 19.300001, 144.25, 30.95, 139.90001, 20.35, 131.95, 19.800001, 122.4, 27.050001, 116.8, 19.65, 108.25, 21.550001, 99.4, 25.35, 94.25, 19.300001, 86.700005, 28.45, 79.4, 18.5, 70.35, 28.45, 65.05, 20.95, 52.05, 26.800001, 47.7, 22.15, 34.350002, 28.5, 27.4, 22.35, 17.050001, 26.65, 12.95, 20.45, 14.150001, 13, 18.25, 15.7, 28.6, 14.25, 35.55, 16.95, 48.9, 15, 53.25, 17.4, 66.25, 12.95, 71.55, 18.85, 80.6, 10.8, 87.9, 17.35, 95.450005, 12.05, 100.6, 15.95, 109.450005, 13.75, 118, 12.5, 123.6, 16.65, 133.15001, 13.05, 141.1, 13.25, 145.45, 20.6, 159.3, 12.6, 164.90001, 15.900001, 177.1, 13.1, 184.8, 19.45, 192.55, 14.1, 196.8, 16.75, 204.75, 14.85, 217.2, 13.35, 231.35, 12.95, 236.85, 17.300001, 251.15001, 11.6, 256.7, 19.15, 264.55002, 14.2, 276.65, 11.900001, 282.25, 16.800001, 296.65, 11.1, 303.05002, 14.95, 317.5, 11.400001, 324.95, 19.800001, 332.2, 18.5, 341.80002, 12.6, 346.35, 18.5, 360.15, 12.75, 365.45, 16.5, 378.75, 12.5, 384.45, 16.7, 394.2, 11.85)
+smoothing = 1
+color_slot = &"snow_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_q7omk"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(8, 3.65, 28.550001, 3.65, 25.7, 9.400001, 18.300001, 10.650001, 12.1, 8.900001)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_trktc"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(54.350002, 2.65, 68.65, 2.65, 66.65, 8.400001, 61.5, 9.7, 57.2, 7.9500003)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_8eqmm"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(68.65, 10.25, 74.65, 11.45, 81.65, 10.650001)
+smoothing = 0
+color_slot = &"snow_shade"
+line_width = 0.8
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_olsnf"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(77.950005, 2.15, 91, 2.15, 89.200005, 7.9, 84.5, 9.150001, 80.55, 7.4)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_p53rd"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(101.35, 2.45, 125.85, 2.45, 122.4, 8.2, 113.6, 9.45, 106.25, 7.7000003)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_6a0gt"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(150.40001, 3.4, 182, 3.4, 177.6, 9.150001, 166.2, 10.45, 156.7, 8.650001)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_3niup"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(182, 11, 188, 12.2, 195, 11.400001)
+smoothing = 0
+color_slot = &"snow_shade"
+line_width = 0.8
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_aviqu"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(207.1, 3.6000001, 238.15001, 3.6000001, 233.8, 9.35, 222.6, 10.650001, 213.3, 8.85)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_4y8br"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(238.15001, 11.2, 244.15001, 12.400001, 251.15001, 11.6)
+smoothing = 0
+color_slot = &"snow_shade"
+line_width = 0.8
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_suh0d"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(256.30002, 2.7, 288.6, 2.7, 284.05002, 8.45, 272.45, 9.7, 262.75, 7.9500003)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_j24vg"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(311.7, 2.4, 343.15, 2.4, 338.75, 8.150001, 327.4, 9.45, 318, 7.7000003)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_crkr0"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(343.15, 10, 349.15, 11.2, 356.15, 10.400001)
+smoothing = 0
+color_slot = &"snow_shade"
+line_width = 0.8
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_wnltj"]
+script = ExtResource("5_gii5p")
+points = PackedVector2Array(356.15, 3.4, 389, 3.4, 384.4, 9.2, 372.55002, 10.45, 362.7, 8.7)
+smoothing = 1
+color_slot = &"snow_light"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_8fq4y"]
+resource_name = "Snow"
+script = ExtResource("6_43072")
+points = PackedVector2Array(2, 13.35, 18.95, 7, 28.45, 7.75, 44.55, 6.4, 57.100002, 6.6, 76.700005, 6.15, 86.25, 5.9, 105.9, 6.9500003, 115.9, 5.8, 131.05, 7.2000003, 149.3, 7.4500003, 168.8, 7.8, 182.95, 7.25, 193.2, 7.75, 206.90001, 7.4500003, 221.15001, 7.15, 237.8, 7.6, 251.5, 7.75, 265.35, 7.35, 280.1, 6.55, 298, 5.9500003, 313.15, 5.9500003, 327.6, 6.25, 338.45, 7, 353.05002, 6.4, 368.1, 7.9, 387.2, 8.5, 398, 12.8, 393, 14.650001, 383.25, 21.300001, 377.55002, 16.5, 364.25, 24.050001, 358.95, 17.050001, 345.15, 26.7, 340.6, 16.050001, 331, 25.800001, 323.75, 26.15, 316.30002, 14.400001, 301.85, 22.35, 295.45, 15.85, 281.05002, 21.800001, 275.45, 15.2, 263.35, 21.2, 255.5, 25.45, 249.95, 15.5, 235.65001, 26.050001, 230.15001, 17.550001, 216, 18.65, 203.55, 19.15, 195.6, 22.75, 191.35, 16.65, 183.6, 27, 175.90001, 15.7, 163.7, 21.35, 158.1, 15.3, 144.25, 26.95, 139.90001, 16.35, 131.95, 15.8, 122.4, 23.050001, 116.8, 15.650001, 108.25, 17.550001, 99.4, 21.35, 94.25, 15.3, 86.700005, 24.45, 79.4, 14.5, 70.35, 24.45, 65.05, 16.95, 52.05, 22.800001, 47.7, 18.15, 34.350002, 24.5, 27.4, 18.35, 17.050001, 22.65, 12.95, 16.45)
+smoothing = 2
+color_slot = &"snow"
+details = Array[ExtResource("5_gii5p")]([SubResource("Resource_vjg8g"), SubResource("Resource_q7omk"), SubResource("Resource_trktc"), SubResource("Resource_8eqmm"), SubResource("Resource_olsnf"), SubResource("Resource_p53rd"), SubResource("Resource_6a0gt"), SubResource("Resource_3niup"), SubResource("Resource_aviqu"), SubResource("Resource_4y8br"), SubResource("Resource_suh0d"), SubResource("Resource_j24vg"), SubResource("Resource_crkr0"), SubResource("Resource_wnltj")])
+outline_width = 0.8
+bone_name = &"root"
+
+[sub_resource type="Resource" id="Resource_itgsf"]
+script = ExtResource("8_s2jcn")
+name = &"root"
+
+[sub_resource type="Resource" id="Resource_blw0v"]
+script = ExtResource("9_nl00u")
+bones = Array[ExtResource("8_s2jcn")]([SubResource("Resource_itgsf")])
+body = &"root"
+
+[resource]
+script = ExtResource("10_qhi0x")
+display_name = "Snow Cap"
+rig = SubResource("Resource_blw0v")
+parts = Array[ExtResource("4_vsn7k")]([SubResource("Resource_8fq4y")])
+palette = SubResource("Resource_55ied")
+style = ExtResource("11_2hho3")

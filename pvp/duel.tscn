@@ -6,13 +6,9 @@
 [ext_resource type="Script" path="res://combat/fight_cues.gd" id="4_cues"]
 [ext_resource type="Script" path="res://combat/hit_view.gd" id="5_shapes"]
 [ext_resource type="Script" path="res://pvp/shared_camera.gd" id="6_camera"]
-[ext_resource type="Script" path="res://pvp/pause_menu.gd" id="8_pause"]
-[ext_resource type="LabelSettings" path="res://menu/debug_text.tres" id="9_text"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_banner"]
-font_size = 44
-outline_size = 12
-outline_color = Color(0.05, 0.06, 0.1, 0.85)
+[ext_resource type="PackedScene" path="res://pvp/pause_menu.tscn" id="8_pause"]
+[ext_resource type="Script" path="res://ui/hud/announcement.gd" id="11_words"]
+[ext_resource type="Script" path="res://ui/prompt_line.gd" id="12_prompts"]
 
 [node name="Duel" type="Node2D"]
 script = ExtResource("1_duel")
@@ -47,76 +43,28 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="Banner" type="Label" parent="Interface"]
+[node name="Banner" type="Control" parent="Interface"]
+visible = false
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 130.0
-offset_bottom = 195.0
+offset_top = 150.0
+offset_bottom = 250.0
 grow_horizontal = 2
-label_settings = SubResource("LabelSettings_banner")
-horizontal_alignment = 1
+mouse_filter = 2
+script = ExtResource("11_words")
 
-[node name="Help" type="Label" parent="Interface"]
+[node name="Help" type="Control" parent="Interface"]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -130.0
+offset_top = -10.0
 offset_right = -20.0
 offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 0
-label_settings = ExtResource("9_text")
-vertical_alignment = 2
+mouse_filter = 2
+script = ExtResource("12_prompts")
 
-[node name="PauseMenu" type="PanelContainer" parent="Interface" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "menu_button")]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -170.0
-offset_top = -120.0
-offset_right = 170.0
-offset_bottom = 120.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("8_pause")
-title = NodePath("Margin/List/Title")
-resume_button = NodePath("Margin/List/Resume")
-rematch_button = NodePath("Margin/List/Rematch")
-characters_button = NodePath("Margin/List/Characters")
-menu_button = NodePath("Margin/List/Menu")
-
-[node name="Margin" type="MarginContainer" parent="Interface/PauseMenu"]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
-
-[node name="List" type="VBoxContainer" parent="Interface/PauseMenu/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Title" type="Label" parent="Interface/PauseMenu/Margin/List"]
-layout_mode = 2
-text = "Paused"
-horizontal_alignment = 1
-
-[node name="Resume" type="Button" parent="Interface/PauseMenu/Margin/List"]
-layout_mode = 2
-text = "Go on"
-
-[node name="Rematch" type="Button" parent="Interface/PauseMenu/Margin/List"]
-layout_mode = 2
-text = "Start the match over"
-
-[node name="Characters" type="Button" parent="Interface/PauseMenu/Margin/List"]
-layout_mode = 2
-text = "Change players or characters"
-
-[node name="Menu" type="Button" parent="Interface/PauseMenu/Margin/List"]
-layout_mode = 2
-text = "Main menu"
+[node name="PauseMenu" parent="Interface" instance=ExtResource("8_pause")]

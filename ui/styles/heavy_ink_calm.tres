@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArtStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/style/art_style.gd" id="1_style"]
+[ext_resource type="Shader" path="res://addons/character_designer/runtime/shaders/heavy_ink.gdshader" id="2_finish"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("2_finish")
+shader_parameter/roundness = 30.0
+shader_parameter/shade_below = 0.3
+
+[resource]
+script = ExtResource("1_style")
+display_name = "Heavy Ink, Calm"
+description = "Heavy Ink with a plain middle, for cloth and slabs that carry text."
+finish = SubResource("finish")
+grit = 0.3

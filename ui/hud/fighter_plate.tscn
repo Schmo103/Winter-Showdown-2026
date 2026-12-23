@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud/fighter_plate.gd" id="1_plate"]
+[ext_resource type="Script" path="res://ui/hud/body_figure.gd" id="2_figure"]
+[ext_resource type="Script" path="res://ui/hud/health_blade.gd" id="3_blade"]
+[ext_resource type="Script" path="res://stamina/stamina_bar.gd" id="4_stamina"]
+
+[node name="FighterPlate" type="Control"]
+custom_minimum_size = Vector2(290, 90)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 340.0
+offset_bottom = 90.0
+mouse_filter = 2
+script = ExtResource("1_plate")
+
+[node name="Figure" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 0
+offset_top = 3.0
+offset_right = 46.0
+offset_bottom = 85.0
+script = ExtResource("2_figure")
+
+[node name="Blade" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 46.0
+offset_top = 15.0
+offset_bottom = 59.0
+grow_horizontal = 2
+script = ExtResource("3_blade")
+
+[node name="Stamina" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 92.0
+offset_top = 52.0
+offset_right = -6.0
+offset_bottom = 70.0
+grow_horizontal = 2
+script = ExtResource("4_stamina")

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_basgr"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_arqq1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="3_4l4t7"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="4_i1ueo"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="5_jxbua"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="6_urvhb"]
+[ext_resource type="Script" path="res://addons/character_designer/data/references/reference_image.gd" id="7_8webi"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="8_use4y"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/rig_definition.gd" id="9_v0cfj"]
+[ext_resource type="Script" path="res://addons/character_designer/data/character_definition.gd" id="10_ryjuw"]
+[ext_resource type="Resource" path="res://map/styles/heavy_ink_scenery.tres" id="11_hoech"]
+
+[sub_resource type="Resource" id="Resource_p833o"]
+script = ExtResource("3_4l4t7")
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.051, 0.047, 0.063, 1),
+&"hot": Color(0.93, 0.5, 0.15, 1),
+&"hot_light": Color(1, 0.85, 0.46, 1),
+&"hot_shade": Color(0.68, 0.2, 0.09, 1),
+&"outline": Color(0.051, 0.047, 0.063, 1)
+})
+
+[sub_resource type="Resource" id="Resource_o874q"]
+script = ExtResource("5_jxbua")
+points = PackedVector2Array(0, 14, 12, 17, 24, 15, 24, 28, 0, 28)
+smoothing = 0
+color_slot = &"hot_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_ab1yj"]
+script = ExtResource("5_jxbua")
+points = PackedVector2Array(9, 4, 18, 8, 16, 13, 8, 11)
+smoothing = 0
+color_slot = &"hot_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_0wrmi"]
+resource_name = "Knob"
+script = ExtResource("6_urvhb")
+points = PackedVector2Array(12.55, 2.95, 17.9, 6, 19.65, 17.75, 17.2, 24.25, 8.1, 23.550001, 4.25, 17.1, 3.3, 7.4500003)
+smoothing = 0
+color_slot = &"hot"
+details = Array[ExtResource("5_jxbua")]([SubResource("Resource_o874q"), SubResource("Resource_ab1yj")])
+outline_width = 0.8
+bone_name = &"root"
+
+[sub_resource type="Resource" id="Resource_mcsmb"]
+script = ExtResource("8_use4y")
+name = &"root"
+
+[sub_resource type="Resource" id="Resource_21v6e"]
+script = ExtResource("9_v0cfj")
+bones = Array[ExtResource("8_use4y")]([SubResource("Resource_mcsmb")])
+body = &"root"
+
+[resource]
+script = ExtResource("10_ryjuw")
+display_name = "Knob"
+rig = SubResource("Resource_21v6e")
+parts = Array[ExtResource("4_i1ueo")]([SubResource("Resource_0wrmi")])
+palette = SubResource("Resource_p833o")
+style = ExtResource("11_hoech")

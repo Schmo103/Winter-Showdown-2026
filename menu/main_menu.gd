@@ -1,6 +1,7 @@
 class_name MainMenu
 extends Control
-## The first screen: picks a mode. The mouse, the arrow keys and every controller work in it.
+## The first screen: picks a mode. The mouse, the arrow keys and every controller work in it. Behind
+## it is the map of the waves, with its snow and fire.
 
 const PRACTICE: String = "res://combat/combat_demo.tscn"
 const CREATOR: String = "res://character_creator/character_creator.tscn"
@@ -9,14 +10,14 @@ const ONLINE: String = "res://multiplayer_template/main/main.tscn"
 ## have no use for this menu.
 const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-server"]
 
-@onready var _best_of_five: Button = $Center/List/BestOfFive
-@onready var _free: Button = $Center/List/Free
-@onready var _survival: Button = $Center/List/Survival
-@onready var _practice: Button = $Center/List/Practice
-@onready var _creator: Button = $Center/List/Creator
-@onready var _online: Button = $Center/List/Online
-@onready var _near_mouse: CheckButton = $Center/List/NearMouse
-@onready var _quit: Button = $Center/List/Quit
+@onready var _best_of_five: Button = %BestOfFive
+@onready var _free: Button = %Free
+@onready var _survival: Button = %Survival
+@onready var _practice: Button = %Practice
+@onready var _creator: Button = %Creator
+@onready var _online: Button = %Online
+@onready var _near_mouse: CheckButton = %NearMouse
+@onready var _quit: Button = %Quit
 
 
 func _ready() -> void:

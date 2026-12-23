@@ -1,52 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://survival/player_panel.gd" id="1_panel"]
-[ext_resource type="Script" path="res://stamina/stamina_bar.gd" id="2_stamina"]
-[ext_resource type="LabelSettings" path="res://menu/debug_text.tres" id="3_text"]
+[ext_resource type="PackedScene" path="res://ui/hud/fighter_plate.tscn" id="2_plate"]
 
 [node name="PlayerPanel" type="VBoxContainer"]
 custom_minimum_size = Vector2(290, 0)
-offset_right = 290.0
-offset_bottom = 110.0
+offset_right = 300.0
+offset_bottom = 118.0
+mouse_filter = 2
+theme_override_constants/separation = 0
 script = ExtResource("1_panel")
 
-[node name="Title" type="Label" parent="."]
+[node name="Plate" parent="." instance=ExtResource("2_plate")]
 layout_mode = 2
-text = "Player"
-label_settings = ExtResource("3_text")
 
-[node name="Health" type="ProgressBar" parent="."]
-custom_minimum_size = Vector2(0, 22)
+[node name="Buffs" type="Control" parent="."]
+custom_minimum_size = Vector2(100, 28)
 layout_mode = 2
-value = 100.0
-show_percentage = false
-
-[node name="Label" type="Label" parent="Health"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-label_settings = ExtResource("3_text")
-vertical_alignment = 1
-
-[node name="Stamina" type="ProgressBar" parent="."]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-value = 100.0
-show_percentage = false
-script = ExtResource("2_stamina")
-
-[node name="Label" type="Label" parent="Stamina"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-label_settings = ExtResource("3_text")
-vertical_alignment = 1
-
-[node name="Buffs" type="Label" parent="."]
-layout_mode = 2
-label_settings = ExtResource("3_text")
-autowrap_mode = 3
+mouse_filter = 2

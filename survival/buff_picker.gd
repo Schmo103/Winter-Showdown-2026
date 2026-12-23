@@ -1,5 +1,5 @@
 class_name BuffPicker
-extends PanelContainer
+extends HungSlab
 ## Lets every player pick one of a few buffs, each with their own device and all at the same time.
 
 ## Emitted once everyone has picked.
@@ -48,7 +48,7 @@ class Choice:
 	var marked: int = 0
 	var is_done: bool = false
 	var cards: Array[BuffCard] = []
-	var hint: Label
+	var hint: PromptLine
 	var pushed: bool = false
 
 
@@ -97,18 +97,19 @@ func _add_column(choice: Choice, title: String, color: Color) -> void:
 	column.add_theme_constant_override(&"separation", 8)
 	var name_label: Label = Label.new()
 	name_label.text = title
+	name_label.theme_type_variation = &"TitleLabel"
+	name_label.add_theme_font_size_override(&"font_size", 25)
 	name_label.modulate = color
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(name_label)
 	for index: int in choice.buffs.size():
 		var card: BuffCard = BuffCard.new()
 		var buff: Buff = choice.buffs[index]
-		card.setup(index + 1, buff, choice.build.taken.get(buff.id, 0), color)
+		card.setup(index + 1, buff, choice.build.taken.get(buff.id, 0))
 		column.add_child(card)
 		choice.cards.append(card)
-	choice.hint = Label.new()
-	choice.hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	choice.hint.modulate.a = 0.75
+	choice.hint = PromptLine.new()
+	choice.hint.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(choice.hint)
 	_columns.add_child(column)
 
@@ -209,7 +210,7 @@ func _refresh() -> void:
 		for index: int in choice.cards.size():
 			choice.cards[index].show_state(index == choice.marked, choice.is_done)
 		var is_pad: bool = choice.seat.kind == PlayerDevice.Kind.GAMEPAD
-		choice.hint.text = "Stick or D-pad, then A" if is_pad else "Click, or 1 to 3 and Space"
+		choice.hint.text = "(LS) look   (A) pick" if is_pad else "[Click]   or [1] [2] [3] and [Space]"
 		if choice.is_done:
 			choice.hint.text = "Ready"
 		elif PATIENCE - _time < WARNS_FROM:

@@ -1,16 +1,19 @@
 class_name PauseMenu
-extends PanelContainer
+extends HungSlab
 ## Stops the fight and offers what can be done, also once the match is over. The mouse, the arrow
-## keys and every controller work in it.
+## keys and every controller work in it. Frost creeps over the screen while the fight stands still.
 
 signal resumed
 signal opened
+
+const FROST_TIME: float = 0.35
 
 @export var title: Label
 @export var resume_button: Button
 @export var rematch_button: Button
 @export var characters_button: Button
 @export var menu_button: Button
+@export var frost: CanvasItem
 
 var _was_mouse_hidden: bool = false
 ## True once the match is over: there is nothing to go back to.
@@ -53,10 +56,16 @@ func open(heading: String, is_final: bool = false) -> void:
 		_was_mouse_hidden = Input.mouse_mode == Input.MOUSE_MODE_HIDDEN
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show()
+	_let_freeze()
 	opened.emit()
 	# The fallen body and the winner go on moving behind the end of a match.
 	get_tree().paused = not is_final
 	(rematch_button if is_final else resume_button).grab_focus()
+
+
+func _let_freeze() -> void:
+	frost.modulate.a = 0.0
+	create_tween().tween_property(frost, ^"modulate:a", 1.0, FROST_TIME)
 
 
 func close() -> void:
