@@ -9,7 +9,9 @@ extends RefCounted
 
 const KitLibrary: GDScript = preload("res://addons/character_designer/editor/tools/kit_library.gd")
 const CHARACTERS_FOLDER: String = "res://characters"
-## What a character is built on if nothing else is chosen, and the body all kits are drawn for.
+## What a new character looks like at first.
+const FIRST_LOOK: String = "wanderer"
+## A plain body to put kits on. All kits are drawn for it.
 const PLAIN_LOOK: String = "hero"
 const PLAIN_PATH: String = "res://addons/character_designer/presets/hero/hero.tres"
 const BODY: StringName = &"hero"
@@ -61,12 +63,13 @@ static func find_empty_kit(group: StringName) -> String:
 	return ""
 
 
-## Returns the ids of the characters to start from, the plain one first.
+## Returns the ids of the characters to start from, the plain one last.
 static func get_looks() -> Array[String]:
-	var looks: Array[String] = [PLAIN_LOOK]
+	var looks: Array[String] = []
 	for file: String in _list(CHARACTERS_FOLDER):
 		if file.get_extension() == "tres":
 			looks.append(file.get_basename())
+	looks.append(PLAIN_LOOK)
 	return looks
 
 
