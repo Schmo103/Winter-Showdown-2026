@@ -60,6 +60,8 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
+	# Gives the mouse back while it is open.
+	add_to_group(PlayerDevice.MENU_GROUP)
 	hide()
 	set_process(false)
 	set_process_input(false)
