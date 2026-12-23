@@ -6,9 +6,6 @@ extends "res://map/tools/bake.gd"
 
 const UI_AREAS: Dictionary[String, Rect2] = {
 	"title_sword": Rect2(-6, -6, 640, 60),
-	"menu_plank_1": Rect2(-4, -2, 408, 68),
-	"menu_plank_2": Rect2(-4, -2, 408, 68),
-	"menu_plank_3": Rect2(-4, -2, 408, 68),
 	"rib": Rect2(-10, -6, 190, 660),
 	"chain": Rect2(0, 5, 18, 224),
 	"plank": Rect2(0, 0, 220, 40),

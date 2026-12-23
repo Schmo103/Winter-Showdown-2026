@@ -1,15 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://menu/main_menu.gd" id="1_menu"]
-[ext_resource type="PackedScene" path="res://map/wyrms_rest/wyrms_rest.tscn" id="2_map"]
+[ext_resource type="PackedScene" path="res://ui/menu_scene.tscn" id="2_scene"]
 [ext_resource type="Texture2D" path="res://ui/pictures/title.png" id="3_title"]
 [ext_resource type="Texture2D" path="res://ui/pictures/rib.png" id="4_rib"]
 [ext_resource type="Script" path="res://ui/menu_plank.gd" id="5_plank"]
 [ext_resource type="Script" path="res://ui/hung_chains.gd" id="6_chains"]
-[ext_resource type="Shader" path="res://ui/title.gdshader" id="7_title"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_title"]
-shader = ExtResource("7_title")
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -20,11 +16,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Map" parent="." instance=ExtResource("2_map")]
-
-[node name="Camera" type="Camera2D" parent="."]
-position = Vector2(770, -215)
-zoom = Vector2(1.15, 1.15)
+[node name="Scene" parent="." instance=ExtResource("2_scene")]
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
@@ -48,26 +40,29 @@ mouse_filter = 2
 texture = ExtResource("4_rib")
 
 [node name="Chains" type="Control" parent="Interface"]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
-offset_left = 95.0
-offset_top = 268.0
-offset_right = 495.0
-offset_bottom = 600.0
+offset_left = 78.0
+offset_top = 215.0
+offset_right = 538.0
+offset_bottom = 690.0
 script = ExtResource("6_chains")
 
 [node name="List" type="VBoxContainer" parent="Interface"]
-offset_left = 95.0
-offset_top = 290.0
-offset_right = 495.0
-offset_bottom = 600.0
-theme_override_constants/separation = 8
+unique_name_in_owner = true
+offset_left = 78.0
+offset_top = 296.0
+offset_right = 538.0
+offset_bottom = 700.0
+theme_override_constants/separation = 11
 
 [node name="BestOfFive" type="Button" parent="Interface/List"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Versus"
 script = ExtResource("5_plank")
+piece = 1
 note = "best of 5, 2 to 4 players"
 
 [node name="Free" type="Button" parent="Interface/List"]
@@ -75,6 +70,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Endless versus"
 script = ExtResource("5_plank")
+piece = 2
 note = "2 to 4 players"
 
 [node name="Survival" type="Button" parent="Interface/List"]
@@ -82,6 +78,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Survive the waves"
 script = ExtResource("5_plank")
+piece = 3
 note = "1 to 4, together"
 
 [node name="Practice" type="Button" parent="Interface/List"]
@@ -89,6 +86,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Practice"
 script = ExtResource("5_plank")
+piece = 4
 note = "hit the dummy"
 
 [node name="Creator" type="Button" parent="Interface/List"]
@@ -96,41 +94,65 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Create a character"
 script = ExtResource("5_plank")
+piece = 5
 note = "your own look"
 
-[node name="Small" type="HBoxContainer" parent="Interface"]
-offset_left = 95.0
-offset_top = 616.0
-offset_right = 495.0
-offset_bottom = 652.0
-theme_override_constants/separation = 8
-
-[node name="Online" type="Button" parent="Interface/Small"]
+[node name="Settings" type="Button" parent="Interface/List"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Online test (old)"
+text = "Settings"
+script = ExtResource("5_plank")
+piece = 6
 
-[node name="Quit" type="Button" parent="Interface/Small"]
+[node name="Quit" type="Button" parent="Interface/List"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 text = "Quit"
+script = ExtResource("5_plank")
+piece = 7
 
-[node name="NearMouse" type="CheckButton" parent="Interface"]
+[node name="SettingsList" type="VBoxContainer" parent="Interface"]
 unique_name_in_owner = true
-offset_left = 95.0
-offset_top = 660.0
-offset_right = 495.0
-offset_bottom = 698.0
-text = "Mouse aim stays near the fighter"
+visible = false
+offset_left = 78.0
+offset_top = 296.0
+offset_right = 538.0
+offset_bottom = 700.0
+theme_override_constants/separation = 11
+
+[node name="NearMouse" type="Button" parent="Interface/SettingsList"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mouse aim"
+script = ExtResource("5_plank")
+piece = 7
+
+[node name="Fullscreen" type="Button" parent="Interface/SettingsList"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen"
+script = ExtResource("5_plank")
+piece = 3
+
+[node name="Sync" type="Button" parent="Interface/SettingsList"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Vertical sync"
+script = ExtResource("5_plank")
+piece = 5
+
+[node name="Back" type="Button" parent="Interface/SettingsList"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"
+script = ExtResource("5_plank")
+piece = 2
 
 [node name="Title" type="TextureRect" parent="Interface"]
-material = SubResource("ShaderMaterial_title")
-offset_left = 28.0
-offset_top = 3.0
-offset_right = 640.0
-offset_bottom = 300.0
+offset_left = 39.0
+offset_top = 2.0
+offset_right = 577.0
+offset_bottom = 263.0
 expand_mode = 1
 mouse_filter = 2
 texture = ExtResource("3_title")

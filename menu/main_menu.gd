@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 ## The first screen: picks a mode. The mouse, the arrow keys and every controller work in it. Behind
-## it is the map of the waves, with its snow and fire.
+## it is a quiet valley where a fight was lost long ago (ui/menu_scene.tscn).
 
 const PRACTICE: String = "res://combat/combat_demo.tscn"
 const CREATOR: String = "res://character_creator/character_creator.tscn"
@@ -15,9 +15,15 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 @onready var _survival: Button = %Survival
 @onready var _practice: Button = %Practice
 @onready var _creator: Button = %Creator
-@onready var _online: Button = %Online
-@onready var _near_mouse: CheckButton = %NearMouse
+@onready var _settings: Button = %Settings
 @onready var _quit: Button = %Quit
+@onready var _chains: HungChains = %Chains
+@onready var _list: Control = %List
+@onready var _settings_list: Control = %SettingsList
+@onready var _near_mouse: MenuPlank = %NearMouse
+@onready var _fullscreen: MenuPlank = %Fullscreen
+@onready var _sync: MenuPlank = %Sync
+@onready var _back: Button = %Back
 
 
 func _ready() -> void:
@@ -30,13 +36,56 @@ func _ready() -> void:
 	_survival.disabled = not ResourceLoader.exists(VersusSetup.SURVIVAL)
 	_practice.pressed.connect(_go_to.bind(PRACTICE))
 	_creator.pressed.connect(_go_to.bind(CREATOR))
-	_online.pressed.connect(_go_to.bind(ONLINE))
-	_near_mouse.button_pressed = not MouseAim.is_free()
-	_near_mouse.toggled.connect(func(on: bool) -> void: MouseAim.set_free(not on))
+	_settings.pressed.connect(_open_settings)
+	_near_mouse.pressed.connect(func() -> void: MouseAim.set_free(not MouseAim.is_free()))
+	_fullscreen.pressed.connect(
+		func() -> void: GameSettings.set_fullscreen(not GameSettings.is_fullscreen())
+	)
+	_sync.pressed.connect(func() -> void: GameSettings.set_synced(not GameSettings.is_synced()))
+	for setting: MenuPlank in [_near_mouse, _fullscreen, _sync]:
+		setting.pressed.connect(_show_settings)
+	# A browser decides about this itself.
+	_sync.visible = not OS.has_feature("web")
+	_back.pressed.connect(_close_settings)
+	get_viewport().size_changed.connect(_show_settings)
+	GameSettings.apply()
+	_show_settings()
 	_quit.pressed.connect(get_tree().quit)
 	_creator.disabled = not ResourceLoader.exists(CREATOR)
 	_quit.visible = not OS.has_feature("web")
 	_best_of_five.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _settings_list.visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close_settings()
+
+
+func _open_settings() -> void:
+	_list.hide()
+	_settings_list.show()
+	_near_mouse.grab_focus()
+	_hang(_settings_list)
+
+
+func _close_settings() -> void:
+	_settings_list.hide()
+	_list.show()
+	_settings.grab_focus()
+	_hang(_list)
+
+
+## Ends the chains at the last plank.
+func _hang(list: Control) -> void:
+	_chains.size.y = list.position.y + list.get_combined_minimum_size().y - _chains.position.y
+	_chains.queue_redraw()
+
+
+func _show_settings() -> void:
+	_near_mouse.note = "goes anywhere" if MouseAim.is_free() else "stays near the fighter"
+	_fullscreen.note = "on" if GameSettings.is_fullscreen() else "off"
+	_sync.note = "on" if GameSettings.is_synced() else "off"
 
 
 func _fight(best_of: int) -> void:

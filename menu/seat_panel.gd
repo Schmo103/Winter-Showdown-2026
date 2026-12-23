@@ -78,7 +78,7 @@ func _show_parts() -> void:
 
 func _place() -> void:
 	var middle: float = size.x * 0.5
-	_crystals.position = Vector2(middle, GROUND + SNOW_DEPTH * 0.4)
+	_crystals.position = Vector2(middle, GROUND)
 	_preview.position = Vector2(middle, GROUND)
 	_preview.reset_physics_interpolation()
 	queue_redraw()
