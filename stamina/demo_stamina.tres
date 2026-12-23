@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_rules")
+most = 130.0
 refill = 32.0
 refill_delay = 0.9
 breath = 80.0
