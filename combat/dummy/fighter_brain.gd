@@ -50,6 +50,8 @@ class Sight:
 	var stance: GuardStance.Id
 	## Can do nothing: parried, kicked open, or lying down.
 	var is_helpless: bool
+	## Whether they missed or were blocked and can't do anything yet.
+	var is_open: bool
 	var is_untouchable: bool
 	var is_grounded: bool
 
@@ -80,7 +82,7 @@ class Sight:
 ## How often it steps back from a kick that it sees.
 @export_range(0.0, 1.0, 0.01) var dodge_kick_share: float = 0.65
 ## How often it strikes back after a block. After a parry it always does.
-@export_range(0.0, 1.0, 0.01) var riposte_share: float = 0.5
+@export_range(0.0, 1.0, 0.01) var riposte_share: float = 0.75
 ## How often it gets out of the way or behind the opponent with a roll or a jump, where it could
 ## also step back or stay. 0 only walks and runs.
 @export_range(0.0, 1.0, 0.01) var mobility: float = 0.6
@@ -310,6 +312,7 @@ func _look(delta: float) -> Sight:
 	now.is_untouchable = other.is_rolling()
 	now.is_grounded = _is_grounded(character.body)
 	now.is_helpless = not now.is_untouchable and (other.is_staggered() or other.is_down())
+	now.is_open = not now.is_untouchable and other.is_open()
 	_seen.append(now)
 	var late: int = roundi(reaction_time / delta)
 	while _seen.size() > late + 1:
@@ -477,7 +480,7 @@ func _go_for(sight: Sight, gap: float, delta: float) -> void:
 func _can_punish(sight: Sight, gap: float) -> bool:
 	if sight.is_untouchable or _is_resting:
 		return false
-	var is_open: bool = sight.is_helpless
+	var is_open: bool = sight.is_helpless or sight.is_open
 	var clip: ActionClip = sight.clip
 	if clip != null and clip.strikes() and sight.clip_time > clip.strike_to:
 		# They missed, or were blocked.
@@ -503,6 +506,9 @@ func _choose(sight: Sight, gap: float) -> void:
 	_error = randfn(0.0, aim_error)
 	for kind: int in BLOWS:
 		if rules.attacks.find_attack(body.character.definition, kind) == null:
+			continue
+		if _punishes and not sight.is_helpless and AttackBook.is_heavy(kind):
+			# After a miss or a block there is only time for a quick blow.
 			continue
 		for zone: int in TARGETS:
 			if not other.vitals.has(zone):
@@ -583,6 +589,7 @@ func _on_struck(landed: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> v
 			_next_blow = NO_BLOW
 		Blow.Result.BLOCKED:
 			if randf() < riposte_share:
+				_punishes = true
 				_plan = Plan.GO_IN
 				_next_blow = NO_BLOW
 		_:

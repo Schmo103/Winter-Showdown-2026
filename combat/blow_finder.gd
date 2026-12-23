@@ -122,7 +122,7 @@ func _is_live(clip: ActionClip, time: float, tip: Vector2, speed: float) -> bool
 func _finish() -> void:
 	# One that was broken off did not miss.
 	if _was_live and not _touched_something and not body.character.recoil.is_stopped():
-		body.show_miss(_nearest)
+		body.miss(_nearest)
 	_was_live = false
 
 
@@ -465,7 +465,7 @@ func _react(touch: Touch) -> void:
 	if blow.result == Blow.Result.PARRIED:
 		body.be_parried(blow, strength)
 	else:
-		body.lose_control(blow.clip, strength)
+		body.lose_control(blow.clip, strength, blow.was_guarded)
 	body.shove += blow.normal.x * blow.push * rules.push_back
 
 

@@ -53,6 +53,8 @@ var armor_strengths: PackedFloat32Array = []
 var hit_layer: HitLayer
 ## Lets the weapon bounce back from what it hits.
 var recoil: WeaponRecoil = WeaponRecoil.new()
+## Seconds until a fighter whose blow missed can do something again.
+var open_for: float = 0.0
 
 ## Aims blows.
 var aim_layer: AimLayer = AimLayer.new()
@@ -103,9 +105,9 @@ func _init() -> void:
 		(connection["signal"] as Signal).disconnect(connection["callable"])
 
 
-## A fighter whose weapon just bounced off something is open for a moment.
+## A fighter whose weapon just bounced off something, or whose blow missed, is open for a moment.
 func can_act() -> bool:
-	return not recoil.is_stopped() and super()
+	return not recoil.is_stopped() and open_for <= 0.0 and super()
 
 
 ## A blow steps in only as far as it needs to, and back from someone who is too near for it.
@@ -138,6 +140,7 @@ func _mend() -> void:
 	_layer_states.clear()
 	hit_layer.reset()
 	recoil.reset()
+	open_for = 0.0
 	meeting.reset()
 	_streak.clear()
 	for index: int in _own_and_shared_layers.size():
@@ -489,6 +492,7 @@ func _rebuild() -> void:
 	_add_stumps()
 	_measure_shield()
 	recoil.reset()
+	open_for = 0.0
 	meeting.reset()
 	definition = _own
 	super()

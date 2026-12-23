@@ -23,7 +23,7 @@ The mouse is a dot, or a ring while the opponent is too far away. When the mouse
 - An overhead comes from above. It suits the head and the shoulders. Aimed at the legs of someone who stands up, it meets what is over them.
 - An underhand comes from below. It suits the legs and the belly.
 
-How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`), and how much stamina it costs (`tiring`).
+How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`; `warning` is added to every start), and how much stamina it costs (`tiring`).
 
 Every blow is drawn in the same four parts:
 
@@ -40,17 +40,17 @@ Reach is the largest distance between two fighters at which the blow still hits,
 
 | | Reach | Hits after (s) | Damage | The thrust is |
 |---|---|---|---|---|
-| Sabre | 120 / 112 / 112 | .17 / .43 / .38 | 19 / 50 / 30 | a lunge from beside the head |
-| Sword | 128 / 120 / 120 | .20 / .45 / .40 | 27 / 56 / 29 | a lunge from the hip |
-| Twinblade | 128 / 88 / 112 | .20 / .43 / .38 | 19 / 49 / 26 | a two-handed lance |
-| Mace | 120 / 104 / 112 | .28 / .45 / .38 | 21 / 41 / 23 | a flat swing |
-| Axe | 96 / 112 / 112 | .28 / .45 / .40 | 23 / 44 / 32 | a flat hew from the shoulder |
-| Cleaver | 104 / 112 / 120 | .28 / .47 / .38 | 26 / 57 / 31 | a flat hew from the shoulder |
-| War hammer | 120 / 112 / 112 | .25 / .52 / .43 | 30 / 85 / 33 | a ram with the head |
-| Scythe | 104 / 120 / 120 | .30 / .50 / .48 | 34 / 80 / 35 | a mowing swing |
-| Spear | 136 / 136 / 128 | .22 / .47 / .47 | 24 / 46 / 26 | a two-handed stab |
-| Greatsword | 136 / 128 / 144 | .22 / .52 / .50 | 26 / 84 / 26 | a two-handed drive from the hip |
-| Flail | 120 / 128 / 136 | .32 / .45 / .45 | 34 / 72 / 38 | a flat swing of the ball |
+| Sabre | 120 / 112 / 112 | .21 / .48 / .43 | 19 / 50 / 30 | a lunge from beside the head |
+| Sword | 128 / 120 / 120 | .24 / .50 / .45 | 27 / 56 / 29 | a lunge from the hip |
+| Twinblade | 128 / 88 / 112 | .24 / .48 / .43 | 19 / 49 / 26 | a two-handed lance |
+| Mace | 120 / 104 / 112 | .32 / .50 / .43 | 21 / 41 / 23 | a flat swing |
+| Axe | 96 / 112 / 112 | .32 / .50 / .45 | 23 / 44 / 32 | a flat hew from the shoulder |
+| Cleaver | 104 / 112 / 120 | .32 / .52 / .43 | 26 / 57 / 31 | a flat hew from the shoulder |
+| War hammer | 120 / 112 / 112 | .29 / .57 / .48 | 30 / 85 / 33 | a ram with the head |
+| Scythe | 104 / 120 / 120 | .34 / .55 / .53 | 34 / 80 / 35 | a mowing swing |
+| Spear | 136 / 136 / 128 | .26 / .52 / .52 | 24 / 46 / 26 | a two-handed stab |
+| Greatsword | 136 / 128 / 144 | .26 / .57 / .55 | 26 / 84 / 26 | a two-handed drive from the hip |
+| Flail | 120 / 128 / 136 | .36 / .50 / .50 | 34 / 72 / 38 | a flat swing of the ball |
 
 The left click is drawn for each kind of weapon, after how it is really used. Stabs load on the rear leg with the hand at the hip, then the arm goes first, the rear leg pushes and the front foot lands last. Axe, mace, cleaver, scythe and flail load over the rear shoulder like a baseball bat, the hips turn first, and the weapon swings flat past the viewer at the height of the mouse. All go a little past their goal and pull back. A flat swing gets no extra damage for being faster than a stab.
 
@@ -64,10 +64,11 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 
 ## Blocks, parries and kicks
 
-- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. A weapon that bounces off comes back a little later. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
+- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. Whoever was blocked can do nothing for `blocked_time`, so the blocker can always strike first. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
 - **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). A left click that is parried knocks the attacker down. A heavy attack that is parried makes them stagger long enough to be hit for free (`parried_time`). Holding the block never parries, and raising it again within `parry_rest` doesn't either.
-- **Kick**: opens any block for a moment. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`.
+- **Kick**: opens any block for a moment. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`. Every kick shoves them back, with a block or without (`broken_push`, `kick_push`).
 - **Knocked down**: they can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike.
+- **Miss**: a blow that touches nothing plays to its end and can't be cut short (`missed_time`), long enough for a quick answer.
 - **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).

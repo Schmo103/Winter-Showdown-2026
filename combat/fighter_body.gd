@@ -128,6 +128,7 @@ func _physics_process(delta: float) -> void:
 	_step_recoil(delta)
 	if vitals.step(delta, rules):
 		_die(Vector2.ZERO, BodyZone.Id.TORSO, get_zone_place(BodyZone.Id.TORSO))
+	character.open_for = maxf(character.open_for - delta, 0.0)
 	var is_stunned: bool = is_staggered() or is_down() and not character.can_act()
 	if is_stunned and _body.is_on_floor():
 		_body.velocity.x *= STUNNED_SPEED
@@ -658,14 +659,20 @@ func _bounce_off(other: FighterBody) -> void:
 
 
 ## Leaves the fighter open after [param clip] bounced off something with [param strength],
-## from 0 to 1. The next blow comes later than if it had not.
-func lose_control(clip: ActionClip, strength: float) -> void:
+## from 0 to 1. The next blow comes later than if it had not. After one that [param was_blocked]
+## the other fighter can strike first.
+func lose_control(clip: ActionClip, strength: float, was_blocked: bool = false) -> void:
 	var free_from: float = clip.next_from if clip.next_from > 0.0 else clip.length
 	var seconds: float = maxf(free_from - character.get_action_time(), 0.0) / clip.speed
 	seconds += lerpf(rules.opening.x, rules.opening.y, strength)
 	character.recoil.wait = rules.hit_pause
 	character.recoil.out_of_control = seconds
 	character.recoil.flight = lerpf(rules.flight.x, rules.flight.y, strength)
+	if was_blocked:
+		var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
+		var least: float = rules.blocked_time.y if is_heavy else rules.blocked_time.x
+		character.recoil.out_of_control = maxf(seconds, least)
+		character.recoil.flight = rules.blocked_flight
 	character.pause_action(character.recoil.flight + rules.hit_pause)
 	_broken_off = clip
 
@@ -770,8 +777,12 @@ func take(blow: Blow) -> void:
 		_lose_limb(blow)
 	if outcome.died:
 		_die(blow.direction * blow.push * 1.5, blow.zone, blow.point)
-	elif blow.kind == AttackBook.Kind.KICK and not is_down() and steady <= 0.0:
-		_be_stunned(blow)
+	elif blow.kind == AttackBook.Kind.KICK and not is_down():
+		shove = signf(blow.direction.x) * rules.kick_push
+		if steady <= 0.0:
+			_be_stunned(blow)
+		else:
+			_flinch()
 	elif is_down():
 		shove += blow.direction.x * blow.push * 0.5
 	else:
@@ -794,7 +805,6 @@ func _is_ram(blow: Blow) -> bool:
 func _be_stunned(blow: Blow) -> void:
 	_stagger_for(rules.stun_time, rules.hit_pause)
 	steady = rules.stun_time + rules.steady_time
-	shove += signf(blow.direction.x) * rules.stun_push
 	_show_cue(blow.point, FightCues.BREAK, 20.0, "Stunned")
 
 
@@ -862,7 +872,7 @@ func _break_guard(blow: Blow) -> void:
 	_stagger_for(rules.broken_time, rules.hit_pause)
 	steady = rules.broken_time + rules.steady_time
 	_pay(rules.broken_cost)
-	shove += signf(blow.direction.x) * rules.broken_push
+	shove = signf(blow.direction.x) * rules.broken_push
 	_show_cue(blow.point, FightCues.BREAK, 20.0, "Guard broken")
 	was_hit.emit(blow, Vitals.Outcome.new(), true)
 
@@ -875,13 +885,25 @@ func _show_cue(
 		cues.show_cue(place, color, size * get_size(), word, is_burst)
 
 
-## Marks the end of a blow of this fighter that touched nothing.
-func show_miss(place: Vector2) -> void:
+## Leaves the fighter open after a blow that touched nothing. It ends as it was drawn, but nothing
+## can cut it short, so whoever is ready can strike back.
+func miss(place: Vector2) -> void:
 	_show_cue(place, FightCues.MISS, 5.0, "Miss")
+	var clip: ActionClip = character.get_action()
+	if clip == null or not clip.strikes():
+		return
+	var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
+	character.open_for = rules.missed_time.y if is_heavy else rules.missed_time.x
+
+
+## Returns whether the fighter struck and missed, or was blocked, and can't do anything yet.
+func is_open() -> bool:
+	return character.open_for > 0.0 or character.recoil.is_stopped()
 
 
 func _block(blow: Blow) -> void:
 	blow.result = Blow.Result.BLOCKED
+	blow.was_guarded = is_guarding()
 	# Both weapons rest against each other for an instant before they give way.
 	character.recoil.wait = rules.hit_pause
 	character.hit_layer.wait = rules.hit_pause

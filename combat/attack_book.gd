@@ -27,6 +27,9 @@ const COILS_CHEST: float = 1.15
 @export_range(0.0, 1.0, 0.01) var mouse_aim: float = 1.0
 ## Seconds from the button to the start of a kick, and from the end of it until the next blow.
 @export var kick_times: Vector2 = Vector2(0.15, 0.15)
+## Added to the wind-up of every light and every heavy blow, in seconds, so that there is more time
+## to see it and block.
+@export var warning: Vector2 = Vector2(0.04, 0.05)
 ## Poses of a block with a shield.
 @export var shield_low_guard: ActionClip
 @export var shield_mid_guard: ActionClip
@@ -49,7 +52,7 @@ func find_set(definition: CharacterDefinition) -> AttackSet:
 ## lost the arm for it.
 func find_attack(definition: CharacterDefinition, kind: Kind) -> ActionClip:
 	if kind == Kind.KICK:
-		return prepare(definition.find_action(KICK), kind, kick_times)
+		return prepare(definition.find_action(KICK), kind, kick_times + Vector2(warning.x, 0.0))
 	var known: AttackSet = find_set(definition)
 	if known == null or not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
 		return null
@@ -208,7 +211,8 @@ func _hand_of(key: ActionKey) -> Vector2:
 
 
 func _times(known: AttackSet, kind: int) -> Vector2:
-	return Vector2(known.start_times[kind], known.end_times[kind])
+	var more: float = warning.y if is_heavy(kind) else warning.x
+	return Vector2(known.start_times[kind] + more, known.end_times[kind])
 
 
 func _own(definition: CharacterDefinition, clip: ActionClip) -> ActionClip:

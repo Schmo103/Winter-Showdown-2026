@@ -34,6 +34,8 @@ var push: float
 ## How the weapon comes off what it hit: from 0, it stops, to 1, it comes back as fast as it
 ## came. Below 0 it goes on through. Whoever takes the blow fills this in.
 var bounce: float = -1.0
+## Whether it met a raised block, and not a weapon that was striking too.
+var was_guarded: bool = false
 
 
 ## Returns how straight it went into the surface: 0 along it, 1 head-on.

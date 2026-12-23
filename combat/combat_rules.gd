@@ -70,12 +70,19 @@ extends Resource
 @export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.7
 @export_range(0.0, 200.0, 1.0) var broken_cost: float = 22.0
 ## Speed that the kick gives a fighter whose guard it breaks.
-@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 170.0
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 310.0
 ## How long a kick that is not blocked stuns, and how long after that no kick stuns again.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.5
 @export_range(0.0, 3.0, 0.05, "suffix:s") var steady_time: float = 0.8
-## Speed that it gives.
-@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var stun_push: float = 110.0
+## Speed that a kick gives whoever it hits without a block.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var kick_push: float = 340.0
+@export_group("Open for a counter")
+## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
+## end of the blow plays on meanwhile.
+@export var missed_time: Vector2 = Vector2(0.5, 0.54)
+## The same after a blow that was blocked, and how much of that the weapon flies back.
+@export var blocked_time: Vector2 = Vector2(0.62, 0.78)
+@export_range(0.0, 1.0, 0.01, "suffix:s") var blocked_flight: float = 0.3
 @export_group("Knocking down")
 ## Speed that a parry gives an attacker whose thrust it stops, and who falls.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
@@ -126,7 +133,7 @@ extends Resource
 ## How long both fighters are held still when a blow lands.
 @export_range(0.0, 0.5, 0.005, "suffix:s") var hit_pause: float = 0.06
 ## Share of the push that gets through a guard.
-@export_range(0.0, 1.0, 0.01) var guarded_push: float = 0.7
+@export_range(0.0, 1.0, 0.01) var guarded_push: float = 0.4
 ## Stamina a guard costs for each point of damage it stops.
 @export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.4
 
