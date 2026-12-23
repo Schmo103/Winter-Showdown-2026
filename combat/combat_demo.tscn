@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://single_player_demo/single_player_demo.tscn" id="1_demo"]
+[ext_resource type="Script" path="res://combat/damageable_character.gd" id="2_char"]
+[ext_resource type="Resource" path="res://combat/combat_rules.tres" id="3_rules"]
+[ext_resource type="Script" path="res://combat/fighter_body.gd" id="4_body"]
+[ext_resource type="Script" path="res://combat/blow_finder.gd" id="5_blows"]
+[ext_resource type="PackedScene" path="res://combat/dummy/dummy.tscn" id="6_dummy"]
+[ext_resource type="Script" path="res://combat/splatter.gd" id="7_blood"]
+[ext_resource type="Script" path="res://combat/combat_demo.gd" id="8_fight"]
+[ext_resource type="PackedScene" path="res://ui/hud/fighter_plate.tscn" id="9_plate"]
+[ext_resource type="Script" path="res://ui/prompt_line.gd" id="18_prompts"]
+[ext_resource type="FontVariation" path="res://ui/fonts/text.tres" id="19_font"]
+[ext_resource type="Script" path="res://combat/attack_controls.gd" id="10_ctrl"]
+[ext_resource type="Resource" path="res://combat/fighting_stamina.tres" id="11_stam"]
+[ext_resource type="Script" path="res://combat/attacks_view.gd" id="12_attacks"]
+[ext_resource type="Script" path="res://combat/fight_cues.gd" id="14_cues"]
+[ext_resource type="Script" path="res://combat/hit_view.gd" id="15_shapes"]
+[ext_resource type="Script" path="res://combat/reach_cursor.gd" id="16_reach"]
+[ext_resource type="Script" path="res://menu/menu_exit.gd" id="17_exit"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_text"]
+font = ExtResource("19_font")
+font_size = 17
+outline_size = 6
+outline_color = Color(0.05, 0.045, 0.063, 1)
+
+[node name="CombatDemo" instance=ExtResource("1_demo")]
+
+[node name="Player" parent="." index="1"]
+stamina_rules = ExtResource("11_stam")
+
+[node name="Character" parent="Player" index="1"]
+script = ExtResource("2_char")
+rules = ExtResource("3_rules")
+
+[node name="CombatControls" parent="Player" index="2" node_paths=PackedStringArray("body")]
+script = ExtResource("10_ctrl")
+body = NodePath("../Body")
+
+[node name="Body" type="Node" parent="Player" index="4" node_paths=PackedStringArray("character")]
+script = ExtResource("4_body")
+character = NodePath("../Character")
+rules = ExtResource("3_rules")
+
+[node name="Blows" type="Node" parent="Player" index="5" node_paths=PackedStringArray("body")]
+script = ExtResource("5_blows")
+body = NodePath("../Body")
+
+[node name="Reach" type="Node2D" parent="Player" index="6" node_paths=PackedStringArray("body", "device")]
+script = ExtResource("16_reach")
+body = NodePath("../Body")
+device = NodePath("../Device")
+
+[node name="Device" parent="Player" index="7" node_paths=PackedStringArray("body")]
+body = NodePath("../Body")
+
+[node name="Dummy" parent="." index="2" node_paths=PackedStringArray("opponent") instance=ExtResource("6_dummy")]
+position = Vector2(-190, 0)
+opponent = NodePath("../Player")
+
+[node name="Splatter" type="Node2D" parent="." index="3"]
+script = ExtResource("7_blood")
+
+[node name="Cues" type="Node2D" parent="." index="4"]
+script = ExtResource("14_cues")
+
+[node name="Fight" type="Node" parent="." index="5" node_paths=PackedStringArray("player", "dummy", "splatter", "log_label", "player_plate", "dummy_plate")]
+script = ExtResource("8_fight")
+player = NodePath("../Player")
+dummy = NodePath("../Dummy")
+splatter = NodePath("../Splatter")
+log_label = NodePath("../Interface/CombatLog")
+player_plate = NodePath("../Interface/PlayerPlate")
+dummy_plate = NodePath("../Interface/DummyPlate")
+
+[node name="Help" parent="Interface" index="0"]
+text = "[A] [D] move   [Shift] run   [Space] jump, hold for higher   [S] drop through a platform, or fall faster   [Ctrl] or [C] hold to crouch
+[Q] roll   [E] dash, or backstep while going backward   [S] + [A] [D] + [Space] roll, or slide while running   [G] throw
+[W] hold to climb a ladder, wall or ledge, tap to hang from a ledge   [S] climb down   [Space] jump off
+The mouse aims blows, and blocks high, mid or low   [M] free the mouse, to click the list   [B] show the hit shapes   [Esc] main menu"
+
+[node name="CharacterName" parent="Interface" index="1"]
+offset_top = 132.0
+offset_bottom = 156.0
+
+[node name="Stamina" parent="Interface" index="2"]
+visible = false
+process_mode = 4
+
+[node name="PlayerPlate" parent="Interface" index="4" instance=ExtResource("9_plate")]
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 354.0
+offset_bottom = 100.0
+
+[node name="DummyPlate" parent="Interface" index="5" instance=ExtResource("9_plate")]
+offset_left = 400.0
+offset_top = 10.0
+offset_right = 740.0
+offset_bottom = 100.0
+
+[node name="CombatLog" type="Control" parent="Interface" index="6"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -140.0
+offset_right = 1020.0
+offset_bottom = -116.0
+grow_vertical = 0
+script = ExtResource("18_prompts")
+font_size = 16
+
+[node name="Attacks" type="HBoxContainer" parent="Interface" index="7" node_paths=PackedStringArray("body", "device")]
+offset_left = 20.0
+offset_top = 106.0
+offset_right = 1000.0
+offset_bottom = 128.0
+script = ExtResource("12_attacks")
+body = NodePath("../../Player/Body")
+device = NodePath("../../Player/Device")
+label_settings = SubResource("LabelSettings_text")
+
+[node name="HitView" type="Node2D" parent="." index="8"]
+script = ExtResource("15_shapes")
+
+[node name="MenuExit" type="Node" parent="." index="9"]
+script = ExtResource("17_exit")

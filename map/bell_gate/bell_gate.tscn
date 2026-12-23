@@ -1,0 +1,714 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://map/backdrop_layer.gd" id="1_7hq0a"]
+[ext_resource type="Shader" path="res://map/bell_gate/sky.gdshader" id="2_my3x5"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/sky_noise.png" id="3_hjhtf"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/range_far.png" id="4_omxem"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/range_near.png" id="5_jt0xn"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/valley.png" id="6_wgois"]
+[ext_resource type="Shader" path="res://map/bell_gate/trees.gdshader" id="7_jdcac"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/valley_sway.png" id="8_mjx2i"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/valley_trees.png" id="9_pxar0"]
+[ext_resource type="Shader" path="res://map/bell_gate/pine.gdshader" id="10_4ckn8"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/pine_4.png" id="11_bevxr"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/pine_2.png" id="12_1jiut"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/pine_1.png" id="13_6si8o"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/pine_3.png" id="14_qfs3n"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/cliffs.png" id="15_n0ltr"]
+[ext_resource type="Shader" path="res://map/bell_gate/flutter.gdshader" id="16_4fefc"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/dead_tree.png" id="17_ue7ty"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/plinth.png" id="18_iledo"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/statue.png" id="19_7obn8"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/graves.png" id="20_g2vhw"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/fallen_blade.png" id="21_utl31"]
+[ext_resource type="Shader" path="res://map/bell_gate/smoke.gdshader" id="22_h5twg"]
+[ext_resource type="Shader" path="res://map/bell_gate/fire.gdshader" id="23_p1vjc"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/brazier.png" id="24_h3iwt"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/ledge_left.png" id="25_8o7a4"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/ledge_right.png" id="26_2silc"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/pier.png" id="27_8ab2e"]
+[ext_resource type="Shader" path="res://map/bell_gate/swing.gdshader" id="28_j0kyl"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/clapper.png" id="29_mk3hq"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/bell.png" id="30_cdtwk"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/bell_beam.png" id="31_rsrjn"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/arch.png" id="32_d5bom"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/banner.png" id="33_mfek5"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/ladder_gate.png" id="34_nsns3"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/tower_left.png" id="35_cdb0q"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/tower_right.png" id="36_a5h3r"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/ladder_tower.png" id="37_h0ktt"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/crag.png" id="38_0jv75"]
+[ext_resource type="Texture2D" path="res://map/bell_gate/textures/terrace.png" id="39_ksmgj"]
+[ext_resource type="Shader" path="res://map/bell_gate/glow.gdshader" id="40_nojqx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kl1et"]
+shader = ExtResource("2_my3x5")
+shader_parameter/noise = ExtResource("3_hjhtf")
+shader_parameter/wind = null
+shader_parameter/sun = null
+shader_parameter/cloud_size = null
+shader_parameter/clear_above = null
+shader_parameter/raggedness = null
+shader_parameter/hatching = null
+shader_parameter/high_sky = null
+shader_parameter/low_sky = null
+shader_parameter/sunlight = null
+shader_parameter/cloud_dark = null
+shader_parameter/cloud_middle = null
+shader_parameter/cloud_lit = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_egt1k"]
+shader = ExtResource("7_jdcac")
+shader_parameter/sway = ExtResource("8_mjx2i")
+shader_parameter/reach = null
+shader_parameter/pace = null
+shader_parameter/width = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tpjkh"]
+shader = ExtResource("10_4ckn8")
+shader_parameter/amount = null
+shader_parameter/pace = null
+shader_parameter/air = null
+shader_parameter/haze = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p6b17"]
+shader = ExtResource("16_4fefc")
+shader_parameter/held_at = 0.62
+shader_parameter/free_at = 0.0
+shader_parameter/reach = 3.0
+shader_parameter/pace = 1.9
+shader_parameter/ripple = 0.5
+shader_parameter/ripples = 0.8
+shader_parameter/ripple_pace = 3.1
+shader_parameter/sheen = 0.0
+shader_parameter/width = 260.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vy7l3"]
+shader = ExtResource("22_h5twg")
+shader_parameter/noise = ExtResource("3_hjhtf")
+shader_parameter/height = null
+shader_parameter/lean = null
+shader_parameter/drawings_per_second = null
+shader_parameter/opacity = null
+shader_parameter/dark = null
+shader_parameter/light = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tdduo"]
+shader = ExtResource("23_p1vjc")
+shader_parameter/noise = ExtResource("3_hjhtf")
+shader_parameter/size = null
+shader_parameter/drawings_per_second = null
+shader_parameter/ink = null
+shader_parameter/outer = null
+shader_parameter/middle = null
+shader_parameter/inner = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xwi3c"]
+shader = ExtResource("28_j0kyl")
+shader_parameter/hangs_from = Vector2(0, -107)
+shader_parameter/degrees = 4.2
+shader_parameter/pace = null
+shader_parameter/delay = 0.32
+shader_parameter/sprite_scale = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t7m5u"]
+shader = ExtResource("28_j0kyl")
+shader_parameter/hangs_from = Vector2(0, -107)
+shader_parameter/degrees = 3.4
+shader_parameter/pace = null
+shader_parameter/delay = null
+shader_parameter/sprite_scale = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_md1mx"]
+shader = ExtResource("16_4fefc")
+shader_parameter/held_at = null
+shader_parameter/free_at = null
+shader_parameter/reach = 5.6
+shader_parameter/pace = null
+shader_parameter/ripple = 1.6
+shader_parameter/ripples = null
+shader_parameter/ripple_pace = null
+shader_parameter/sheen = null
+shader_parameter/width = 64.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_58dyb"]
+shader = ExtResource("16_4fefc")
+shader_parameter/held_at = null
+shader_parameter/free_at = null
+shader_parameter/reach = 5.6
+shader_parameter/pace = null
+shader_parameter/ripple = 1.6
+shader_parameter/ripples = null
+shader_parameter/ripple_pace = null
+shader_parameter/sheen = null
+shader_parameter/width = 64.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2ey6y"]
+shader = ExtResource("40_nojqx")
+shader_parameter/noise = ExtResource("3_hjhtf")
+shader_parameter/radius = null
+shader_parameter/strength = null
+shader_parameter/drawings_per_second = null
+shader_parameter/color = null
+
+[sub_resource type="Gradient" id="Gradient_1vvkc"]
+offsets = PackedFloat32Array(0, 0.45, 0.8, 1)
+colors = PackedColorArray(1, 0.86, 0.55, 1, 0.93, 0.52, 0.17, 1, 0.7, 0.24, 0.1, 1, 0.3, 0.1, 0.08, 0)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_187yr"]
+size = Vector2(1400, 92)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qh3ve"]
+size = Vector2(220, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gr2jr"]
+size = Vector2(222, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7jt34"]
+size = Vector2(286, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3h4u3"]
+size = Vector2(80, 208)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8aagl"]
+size = Vector2(55, 128)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gi22w"]
+size = Vector2(96, 176)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tltop"]
+size = Vector2(80, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tstop"]
+size = Vector2(55, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trtop"]
+size = Vector2(96, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ateh7"]
+size = Vector2(12, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q3udo"]
+size = Vector2(12, 176)
+
+[sub_resource type="Gradient" id="Gradient_1j0tr"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(0.93, 0.92, 0.88, 1, 0.93, 0.92, 0.88, 1, 0.93, 0.92, 0.88, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_nfqc6"]
+gradient = SubResource("Gradient_1j0tr")
+width = 8
+height = 8
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="BellGate" type="Node2D" unique_id=15735458]
+texture_filter = 4
+
+[node name="Backdrop" type="Node2D" parent="." unique_id=1165385211]
+
+[node name="Sky" type="Node2D" parent="Backdrop" unique_id=2005637333]
+script = ExtResource("1_7hq0a")
+distance = 0.95
+
+[node name="Air" type="Polygon2D" parent="Backdrop/Sky" unique_id=989840462]
+material = SubResource("ShaderMaterial_kl1et")
+polygon = PackedVector2Array(-1500, -1500, 1500, -1500, 1500, 700, -1500, 700)
+
+[node name="RangeFar" type="Node2D" parent="Backdrop" unique_id=961833590]
+script = ExtResource("1_7hq0a")
+distance = 0.86
+
+[node name="Picture" type="Sprite2D" parent="Backdrop/RangeFar" unique_id=93108203]
+position = Vector2(-1000, -400)
+scale = Vector2(0.6666667, 0.6666667)
+texture = ExtResource("4_omxem")
+centered = false
+
+[node name="RangeNear" type="Node2D" parent="Backdrop" unique_id=1710127258]
+script = ExtResource("1_7hq0a")
+distance = 0.72
+
+[node name="Picture" type="Sprite2D" parent="Backdrop/RangeNear" unique_id=1936179902]
+position = Vector2(-1000, -430)
+scale = Vector2(0.6666667, 0.6666667)
+texture = ExtResource("5_jt0xn")
+centered = false
+
+[node name="Valley" type="Node2D" parent="Backdrop" unique_id=1496345450]
+script = ExtResource("1_7hq0a")
+distance = 0.52
+
+[node name="Picture" type="Sprite2D" parent="Backdrop/Valley" unique_id=99379809]
+position = Vector2(-1050, -290)
+scale = Vector2(0.6666667, 0.6666667)
+texture = ExtResource("6_wgois")
+centered = false
+
+[node name="Trees" type="Sprite2D" parent="Backdrop/Valley" unique_id=1650275349]
+material = SubResource("ShaderMaterial_egt1k")
+position = Vector2(-1050, -290)
+scale = Vector2(0.6666667, 0.6666667)
+texture = ExtResource("9_pxar0")
+centered = false
+
+[node name="Cliffs" type="Node2D" parent="Backdrop" unique_id=131971769]
+script = ExtResource("1_7hq0a")
+distance = 0.3
+
+[node name="Pine0" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=125142750]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -1010.0
+instance_shader_parameters/phase = 1.22
+position = Vector2(-1010, -267.2)
+scale = Vector2(0.491453, 0.491453)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine1" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=280068593]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -900.0
+instance_shader_parameters/phase = 5.18
+position = Vector2(-900, -197.6)
+scale = Vector2(0.53418803, 0.53418803)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine2" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1005108080]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -815.0
+instance_shader_parameters/phase = 2.82
+position = Vector2(-815, -144.2)
+scale = Vector2(0.5105634, 0.5105634)
+texture = ExtResource("12_1jiut")
+centered = false
+offset = Vector2(-176, -552)
+
+[node name="Pine3" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1978879059]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -742.0
+instance_shader_parameters/phase = 2.95
+position = Vector2(-742, -86.4)
+scale = Vector2(0.50213677, 0.50213677)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine4" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1699641290]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -676.0
+instance_shader_parameters/phase = 1.79
+position = Vector2(-676, -83.8)
+scale = Vector2(0.50955415, 0.50955415)
+texture = ExtResource("13_6si8o")
+centered = false
+offset = Vector2(-168, -612)
+
+[node name="Pine5" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1671894621]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -622.0
+instance_shader_parameters/phase = 2.35
+position = Vector2(-622, -68.9)
+scale = Vector2(0.48076922, 0.48076922)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine6" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1428128538]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = -572.0
+instance_shader_parameters/phase = 5.73
+position = Vector2(-572, -49.7)
+scale = Vector2(0.43803418, 0.43803418)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine7" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1049931467]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 590.0
+instance_shader_parameters/phase = 4.62
+position = Vector2(590, -53.5)
+scale = Vector2(0.43803418, 0.43803418)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine8" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=787421024]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 636.0
+instance_shader_parameters/phase = 5.43
+position = Vector2(636, -64.6)
+scale = Vector2(0.4594017, 0.4594017)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine9" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1015702427]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 684.0
+instance_shader_parameters/phase = 4.33
+position = Vector2(684, -69.6)
+scale = Vector2(0.47965115, 0.47965115)
+texture = ExtResource("14_qfs3n")
+centered = false
+offset = Vector2(-156, -672)
+
+[node name="Pine10" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=980899113]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 748.0
+instance_shader_parameters/phase = 0.58
+position = Vector2(748, -88.5)
+scale = Vector2(0.52350426, 0.52350426)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine11" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=1624729578]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 820.0
+instance_shader_parameters/phase = 5.83
+position = Vector2(820, -140)
+scale = Vector2(0.477707, 0.477707)
+texture = ExtResource("13_6si8o")
+centered = false
+offset = Vector2(-168, -612)
+
+[node name="Pine12" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=987753953]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 905.0
+instance_shader_parameters/phase = 2.66
+position = Vector2(905, -186.5)
+scale = Vector2(0.51282054, 0.51282054)
+texture = ExtResource("11_bevxr")
+centered = false
+offset = Vector2(-164, -452)
+
+[node name="Pine13" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=679073258]
+material = SubResource("ShaderMaterial_tpjkh")
+instance_shader_parameters/along = 1010.0
+instance_shader_parameters/phase = 0.74
+position = Vector2(1010, -250.6)
+scale = Vector2(0.45774648, 0.45774648)
+texture = ExtResource("12_1jiut")
+centered = false
+offset = Vector2(-176, -552)
+
+[node name="Picture" type="Sprite2D" parent="Backdrop/Cliffs" unique_id=515551714]
+position = Vector2(-1200, -440)
+scale = Vector2(0.6666667, 0.6666667)
+texture = ExtResource("15_n0ltr")
+centered = false
+
+[node name="Scenery" type="Node2D" parent="." unique_id=2005333293]
+
+[node name="DeadTree" type="Sprite2D" parent="Scenery" unique_id=1597119026]
+material = SubResource("ShaderMaterial_p6b17")
+position = Vector2(426, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("17_ue7ty")
+centered = false
+offset = Vector2(-260, -380)
+
+[node name="Plinth" type="Sprite2D" parent="Scenery" unique_id=589301237]
+position = Vector2(-385, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("18_iledo")
+centered = false
+offset = Vector2(-112, -92)
+
+[node name="Statue" type="Sprite2D" parent="Scenery" unique_id=883339440]
+position = Vector2(-385, -33)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("19_7obn8")
+centered = false
+offset = Vector2(-96, -224)
+
+[node name="Graves" type="Sprite2D" parent="Scenery" unique_id=108708115]
+position = Vector2(250, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("20_g2vhw")
+centered = false
+offset = Vector2(-132, -120)
+
+[node name="FallenBlade" type="Sprite2D" parent="Scenery" unique_id=2075592273]
+position = Vector2(-270, -74)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("21_utl31")
+centered = false
+offset = Vector2(-68, -208)
+
+[node name="Smoke" type="Polygon2D" parent="Scenery" unique_id=1997071050]
+material = SubResource("ShaderMaterial_vy7l3")
+position = Vector2(384, -92)
+polygon = PackedVector2Array(-150, -250, 80, -250, 80, 2, -150, 2)
+
+[node name="Fire" type="Polygon2D" parent="Scenery" unique_id=645522965]
+material = SubResource("ShaderMaterial_tdduo")
+position = Vector2(384, -59)
+polygon = PackedVector2Array(-34, -76, 34, -76, 34, 10, -34, 10)
+
+[node name="Brazier" type="Sprite2D" parent="Scenery" unique_id=1666733322]
+position = Vector2(384, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("24_h3iwt")
+centered = false
+offset = Vector2(-72, -152)
+
+[node name="Gate" type="Node2D" parent="." unique_id=1745575532]
+
+[node name="LedgeLeft" type="Sprite2D" parent="Gate" unique_id=671478709]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("25_8o7a4")
+centered = false
+offset = Vector2(-704, -304)
+
+[node name="LedgeRight" type="Sprite2D" parent="Gate" unique_id=870169322]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("26_2silc")
+centered = false
+offset = Vector2(192, -184)
+
+[node name="PierLeft" type="Sprite2D" parent="Gate" unique_id=1151574172]
+position = Vector2(-98, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("27_8ab2e")
+centered = false
+offset = Vector2(-84, -136)
+
+[node name="PierRight" type="Sprite2D" parent="Gate" unique_id=1414836165]
+position = Vector2(98, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("27_8ab2e")
+centered = false
+offset = Vector2(-84, -136)
+
+[node name="Clapper" type="Sprite2D" parent="Gate" unique_id=891870049]
+material = SubResource("ShaderMaterial_xwi3c")
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("29_mk3hq")
+centered = false
+offset = Vector2(-16, -204)
+
+[node name="Bell" type="Sprite2D" parent="Gate" unique_id=2126125324]
+material = SubResource("ShaderMaterial_t7m5u")
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("30_cdtwk")
+centered = false
+offset = Vector2(-56, -228)
+
+[node name="BellBeam" type="Sprite2D" parent="Gate" unique_id=1667439090]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("31_rsrjn")
+centered = false
+offset = Vector2(-140, -244)
+
+[node name="Arch" type="Sprite2D" parent="Gate" unique_id=568187080]
+position = Vector2(0, 140)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("32_d5bom")
+centered = false
+offset = Vector2(-312, -620)
+
+[node name="Banner" type="Sprite2D" parent="Gate" unique_id=1272112113]
+material = SubResource("ShaderMaterial_md1mx")
+position = Vector2(98, -114)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("33_mfek5")
+centered = false
+offset = Vector2(-64, -20)
+
+[node name="LadderGate" type="Sprite2D" parent="Gate" unique_id=893568784]
+position = Vector2(-50, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("34_nsns3")
+centered = false
+offset = Vector2(-36, -364)
+
+[node name="Towers" type="Node2D" parent="." unique_id=821814178]
+
+[node name="TowerLeft" type="Sprite2D" parent="Towers" unique_id=1488577456]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("35_cdb0q")
+centered = false
+offset = Vector2(-1308, -440)
+
+[node name="TowerRight" type="Sprite2D" parent="Towers" unique_id=992263900]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("36_a5h3r")
+centered = false
+offset = Vector2(1020, -376)
+
+[node name="LadderTower" type="Sprite2D" parent="Towers" unique_id=1200212482]
+position = Vector2(521, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("37_h0ktt")
+centered = false
+offset = Vector2(-36, -396)
+
+[node name="Banner" type="Sprite2D" parent="Towers" unique_id=1248424067]
+material = SubResource("ShaderMaterial_58dyb")
+position = Vector2(-600, -166)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("33_mfek5")
+centered = false
+offset = Vector2(-64, -20)
+
+[node name="Ground" type="Node2D" parent="." unique_id=51533364]
+
+[node name="Crag" type="Sprite2D" parent="Ground" unique_id=1059737186]
+position = Vector2(-780, 20)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("38_0jv75")
+centered = false
+
+[node name="Terrace" type="Sprite2D" parent="Ground" unique_id=1387656293]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("39_ksmgj")
+centered = false
+offset = Vector2(-1432, -20)
+
+[node name="Firelight" type="Polygon2D" parent="." unique_id=1253885474]
+material = SubResource("ShaderMaterial_2ey6y")
+position = Vector2(384, -78)
+polygon = PackedVector2Array(-215, -215, 215, -215, 215, 215, -215, 215)
+
+[node name="Embers" type="CPUParticles2D" parent="." unique_id=898592692]
+position = Vector2(384, -72)
+amount = 12
+lifetime = 1.7
+preprocess = 1.7
+emission_shape = 3
+emission_rect_extents = Vector2(13, 4)
+direction = Vector2(-0.2, -1)
+spread = 24.0
+gravity = Vector2(-26, -18)
+initial_velocity_min = 24.0
+initial_velocity_max = 66.0
+angular_velocity_min = -200.0
+angular_velocity_max = 200.0
+scale_amount_max = 2.2
+color_ramp = SubResource("Gradient_1vvkc")
+
+[node name="Solid" type="Node2D" parent="." unique_id=1949103595]
+
+[node name="Floor" type="StaticBody2D" parent="Solid" unique_id=402698175]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/Floor" unique_id=2102586064]
+position = Vector2(0, 46)
+shape = SubResource("RectangleShape2D_187yr")
+
+[node name="LedgeLeft" type="StaticBody2D" parent="Solid" unique_id=527706536]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/LedgeLeft" unique_id=1765917707]
+position = Vector2(-228, -74)
+shape = SubResource("RectangleShape2D_qh3ve")
+one_way_collision = true
+
+[node name="LedgeRight" type="StaticBody2D" parent="Solid" unique_id=281301745]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/LedgeRight" unique_id=141921565]
+position = Vector2(229, -74)
+shape = SubResource("RectangleShape2D_gr2jr")
+one_way_collision = true
+
+[node name="ArchTop" type="StaticBody2D" parent="Solid" unique_id=557373221]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/ArchTop" unique_id=1828471358]
+position = Vector2(0, -154)
+shape = SubResource("RectangleShape2D_7jt34")
+one_way_collision = true
+
+[node name="TowerLeft" type="StaticBody2D" parent="Solid" unique_id=204403867]
+collision_layer = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeft" unique_id=486728987]
+position = Vector2(-600, -104)
+shape = SubResource("RectangleShape2D_3h4u3")
+
+[node name="TowerLeftTop" type="StaticBody2D" parent="Solid"]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeftTop"]
+position = Vector2(-600, -202)
+shape = SubResource("RectangleShape2D_tltop")
+one_way_collision = true
+
+[node name="TowerLeftStep" type="StaticBody2D" parent="Solid" unique_id=1790120552]
+collision_layer = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeftStep" unique_id=2016268239]
+position = Vector2(-532.5, -64)
+shape = SubResource("RectangleShape2D_8aagl")
+
+[node name="TowerLeftStepTop" type="StaticBody2D" parent="Solid"]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerLeftStepTop"]
+position = Vector2(-532.5, -122)
+shape = SubResource("RectangleShape2D_tstop")
+one_way_collision = true
+
+[node name="TowerRight" type="StaticBody2D" parent="Solid" unique_id=2015297993]
+collision_layer = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerRight" unique_id=1205349719]
+position = Vector2(572, -88)
+shape = SubResource("RectangleShape2D_gi22w")
+
+[node name="TowerRightTop" type="StaticBody2D" parent="Solid"]
+
+[node name="Shape" type="CollisionShape2D" parent="Solid/TowerRightTop"]
+position = Vector2(572, -170)
+shape = SubResource("RectangleShape2D_trtop")
+one_way_collision = true
+
+[node name="Ladders" type="Node2D" parent="." unique_id=614817463]
+
+[node name="GateLadder" type="Area2D" parent="Ladders" unique_id=1747973310 groups=["ladder"]]
+position = Vector2(-50, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Ladders/GateLadder" unique_id=1188093378]
+position = Vector2(0, -80)
+shape = SubResource("RectangleShape2D_ateh7")
+
+[node name="TowerLadder" type="Area2D" parent="Ladders" unique_id=2030147998 groups=["ladder"]]
+position = Vector2(521, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Ladders/TowerLadder" unique_id=1775075936]
+position = Vector2(0, -88)
+shape = SubResource("RectangleShape2D_q3udo")
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1371598012]
+
+[node name="Spawn1" type="Marker2D" parent="Spawns" unique_id=1006030729]
+position = Vector2(-300, 0)
+
+[node name="Spawn2" type="Marker2D" parent="Spawns" unique_id=171130489]
+position = Vector2(300, 0)
+
+[node name="Spawn3" type="Marker2D" parent="Spawns" unique_id=66923536]
+position = Vector2(-228, -80)
+
+[node name="Spawn4" type="Marker2D" parent="Spawns" unique_id=1193217247]
+position = Vector2(228, -80)
+
+[node name="Snowfall" type="CPUParticles2D" parent="." unique_id=2014674025]
+position = Vector2(120, -620)
+amount = 90
+texture = SubResource("GradientTexture2D_nfqc6")
+lifetime = 9.0
+preprocess = 9.0
+local_coords = true
+emission_shape = 3
+emission_rect_extents = Vector2(1150, 20)
+direction = Vector2(-0.35, 1)
+spread = 12.0
+gravity = Vector2(-4, 0)
+initial_velocity_min = 70.0
+initial_velocity_max = 125.0
+angular_velocity_min = -60.0
+angular_velocity_max = 60.0
+scale_amount_min = 0.25
+scale_amount_max = 0.6

@@ -1,0 +1,236 @@
+class_name AttackBook
+extends Resource
+## Which clips are the blows and the guards of every weapon.
+
+## The button alone decides which of these a blow is.
+enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK }
+
+const KICK: StringName = &"kick"
+## From when to when the weapon hangs in the air before a blow, as shares of the wind-up.
+const HANGS: Vector2 = Vector2(0.42, 0.88)
+## A clip with this many keys before its strike is left as it is drawn.
+const OWN_WIND_UP: int = 3
+## How far it goes on back meanwhile: the weapon, the hand and the torso, in degrees.
+const DRIFTS: Vector3 = Vector3(16.0, 10.0, 4.0)
+## Share of its drawn time that what is drawn between there and the strike takes.
+const SWINGS_FASTER: float = 0.9
+## How far the hips sink back meanwhile, in hundredths of a leg length, and how much further the
+## chest turns away.
+const COILS: Vector2 = Vector2(-4.0, 3.0)
+const COILS_CHEST: float = 1.15
+
+## By the names that [method WeaponShape.name_of] gives.
+@export var weapons: Dictionary[StringName, AttackSet] = {}
+@export var bare_hands: AttackSet
+## How much the mouse aims blows. At 1 they go right where it is. At 0 each goes the way it is
+## drawn and the mouse only decides which way the fighter faces.
+@export_range(0.0, 1.0, 0.01) var mouse_aim: float = 1.0
+## Seconds from the button to the start of a kick, and from the end of it until the next blow.
+@export var kick_times: Vector2 = Vector2(0.15, 0.15)
+## Added to the wind-up of every light and every heavy blow, in seconds, so that there is more time
+## to see it and block.
+@export var warning: Vector2 = Vector2(0.04, 0.05)
+## Poses of a block with a shield.
+@export var shield_low_guard: ActionClip
+@export var shield_mid_guard: ActionClip
+@export var shield_high_guard: ActionClip
+
+var _kinds: Dictionary[StringName, Kind] = {}
+## The clips as they are played, for the drawn ones that need changing.
+var _prepared: Dictionary[ActionClip, Dictionary] = {}
+var _made: Dictionary[ActionClip, bool] = {}
+
+
+## Returns the attacks of [param definition], whatever it holds. Null for an unknown weapon.
+func find_set(definition: CharacterDefinition) -> AttackSet:
+	if definition.weapon == null:
+		return bare_hands
+	return weapons.get(WeaponShape.name_of(definition))
+
+
+## Returns the blow of [param kind] that [param definition] can strike now, or null if it has
+## lost the arm for it.
+func find_attack(definition: CharacterDefinition, kind: Kind) -> ActionClip:
+	if kind == Kind.KICK:
+		return prepare(definition.find_action(KICK), kind, kick_times + Vector2(warning.x, 0.0))
+	var known: AttackSet = find_set(definition)
+	if known == null or not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
+		return null
+	match kind:
+		Kind.OVERHEAD:
+			return prepare(_own(definition, known.overhead), kind, _times(known, 1))
+		Kind.UNDERHAND:
+			return prepare(_own(definition, known.underhand), kind, _times(known, 2))
+	return prepare(_own(definition, known.thrust), kind, _times(known, 0))
+
+
+## Returns how [param definition] blocks now, with its shield if it has one. Null if it cannot.
+func find_guard(definition: CharacterDefinition) -> ActionClip:
+	return find_stance(definition, GuardStance.Id.MID)
+
+
+## Returns the pose of [param definition] in the guard [param stance], or null if it cannot block.
+func find_stance(definition: CharacterDefinition, stance: GuardStance.Id) -> ActionClip:
+	if _has_any(definition.get_shield_actions(), ActionClip.Kind.DEFENSE):
+		return prepare([shield_low_guard, shield_mid_guard, shield_high_guard][stance])
+	var known: AttackSet = find_set(definition)
+	var has_hand: bool = (
+		definition.weapon == null
+		or _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK)
+	)
+	if known == null or not has_hand:
+		return null
+	return prepare([known.low_guard, known.mid_guard, known.high_guard][stance])
+
+
+## Returns what kind of attack [param clip] is. Those that are not listed count as thrusts.
+func kind_of(clip: ActionClip) -> Kind:
+	_read_ids()
+	return _kinds.get(clip.id, Kind.THRUST) if clip != null else Kind.THRUST
+
+
+## Returns whether [param clip] is a thrust that [param definition] does as a flat swipe.
+func is_swipe(definition: CharacterDefinition, clip: ActionClip) -> bool:
+	var known: AttackSet = find_set(definition)
+	return known != null and known.swipes and kind_of(clip) == Kind.THRUST
+
+
+## Returns whether a blow of [param kind] is a heavy one, which takes longer and hits harder.
+static func is_heavy(kind: int) -> bool:
+	return kind == Kind.OVERHEAD or kind == Kind.UNDERHAND
+
+
+## Returns [param clip] so that the mouse aims it as much as [member mouse_aim] says. A blow of
+## [param kind] starts and ends in [param times]; the strike itself stays as it was drawn. The same
+## clip always gives the same copy.
+func prepare(clip: ActionClip, kind: int = -1, times: Vector2 = Vector2.ZERO) -> ActionClip:
+	if clip == null:
+		return clip
+	if _made.has(clip):
+		return clip
+	var known: Dictionary = _prepared.get_or_add(clip, {})
+	var key: Vector3 = Vector3(kind, times.x, times.y)
+	if known.has(key):
+		return known[key]
+	# A copy, because every character shares the saved clip.
+	var changed: ActionClip = clip.duplicate() as ActionClip
+	# A block is not turned. [GuardLayer] brings it to its stance.
+	var is_blow: bool = clip.kind == ActionClip.Kind.ATTACK
+	changed.aiming = clip.aiming * mouse_aim if is_blow else 0.0
+	if is_blow and kind >= 0 and clip.strikes():
+		_retime(clip, changed, times.x, times.y)
+	known[key] = changed
+	_made[changed] = true
+	return changed
+
+
+## Makes what comes before the strike of [param clip] last [param start] seconds, and what comes
+## between it and the next blow [param end] seconds. The way back to the stance after that stays as
+## it was drawn.
+func _retime(clip: ActionClip, changed: ActionClip, start: float, end: float) -> void:
+	var free_from: float = maxf(clip.next_from if clip.next_from > 0.0 else clip.length, clip.strike_to)
+	var first: float = start / clip.strike_from
+	var last: float = free_from - clip.strike_to
+	var moved: Callable = func(time: float) -> float:
+		var strike: float = clampf(time, clip.strike_from, clip.strike_to) - clip.strike_from
+		var before: float = minf(time, clip.strike_from) * first + strike / clip.speed
+		if time >= free_from and time > clip.strike_to:
+			return before + end + (time - free_from) / clip.speed
+		return before + maxf(time - clip.strike_to, 0.0) / maxf(last, 0.001) * end
+	var keys: Array[ActionKey] = []
+	for key: ActionKey in clip.keys:
+		var other: ActionKey = key.duplicate() as ActionKey
+		other.time = moved.call(key.time)
+		keys.append(other)
+	if not _draws_wind_up(clip):
+		_hang(keys, start, moved.call(clip.strike_to))
+	changed.keys = keys
+	changed.speed = 1.0
+	changed.length = moved.call(clip.length)
+	changed.next_from = start + (clip.strike_to - clip.strike_from) / clip.speed + end
+	changed.strike_from = start
+	changed.strike_to = moved.call(clip.strike_to)
+
+
+## Returns whether [param clip] has the slow end of its wind-up drawn already.
+func _draws_wind_up(clip: ActionClip) -> bool:
+	var before: int = 0
+	for key: ActionKey in clip.keys:
+		if key.time < clip.strike_from:
+			before += 1
+	return before >= OWN_WIND_UP
+
+
+## Lets the weapon get to where it is drawn back to sooner. From there it goes on back a little and
+## slower, until it strikes. That is what others see the blow coming by, and it never stands still.
+## The time until the strike stays the same.
+func _hang(keys: Array[ActionKey], start: float, strike_to: float) -> void:
+	var back: int = _furthest_back(keys, start, strike_to)
+	if back < 0:
+		return
+	var from: float = keys[back].time
+	var until: float = minf(start * HANGS.y, start - (start - from) * SWINGS_FASTER)
+	var toward: ActionKey = keys[mini(back + 1, keys.size() - 1)]
+	var hang: ActionKey = keys[back].duplicate() as ActionKey
+	hang.time = until
+	hang.hips += COILS
+	hang.chest_turn = clampf(hang.chest_turn * COILS_CHEST, -1.0, 1.0)
+	hang.torso += clampf(hang.torso - toward.torso, -DRIFTS.z, DRIFTS.z)
+	hang.weapon_angle += clampf(hang.weapon_angle - toward.weapon_angle, -DRIFTS.x, DRIFTS.x)
+	hang.near_arm.x += clampf(hang.near_arm.x - toward.near_arm.x, -DRIFTS.y, DRIFTS.y)
+	var faster: float = minf(start * HANGS.x, until * 0.75) / from
+	for index: int in range(back + 1, keys.size()):
+		if keys[index].time < start:
+			keys[index].time = lerpf(until, start, inverse_lerp(from, start, keys[index].time))
+	for index: int in back + 1:
+		keys[index].time *= faster
+	keys.insert(back + 1, hang)
+
+
+## Returns the key before the strike from which the weapon has the longest way to go, or -1.
+func _furthest_back(keys: Array[ActionKey], start: float, strike_to: float) -> int:
+	var end: ActionKey = keys[0]
+	for key: ActionKey in keys:
+		if key.time <= strike_to:
+			end = key
+	var best: int = -1
+	var longest: float = -1.0
+	for index: int in keys.size():
+		if keys[index].time > start:
+			break
+		var way: float = absf(end.weapon_angle - keys[index].weapon_angle)
+		way += _hand_of(end).distance_to(_hand_of(keys[index]))
+		if way >= longest:
+			longest = way
+			best = index
+	return best
+
+
+func _hand_of(key: ActionKey) -> Vector2:
+	return Vector2.from_angle(deg_to_rad(key.near_arm.x)) * key.near_arm.y
+
+
+func _times(known: AttackSet, kind: int) -> Vector2:
+	var more: float = warning.y if is_heavy(kind) else warning.x
+	return Vector2(known.start_times[kind] + more, known.end_times[kind])
+
+
+func _own(definition: CharacterDefinition, clip: ActionClip) -> ActionClip:
+	if clip == null:
+		return null
+	var own: ActionClip = definition.find_own_action(clip.id)
+	return own if own != null else clip
+
+
+func _has_any(clips: Array[ActionClip], kind: ActionClip.Kind) -> bool:
+	return clips.any(func(clip: ActionClip) -> bool: return clip.kind == kind)
+
+
+func _read_ids() -> void:
+	if not _kinds.is_empty():
+		return
+	_kinds[KICK] = Kind.KICK
+	for known: AttackSet in weapons.values() + [bare_hands]:
+		_kinds[known.thrust.id] = Kind.THRUST
+		_kinds[known.overhead.id] = Kind.OVERHEAD
+		_kinds[known.underhand.id] = Kind.UNDERHAND

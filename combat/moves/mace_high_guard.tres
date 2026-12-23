@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_3vm4h"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_21lv7"]
+
+[sub_resource type="Resource" id="Resource_ob5uv"]
+script = ExtResource("1_3vm4h")
+time = 0.09
+hips = Vector2(-7, 6)
+torso = -3.0
+head = -3.0
+chest_turn = 0.3
+near_arm = Vector2(136, 78)
+far_arm = Vector2(84, 56)
+weapon_angle = 112.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_e5mkj"]
+script = ExtResource("1_3vm4h")
+time = 0.5
+hips = Vector2(-8, 7.4)
+torso = -2.0
+head = -3.0
+chest_turn = 0.3
+near_arm = Vector2(136, 78)
+far_arm = Vector2(84, 56)
+weapon_angle = 113.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_c5ufr"]
+script = ExtResource("1_3vm4h")
+time = 0.76
+hips = Vector2(-7, 6)
+torso = -3.0
+head = -3.0
+chest_turn = 0.3
+near_arm = Vector2(136, 78)
+far_arm = Vector2(84, 56)
+weapon_angle = 112.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[resource]
+script = ExtResource("2_21lv7")
+id = &"mace_high_guard"
+display_name = "High guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_3vm4h")]([SubResource("Resource_ob5uv"), SubResource("Resource_e5mkj"), SubResource("Resource_c5ufr")])

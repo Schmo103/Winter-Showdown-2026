@@ -1,0 +1,189 @@
+class_name CombatRules
+extends Resource
+## Every number of the fighting: health, armor, limbs, weapons and how blows push.
+
+@export_range(1.0, 1000.0, 1.0) var health: float = 100.0
+## No single blow takes more health than this.
+@export_range(1.0, 1000.0, 1.0) var strongest_blow: float = 80.0
+
+@export_group("Blows")
+## Speed of the weapon where it lands, in pixels per second, at which it does the damage listed.
+@export_range(50.0, 5000.0, 10.0, "suffix:px/s") var reference_speed: float = 1400.0
+## How much speed matters. 1 is in step with the speed, 2 with its square, as energy is.
+@export_range(0.0, 3.0, 0.05) var speed_power: float = 1.2
+## The least and the most that speed changes the damage.
+@export var speed_limits: Vector2 = Vector2(0.7, 1.3)
+## Damage of each weapon, by the file name of its WeaponStyle.
+@export var weapons: Dictionary[StringName, WeaponDamage] = {}
+## The thrust, overhead, underhand and guards of each weapon.
+@export var attacks: AttackBook
+## Fists, feet, shields and weapons that are not listed.
+@export var unarmed: WeaponDamage
+## Share of the damage that health loses, for each [enum BodyZone.Id].
+@export var health_shares: PackedFloat32Array = [1.7, 1.0, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6]
+
+## Share of its damage that a weapon does below [member AttackSet.sharp_from].
+@export_range(0.0, 1.0, 0.01) var haft_damage: float = 0.35
+
+@export_group("Being hit")
+## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var flinch_time: float = 0.2
+@export_group("Ways to strike")
+## The mouse only says which way and how high a blow goes, and [AutoRange] finds how far. Off, a blow
+## lands right where the mouse is.
+@export var auto_range: bool = true
+## What each kind of blow does to the damage: a thrust, an overhead, an underhand and a kick.
+@export var kind_damage: Vector4 = Vector4(1.05, 1.3, 1.5, 0.45)
+## What they do to how fast armor and shields wear down.
+@export var kind_wear: Vector4 = Vector4(0.7, 1.7, 1.4, 0.5)
+## What they do to the share that armor stops. Below 1, more gets through.
+@export var kind_stopped: Vector4 = Vector4(0.72, 0.9, 1.0, 1.0)
+## What they do to how hard whoever is hit is pushed.
+@export var kind_push: Vector4 = Vector4(0.8, 2.0, 2.0, 1.0)
+@export_group("Blocking and parrying")
+## Heights of the hips and the neck, in leg lengths. A mouse below the hips blocks low, above the
+## neck high, and between them in the middle.
+@export var stance_borders: Vector2 = Vector2(0.95, 1.52)
+## How far past a border the mouse has to go to change a block that is up, in leg lengths.
+@export_range(0.0, 1.0, 0.01) var stance_slack: float = 0.09
+## Height of the top of the head, in leg lengths. Only for show.
+@export var top_at: float = 2.1
+## How fast the hands go from one stance to another, and to meet a blow.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s") var guard_speed: float = 650.0
+## Heights, in leg lengths, at which a guard is held low, the usual way, and over the head.
+@export var low_guard_at: float = 0.45
+@export var guard_at: float = 1.25
+@export var high_guard_at: float = 1.85
+## How soon before a blow lands a block has to be raised, or brought to the right stance, to parry it.
+@export_range(0.0, 1.0, 0.005, "suffix:s") var parry_window: float = 0.15
+## A block raised sooner than this after the last one cannot parry.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var parry_rest: float = 0.6
+## How long a fighter whose heavy blow was parried staggers and can do nothing.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 0.85
+## Stamina it costs to be parried.
+@export_range(0.0, 200.0, 1.0) var parried_cost: float = 26.0
+## How fast the weapon flies back from a parry, as a share of how fast it came.
+@export_range(0.0, 2.0, 0.01) var parry_bounce: float = 1.0
+## How long both are held still at the moment of a parry.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.13
+## How long a fighter whose guard was kicked open can do nothing.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.7
+@export_range(0.0, 200.0, 1.0) var broken_cost: float = 22.0
+## Speed that the kick gives a fighter whose guard it breaks.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 310.0
+## How long a kick that is not blocked stuns, and how long after that no kick stuns again.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.5
+@export_range(0.0, 3.0, 0.05, "suffix:s") var steady_time: float = 0.8
+## Speed that a kick gives whoever it hits without a block.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var kick_push: float = 340.0
+@export_group("Open for a counter")
+## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
+## end of the blow plays on meanwhile.
+@export var missed_time: Vector2 = Vector2(0.5, 0.54)
+## The same after a blow that was blocked, and how much of that the weapon flies back.
+@export var blocked_time: Vector2 = Vector2(0.62, 0.78)
+@export_range(0.0, 1.0, 0.01, "suffix:s") var blocked_flight: float = 0.3
+@export_group("Knocking down")
+## Speed that a parry gives an attacker whose thrust it stops, and who falls.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
+## How long they lie there, and how many times faster than drawn they get up.
+@export_range(0.0, 5.0, 0.01, "suffix:s") var lying_time: float = 0.08
+@export_range(0.5, 5.0, 0.05) var get_up_speed: float = 2.2
+## How long before they stand they can already roll away, block or strike.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var breaks_off: float = 0.2
+@export_group("Losing limbs")
+## Cutting damage a zone takes before it comes off, for each [enum BodyZone.Id]. 0 never does.
+@export var limb_strengths: PackedFloat32Array = [
+	42.0, 0.0, 38.0, 38.0, 32.0, 32.0, 56.0, 56.0, 44.0, 44.0
+]
+## Share of that which is enough for the blow that kills.
+@export_range(0.0, 1.0, 0.01) var killing_share: float = 0.6
+## Only a cut at least this heavy takes a limb off.
+@export_range(0.0, 200.0, 0.5) var severing_cut: float = 13.0
+
+@export_group("Armor")
+## How much damage a piece of each material takes before it breaks. By palette slot: whatever a
+## character has drawn in these colors is armor.
+@export var materials: Dictionary[StringName, float] = {
+	&"steel": 24.0, &"brass": 22.0, &"iron": 20.0, &"bone": 17.0, &"wood": 17.0, &"leather": 9.0
+}
+## Share of a cut, a stab and a blunt blow that whole armor stops.
+@export var stops: Vector3 = Vector3(0.92, 0.7, 0.5)
+@export_range(1.0, 500.0, 1.0) var shield_strength: float = 110.0
+
+@export_group("Bleeding")
+## Health lost per second for each point of cut or stab damage, right after the wound.
+@export_range(0.0, 1.0, 0.005) var bleeding: float = 0.05
+## Share of the bleeding that is left after a second.
+@export_range(0.0, 1.0, 0.01) var bleeding_kept: float = 0.62
+## Added when a limb comes off.
+@export_range(0.0, 100.0, 0.5) var stump_bleeding: float = 6.0
+
+@export_group("Pushing")
+## Speed that a weapon of weight 1 at the reference speed gives a fighter it hits.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var push: float = 150.0
+## No push is stronger than this.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var strongest_push: float = 430.0
+## How much of the push of an overhead or an underhand goes sideways at least, however steep it is.
+@export_range(0.0, 1.0, 0.01) var heavy_sideways: float = 0.85
+## A push at least this strong makes the fighter stagger.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var stagger_push: float = 270.0
+## How fast a push wears off.
+@export_range(0.0, 10000.0, 10.0, "suffix:px/s²") var push_friction: float = 900.0
+## How long both fighters are held still when a blow lands.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var hit_pause: float = 0.06
+## Share of the push that gets through a guard.
+@export_range(0.0, 1.0, 0.01) var guarded_push: float = 0.4
+## Stamina a guard costs for each point of damage it stops.
+@export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.4
+
+@export_group("Clashing")
+## Two blows of the same kind clash if the later one strikes within this time of the other one.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var clash_window: float = 0.1
+## Speed that it gives both fighters, away from each other.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var clash_push: float = 205.0
+## How long both are held still, how long their weapons fly back, and when both can act again.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var clash_pause: float = 0.1
+@export_range(0.0, 1.0, 0.01, "suffix:s") var clash_flight: float = 0.16
+@export_range(0.0, 2.0, 0.01, "suffix:s") var clash_time: float = 0.34
+## How fast the weapons turn away from each other, in radians per second.
+@export_range(0.0, 24.0, 0.5) var clash_turn: float = 11.0
+
+@export_group("Bouncing off")
+## How fast a weapon comes back from what it hits head-on, as a share of how fast it came.
+@export_range(0.0, 1.0, 0.01) var shield_bounce: float = 0.65
+@export_range(0.0, 1.0, 0.01) var weapon_bounce: float = 0.7
+@export_range(0.0, 1.0, 0.01) var armor_bounce: float = 0.5
+@export_range(0.0, 1.0, 0.01) var stone_bounce: float = 0.45
+## The same for something blunt that is pushed into a body.
+@export_range(0.0, 1.0, 0.01) var body_bounce: float = 0.2
+## A blow that goes less straight into the surface than this glances off and goes on. 0 is
+## along it, 1 is head-on.
+@export_range(0.0, 1.0, 0.01) var glance_below: float = 0.34
+## Armor has to stop at least this share of a blow to stop the weapon too.
+@export_range(0.0, 1.0, 0.01) var armor_holds: float = 0.45
+## How much later than usual the next blow can come after a light and after a hard bounce.
+@export var opening: Vector2 = Vector2(0.03, 0.12)
+## How long the weapon flies back freely after a light and after a hard bounce, in seconds.
+@export var flight: Vector2 = Vector2(0.07, 0.17)
+## Speed that a bounce gives the attacker's body, as a share of the push of the blow.
+@export_range(0.0, 1.0, 0.01) var push_back: float = 0.35
+## Slowest hit on walls and ground that counts.
+@export_range(0.0, 5000.0, 10.0, "suffix:px/s") var stone_speed: float = 450.0
+@export_group("Going through")
+## Share of its speed a blade and a blunt weapon lose in flesh, and for how long.
+@export_range(0.0, 1.0, 0.01) var blade_drag: float = 0.45
+@export_range(0.0, 1.0, 0.01) var blunt_drag: float = 0.75
+@export_range(0.0, 0.5, 0.005, "suffix:s") var drag_time: float = 0.07
+
+func damage_of(definition: CharacterDefinition, clip: ActionClip) -> WeaponDamage:
+	var style: WeaponStyle = definition.weapon
+	if style == null or clip.moves_shield or clip.strikes_with != ActionClip.Striker.WEAPON:
+		return unarmed
+	return weapons.get(WeaponShape.name_of(definition), unarmed)
+
+
+## Returns what [param speed] does to the damage.
+func speed_share(speed: float) -> float:
+	var share: float = pow(speed / reference_speed, speed_power)
+	return clampf(share, speed_limits.x, speed_limits.y)

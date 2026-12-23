@@ -1,0 +1,76 @@
+@tool
+class_name HitLayer
+extends MotionLayer
+## Bends the body where it is hit, and lets it go limp when it dies.
+##
+## A blow turns the struck bone around its joint, as hard as it lands and as far from the joint
+## as it lands. Springs bring everything back. While there is a [member ragdoll], the bones are
+## wherever that has them. One of these belongs to one character.
+
+## How fast the springs pull back, and how fast they come to rest.
+const STIFFNESS: float = 190.0
+const DAMPING: float = 15.0
+## Share of the turn that the bone a limb hangs on gets too.
+const PASSED_ON: float = 0.45
+## How much speed of a blow, in pixels per second, turns into turning.
+const TURN_PER_PUSH: float = 0.0085
+const SHIFT_PER_PUSH: float = 0.3
+const LARGEST_TURN: float = 0.95
+const LARGEST_KICK: float = 17.0
+
+var ragdoll: Ragdoll
+## Seconds until the body gives way to what knocked it.
+var wait: float = 0.0
+
+## Turn and turning speed of each bone that was hit.
+var _turns: Dictionary[StringName, Vector2] = {}
+## How far the hips are knocked aside, and how fast they move.
+var _shift: Vector2 = Vector2.ZERO
+var _shift_speed: Vector2 = Vector2.ZERO
+
+
+## Forgets everything that hit the body.
+func reset() -> void:
+	ragdoll = null
+	wait = 0.0
+	_turns.clear()
+	_shift = Vector2.ZERO
+	_shift_speed = Vector2.ZERO
+
+
+## Knocks [param bone] with [param push], a speed in rig space, [param lever] away from its
+## joint. [param parents] are the bones it hangs on, nearest first.
+func knock(bone: StringName, parents: Array[StringName], lever: Vector2, push: Vector2) -> void:
+	var kick: float = clampf(lever.cross(push) * TURN_PER_PUSH, -LARGEST_KICK, LARGEST_KICK)
+	_turn(bone, kick)
+	for parent: StringName in parents:
+		kick *= PASSED_ON
+		_turn(parent, kick)
+	_shift_speed += push * SHIFT_PER_PUSH
+
+
+func _turn(bone: StringName, kick: float) -> void:
+	_turns[bone] = _turns.get(bone, Vector2.ZERO) + Vector2(0.0, kick)
+
+
+func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+	var delta: float = context.delta if wait <= 0.0 else 0.0
+	wait = maxf(wait - context.delta, 0.0)
+	for bone: StringName in _turns.keys():
+		var turn: Vector2 = _turns[bone]
+		turn.y += (-turn.x * STIFFNESS - turn.y * DAMPING) * delta
+		turn.x = clampf(turn.x + turn.y * delta, -LARGEST_TURN, LARGEST_TURN)
+		if absf(turn.x) < 0.002 and absf(turn.y) < 0.02:
+			_turns.erase(bone)
+			continue
+		_turns[bone] = turn
+		pose.add_rotation(bone, turn.x)
+	_shift_speed += (-_shift * STIFFNESS - _shift_speed * DAMPING) * delta
+	_shift += _shift_speed * delta
+	if _shift.length_squared() > 0.001:
+		pose.add_offset(&"spine", _shift.limit_length(6.0))
+
+
+func finish(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+	if is_instance_valid(ragdoll):
+		ragdoll.pose_bones(pose, context)

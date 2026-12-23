@@ -1,0 +1,12 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://ui/fonts/grenze_gotisch.ttf" id="1_wc8e2"]
+
+[resource]
+base_font = ExtResource("1_wc8e2")
+variation_opentype = {
+2003265652: 680
+}
+opentype_features = {
+1819178349: 1
+}

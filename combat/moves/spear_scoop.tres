@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_2mpis"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_y2aj1"]
+
+[sub_resource type="Resource" id="Resource_x45ei"]
+script = ExtResource("1_2mpis")
+time = 0.21
+hips = Vector2(-10, 18)
+torso = 16.0
+head = 3.0
+chest_turn = -0.4
+hips_turn = -0.5
+near_arm = Vector2(-44, 78)
+far_arm = Vector2(0, 0)
+weapon_angle = 16.0
+weapon_slide = 4.0
+far_hand_on_weapon = 1.0
+far_grip = 40.0
+far_foot = Vector2(6, -5)
+far_foot_pitch = -8.0
+
+[sub_resource type="Resource" id="Resource_flo4i"]
+script = ExtResource("1_2mpis")
+time = 0.31
+hips = Vector2(8, 18)
+torso = 16.0
+head = 2.0
+chest_turn = 0.2
+hips_turn = 0.4
+near_arm = Vector2(14, 80)
+far_arm = Vector2(0, 0)
+weapon_angle = 48.0
+weapon_slide = 6.0
+far_hand_on_weapon = 1.0
+far_grip = 36.0
+near_foot_pitch = 16.0
+far_foot = Vector2(28, 0)
+
+[sub_resource type="Resource" id="Resource_b713t"]
+script = ExtResource("1_2mpis")
+time = 0.38
+hips = Vector2(24, 12)
+torso = 10.0
+chest_turn = 0.8
+hips_turn = 0.9
+near_arm = Vector2(60, 92)
+far_arm = Vector2(0, 0)
+weapon_angle = 96.0
+weapon_slide = 16.0
+far_hand_on_weapon = 1.0
+far_grip = 22.0
+near_foot_pitch = 30.0
+far_foot = Vector2(34, 0)
+
+[sub_resource type="Resource" id="Resource_ychk3"]
+script = ExtResource("1_2mpis")
+time = 0.48
+hips = Vector2(25, 8)
+torso = 2.0
+head = -3.0
+chest_turn = 0.8
+hips_turn = 0.9
+near_arm = Vector2(84, 88)
+far_arm = Vector2(0, 0)
+weapon_angle = 134.0
+weapon_slide = 16.0
+far_hand_on_weapon = 1.0
+far_grip = 22.0
+near_foot_pitch = 32.0
+far_foot = Vector2(34, 0)
+
+[sub_resource type="Resource" id="Resource_10p3i"]
+script = ExtResource("1_2mpis")
+time = 0.74
+hips = Vector2(8, 10)
+torso = 6.0
+chest_turn = 0.1
+hips_turn = 0.2
+near_arm = Vector2(14, 78)
+far_arm = Vector2(0, 0)
+weapon_angle = 110.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 38.0
+near_foot_pitch = 8.0
+far_foot = Vector2(12, -6)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_i5txx"]
+script = ExtResource("1_2mpis")
+time = 0.85
+hips = Vector2(1, 7)
+torso = 4.0
+chest_turn = -0.1
+near_arm = Vector2(4, 80)
+far_arm = Vector2(0, 0)
+weapon_angle = 101.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 44.0
+
+[resource]
+script = ExtResource("2_y2aj1")
+id = &"spear_scoop"
+display_name = "Scoop"
+length = 0.92
+next_from = 0.55
+keys = Array[ExtResource("1_2mpis")]([SubResource("Resource_x45ei"), SubResource("Resource_flo4i"), SubResource("Resource_b713t"), SubResource("Resource_ychk3"), SubResource("Resource_10p3i"), SubResource("Resource_i5txx")])
+strike_from = 0.24
+strike_to = 0.41

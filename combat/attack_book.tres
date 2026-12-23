@@ -1,0 +1,258 @@
+[gd_resource type="Resource" script_class="AttackBook" format=3]
+
+[ext_resource type="Resource" path="res://combat/moves/bare_high_guard.tres" id="1_cn7fi"]
+[ext_resource type="Resource" path="res://combat/moves/bare_low_guard.tres" id="1_vpimr"]
+[ext_resource type="Resource" path="res://combat/moves/bare_overhead.tres" id="2_hjgm5"]
+[ext_resource type="Resource" path="res://combat/moves/bare_mid_guard.tres" id="3_4p0du"]
+[ext_resource type="Script" path="res://combat/attack_set.gd" id="3_7pnhs"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/cross.tres" id="4_m2nlk"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/uppercut.tres" id="5_magqx"]
+[ext_resource type="Script" path="res://combat/attack_book.gd" id="6_kah4y"]
+[ext_resource type="Resource" path="res://combat/moves/shield_low_guard.tres" id="7_alwev"]
+[ext_resource type="Resource" path="res://combat/moves/sword_low_guard.tres" id="8_dcjvr"]
+[ext_resource type="Resource" path="res://combat/moves/shield_high_guard.tres" id="9_d4hx7"]
+[ext_resource type="Resource" path="res://combat/moves/shield_mid_guard.tres" id="11_pxnhq"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_low_guard.tres" id="12_iom3j"]
+[ext_resource type="Resource" path="res://combat/moves/sword_high_guard.tres" id="12_jq72r"]
+[ext_resource type="Resource" path="res://combat/moves/sword_mid_guard.tres" id="14_euh01"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_low_guard.tres" id="14_i4hgb"]
+[ext_resource type="Resource" path="res://combat/moves/sword_cleave.tres" id="15_cn7fi"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_wrath.tres" id="15_gh21p"]
+[ext_resource type="Resource" path="res://combat/moves/sword_lunge.tres" id="16_4p0du"]
+[ext_resource type="Resource" path="res://combat/moves/sword_heave.tres" id="17_d4hx7"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_sweep.tres" id="17_wak2e"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_high_guard.tres" id="18_058i6"]
+[ext_resource type="Resource" path="res://combat/moves/axe_low_guard.tres" id="18_slpub"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_mid_guard.tres" id="20_lflyv"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_wheel.tres" id="21_cn7fi"]
+[ext_resource type="Resource" path="res://combat/moves/mace_low_guard.tres" id="21_ufi4q"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_lunge_point.tres" id="22_i8ixf"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_rise.tres" id="23_5wm2r"]
+[ext_resource type="Resource" path="res://combat/moves/axe_high_guard.tres" id="24_27ale"]
+[ext_resource type="Resource" path="res://combat/moves/hammer_low_guard.tres" id="24_jrua4"]
+[ext_resource type="Resource" path="res://combat/moves/axe_mid_guard.tres" id="26_kauua"]
+[ext_resource type="Resource" path="res://combat/moves/axe_fall.tres" id="27_d4hx7"]
+[ext_resource type="Resource" path="res://combat/moves/flail_low_guard.tres" id="27_w5juf"]
+[ext_resource type="Resource" path="res://combat/moves/axe_swipe.tres" id="28_70l34"]
+[ext_resource type="Resource" path="res://combat/moves/axe_rise.tres" id="29_pxnhq"]
+[ext_resource type="Resource" path="res://combat/moves/spear_low_guard.tres" id="30_lswon"]
+[ext_resource type="Resource" path="res://combat/moves/mace_high_guard.tres" id="30_mny7q"]
+[ext_resource type="Resource" path="res://combat/moves/mace_mid_guard.tres" id="32_6px3g"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_low_guard.tres" id="33_g23ov"]
+[ext_resource type="Resource" path="res://combat/moves/mace_fall.tres" id="33_jq72r"]
+[ext_resource type="Resource" path="res://combat/moves/mace_swipe.tres" id="34_n1ctj"]
+[ext_resource type="Resource" path="res://combat/moves/mace_rise.tres" id="35_euh01"]
+[ext_resource type="Resource" path="res://combat/moves/twin_low_guard.tres" id="36_f2tho"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_high_guard.tres" id="36_g6goe"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_low_guard.tres" id="37_2dkp4"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_cross.tres" id="37_k2dlv"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_rise.tres" id="38_cn7fi"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_mid_guard.tres" id="38_jqy36"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_swipe.tres" id="39_6w8lm"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_fall.tres" id="39_058i6"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_high_guard.tres" id="40_xt733"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_rise.tres" id="41_lflyv"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_mid_guard.tres" id="42_jh068"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_drive.tres" id="46_d4hx7"]
+[ext_resource type="Resource" path="res://combat/moves/hammer_high_guard.tres" id="46_h2t52"]
+[ext_resource type="Resource" path="res://combat/moves/hammer_mid_guard.tres" id="48_oiy44"]
+[ext_resource type="Resource" path="res://combat/moves/hammer_crush.tres" id="49_4p0du"]
+[ext_resource type="Resource" path="res://combat/moves/hammer_rise.tres" id="51_d4hx7"]
+[ext_resource type="Resource" path="res://combat/moves/hammer_swing.tres" id="52_d4hx7"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_high_guard.tres" id="52_rmus2"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_mid_guard.tres" id="54_1xjq0"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_fall.tres" id="55_pxnhq"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_mow.tres" id="56_uw7rm"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_gather.tres" id="57_jq72r"]
+[ext_resource type="Resource" path="res://combat/moves/spear_high_guard.tres" id="58_lf3w5"]
+[ext_resource type="Resource" path="res://combat/moves/spear_mid_guard.tres" id="60_j4ina"]
+[ext_resource type="Resource" path="res://combat/moves/spear_chop.tres" id="61_euh01"]
+[ext_resource type="Resource" path="res://combat/moves/spear_stab.tres" id="62_058i6"]
+[ext_resource type="Resource" path="res://combat/moves/spear_scoop.tres" id="63_hjb0x"]
+[ext_resource type="Resource" path="res://combat/moves/flail_high_guard.tres" id="64_xt8cp"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_guard.tres" id="66_4hk8n"]
+[ext_resource type="Resource" path="res://combat/moves/flail_cast.tres" id="68_dsr1s"]
+[ext_resource type="Resource" path="res://combat/moves/flail_fall.tres" id="69_d4hx7"]
+[ext_resource type="Resource" path="res://combat/moves/twin_high_guard.tres" id="70_vgl3a"]
+[ext_resource type="Resource" path="res://combat/moves/flail_rise.tres" id="71_pxnhq"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_guard.tres" id="72_kqwyv"]
+[ext_resource type="Resource" path="res://combat/moves/twin_lance.tres" id="74_f7k58"]
+
+[sub_resource type="Resource" id="Resource_d4hx7"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("4_m2nlk")
+overhead = ExtResource("2_hjgm5")
+underhand = ExtResource("5_magqx")
+low_guard = ExtResource("1_vpimr")
+mid_guard = ExtResource("3_4p0du")
+high_guard = ExtResource("1_cn7fi")
+start_times = Vector3(0.15, 0.32, 0.27)
+end_times = Vector3(0.07, 0.12, 0.09)
+tiring = 0.8
+sharp_from = 0.0
+
+[sub_resource type="Resource" id="Resource_pxnhq"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("16_4p0du")
+overhead = ExtResource("15_cn7fi")
+underhand = ExtResource("17_d4hx7")
+low_guard = ExtResource("8_dcjvr")
+mid_guard = ExtResource("14_euh01")
+high_guard = ExtResource("12_jq72r")
+start_times = Vector3(0.2, 0.37, 0.32)
+end_times = Vector3(0.07, 0.12, 0.09)
+sharp_from = 0.25
+
+[sub_resource type="Resource" id="Resource_jq72r"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("22_i8ixf")
+overhead = ExtResource("21_cn7fi")
+underhand = ExtResource("23_5wm2r")
+low_guard = ExtResource("12_iom3j")
+mid_guard = ExtResource("20_lflyv")
+high_guard = ExtResource("18_058i6")
+start_times = Vector3(0.17999999, 0.35, 0.3)
+end_times = Vector3(0.06, 0.11, 0.08)
+tiring = 0.85
+sharp_from = 0.25
+
+[sub_resource type="Resource" id="Resource_euh01"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("28_70l34")
+overhead = ExtResource("27_d4hx7")
+underhand = ExtResource("29_pxnhq")
+low_guard = ExtResource("18_slpub")
+mid_guard = ExtResource("26_kauua")
+high_guard = ExtResource("24_27ale")
+start_times = Vector3(0.2, 0.37, 0.32)
+tiring = 1.05
+swipes = true
+sharp_from = 0.4
+
+[sub_resource type="Resource" id="Resource_058i6"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("34_n1ctj")
+overhead = ExtResource("33_jq72r")
+underhand = ExtResource("35_euh01")
+low_guard = ExtResource("21_ufi4q")
+mid_guard = ExtResource("32_6px3g")
+high_guard = ExtResource("30_mny7q")
+start_times = Vector3(0.2, 0.37, 0.3)
+swipes = true
+sharp_from = 0.4
+
+[sub_resource type="Resource" id="Resource_lflyv"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("39_6w8lm")
+overhead = ExtResource("39_058i6")
+underhand = ExtResource("41_lflyv")
+low_guard = ExtResource("37_2dkp4")
+mid_guard = ExtResource("38_jqy36")
+high_guard = ExtResource("36_g6goe")
+start_times = Vector3(0.21, 0.38, 0.31)
+end_times = Vector3(0.09, 0.14, 0.11)
+tiring = 1.15
+swipes = true
+sharp_from = 0.35
+
+[sub_resource type="Resource" id="Resource_i8ixf"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("46_d4hx7")
+overhead = ExtResource("15_gh21p")
+underhand = ExtResource("17_wak2e")
+low_guard = ExtResource("14_i4hgb")
+mid_guard = ExtResource("42_jh068")
+high_guard = ExtResource("40_xt733")
+start_times = Vector3(0.23, 0.39999998, 0.33)
+end_times = Vector3(0.13, 0.17, 0.14)
+tiring = 1.35
+sharp_from = 0.35
+
+[sub_resource type="Resource" id="Resource_5wm2r"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("52_d4hx7")
+overhead = ExtResource("49_4p0du")
+underhand = ExtResource("51_d4hx7")
+low_guard = ExtResource("24_jrua4")
+mid_guard = ExtResource("48_oiy44")
+high_guard = ExtResource("46_h2t52")
+start_times = Vector3(0.25, 0.42000002, 0.35000002)
+end_times = Vector3(0.14, 0.17, 0.15)
+tiring = 1.4
+swipes = true
+swipe_power = 0.76
+sharp_from = 0.45
+
+[sub_resource type="Resource" id="Resource_27ale"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("56_uw7rm")
+overhead = ExtResource("55_pxnhq")
+underhand = ExtResource("57_jq72r")
+low_guard = ExtResource("33_g23ov")
+mid_guard = ExtResource("54_1xjq0")
+high_guard = ExtResource("52_rmus2")
+start_times = Vector3(0.23, 0.39, 0.32)
+end_times = Vector3(0.12, 0.16, 0.13)
+tiring = 1.25
+swipes = true
+sharp_from = 0.5
+
+[sub_resource type="Resource" id="Resource_kauua"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("62_058i6")
+overhead = ExtResource("61_euh01")
+underhand = ExtResource("63_hjb0x")
+low_guard = ExtResource("30_lswon")
+mid_guard = ExtResource("60_j4ina")
+high_guard = ExtResource("58_lf3w5")
+start_times = Vector3(0.22, 0.38, 0.33)
+end_times = Vector3(0.11, 0.15, 0.12)
+tiring = 1.05
+sharp_from = 0.5
+
+[sub_resource type="Resource" id="Resource_70l34"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("68_dsr1s")
+overhead = ExtResource("69_d4hx7")
+underhand = ExtResource("71_pxnhq")
+low_guard = ExtResource("27_w5juf")
+mid_guard = ExtResource("66_4hk8n")
+high_guard = ExtResource("64_xt8cp")
+start_times = Vector3(0.24, 0.41000003, 0.35000002)
+end_times = Vector3(0.12, 0.14, 0.12)
+tiring = 1.2
+swipes = true
+sharp_from = 0.55
+
+[sub_resource type="Resource" id="Resource_mny7q"]
+script = ExtResource("3_7pnhs")
+thrust = ExtResource("74_f7k58")
+overhead = ExtResource("37_k2dlv")
+underhand = ExtResource("38_cn7fi")
+low_guard = ExtResource("36_f2tho")
+mid_guard = ExtResource("72_kqwyv")
+high_guard = ExtResource("70_vgl3a")
+start_times = Vector3(0.2, 0.37, 0.31)
+end_times = Vector3(0.09, 0.07, 0.08)
+tiring = 1.1
+sharp_from = 0.25
+
+[resource]
+script = ExtResource("6_kah4y")
+weapons = Dictionary[StringName, ExtResource("3_7pnhs")]({
+&"axe": SubResource("Resource_euh01"),
+&"cleaver": SubResource("Resource_lflyv"),
+&"flail": SubResource("Resource_70l34"),
+&"greatsword": SubResource("Resource_i8ixf"),
+&"mace": SubResource("Resource_058i6"),
+&"sabre": SubResource("Resource_jq72r"),
+&"scythe": SubResource("Resource_27ale"),
+&"spear": SubResource("Resource_kauua"),
+&"sword": SubResource("Resource_pxnhq"),
+&"twinblade": SubResource("Resource_mny7q"),
+&"war_hammer": SubResource("Resource_5wm2r")
+})
+bare_hands = SubResource("Resource_d4hx7")
+shield_low_guard = ExtResource("7_alwev")
+shield_mid_guard = ExtResource("11_pxnhq")
+shield_high_guard = ExtResource("9_d4hx7")

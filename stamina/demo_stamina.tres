@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StaminaRules" format=3]
+
+[ext_resource type="Script" path="res://stamina/stamina_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+most = 130.0
+refill = 32.0
+refill_delay = 0.9
+breath = 80.0
+run = 12.0
+climb = 13.0
+guard = 6.0
+attack = 16.0
+heavy_attack = 33.0
+roll = 36.0
+slide = 21.0
+dash = 26.0
+tired_walk = 0.45
+tired_climb = 0.25

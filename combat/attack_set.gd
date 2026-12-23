@@ -1,0 +1,27 @@
+class_name AttackSet
+extends Resource
+## How one kind of weapon is used: its three blows, its three guards, and how fast and tiring it
+## is.
+
+@export var thrust: ActionClip
+@export var overhead: ActionClip
+@export var underhand: ActionClip
+## Poses of a block that is held low, in the middle and high. Only the first key counts, except in
+## the middle one, which is the clip that plays.
+@export var low_guard: ActionClip
+@export var mid_guard: ActionClip
+@export var high_guard: ActionClip
+## Seconds from the button to the start of the strike, for a thrust, an overhead and an underhand.
+@export var start_times: Vector3 = Vector3(0.15, 0.23, 0.17)
+## Seconds from the end of the strike until the next blow can start.
+@export var end_times: Vector3 = Vector3(0.08, 0.13, 0.1)
+## What a blow costs, compared to others.
+@export_range(0.2, 3.0, 0.05) var tiring: float = 1.0
+## The thrust is a flat swipe with the edge or the head, not a stab with the point. It still goes
+## straight to the mouse.
+@export var swipes: bool = false
+## How hard that swipe hits. A very heavy head needs less than 1, or a light attack does too much.
+@export_range(0.2, 1.5, 0.01) var swipe_power: float = 1.0
+## Below this share of the weapon's length there is only a haft or a dull part, which does little.
+## Long weapons are weak against someone who gets inside.
+@export_range(0.0, 1.0, 0.01) var sharp_from: float = 0.3

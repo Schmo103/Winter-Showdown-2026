@@ -1,0 +1,177 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_wboaq"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_fr5m1"]
+
+[sub_resource type="Resource" id="Resource_ypbu1"]
+script = ExtResource("1_wboaq")
+time = 0.055
+hips = Vector2(-8, 6.6)
+chest_turn = -0.35
+hips_turn = -0.3
+near_arm = Vector2(13.02, 62.92)
+far_arm = Vector2(0, 0)
+weapon_angle = 104.8
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-8, -4)
+near_foot_pitch = 6.0
+far_foot = Vector2(4, -5)
+far_foot_pitch = -8.0
+
+[sub_resource type="Resource" id="Resource_37v8n"]
+script = ExtResource("1_wboaq")
+time = 0.115
+hips = Vector2(-15, 12.1)
+torso = -4.0
+head = -1.0
+chest_turn = -0.75
+hips_turn = -0.65
+near_arm = Vector2(2, 50)
+far_arm = Vector2(0, 0)
+weapon_angle = 96.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-15, 0)
+far_foot = Vector2(6, -8)
+far_foot_pitch = -13.0
+
+[sub_resource type="Resource" id="Resource_x510c"]
+script = ExtResource("1_wboaq")
+time = 0.165
+hips = Vector2(-18, 16.5)
+torso = -6.0
+head = -2.0
+chest_turn = -0.9
+hips_turn = -0.8
+near_arm = Vector2(-2, 47)
+far_arm = Vector2(0, 0)
+weapon_angle = 97.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-15, 0)
+far_foot = Vector2(10, -9)
+far_foot_pitch = -14.0
+
+[sub_resource type="Resource" id="Resource_hrumo"]
+script = ExtResource("1_wboaq")
+time = 0.215
+hips = Vector2(4, 16.5)
+torso = 7.0
+head = -1.0
+chest_turn = 0.1
+hips_turn = 0.4
+near_arm = Vector2(48, 72)
+far_arm = Vector2(0, 0)
+weapon_angle = 93.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-15, 0)
+near_foot_pitch = 14.0
+far_foot = Vector2(36, -7)
+far_foot_pitch = -13.0
+
+[sub_resource type="Resource" id="Resource_aaulk"]
+script = ExtResource("1_wboaq")
+time = 0.25
+hips = Vector2(29, 22)
+torso = 20.0
+head = 1.0
+chest_turn = 1.0
+hips_turn = 0.95
+near_arm = Vector2(82, 99)
+far_arm = Vector2(0, 0)
+weapon_angle = 90.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-15, 0)
+near_foot_pitch = 33.0
+far_foot = Vector2(54, 0)
+
+[sub_resource type="Resource" id="Resource_myn2h"]
+script = ExtResource("1_wboaq")
+time = 0.3
+hips = Vector2(38, 29.7)
+torso = 27.0
+head = 3.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(85, 100)
+far_arm = Vector2(0, 0)
+weapon_angle = 89.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-15, 0)
+near_foot_pitch = 39.0
+far_foot = Vector2(56, 0)
+
+[sub_resource type="Resource" id="Resource_8snoj"]
+script = ExtResource("1_wboaq")
+time = 0.42000000000000004
+hips = Vector2(33, 26.4)
+torso = 20.0
+head = 2.0
+chest_turn = 0.7
+hips_turn = 0.85
+near_arm = Vector2(60.4, 83.5)
+far_arm = Vector2(0, 0)
+weapon_angle = 95.6
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-15, 0)
+near_foot_pitch = 33.0
+far_foot = Vector2(55, 0)
+
+[sub_resource type="Resource" id="Resource_sy423"]
+script = ExtResource("1_wboaq")
+time = 0.56
+hips = Vector2(14, 13)
+torso = 8.0
+head = 1.0
+chest_turn = 0.15
+hips_turn = 0.3
+near_arm = Vector2(34, 68)
+far_arm = Vector2(0, 0)
+weapon_angle = 104.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-12, 0)
+near_foot_pitch = 14.0
+far_foot = Vector2(30, -8)
+far_foot_pitch = 9.0
+
+[sub_resource type="Resource" id="Resource_cdr2h"]
+script = ExtResource("1_wboaq")
+time = 0.6944
+hips = Vector2(3, 7)
+torso = 3.0
+hips_turn = 0.05
+near_arm = Vector2(31.9, 79.2)
+far_arm = Vector2(0, 0)
+weapon_angle = 113.8
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+near_foot = Vector2(-4, -4)
+near_foot_pitch = 5.0
+far_foot = Vector2(4, 0)
+
+[sub_resource type="Resource" id="Resource_07yxu"]
+script = ExtResource("1_wboaq")
+time = 0.8064
+hips = Vector2(1, 5)
+torso = 3.0
+near_arm = Vector2(31, 84)
+far_arm = Vector2(0, 0)
+weapon_angle = 118.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+
+[resource]
+script = ExtResource("2_fr5m1")
+id = &"greatsword_drive"
+display_name = "Drive"
+length = 0.8960000000000001
+next_from = 0.47040000000000004
+keys = Array[ExtResource("1_wboaq")]([SubResource("Resource_ypbu1"), SubResource("Resource_37v8n"), SubResource("Resource_x510c"), SubResource("Resource_hrumo"), SubResource("Resource_aaulk"), SubResource("Resource_myn2h"), SubResource("Resource_8snoj"), SubResource("Resource_sy423"), SubResource("Resource_cdr2h"), SubResource("Resource_07yxu")])
+strike_from = 0.2
+strike_to = 0.285

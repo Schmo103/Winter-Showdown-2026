@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://survival/survival.gd" id="1_survival"]
+[ext_resource type="PackedScene" path="res://map/wyrms_rest/wyrms_rest.tscn" id="2_map"]
+[ext_resource type="Script" path="res://combat/splatter.gd" id="3_blood"]
+[ext_resource type="Script" path="res://combat/fight_cues.gd" id="4_cues"]
+[ext_resource type="Script" path="res://combat/hit_view.gd" id="5_shapes"]
+[ext_resource type="Script" path="res://pvp/shared_camera.gd" id="6_camera"]
+[ext_resource type="Script" path="res://survival/crowd.gd" id="7_crowd"]
+[ext_resource type="PackedScene" path="res://pvp/pause_menu.tscn" id="8_pause"]
+[ext_resource type="Script" path="res://ui/hud/announcement.gd" id="11_words"]
+[ext_resource type="Script" path="res://ui/prompt_line.gd" id="12_prompts"]
+[ext_resource type="Script" path="res://ui/hud/wave_jaw.gd" id="13_jaw"]
+[ext_resource type="Script" path="res://survival/buff_picker.gd" id="10_picker"]
+
+[node name="Survival" type="Node2D"]
+script = ExtResource("1_survival")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+z_index = -10
+
+[node name="Splatter" type="Node2D" parent="."]
+script = ExtResource("3_blood")
+
+[node name="Cues" type="Node2D" parent="."]
+script = ExtResource("4_cues")
+
+[node name="HitView" type="Node2D" parent="."]
+script = ExtResource("5_shapes")
+
+[node name="Crowd" type="Node2D" parent="."]
+script = ExtResource("7_crowd")
+
+[node name="Camera" type="Camera2D" parent="."]
+physics_interpolation_mode = 2
+position = Vector2(0, -95)
+script = ExtResource("6_camera")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Players" type="HBoxContainer" parent="Interface"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 120.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Jaw" type="Control" parent="Interface"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 8.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("13_jaw")
+
+[node name="Banner" type="Control" parent="Interface"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 215.0
+offset_bottom = 315.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("11_words")
+
+[node name="Help" type="Control" parent="Interface"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -10.0
+offset_right = -20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_prompts")
+
+[node name="Center" type="CenterContainer" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BuffPicker" type="PanelContainer" parent="Interface/Center"]
+layout_mode = 2
+script = ExtResource("10_picker")
+
+[node name="Margin" type="MarginContainer" parent="Interface/Center/BuffPicker"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="List" type="VBoxContainer" parent="Interface/Center/BuffPicker/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Interface/Center/BuffPicker/Margin/List"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Pick a buff"
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="Interface/Center/BuffPicker/Margin/List"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PauseMenu" parent="Interface" instance=ExtResource("8_pause")]

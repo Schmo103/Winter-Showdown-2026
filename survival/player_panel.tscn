@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://survival/player_panel.gd" id="1_panel"]
+[ext_resource type="PackedScene" path="res://ui/hud/fighter_plate.tscn" id="2_plate"]
+
+[node name="PlayerPanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(290, 0)
+offset_right = 300.0
+offset_bottom = 118.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("1_panel")
+
+[node name="Plate" parent="." instance=ExtResource("2_plate")]
+layout_mode = 2
+
+[node name="Buffs" type="Control" parent="."]
+custom_minimum_size = Vector2(100, 28)
+layout_mode = 2
+mouse_filter = 2

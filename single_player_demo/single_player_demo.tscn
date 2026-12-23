@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://single_player_demo/single_player_demo.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://map/bell_gate/bell_gate.tscn" id="2_map"]
+[ext_resource type="Script" path="res://climbing/fighter_controller.gd" id="3_player"]
+[ext_resource type="Resource" path="res://single_player_demo/demo_movement.tres" id="4_move"]
+[ext_resource type="Script" path="res://turning/fighter_character.gd" id="5_char"]
+[ext_resource type="Resource" path="res://characters/wanderer.tres" id="6_wanderer"]
+[ext_resource type="Script" path="res://addons/character_designer/runtime/combat/combat_controls.gd" id="7_combat"]
+[ext_resource type="Script" path="res://single_player_demo/follow_camera.gd" id="8_camera"]
+[ext_resource type="Script" path="res://climbing/climb_controls.gd" id="10_climb"]
+[ext_resource type="Script" path="res://single_player_demo/animation_panel.gd" id="9_panel"]
+[ext_resource type="Resource" path="res://stamina/demo_stamina.tres" id="11_stamina"]
+[ext_resource type="Script" path="res://stamina/stamina_bar.gd" id="12_bar"]
+[ext_resource type="Script" path="res://controls/player_device.gd" id="13_device"]
+[ext_resource type="Script" path="res://ui/prompt_line.gd" id="14_prompts"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="style_heavy_ink"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/cel.tres" id="style_cel"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/painted.tres" id="style_painted"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/pixel.tres" id="style_pixel"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/silhouette.tres" id="style_silhouette"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 11.0
+height = 90.0
+
+[node name="SinglePlayerDemo" type="Node2D"]
+script = ExtResource("1_level")
+start_character = ExtResource("6_wanderer")
+styles = Array[Resource]([ExtResource("style_heavy_ink"), ExtResource("style_cel"), ExtResource("style_painted"), ExtResource("style_pixel"), ExtResource("style_silhouette")])
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+z_index = -10
+
+[node name="Player" type="CharacterBody2D" parent="."]
+collision_layer = 4
+collision_mask = 5
+position = Vector2(-300, 0)
+floor_snap_length = 12.0
+floor_max_angle = 0.872665
+script = ExtResource("3_player")
+stamina_rules = ExtResource("11_stamina")
+movement = ExtResource("4_move")
+faces_pointer = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, -45)
+shape = SubResource("CapsuleShape2D_player")
+
+[node name="Character" type="Node2D" parent="Player"]
+script = ExtResource("5_char")
+definition = ExtResource("6_wanderer")
+
+[node name="CombatControls" type="Node" parent="Player"]
+script = ExtResource("7_combat")
+
+[node name="ClimbControls" type="Node" parent="Player"]
+script = ExtResource("10_climb")
+
+[node name="Device" type="Node" parent="Player"]
+script = ExtResource("13_device")
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+physics_interpolation_mode = 2
+position = Vector2(-300, -95)
+zoom = Vector2(2, 2)
+script = ExtResource("8_camera")
+target = NodePath("../Player")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Control" parent="Interface"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -108.0
+offset_right = 1020.0
+offset_bottom = -12.0
+grow_vertical = 0
+script = ExtResource("14_prompts")
+text = "[A] [D] move   [Shift] run   [Space] jump, hold for higher   [S] drop through a platform, or fall faster   [Ctrl] or [C] hold to crouch
+[Left click] attack   [Middle click] or [R] heavy attack   [Right click] hold to guard   [Q] roll   [E] dash, or backstep while going backward
+[S] + [A] [D] + [Space] roll, or slide while running   [F] kick   [G] throw
+[W] hold to climb a ladder, wall or ledge, tap to hang from a ledge   [S] climb down   [Space] jump off"
+font_size = 16
+
+[node name="CharacterName" type="Control" parent="Interface"]
+offset_left = 20.0
+offset_top = 44.0
+offset_right = 1020.0
+offset_bottom = 68.0
+script = ExtResource("14_prompts")
+text = "Character"
+font_size = 16
+
+[node name="Stamina" type="Control" parent="Interface" node_paths=PackedStringArray("fighter")]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 34.0
+script = ExtResource("12_bar")
+fighter = NodePath("../../Player")
+
+[node name="AnimationPanel" type="PanelContainer" parent="Interface"]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -228.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+script = ExtResource("9_panel")

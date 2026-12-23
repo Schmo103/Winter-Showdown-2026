@@ -1,0 +1,151 @@
+# Combat
+
+Open `combat/combat_demo.tscn` and press F6. It is the single player demo with a dummy to fight. H puts the dummy back whole, J makes it stand, attack or defend itself, K gives it the next character's look, and L gives it a shield or takes that away.
+
+## Attacks
+
+The button picks the blow and the mouse says which way and how high it goes. How far away the mouse is does not matter.
+
+| | Mouse and keyboard | Gamepad |
+|---|---|---|
+| Thrust | left click | RT |
+| Overhead, comes down | scroll up or R | RB |
+| Underhand, comes up | scroll down or V | LB |
+| Kick | F | X |
+
+One flick of the wheel is one attack. A button pressed during a blow counts as soon as that is over.
+
+The blow finds its own distance (`AutoRange`). It lands on the nearest opponent on the side of the mouse, at the height of the mouse, or right under the mouse if that is on them. If nobody is near, it goes toward the mouse at the standard range, with only a small step. The long lunge is for an opponent who can't be reached without it. The height is fixed at the click; the distance follows the opponent for most of the wind-up. `AimLayer` brings the weapon there and lets the fighter step in only as far as needed.
+
+The mouse is a dot, or a ring while the opponent is too far away. When the mouse is beside them, a small mark on the opponent shows where the blow will land (`ReachCursor`). With `auto_range` off in `combat_rules.tres`, a blow lands exactly where the mouse is instead.
+
+- A thrust goes straight to any part of the body.
+- An overhead comes from above. It suits the head and the shoulders. Aimed at the legs of someone who stands up, it meets what is over them.
+- An underhand comes from below. It suits the legs and the belly.
+
+How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`; `warning` is added to every start), and how much stamina it costs (`tiring`).
+
+Every blow is drawn in the same four parts:
+
+- **Standing pose**: it starts there and ends there.
+- **Wind-up**: it jumps far back in the first ticks, so the click is answered and the opponent can read it. Then the weapon creeps on back until the strike and never stands still (`HANGS` and `DRIFTS` in `attack_book.gd`). A clip with its own drawn wind-up keeps it.
+- **Contact**: the pose is at its fullest when the blow lands.
+- **Follow-through**: the weapon flies on, settles and comes back. From `next_from` of the clip the fighter can walk, jump, roll or strike before the pose is over.
+
+The overhead and the underhand are heavy attacks. They wind up longer than a thrust, cost twice the stamina, and hit harder: more damage (`kind_damage`), more wear on armor and shields (`kind_wear`), and a push that throws the target back and makes it stagger (`kind_push`, `heavy_sideways`, `strongest_push`).
+
+### The weapons
+
+Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor. Here the thrust hits the torso, the overhead the head and the underhand a leg. No single blow takes more than `strongest_blow`.
+
+| | Reach | Hits after (s) | Damage | The thrust is |
+|---|---|---|---|---|
+| Sabre | 120 / 112 / 112 | .21 / .48 / .43 | 19 / 50 / 30 | a lunge from beside the head |
+| Sword | 128 / 120 / 120 | .24 / .50 / .45 | 27 / 56 / 29 | a lunge from the hip |
+| Twinblade | 128 / 88 / 112 | .24 / .48 / .43 | 19 / 49 / 26 | a two-handed lance |
+| Mace | 120 / 104 / 112 | .32 / .50 / .43 | 21 / 41 / 23 | a flat swing |
+| Axe | 96 / 112 / 112 | .32 / .50 / .45 | 23 / 44 / 32 | a flat hew from the shoulder |
+| Cleaver | 104 / 112 / 120 | .32 / .52 / .43 | 26 / 57 / 31 | a flat hew from the shoulder |
+| War hammer | 120 / 112 / 112 | .29 / .57 / .48 | 32 / 86 / 34 | a sledge swing off the shoulder |
+| Scythe | 104 / 120 / 120 | .34 / .55 / .53 | 34 / 80 / 35 | a mowing swing |
+| Spear | 136 / 136 / 128 | .26 / .52 / .52 | 24 / 46 / 26 | a two-handed stab |
+| Greatsword | 136 / 128 / 144 | .26 / .57 / .55 | 26 / 84 / 26 | a two-handed drive from the hip |
+| Flail | 120 / 128 / 136 | .36 / .50 / .50 | 34 / 72 / 38 | a flat swing of the ball |
+
+The left click is drawn for each kind of weapon, after how it is really used. Stabs load on the rear leg with the hand at the hip, then the arm goes first, the rear leg pushes and the front foot lands last. Axe, mace, cleaver, scythe and flail load over the rear shoulder like a baseball bat, the hips turn first, and the weapon swings flat past the viewer at the height of the mouse. All go a little past their goal and pull back. A flat swing gets no extra damage for being faster than a stab.
+
+`SwingStreak` draws the streak: a crescent behind a swing, a point with speed lines on a stab. It takes the place of the addon's trail. Capes and skirts are made heavier in combat (`_weigh_down` in `damageable_character.gd`), so a lunge does not throw them over the head.
+
+What hits is the weapon as it is drawn (`WeaponShape`): its real length, and the outer edge of its head. Below `sharp_from` it is only a haft, which hurts less (`haft_damage`). A thrust that is a flat swipe (`swipes`) still lands where the mouse is, like any other. It hits only while it is close to that line, so that it doesn't catch a leg on the way to the head.
+
+A thrust gets more of its damage through armor. Which clips a weapon uses is in `attack_book.tres`; one that lacks a blow borrows it from another weapon. The poses made for this are in `moves/`.
+
+The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strike, so that it lands where the blow is aimed. Then it flies on, swings out and comes to rest.
+
+## Blocks, parries and kicks
+
+- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. An arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. Whoever was blocked can do nothing for `blocked_time`, so the blocker can always strike first. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
+- **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). A left click that is parried knocks the attacker down. A heavy attack that is parried makes them stagger long enough to be hit for free (`parried_time`). Holding the block never parries, and raising it again within `parry_rest` doesn't either.
+- **Kick**: opens any block for a moment. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`. Every kick shoves them back, with a block or without (`broken_push`, `kick_push`).
+- **Knocked down**: they can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike.
+- **Miss**: a blow that touches nothing plays to its end and can't be cut short (`missed_time`), long enough for a quick answer.
+- **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
+
+Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).
+
+`FightCues` shows one sign for each blow, where it landed: a burst for a hit, a ring with "Armor", "Blocked", "Parry", "Guard broken" or "Stunned", and a small "Miss". The part that was hit lights up.
+
+## Seeing why
+
+B shows the shapes that can be hit, the line of each weapon and where a blow is aimed. While someone blocks, what the stance covers is blue and what is open is red. Every blow that lands stops the game for a second and says which part it hit and why it was blocked or not. `HitView` does this.
+
+## The dummy
+
+`Dummy` presses the buttons and `FighterBrain` decides which. It has the same blows, blocks, parries and stamina as the player and aims with a mouse of its own that moves at a limited speed. It sees everything a moment late (`reaction_time`).
+
+- It picks the blow and body part that promise the most, going by armor, what is still there, and what the opponent's block leaves open.
+- It remembers how often and in which stance the opponent blocks, and how high they strike. It kicks those who block a lot.
+- It punishes blows that missed, and anyone who was parried, kicked open or knocked down. It goes on after a hit and steps out after a blocked blow.
+- It answers blows with a block, a parry, a step back, or not at all, and backs off when it is tired.
+- It runs after an opponent who is far away and follows them onto other platforms. It jumps, drops, climbs ladders and walls and pulls itself up on edges, and does not always take the same way.
+- It rolls or jumps past the opponent to strike from behind, more often if they block a lot or if it stands with its back to an edge. It also dodges blows that way, jumps back after an attack, and rolls away while it gets up.
+- In defend mode it holds its ground and only strikes back. It does not follow onto other platforms.
+
+It is a `FighterController` like the player, with the same speeds, jump and stamina costs. It holds the buttons of its own `VirtualPad` (see `controls/README.md`). `FighterFootwork` presses them to get somewhere, and `LevelMap` knows the ways. That reads the floors, ladders and walls from the level when it is first needed, so a new map needs nothing extra as long as its floors are `StaticBody2D`s with rectangles that are not rotated.
+
+`skill`, `reaction_time`, `mobility` and the shares on the Brain node of `dummy/dummy.tscn` make it easier or harder.
+
+## How a fighter falls
+
+`Ragdoll` is ten heavy pieces with the weights of a real body. The joints have strength: the legs hold for a moment, then the knees give in while the arms reach for the ground, and the strength fades until only stiffness is left. A blow topples the body over its feet, more the higher it lands. `HOLD_TIME`, `GIVE_IN_TIME`, `LIMP_TIME` and `STIFFNESS` change how it goes down.
+
+## How a blow works
+
+`BlowFinder` follows the weapon through everything it passed since the last tick and compares it with the bones of every `FighterBody`. It uses no physics shapes. The first thing the weapon touches takes the blow, right there, and the weapon stops there. Where parts lie over each other, the one in front counts. There is one exception: a limb that hangs behind the part under the mouse does not catch a blow that is about to reach that part.
+
+Damage is the weapon's `cut`, `stab` and `blunt`, scaled by how fast the weapon went at the spot where it landed, less the speed of whoever it hit. The tip of a full swing hurts most. An edge that moves across its length cuts, a point that moves along its length stabs.
+
+`Vitals` then works out what that does:
+
+- **Armor** is read from the drawing: whatever is drawn in steel, iron, brass, bone, wood or leather protects the part it is on. A blow that lands in a gap ignores it. Armor stops most of a cut, less of a stab and half of a blunt blow, and wears down. It cracks at half its strength and falls off when it is used up.
+- **Limbs** come off after enough cutting in one place, if the last cut is heavy enough. Without the weapon arm there are no weapon attacks. Losing the head or a leg kills.
+- **Bleeding** takes health for a few seconds after a wound.
+- **Shields** break after they stopped enough.
+
+## What the weapon does when it hits
+
+`BlowFinder` also looks for hard things in the weapon's way: a block whose stance covers the part the blow is about to hit, a weapon that strikes, and solid ground and walls (not one-way platforms, and not towers that are only for climbing). `WeaponRecoil` then turns the speed of the weapon, the spot it hit and the way that surface faces into a bounce, and `RecoilLayer` shows it.
+
+- A shield, a guard, whole armor and stone throw the weapon back the way it came, harder the faster and the more head-on it hit. The attacker cannot strike or block until then.
+- A blow along a surface glances off and goes on.
+- If both fighters strike with the same kind of blow at the same time, such as two overheads, the weapons clash: both bounce off, nobody is hurt, both slide back a little and can act again at the same moment. The later blow has to strike within `clash_window` of the first, or the first one lands.
+- If two different blows meet on the way, both bounce.
+- A blow that bounced stays where it was stopped while the arm comes back. It does not go on toward the opponent. A ram with something blunt always stops at the body (`body_bounce`).
+- Flesh, and armor or a shield that breaks, only slow the weapon down.
+
+None of this knows what swings the weapon. It gets the weapon's place now and a tick ago.
+
+Every number is in `combat_rules.tres` and, with its default, in `combat_rules.gd`.
+
+## Giving it to a fighter
+
+Under the `CharacterBody2D`: a `DamageableCharacter` instead of a `ProceduralCharacter2D`, a `FighterBody` and a `BlowFinder`. `dummy/dummy.tscn` has all three. Put one `Splatter` in the level for blood and sparks.
+
+## For online play
+
+`Vitals` is plain numbers that change only in `take`, `block` and `step`, and `WeaponRecoil` is the same with `strike`, `jolt`, `slow` and `step`, so a rollback can store and restore them. So are `ParryTiming`, and `stance`, `guard_height` and `down` of `FighterBody`. `FighterBrain` uses random numbers, so only one side should run it. Hits depend on the pose, so they need the same pose on both sides. Marks, blood, loose pieces and the falling body are only for show.
+
+`BlowFinder` and `FighterBody` still run in `_physics_process`, so they have to be called from the rollback tick instead.
+
+## When the addon is updated
+
+`damageable_character.gd`, `loose_piece.gd`, `cloth_crew.gd` and everything named `swift_` use private members of the addon's character and part renderers. Check those first. The addon itself is unchanged.
+
+### Keeping it quick
+
+Moving bones and cloth is most of what a fight costs, so:
+
+- `ClothCrew` lets cloth, sleeves and trousers follow the bones once for every picture, not in every physics tick. Nothing in the rules reads them. The steps of hanging cloth run on all processor cores.
+- `SwiftCloth` and `SwiftDrape` do the math of the addon's `VerletCloth` and `GarmentDrape` in one method without calls. After an addon update, run `godot --headless --path . -s res://combat/tools/swift_cloth_test.gd`: the cloth of both must be 0 apart. If it is not, copy what changed.
+- `SwiftGround` keeps limbs out of the ground like `BodyGround`, and skips what is nowhere near it.
+- Marks are painted a few parts per frame, and enemies are painted before they come in, so neither makes the game stop for a moment.

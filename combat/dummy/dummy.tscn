@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/dummy/dummy.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://combat/damageable_character.gd" id="2_char"]
+[ext_resource type="Resource" path="res://combat/dummy/dummy_character.tres" id="3_look"]
+[ext_resource type="Resource" path="res://combat/combat_rules.tres" id="4_rules"]
+[ext_resource type="Script" path="res://combat/fighter_body.gd" id="5_body"]
+[ext_resource type="Script" path="res://combat/blow_finder.gd" id="6_blows"]
+[ext_resource type="Resource" path="res://combat/fighting_stamina.tres" id="7_stamina"]
+[ext_resource type="Script" path="res://combat/dummy/fighter_brain.gd" id="8_brain"]
+[ext_resource type="Script" path="res://combat/dummy/pad_climb_controls.gd" id="9_climb"]
+[ext_resource type="Resource" path="res://single_player_demo/demo_movement.tres" id="10_move"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_dummy"]
+radius = 11.0
+height = 90.0
+
+[node name="Dummy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 5
+floor_snap_length = 12.0
+script = ExtResource("1_dummy")
+stamina_rules = ExtResource("7_stamina")
+movement = ExtResource("10_move")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -45)
+shape = SubResource("CapsuleShape2D_dummy")
+
+[node name="Character" type="Node2D" parent="."]
+script = ExtResource("2_char")
+rules = ExtResource("4_rules")
+definition = ExtResource("3_look")
+
+[node name="Body" type="Node" parent="." node_paths=PackedStringArray("character")]
+script = ExtResource("5_body")
+character = NodePath("../Character")
+rules = ExtResource("4_rules")
+
+[node name="Blows" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("6_blows")
+body = NodePath("../Body")
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("8_brain")
+
+[node name="ClimbControls" type="Node" parent="."]
+script = ExtResource("9_climb")

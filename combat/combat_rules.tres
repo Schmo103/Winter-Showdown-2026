@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="CombatRules" format=3]
+
+[ext_resource type="Resource" path="res://combat/attack_book.tres" id="1_2xs8o"]
+[ext_resource type="Script" path="res://combat/combat_rules.gd" id="1_vu4i0"]
+[ext_resource type="Script" path="res://combat/weapon_damage.gd" id="2_2xs8o"]
+
+[sub_resource type="Resource" id="Resource_dw2lp"]
+script = ExtResource("2_2xs8o")
+cut = 0.0
+stab = 0.0
+blunt = 9.0
+weight = 0.9
+
+[sub_resource type="Resource" id="Resource_iqiel"]
+script = ExtResource("2_2xs8o")
+cut = 25.0
+stab = 6.0
+blunt = 8.0
+weight = 1.35
+
+[sub_resource type="Resource" id="Resource_2xs8o"]
+script = ExtResource("2_2xs8o")
+cut = 23.0
+stab = 4.0
+blunt = 9.0
+weight = 1.5
+
+[sub_resource type="Resource" id="Resource_dw41s"]
+script = ExtResource("2_2xs8o")
+cut = 2.0
+stab = 0.0
+blunt = 31.0
+weight = 1.5
+
+[sub_resource type="Resource" id="Resource_tawyh"]
+script = ExtResource("2_2xs8o")
+cut = 33.0
+stab = 28.0
+blunt = 8.0
+weight = 1.7
+
+[sub_resource type="Resource" id="Resource_xhtrx"]
+script = ExtResource("2_2xs8o")
+cut = 4.0
+stab = 0.0
+blunt = 23.0
+weight = 1.6
+
+[sub_resource type="Resource" id="Resource_1l21c"]
+script = ExtResource("2_2xs8o")
+cut = 23.0
+stab = 23.0
+blunt = 3.0
+weight = 0.75
+
+[sub_resource type="Resource" id="Resource_qmcvm"]
+script = ExtResource("2_2xs8o")
+cut = 46.0
+stab = 17.0
+blunt = 0.0
+weight = 1.3
+
+[sub_resource type="Resource" id="Resource_43wer"]
+script = ExtResource("2_2xs8o")
+cut = 40.0
+stab = 31.0
+blunt = 3.0
+weight = 1.1
+
+[sub_resource type="Resource" id="Resource_316w0"]
+script = ExtResource("2_2xs8o")
+cut = 24.0
+stab = 26.0
+
+[sub_resource type="Resource" id="Resource_j6ve3"]
+script = ExtResource("2_2xs8o")
+cut = 22.0
+blunt = 3.0
+weight = 0.9
+
+[sub_resource type="Resource" id="Resource_qpru8"]
+script = ExtResource("2_2xs8o")
+cut = 0.0
+stab = 0.0
+blunt = 41.0
+weight = 2.1
+
+[resource]
+script = ExtResource("1_vu4i0")
+weapons = Dictionary[StringName, ExtResource("2_2xs8o")]({
+&"axe": SubResource("Resource_iqiel"),
+&"cleaver": SubResource("Resource_2xs8o"),
+&"flail": SubResource("Resource_dw41s"),
+&"greatsword": SubResource("Resource_tawyh"),
+&"mace": SubResource("Resource_xhtrx"),
+&"sabre": SubResource("Resource_1l21c"),
+&"scythe": SubResource("Resource_qmcvm"),
+&"spear": SubResource("Resource_43wer"),
+&"sword": SubResource("Resource_316w0"),
+&"twinblade": SubResource("Resource_j6ve3"),
+&"war_hammer": SubResource("Resource_qpru8")
+})
+attacks = ExtResource("1_2xs8o")
+unarmed = SubResource("Resource_dw2lp")
+health_shares = PackedFloat32Array(1.7, 1, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6)
+limb_strengths = PackedFloat32Array(52, 0, 48, 48, 38, 38, 70, 70, 54, 54)

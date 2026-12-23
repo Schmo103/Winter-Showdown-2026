@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pvp/duel.gd" id="1_duel"]
+[ext_resource type="PackedScene" path="res://map/bell_gate/bell_gate.tscn" id="2_map"]
+[ext_resource type="Script" path="res://combat/splatter.gd" id="3_blood"]
+[ext_resource type="Script" path="res://combat/fight_cues.gd" id="4_cues"]
+[ext_resource type="Script" path="res://combat/hit_view.gd" id="5_shapes"]
+[ext_resource type="Script" path="res://pvp/shared_camera.gd" id="6_camera"]
+[ext_resource type="PackedScene" path="res://pvp/pause_menu.tscn" id="8_pause"]
+[ext_resource type="Script" path="res://ui/hud/announcement.gd" id="11_words"]
+[ext_resource type="Script" path="res://ui/prompt_line.gd" id="12_prompts"]
+
+[node name="Duel" type="Node2D"]
+script = ExtResource("1_duel")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+z_index = -10
+
+[node name="Splatter" type="Node2D" parent="."]
+script = ExtResource("3_blood")
+
+[node name="Cues" type="Node2D" parent="."]
+script = ExtResource("4_cues")
+
+[node name="HitView" type="Node2D" parent="."]
+script = ExtResource("5_shapes")
+
+[node name="Camera" type="Camera2D" parent="."]
+physics_interpolation_mode = 2
+position = Vector2(0, -95)
+script = ExtResource("6_camera")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Panels" type="HBoxContainer" parent="Interface"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 14.0
+offset_right = -20.0
+offset_bottom = 214.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Banner" type="Control" parent="Interface"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 150.0
+offset_bottom = 250.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("11_words")
+
+[node name="Help" type="Control" parent="Interface"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -10.0
+offset_right = -20.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("12_prompts")
+
+[node name="PauseMenu" parent="Interface" instance=ExtResource("8_pause")]

@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_ny504"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_btwqx"]
+
+[sub_resource type="Resource" id="Resource_8k10c"]
+script = ExtResource("1_ny504")
+time = 0.09
+hips = Vector2(-8, 13)
+torso = 6.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(40, 72)
+far_arm = Vector2(0, 0)
+weapon_angle = 150.0
+far_hand_on_weapon = 1.0
+far_grip = 32.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_yl7ya"]
+script = ExtResource("1_ny504")
+time = 0.5
+hips = Vector2(-9, 14.4)
+torso = 7.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(40, 72)
+far_arm = Vector2(0, 0)
+weapon_angle = 151.0
+far_hand_on_weapon = 1.0
+far_grip = 32.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_xoqwy"]
+script = ExtResource("1_ny504")
+time = 0.76
+hips = Vector2(-8, 13)
+torso = 6.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(40, 72)
+far_arm = Vector2(0, 0)
+weapon_angle = 150.0
+far_hand_on_weapon = 1.0
+far_grip = 32.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[resource]
+script = ExtResource("2_btwqx")
+id = &"hammer_mid_guard"
+display_name = "Guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_ny504")]([SubResource("Resource_8k10c"), SubResource("Resource_yl7ya"), SubResource("Resource_xoqwy")])
