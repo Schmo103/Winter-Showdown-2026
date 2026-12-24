@@ -7,6 +7,8 @@ extends Dummy
 const TEAM: int = 2
 const FADE_IN: float = 0.35
 const FADE_OUT: float = 0.6
+## An enemy has much less health than a player, so its limbs hold this share of what theirs do.
+const LIMBS_HOLD: float = 0.65
 ## How long the body lies there. It stops moving a while before.
 const LIES_FOR: float = 3.6
 const STILL_AFTER: float = 2.2
@@ -170,7 +172,7 @@ func _create_rules() -> CombatRules:
 	rules.kind_damage *= kind.damage
 	var limbs: PackedFloat32Array = rules.limb_strengths.duplicate()
 	for zone: int in limbs.size():
-		limbs[zone] *= kind.toughness
+		limbs[zone] *= kind.toughness * LIMBS_HOLD
 	rules.limb_strengths = limbs
 	if kind.is_boss:
 		# Nobody kills a boss by cutting it down in two blows, or keeps kicking it over.

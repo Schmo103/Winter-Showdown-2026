@@ -107,7 +107,8 @@ func _physics_process(delta: float) -> void:
 		(movement as FighterMovement).has_wings = false
 
 
-## A fighter who is out of breath waits with everything that costs stamina.
+## A fighter who is out of breath waits with everything that costs stamina. They can still block, but
+## a blow gets partly through, see [method FighterBody.is_winded].
 func can_start(clip: ActionClip) -> bool:
 	if clip.id == ROLL_CLIP and not is_on_floor():
 		return false
@@ -144,9 +145,7 @@ func _on_action_started(clip: ActionClip) -> void:
 func _has_breath_for(clip: ActionClip) -> bool:
 	if stamina == null or not stamina.is_out_of_breath:
 		return true
-	return (
-		not StaminaRules.is_guard(clip) and stamina_rules.cost_of(clip, character.definition) <= 0.0
-	)
+	return stamina_rules.cost_of(clip, character.definition) <= 0.0
 
 
 ## Uses and refills stamina, and slows down a fighter who has none.
@@ -158,12 +157,10 @@ func _tire(delta: float) -> void:
 	if _is_climbing():
 		drain = stamina_rules.climb if climbing.is_climbing_up() else 0.0
 	elif is_guarding:
-		drain = stamina_rules.guard
+		drain = stamina_rules.guard if not stamina.is_out_of_breath else 0.0
 	elif _is_sprinting() and not stamina.is_out_of_breath:
 		drain = stamina_rules.run
 	stamina.step(delta, drain, stamina_rules)
-	if is_guarding and stamina.is_out_of_breath:
-		character.stop_action()
 	if movement is FighterMovement:
 		(movement as FighterMovement).vigor = stamina.vigor
 		(movement as FighterMovement).tired_walk = stamina_rules.tired_walk

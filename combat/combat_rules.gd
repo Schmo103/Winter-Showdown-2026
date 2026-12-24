@@ -2,7 +2,7 @@ class_name CombatRules
 extends Resource
 ## Every number of the fighting: health, armor, limbs, weapons and how blows push.
 
-@export_range(1.0, 1000.0, 1.0) var health: float = 100.0
+@export_range(1.0, 1000.0, 1.0) var health: float = 150.0
 ## No single blow takes more health than this.
 @export_range(1.0, 1000.0, 1.0) var strongest_blow: float = 80.0
 
@@ -24,6 +24,11 @@ extends Resource
 
 ## Share of its damage that a weapon does below [member AttackSet.sharp_from].
 @export_range(0.0, 1.0, 0.01) var haft_damage: float = 0.35
+
+@export_group("Keeping apart")
+## Opponents can't get closer to each other than this, from middle to middle, in character pixels.
+## Only a roll or a dash goes through, or a jump over them.
+@export_range(0.0, 100.0, 1.0) var fighting_gap: float = 60.0
 
 @export_group("Being hit")
 ## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
@@ -81,6 +86,8 @@ extends Resource
 @export_range(0.0, 3.0, 0.05, "suffix:s") var steady_time: float = 0.8
 ## Speed that a kick gives whoever it hits without a block.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var kick_push: float = 340.0
+## How far a kick steps forward, in character pixels.
+@export_range(0.0, 100.0, 1.0) var kick_step: float = 28.0
 @export_group("Open for a counter")
 ## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
 ## end of the blow plays on meanwhile.
@@ -116,7 +123,7 @@ extends Resource
 @export_range(1.0, 3.0, 0.05) var back_damage: float = 1.3
 ## Share of its speed that a fighter loses who wears steel from head to foot. Less armor, and
 ## lighter one, slows down less, and what has broken off no longer does.
-@export_range(0.0, 1.0, 0.01) var armor_burden: float = 0.2
+@export_range(0.0, 1.0, 0.01) var armor_burden: float = 0.36
 ## Share of a cut, a stab and a blunt blow that whole armor stops.
 @export var stops: Vector3 = Vector3(0.92, 0.7, 0.5)
 @export_range(1.0, 500.0, 1.0) var shield_strength: float = 110.0
@@ -150,6 +157,11 @@ extends Resource
 ## blows at a block tires the attacker and not the blocker.
 @export_range(0.0, 200.0, 1.0) var block_breath: float = 20.0
 @export_range(0.0, 200.0, 1.0) var blocked_cost: float = 12.0
+
+## Share of a blow that gets through the block of someone out of breath. It never kills. The speed that
+## it gives them at least.
+@export_range(0.0, 1.0, 0.01) var tired_block_damage: float = 0.35
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var tired_block_push: float = 280.0
 
 @export_group("Clashing")
 ## Two blows of the same kind clash if the later one strikes within this time of the other one.

@@ -11,7 +11,7 @@ extends MotionLayer
 const SWEET_SPOT: float = 0.93
 ## The hand is not pulled in further than this, compared to a straight arm. Below 0 it is behind the
 ## shoulder.
-const SHORTEST_REACH: float = -0.45
+const SHORTEST_REACH: float = 0.4
 ## How much of the way forward a thrust still has at the steepest.
 const STEEPEST: float = 0.12
 ## How far off the mouse a swing still is, in radians, when the arm is all the way out and when it
@@ -30,7 +30,7 @@ const DEEPEST_BEND: float = 0.45
 const LEVEL: float = 0.35
 const CROUCH: float = 0.75
 ## How far the arm is out, as a share of its length, where a thrust and a swing step in to.
-const STEPS_IN_TO: Vector2 = Vector2(0.55, 0.3)
+const STEPS_IN_TO: Vector2 = Vector2(0.75, 0.75)
 ## How far the hips go back to make room, and how far the shoulder is from them, in leg lengths.
 const FURTHEST_BACK: float = 0.3
 const BACK_LENGTH: float = 0.5

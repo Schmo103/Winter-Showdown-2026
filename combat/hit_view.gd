@@ -95,7 +95,7 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, _was_blocked: bool, who: Fight
 ## Says in a few words what became of [param blow], and why.
 func _explain(blow: Blow, outcome: Vitals.Outcome, who: FighterBody) -> String:
 	var part: String = BodyZone.all()[blow.zone].label
-	var needed: GuardStance.Id = who.get_stance_for(blow.zone, blow.point)
+	var needed: GuardStance.Id = who.get_stance_for(blow.zone, blow.point, blow.kind)
 	var needed_name: String = GuardStance.NAMES[needed].to_lower()
 	var guard: String = GuardStance.NAMES[who.stance].to_lower()
 	match blow.result:

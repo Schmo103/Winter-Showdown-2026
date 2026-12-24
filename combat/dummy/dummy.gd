@@ -82,8 +82,6 @@ func _physics_process(delta: float) -> void:
 		_face()
 	(climbing as PadClimbControls).step(delta)
 	super(delta)
-	if stamina != null and stamina.is_out_of_breath:
-		_lower_guard()
 
 
 ## Puts it back where it started, whole.
@@ -203,7 +201,7 @@ func _hold_back() -> void:
 func _raise_guard() -> void:
 	var wanted: ActionClip = _book.find_guard(character.definition)
 	var clip: ActionClip = character.get_action()
-	if wanted == null or clip == wanted or not character.can_act() or not _has_breath():
+	if wanted == null or clip == wanted or not character.can_act():
 		return
 	if not _was_blocking:
 		body.parry.press(body.rules)

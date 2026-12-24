@@ -20,8 +20,8 @@ The blow finds its own distance (`AutoRange`). It lands on the nearest opponent 
 The mouse is a dot, or a ring while the opponent is too far away. When the mouse is beside them, a small mark on the opponent shows where the blow will land (`ReachCursor`). With `auto_range` off in `combat_rules.tres`, a blow lands exactly where the mouse is instead.
 
 - A thrust goes straight to any part of the body.
-- An overhead comes from above. It suits the head and the shoulders. Aimed at the legs of someone who stands up, it meets what is over them.
-- An underhand comes from below. It suits the legs and the belly.
+- An overhead always goes for the head, wherever the mouse is, and only a high block stops it.
+- An underhand always goes for the legs, and only a low block stops it.
 
 How long each weapon takes to start and to end each kind is in `attack_book.tres` (`start_times`, `end_times`), and how much stamina it costs (`tiring`).
 
@@ -75,7 +75,9 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 - **Running away**: a blow at someone takes along the speed with which its fighter comes at them, a little faster if it has to, and follows them until it lands (`FighterBody._chase`). One that misses slides on. It never carries anyone over an edge.
 - **In the back**: does more (`back_damage`) and makes them stumble for `stun_time`, but not twice in a row (`steady_time`).
 - **Backing up**: whoever faces an opponent nearby only backs away at a walk.
-- **Armor**: a whole suit of steel takes a fifth of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
+- **Armor**: a whole suit of steel takes 36% of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
+- **Tired**: without stamina a fighter can still block. The block then lets part of the damage through (`tired_block_damage`), though that never kills, and is shoved back further (`tired_block_push`).
+- **Gap**: opponents on the ground stop `fighting_gap` pixels apart. Only a roll, a dash or a jump gets past. Whoever strikes from that near takes a small step back in the wind-up, so that the arm can swing all the way out. A kick takes a step forward (`kick_step`).
 - **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).

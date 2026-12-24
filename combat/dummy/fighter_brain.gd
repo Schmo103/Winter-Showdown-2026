@@ -18,6 +18,8 @@ enum Plan { WATCH, GO_IN, BACK_OFF }
 const NO_BLOW: int = -1
 ## Nearer than this it makes room before it strikes, in character pixels.
 const CLOSEST: float = 30.0
+## How near it gets for a kick, with the step that a kick takes, in character pixels.
+const KICKS_FROM: float = 74.0
 ## How near to its goal the mouse has to be before it strikes, in pixels.
 const ON_TARGET: float = 6.0
 ## Someone this much higher or lower is out of reach, in pixels.
@@ -355,7 +357,7 @@ func _notice_blow(sight: Sight) -> void:
 	if kind == AttackBook.Kind.KICK:
 		_answer = _pick_dodge(kind) if randf() < dodge_kick_share else Answer.NONE
 		return
-	_their_aim = lerpf(_their_aim, _height_of(sight.look), 0.35)
+	_their_aim = lerpf(_their_aim, _height_of(_find_goal_of(sight)), 0.35)
 	var shares: Vector3 = attacker_answers if is_attacker else defender_answers
 	var luck: float = randf()
 	_answer = Answer.NONE
@@ -367,6 +369,18 @@ func _notice_blow(sight: Sight) -> void:
 		_answer = _pick_dodge(kind)
 
 
+## Returns where the opponent strikes: where they look, or where their heavy attack always goes.
+func _find_goal_of(sight: Sight) -> Vector2:
+	if sight.clip == null:
+		return sight.look
+	match body.rules.attacks.kind_of(sight.clip):
+		AttackBook.Kind.OVERHEAD:
+			return Vector2(sight.look.x, body.get_zone_place(BodyZone.Id.HEAD).y)
+		AttackBook.Kind.UNDERHAND:
+			return Vector2(sight.look.x, body.get_zone_place(BodyZone.Id.NEAR_SHIN).y)
+	return sight.look
+
+
 ## Only a heavy attack takes long enough to jump over whoever strikes it.
 func _pick_dodge(kind: AttackBook.Kind) -> Answer:
 	if randf() > mobility:
@@ -376,7 +390,7 @@ func _pick_dodge(kind: AttackBook.Kind) -> Answer:
 
 func _do_answer(sight: Sight, gap: float, delta: float) -> void:
 	# Blocks go where the opponent aims, on the part of the body that is nearest to it.
-	var spot: Vector2 = body.nearest_to(sight.look) + Vector2(0.0, _error)
+	var spot: Vector2 = body.nearest_to(_find_goal_of(sight)) + Vector2(0.0, _error)
 	_move_mouse(Vector2(_front(), spot.y), delta, 1.6)
 	match _answer:
 		Answer.BLOCK:
@@ -405,7 +419,7 @@ func _hold_ground(sight: Sight, gap: float, delta: float) -> void:
 		walk = -1.0 if gap < reach else 0.0
 		return
 	blocks = gap < reach + 30.0
-	if gap < _kick_reach():
+	if gap < (body.rules.fighting_gap + 6.0) * body.get_size():
 		# Too near for a kick to be seen in time.
 		walk = -1.0
 
@@ -513,12 +527,12 @@ func _choose(sight: Sight, gap: float) -> void:
 			# After a miss or a block there is only time for a quick blow.
 			continue
 		for zone: int in TARGETS:
-			if not other.vitals.has(zone):
+			if not other.vitals.has(zone) or not _goes_for(kind, zone):
 				continue
 			var worth: float = rules.kind_damage[kind] * rules.health_shares[zone]
 			if other.vitals.armor[zone] > 0.0:
 				worth *= 1.0 - 0.6 * rules.kind_stopped[kind]
-			worth *= 1.0 - 0.9 * _blocked_share(sight, zone)
+			worth *= 1.0 - 0.9 * _blocked_share(sight, zone, kind)
 			worth *= _suits(kind, zone)
 			if kind == AttackBook.Kind.OVERHEAD and _punishes:
 				worth *= 1.15
@@ -543,24 +557,35 @@ func _choose(sight: Sight, gap: float) -> void:
 		_target = BodyZone.Id.TORSO
 
 
-## Returns how likely a block is in the way of a blow at [param zone].
-func _blocked_share(sight: Sight, zone: int) -> float:
+## Returns how likely a block is in the way of a blow of [param kind] at [param zone].
+func _blocked_share(sight: Sight, zone: int, kind: int) -> float:
 	if sight.is_helpless:
 		return 0.0
-	var needed: GuardStance.Id = other.get_stance_for(zone, other.get_zone_place(zone))
+	var needed: GuardStance.Id = other.get_stance_for(
+		zone, other.get_zone_place(zone), kind
+	)
 	if sight.is_guarding:
 		return 1.0 if needed == sight.stance else 0.1
 	return _their_blocking * _their_stances[needed]
 
 
-## An overhead comes down on the head and an underhand comes up from the legs.
-func _suits(kind: int, zone: int) -> float:
-	var is_low: bool = BodyZone.LEGS.has(zone)
+## An overhead only goes for the upper body and an underhand only for the legs.
+func _goes_for(kind: int, zone: int) -> bool:
 	match kind:
 		AttackBook.Kind.OVERHEAD:
-			return 0.6 if is_low else 1.1
+			return zone == BodyZone.Id.HEAD
 		AttackBook.Kind.UNDERHAND:
-			return 1.2 if is_low else 0.85
+			return BodyZone.LEGS.has(zone)
+	return true
+
+
+## Overheads and underhands do the most where they belong.
+func _suits(kind: int, _zone: int) -> float:
+	match kind:
+		AttackBook.Kind.OVERHEAD:
+			return 1.1
+		AttackBook.Kind.UNDERHAND:
+			return 1.2
 	return 1.0
 
 
@@ -648,4 +673,4 @@ func _reach_of(fighter: FighterBody) -> float:
 
 
 func _kick_reach() -> float:
-	return 44.0 * body.get_size()
+	return KICKS_FROM * body.get_size()
