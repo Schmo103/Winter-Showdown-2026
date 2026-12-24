@@ -14,7 +14,7 @@ The colors are frozen steel, garnet red, wood, stone and bone. No fire and no br
 | `ink.gd` | The colors and fonts, and drawing text and pictures at the right size. |
 | `prompt_line.gd` | Text with keys and controller buttons in it: `[Space] jump   (A) jump`. |
 | `menu_plank.gd`, `hung_slab.gd`, `hung_chains.gd`, `ice_crystals.gd` | Parts of the menus. Each plank of the main menu has its own picture, chosen with `piece`. Ice and frost grow by a second picture that says when each spot freezes. |
-| `menu_scene.tscn` | The valley behind the main menu, in layers: sky, clouds, mountains and lake, mist, and the snow with the weapons. |
+| `menu_scene.tscn` | The valley behind the main menu, in layers: sky, clouds, mountains and lake, mist, and the snow with the weapons, which has a second picture without blood (see `Gore`). |
 | `hud/` | Parts of the fight display. They are only drawn again when something changed. |
 | `pictures/` | All pictures. They are twice as big as they are shown, to stay sharp on big screens. |
 | `pieces/` | What most pictures are baked from, drawn like the parts of a character. |

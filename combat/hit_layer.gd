@@ -17,8 +17,16 @@ const TURN_PER_PUSH: float = 0.0085
 const SHIFT_PER_PUSH: float = 0.3
 const LARGEST_TURN: float = 0.95
 const LARGEST_KICK: float = 17.0
+## How a limp limb swings: how fast it falls back, how fast it comes to rest, how much of the way the
+## body moves it, and how far it goes.
+const LIMP_PULL: float = 60.0
+const LIMP_DAMPING: float = 5.0
+const LIMP_DRAG: float = 0.006
+const LIMP_REACH: float = 0.9
 
 var ragdoll: Ragdoll
+## Bones that hang down and do nothing, with how far each swings from straight down and how fast.
+var limp: Dictionary[StringName, Vector2] = {}
 ## Seconds until the body gives way to what knocked it.
 var wait: float = 0.0
 
@@ -32,6 +40,7 @@ var _shift_speed: Vector2 = Vector2.ZERO
 ## Forgets everything that hit the body.
 func reset() -> void:
 	ragdoll = null
+	limp.clear()
 	wait = 0.0
 	_turns.clear()
 	_shift = Vector2.ZERO
@@ -74,3 +83,26 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 func finish(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 	if is_instance_valid(ragdoll):
 		ragdoll.pose_bones(pose, context)
+	elif not limp.is_empty():
+		_hang_limbs(pose, context)
+
+
+## Lets [param bone] and what hangs on it go limp.
+func let_hang(bone: StringName) -> void:
+	if not limp.has(bone):
+		limp[bone] = Vector2.ZERO
+
+
+func _hang_limbs(pose: Pose, context: MotionContext) -> void:
+	var turns: Dictionary[StringName, float] = {}
+	for bone: BoneDefinition in context.bones_parent_first:
+		var before: float = turns.get(bone.parent_name, 0.0)
+		if limp.has(bone.name):
+			var swing: Vector2 = limp[bone.name]
+			var goal: float = clampf(context.rig_velocity.x * LIMP_DRAG, -LIMP_REACH, LIMP_REACH)
+			swing.y += ((goal - swing.x) * LIMP_PULL - swing.y * LIMP_DAMPING) * context.delta
+			swing.x = clampf(swing.x + swing.y * context.delta, -LIMP_REACH, LIMP_REACH)
+			limp[bone.name] = swing
+			pose.rotations[bone.name] = swing.x - before - bone.rest_rotation
+			pose.offsets.erase(bone.name)
+		turns[bone.name] = before + bone.rest_rotation + pose.get_rotation(bone.name)

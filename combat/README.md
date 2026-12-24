@@ -111,6 +111,10 @@ It is a `FighterController` like the player, with the same speeds, jump and stam
 
 `Ragdoll` is ten heavy pieces with the weights of a real body. The joints have strength: the legs hold for a moment, then the knees give in while the arms reach for the ground, and the strength fades until only stiffness is left. A blow topples the body over its feet, more the higher it lands. `HOLD_TIME`, `GIVE_IN_TIME`, `LIMP_TIME` and `STIFFNESS` change how it goes down.
 
+## Blood and gore
+
+`Gore` holds how much the player wants to see: `FULL`, `BLOOD` (blood and wounds, but limbs stay on) or `OFF` (no blood or wounds either, only dust where a blow lands). It is in the settings of the main menu and in the pause menu, works at once, and is kept in `user://settings.cfg`. It never changes the rules. An arm that is lost but stays on hangs down, darker than the rest, and drops what it held. Anything new that bleeds should ask `Gore.has_blood()`, and `Gore.cuts_off_limbs()` before something comes off.
+
 ## How a blow works
 
 `BlowFinder` follows the weapon through everything it passed since the last tick and compares it with the bones of every `FighterBody`. It uses no physics shapes. The first thing the weapon touches takes the blow, right there, and the weapon stops there. Where parts lie over each other, the one in front counts. There is one exception: a limb that hangs behind the part under the mouse does not catch a blow that is about to reach that part.

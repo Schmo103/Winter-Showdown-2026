@@ -126,7 +126,7 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String
 		if outcome.armor_broke:
 			line += ", armor broke"
 		if outcome.severed:
-			line += ", came off"
+			line += ", came off" if Gore.cuts_off_limbs() else ", limb lost"
 		if outcome.died:
 			line += ", killed"
 	_log.append(line)

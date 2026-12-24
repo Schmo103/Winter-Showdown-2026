@@ -26,6 +26,8 @@ const ZONE_WEIGHTS: PackedFloat32Array = [0.15, 0.35, 0.05, 0.05, 0.05, 0.05, 0.
 const NO_ARMOR_GROUPS: Array[StringName] = [&"waist", &"weapon", &"shield", &"back"]
 const STUMP_NEAR_DEPTH: int = 9
 const FLASH_TIME: float = 0.12
+## The color of a limb that is lost but still hangs on the body.
+const USELESS: Color = Color(0.5, 0.5, 0.58)
 ## What the names of the bones of the chain of a flail and of its weight begin with.
 const CHAIN: String = "weapon_"
 ## How fast a fighter makes room for a blow, in pixels per second.
@@ -87,6 +89,8 @@ var _mail: Array[Array] = []
 var _under: Dictionary[int, BodyPart] = {}
 var _stumps: Dictionary[int, BodyPart] = {}
 var _gone: Dictionary[BodyPart, bool] = {}
+## The parts of each limb that came off, without what it held.
+var _cut_off: Dictionary[int, Array] = {}
 ## Number of details each part had to begin with.
 var _painted: Dictionary[BodyPart, int] = {}
 ## Where the shield is drawn, in the space of its bone.
@@ -272,7 +276,9 @@ func _mend() -> void:
 			_own_and_shared_layers[index] = _create_chain(layer)
 	_put_out()
 	_gone.clear()
+	_cut_off.clear()
 	for part: BodyPart in _renderers:
+		_tint(_renderers[part], Color.WHITE)
 		_show(part, part.visible)
 		if _painted.has(part) and (part as FilledPart).details.size() > _painted[part]:
 			(part as FilledPart).details.resize(_painted[part])
@@ -359,6 +365,10 @@ func take_limb(zone: int) -> Array[BodyPart]:
 	var shown: Array = _own.parts.filter(
 		func(part: BodyPart) -> bool: return bones.has(part.bone_name) and _is_shown(part)
 	)
+	var held: Array[StringName] = _get_held_bones()
+	_cut_off[zone] = shown.filter(
+		func(part: BodyPart) -> bool: return not held.has(part.bone_name)
+	)
 	var taken: Array[BodyPart] = _take(shown)
 	if _shield_layer != null and bones.has(_shield_layer.shield_bone):
 		_shield_box = Rect2()
@@ -371,6 +381,65 @@ func take_limb(zone: int) -> Array[BodyPart]:
 	var zone_info: BodyZone = BodyZone.all()[zone]
 	taken.append(_create_stump(zone_info.bone, zone_info.start, zone_info, 1.0, 40))
 	return taken
+
+
+## Lets the whole limb from [param zone] on hang down, for players who don't want to see it come off.
+func let_limb_hang(zone: int) -> void:
+	for gone: int in BodyZone.all()[zone].with_rest():
+		var bone: StringName = get_zone_bone(gone)
+		if get_bone(bone) != null and not BodyZone.is_leg(gone) and gone != BodyZone.Id.HEAD:
+			hit_layer.let_hang(bone)
+			_dim(bone)
+
+
+## Puts limbs that came off back on, but they only hang there.
+func reattach_limbs() -> void:
+	for zone: int in _cut_off:
+		if _stumps.has(zone):
+			_show(_stumps[zone], false)
+		for part: BodyPart in _cut_off[zone]:
+			_gone.erase(part)
+			_show(part, true)
+		let_limb_hang(zone)
+	_cut_off.clear()
+
+
+## Returns whether [param zone] is not on the body any more.
+func is_cut_off(zone: int) -> bool:
+	return _cut_off.keys().any(
+		func(gone: int) -> bool: return BodyZone.all()[gone].with_rest().has(zone)
+	)
+
+
+## Wipes off all blood and wounds. Scratches and dents in armor stay.
+func wipe_blood() -> void:
+	for part: BodyPart in _renderers:
+		if not part is FilledPart or part in _stumps.values():
+			continue
+		var details: Array[PartDetail] = (part as FilledPart).details
+		var is_changed: bool = false
+		for index: int in range(details.size() - 1, _painted.get(part, 0) - 1, -1):
+			if details[index].color_slot in DamageMarks.BLOODY:
+				details.remove_at(index)
+				is_changed = true
+		if is_changed:
+			_repaint_soon(part as FilledPart)
+
+
+func _dim(bone: StringName) -> void:
+	var held: Array[StringName] = _get_held_bones()
+	var bones: Array[StringName] = get_bones_from(bone)
+	for part: BodyPart in _renderers:
+		if bones.has(part.bone_name) and not held.has(part.bone_name):
+			_tint(_renderers[part], USELESS)
+
+
+## Returns the bones of what is in the hands.
+func _get_held_bones() -> Array[StringName]:
+	var bones: Array[StringName] = _item_bones.duplicate()
+	if _shield_layer != null:
+		bones.append(_shield_layer.shield_bone)
+	return bones
 
 
 ## Takes the weapon out of the hand and returns its parts.
@@ -658,6 +727,7 @@ func _rebuild() -> void:
 	_to_paint.clear()
 	_is_new.clear()
 	_gone.clear()
+	_cut_off.clear()
 	_painted.clear()
 	if Engine.is_editor_hint() or definition == null or definition.rig == null or rules == null:
 		super()

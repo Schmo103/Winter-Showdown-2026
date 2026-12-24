@@ -23,6 +23,7 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 @onready var _near_mouse: MenuPlank = %NearMouse
 @onready var _fullscreen: MenuPlank = %Fullscreen
 @onready var _sync: MenuPlank = %Sync
+@onready var _gore: MenuPlank = %Gore
 @onready var _back: Button = %Back
 
 
@@ -42,7 +43,8 @@ func _ready() -> void:
 		func() -> void: GameSettings.set_fullscreen(not GameSettings.is_fullscreen())
 	)
 	_sync.pressed.connect(func() -> void: GameSettings.set_synced(not GameSettings.is_synced()))
-	for setting: MenuPlank in [_near_mouse, _fullscreen, _sync]:
+	_gore.pressed.connect(Gore.choose_next)
+	for setting: MenuPlank in [_near_mouse, _fullscreen, _sync, _gore]:
 		setting.pressed.connect(_show_settings)
 	# A browser decides about this itself.
 	_sync.visible = not OS.has_feature("web")
@@ -86,6 +88,7 @@ func _show_settings() -> void:
 	_near_mouse.note = "goes anywhere" if MouseAim.is_free() else "stays near the fighter"
 	_fullscreen.note = "on" if GameSettings.is_fullscreen() else "off"
 	_sync.note = "on" if GameSettings.is_synced() else "off"
+	_gore.note = Gore.get_label()
 
 
 func _fight(best_of: int) -> void:
