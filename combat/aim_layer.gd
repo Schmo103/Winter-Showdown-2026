@@ -93,7 +93,9 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 	if clip == null or rules == null or context.action.time >= clip.lead_out():
 		return
 	if clip.strikes() and clip.strikes_with == ActionClip.Striker.WEAPON:
-		_aim_blow(pose, context, clip)
+		# A blow of that kind stays as it is drawn.
+		if rules.attacks.find_drawn(clip) == null:
+			_aim_blow(pose, context, clip)
 
 
 func _aim_blow(pose: Pose, context: MotionContext, clip: ActionClip) -> void:

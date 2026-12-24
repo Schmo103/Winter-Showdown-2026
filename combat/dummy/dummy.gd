@@ -188,7 +188,7 @@ func _can_lunge() -> bool:
 
 
 func _strike(kind: AttackBook.Kind) -> void:
-	var clip: ActionClip = _book.find_attack(character.definition, kind)
+	var clip: ActionClip = body.pick_blow(kind)
 	if clip != null:
 		character.play_action(clip)
 

@@ -6,6 +6,15 @@ extends Resource
 @export var thrust: ActionClip
 @export var overhead: ActionClip
 @export var underhand: ActionClip
+## The blows of a fighter on the ground, for a weapon that has them. They take the place of the ones above,
+## which are left for the air. The light ones go for the legs, the torso and the head.
+@export var lights: Array[DrawnBlow] = []
+## The heavy one for the head and the one for the legs.
+@export var heavy_up: DrawnBlow
+@export var heavy_down: DrawnBlow
+## The buttons of the combo, first to last: 0 for a light blow, 1 for the heavy one up and 2 for the heavy
+## one down.
+@export var combo: PackedInt32Array = []
 ## Poses of a block that is held low, in the middle and high. Only the first key counts, except in
 ## the middle one, which is the clip that plays.
 @export var low_guard: ActionClip

@@ -77,6 +77,12 @@
 [ext_resource type="Resource" path="res://combat/moves/flail_rise.tres" id="71_pxnhq"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_guard.tres" id="72_kqwyv"]
 [ext_resource type="Resource" path="res://combat/moves/twin_lance.tres" id="74_f7k58"]
+[ext_resource type="Script" path="res://combat/drawn_blow.gd" id="drawn_blow"]
+[ext_resource type="Resource" path="res://combat/moves/sword_light_low.tres" id="drawn_sword_low"]
+[ext_resource type="Resource" path="res://combat/moves/sword_light_mid.tres" id="drawn_sword_mid"]
+[ext_resource type="Resource" path="res://combat/moves/sword_light_high.tres" id="drawn_sword_high"]
+[ext_resource type="Resource" path="res://combat/moves/sword_heavy_up.tres" id="drawn_sword_up"]
+[ext_resource type="Resource" path="res://combat/moves/sword_heavy_down.tres" id="drawn_sword_down"]
 
 [sub_resource type="Resource" id="Resource_d4hx7"]
 script = ExtResource("3_7pnhs")
@@ -91,6 +97,51 @@ end_times = Vector3(0.07, 0.12, 0.09)
 tiring = 0.8
 sharp_from = 0.0
 
+[sub_resource type="Resource" id="Drawn_sword_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sword_low")
+lands_at = 0.6
+meets_at = 76.0
+follows_in = 0.7
+power = 1.3
+
+[sub_resource type="Resource" id="Drawn_sword_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sword_mid")
+stabs = true
+lands_at = 0.58
+meets_at = 76.0
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_sword_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sword_high")
+lands_at = 0.6
+meets_at = 76.0
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_sword_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sword_up")
+lands_at = 0.725
+meets_at = 76.0
+follows_in = 0.78
+power = 0.85
+stamps_at = 0.72
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_sword_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sword_down")
+lands_at = 0.75
+meets_at = 76.0
+follows_in = 0.78
+power = 1.5
+stamps_at = 0.68
+snow = 12
+
 [sub_resource type="Resource" id="Resource_pxnhq"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("16_4p0du")
@@ -103,6 +154,10 @@ start_times = Vector3(0.36, 0.48, 0.5)
 end_times = Vector3(0.07, 0.12, 0.09)
 sharp_from = 0.25
 power = 0.96
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_sword_low"), SubResource("Drawn_sword_mid"), SubResource("Drawn_sword_high")])
+heavy_up = SubResource("Drawn_sword_up")
+heavy_down = SubResource("Drawn_sword_down")
+combo = PackedInt32Array(0, 0, 1)
 
 [sub_resource type="Resource" id="Resource_jq72r"]
 script = ExtResource("3_7pnhs")

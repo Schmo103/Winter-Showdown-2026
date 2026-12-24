@@ -1,0 +1,88 @@
+class_name Combo
+extends RefCounted
+## Keeps track of where a fighter is in the combo of their weapon, see [member AttackSet.combo].
+##
+## Each blow of it follows if its button is pressed from the strike of the one before until shortly after
+## that is over. A button that comes sooner or later, or another one, strikes the usual blow. A block, a
+## parry, a miss or being hit ends the combo. With nobody near it goes on, so that it can be practiced.
+
+var _body: FighterBody
+## Which blow of the combo is playing, or -1.
+var _step: int = -1
+## Whether the next one may follow.
+var _is_open: bool = false
+## Whether the blow that is playing is meant for someone.
+var _has_target: bool = false
+var _playing: ActionClip
+
+
+func _init(body: FighterBody) -> void:
+	_body = body
+
+
+## Call this for everything that the fighter starts to do.
+func start(clip: ActionClip, has_target: bool) -> void:
+	var book: AttackBook = _body.rules.attacks
+	var kinds: PackedInt32Array = book.find_combo(_body.character.definition)
+	if book.follows(clip) and _step + 1 < kinds.size():
+		_step += 1
+	else:
+		var is_first: bool = not kinds.is_empty() and book.find_drawn(clip) != null
+		_step = 0 if is_first and book.kind_of(clip) == kinds[0] else -1
+	_is_open = _step >= 0
+	_has_target = has_target
+	_playing = clip
+
+
+## Ends the combo. The blow that is playing goes on.
+func stop() -> void:
+	_is_open = false
+
+
+## Ends the combo if the blow that touched nothing was meant for someone.
+func miss() -> void:
+	if _has_target:
+		stop()
+
+
+## Returns the [enum AttackBook.Kind] of the blow that may follow the one that is playing, or -1.
+func get_next() -> int:
+	var kinds: PackedInt32Array = _body.rules.attacks.find_combo(_body.character.definition)
+	if not _is_open or _step + 1 >= kinds.size() or _body.character.get_action() != _playing:
+		return -1
+	return kinds[_step + 1]
+
+
+## Call this when the button for [param kind] is pressed. Returns the blow that it goes on with, or null.
+## The wrong button, or one pressed much too soon, ends the combo, so that hammering the buttons does not
+## get anyone through it.
+func press(kind: int) -> ActionClip:
+	var next: int = get_next()
+	if next < 0:
+		return null
+	var time: float = _body.character.get_action_time()
+	if time > _playing.next_from + _body.rules.combo_patience:
+		return null
+	if next != kind or time < _playing.strike_from - _body.rules.combo_haste:
+		stop()
+		return null
+	return _body.rules.attacks.find_follow_up(_body.pick_drawn(kind))
+
+
+## Returns whether [param clip], a blow that follows, can start now.
+func is_ready() -> bool:
+	return get_next() >= 0 and _body.character.get_action_time() >= _playing.next_from
+
+
+## Returns how far from the attacker the opponent has to be now, in pixels, so that the next blow lands on
+## them where it should. It is as far as the attacker still steps in until then. 0 if nothing follows.
+func find_next_spot() -> float:
+	var kind: int = get_next()
+	if kind < 0:
+		return 0.0
+	var next: DrawnBlow = _body.pick_drawn(kind)
+	var time: float = _body.character.get_action_time()
+	var way: float = DrawnBlow.travel(_playing, time, _playing.next_from)
+	way += DrawnBlow.travel(next.clip, 0.0, next.lands_at)
+	var unit: float = _body.character.get_leg_length() / 100.0
+	return (way * unit + next.meets_at) * _body.get_size()

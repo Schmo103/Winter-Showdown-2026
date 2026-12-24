@@ -8,6 +8,8 @@ const LIFETIME: float = 0.12
 ## Points drawn for each tick of movement.
 const STEPS: int = 5
 const SMOOTHINGS: int = 5
+## Marks for each tick in a wide swing.
+const FILLS: int = 5
 ## How wide a crescent is where it is widest, as a share of the weapon's length, and how far along
 ## that is.
 const DEEPEST: float = 0.42
@@ -33,6 +35,8 @@ class Mark:
 
 
 var is_stab: bool = false
+## Whether the streak follows the true arc of a weapon that turns far in every tick.
+var is_wide: bool = false
 
 var _marks: Array[Mark] = []
 var _path: PackedVector2Array = []
@@ -63,8 +67,24 @@ func follow(line: PackedVector2Array, is_on: bool, delta: float) -> void:
 		var mark: Mark = Mark.new()
 		mark.grip = line[0]
 		mark.tip = line[1]
+		if is_wide and not _marks.is_empty():
+			_fill_in(_marks[-1], mark, delta)
 		_marks.append(mark)
 	queue_redraw()
+
+
+## Adds where the weapon was between [param from] and [param to].
+func _fill_in(from: Mark, to: Mark, delta: float) -> void:
+	for step: int in range(1, FILLS):
+		var share: float = float(step) / FILLS
+		var line: PackedVector2Array = BlowFinder.between(
+			PackedVector2Array([from.grip, from.tip]), PackedVector2Array([to.grip, to.tip]), share
+		)
+		var mark: Mark = Mark.new()
+		mark.grip = line[0]
+		mark.tip = line[1]
+		mark.age = delta * (1.0 - share)
+		_marks.append(mark)
 
 
 func _draw() -> void:

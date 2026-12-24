@@ -25,6 +25,7 @@ func get_actions() -> Array[StringName]:
 func _physics_process(delta: float) -> void:
 	if input_enabled and character != null and character.definition != null:
 		_read_buttons()
+		_go_on_with_combo()
 	super(delta)
 
 
@@ -40,6 +41,18 @@ func _read_buttons() -> void:
 		if action == guard_action:
 			body.parry.press(body.rules)
 		_press(action)
+
+
+## The next blow of a combo does not wait until the fighter could do something else. If the combo has ended,
+## it never comes.
+func _go_on_with_combo() -> void:
+	if _waiting == null or not body.rules.attacks.follows(_waiting):
+		return
+	if body.combo.is_ready():
+		if _has_footing(_waiting):
+			play(_waiting)
+	elif body.combo.get_next() < 0:
+		_waiting = null
 
 
 func _is_held(action: StringName) -> bool:
@@ -61,11 +74,11 @@ func _clip_for(action: StringName) -> ActionClip:
 	var book: AttackBook = body.rules.attacks
 	match action:
 		attack_action:
-			return book.find_attack(character.definition, AttackBook.Kind.THRUST)
+			return body.pick_blow(AttackBook.Kind.THRUST)
 		heavy_attack_action:
-			return book.find_attack(character.definition, AttackBook.Kind.OVERHEAD)
+			return body.pick_blow(AttackBook.Kind.OVERHEAD)
 		underhand_action:
-			return book.find_attack(character.definition, AttackBook.Kind.UNDERHAND)
+			return body.pick_blow(AttackBook.Kind.UNDERHAND)
 		guard_action:
 			return book.find_guard(character.definition)
 	var clip: ActionClip = super(action)

@@ -35,6 +35,20 @@ Every blow is drawn in the same four parts:
 
 The overhead and the underhand are heavy attacks. They wind up longer than a thrust, cost twice the stamina, and hit harder: more damage (`kind_damage`), more wear on armor and shields (`kind_wear`), and a push that throws the target back and makes it stagger (`kind_push`, `heavy_sideways`, `strongest_push`).
 
+### Drawn attacks and combos
+
+The sword has its own drawing for every attack instead of a shared one that is bent to the target: three lights (head, torso and legs, picked by the mouse) and two heavies (up for the head, down for the legs). They are `DrawnBlow` resources in the sword's `AttackSet`. They always play the same way and reach equally far, so `AutoRange` and `AimLayer` leave them alone. In the air the sword still uses the shared ones, because the drawn ones need the ground. Weapons without them fight as before.
+
+An attack set can also have a `combo`, an order of lights and heavies (`Combo`). The sword's is light, light, heavy up:
+
+- Press the next attack as the last one ends (`combo_haste`, `combo_patience`). Too late gives the usual attack. Pressing the wrong one or far too early ends the combo, so that hammering buttons doesn't get through it.
+- A light in a combo goes where the mouse is, so all of them can be blocked.
+- A blow that follows starts sooner than usual (`DrawnBlow.follows_in`).
+- Each hit pushes the opponent to where the next one lands (`FighterBody._go_to_next_spot`, `combo_push`), and the attacker's own steps carry them there.
+- A block, a parry, a miss or being hit ends it. The opponent can block, roll or hit back between the blows.
+
+Computer fighters use the drawn attacks but no combos yet.
+
 ### The weapons
 
 Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor, and counts what armor takes. Here the thrust hits the torso, the overhead the head and the underhand a leg. No single blow takes more than `strongest_blow`.

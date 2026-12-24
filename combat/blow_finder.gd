@@ -519,6 +519,9 @@ func _measure(
 	var known: AttackSet = rules.attacks.find_set(body.character.definition)
 	if known != null and blow.kind != AttackBook.Kind.KICK:
 		power *= known.power
+	var drawn: DrawnBlow = rules.attacks.find_drawn(clip)
+	if drawn != null:
+		power *= drawn.power
 	# An edge cuts across its length. A point stabs along it.
 	var along: float = maxf(blow.direction.dot(axis), 0.0)
 	var is_stab: bool = along > 0.7 and share > 0.5 and not is_swipe

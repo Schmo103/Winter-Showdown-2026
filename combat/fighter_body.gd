@@ -32,6 +32,8 @@ const HEAVY_ROOM: float = 0.25
 const SWINGS_OUT_FROM: float = 0.88
 const STANDS: float = 0.1
 const MAKES_ROOM: float = 110.0
+## How far in front of the middle a foot stamps, in character pixels.
+const STAMPS_AHEAD: float = 24.0
 const COLLAPSE: StringName = &"collapse"
 ## How long a stump spurts, and how often per second.
 const SPURT_TIME: float = 2.2
@@ -101,6 +103,8 @@ var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
 ## Whom a player faces, whatever they press.
 var lock: LockOn = LockOn.new()
+## Which blow of a combo comes next.
+var combo: Combo = Combo.new(self)
 ## What a block covers.
 var stance: GuardStance.Id = GuardStance.Id.MID
 ## How high the hands of a block are, in character pixels above the ground. It only follows
@@ -174,6 +178,7 @@ func _physics_process(delta: float) -> void:
 	_chase(delta)
 	_make_room()
 	_step_into_kick(delta)
+	_stamp(delta)
 	_go_to_meet(delta)
 	_get_up(delta)
 	_pass_through()
@@ -445,9 +450,32 @@ func get_aim() -> Vector2:
 	return _find_aim()
 
 
+## Returns the drawn blow that the button for [param kind] is for now, or null. The mouse picks the light one.
+func pick_drawn(kind: AttackBook.Kind) -> DrawnBlow:
+	var mouse: Vector2 = _find_aim()
+	var zone: GuardStance.Id = AutoRange.pick_zone(self, AutoRange.find_target(self, mouse), mouse)
+	return rules.attacks.pick_drawn(character.definition, kind, zone)
+
+
+## Call this when the button for [param kind] is pressed. Returns the blow that it strikes: the next one of
+## a combo, or the usual one of the weapon. Null if the arm for it is gone.
+func pick_blow(kind: AttackBook.Kind) -> ActionClip:
+	var next: ActionClip = combo.press(kind)
+	if next != null:
+		return next
+	var drawn: DrawnBlow = pick_drawn(kind) if _body.is_on_floor() else null
+	if drawn != null:
+		return drawn.clip
+	return rules.attacks.find_attack(character.definition, kind)
+
+
 ## A blow goes where the mouse was when it started.
 func _on_action_started(clip: ActionClip) -> void:
+	if rules.attacks.follows(clip):
+		# It follows right away, although the fighter could do nothing else yet.
+		character.open_for = 0.0
 	if not clip.strikes():
+		combo.start(clip, false)
 		character.aim_layer.aim_at = Vector2.INF
 		return
 	var kind: AttackBook.Kind = rules.attacks.kind_of(clip)
@@ -462,6 +490,7 @@ func _on_action_started(clip: ActionClip) -> void:
 		_zone = GuardStance.Id.MID
 		if kind != AttackBook.Kind.KICK:
 			_zone = AutoRange.pick_zone(self, aimed_at, _clicked)
+			_zone = rules.attacks.zone_of(character.definition, clip, _zone)
 		_clicked = AutoRange.snap(self, aimed_at, _clicked, _zone)
 	if rules.auto_range:
 		_target = AutoRange.find_target(self, _clicked)
@@ -474,6 +503,7 @@ func _on_action_started(clip: ActionClip) -> void:
 		character.aim_layer.aim_at = _find_front(_clicked) if is_heavy else _clicked
 	if _target != null:
 		lock.strike_at(self, _target)
+	combo.start(clip, _target != null)
 	character.aim_layer.step = _find_step(character.aim_layer.aim_at)
 	character.aim_layer.is_free = _is_way_free(clip)
 	_start_chase()
@@ -605,6 +635,8 @@ func _make_room() -> void:
 		return
 	if clip.strikes_with != ActionClip.Striker.WEAPON or clip.moves_shield:
 		return
+	if rules.attacks.find_drawn(clip) != null:
+		return
 	var time: float = character.get_action_time()
 	if time > clip.strike_to or character.recoil.is_stopped():
 		return
@@ -635,6 +667,21 @@ func _step_into_kick(delta: float) -> void:
 	if character.get_action_time() < clip.strike_from and _has_floor_ahead(side):
 		var step: float = rules.kick_step * get_size() * delta / clip.strike_from
 		_body.move_and_collide(Vector2(side * step, 0.0))
+
+
+## Throws up snow where a foot comes down hard.
+func _stamp(delta: float) -> void:
+	var clip: ActionClip = character.get_action()
+	var drawn: DrawnBlow = rules.attacks.find_drawn(clip)
+	if drawn == null or drawn.snow == 0 or _splatter == null or not _body.is_on_floor():
+		return
+	var time: float = character.get_action_time()
+	var stamps_at: float = drawn.stamps_at + clip.strike_from - drawn.clip.strike_from
+	if time >= stamps_at and time - delta < stamps_at:
+		var place: Vector2 = character.global_position
+		place += Vector2(character.get_facing() * STAMPS_AHEAD * get_size(), -1.0)
+		for side: float in [-1.0, 1.0]:
+			_splatter.puff(place, Vector2(side * 95.0, -75.0), drawn.snow)
 
 
 func _has_floor_ahead(side: float) -> bool:
@@ -963,6 +1010,7 @@ func clash(other: FighterBody, place: Vector2) -> void:
 
 
 func _bounce_off(other: FighterBody) -> void:
+	combo.stop()
 	var clip: ActionClip = character.get_action()
 	var recoil: WeaponRecoil = character.recoil
 	recoil.wait = rules.clash_pause
@@ -987,6 +1035,8 @@ func _bounce_off(other: FighterBody) -> void:
 ## from 0 to 1. The next blow comes later than if it had not. After one that [param was_blocked]
 ## the other fighter can strike first.
 func lose_control(clip: ActionClip, strength: float, was_blocked: bool = false) -> void:
+	if was_blocked:
+		combo.stop()
 	var free_from: float = clip.next_from if clip.next_from > 0.0 else clip.length
 	var seconds: float = maxf(free_from - character.get_action_time(), 0.0) / clip.speed
 	seconds += lerpf(rules.opening.x, rules.opening.y, strength)
@@ -1013,6 +1063,7 @@ func be_parried(blow: Blow, strength: float) -> void:
 
 
 func _stagger_for(seconds: float, pause: float) -> void:
+	combo.stop()
 	_broken_off = null
 	var clip: ActionClip = character.definition.find_action(STAGGER)
 	if clip != null:
@@ -1135,7 +1186,9 @@ func take(blow: Blow) -> void:
 		shove += blow.direction.x * blow.push * 0.5
 	else:
 		_push_back(blow)
-		if not is_in_back and not was_open:
+		if blow.attacker != null and blow.attacker.combo.get_next() >= 0:
+			_go_to_next_spot(blow.attacker)
+		elif not is_in_back and not was_open:
 			_make_space(blow)
 		if is_in_back and steady <= 0.0:
 			_stumble()
@@ -1154,6 +1207,17 @@ func _make_space(blow: Blow) -> void:
 	var side: float = signf(away) if away != 0.0 else signf(blow.direction.x)
 	shove = side * maxf(shove * side, rules.hit_push)
 	_pusher = blow.attacker
+
+
+## Thrown back by a blow of a combo, to where the next one of [param attacker] lands. Their own steps bring
+## them there.
+func _go_to_next_spot(attacker: FighterBody) -> void:
+	var gap: float = character.global_position.x - attacker.character.global_position.x
+	var side: float = signf(gap) if gap != 0.0 else attacker.character.get_facing()
+	var way: float = attacker.combo.find_next_spot() - absf(gap)
+	way = clampf(way, rules.combo_push.x, rules.combo_push.y)
+	shove = side * sqrt(2.0 * rules.push_friction * way)
+	_pusher = attacker
 
 
 ## Leaves the fighter open for a moment after [param blow] landed, so that no blow follows before the
@@ -1188,6 +1252,7 @@ func _stumble() -> void:
 
 ## Whoever is hit first loses the blow they were striking.
 func _flinch() -> void:
+	combo.stop()
 	var clip: ActionClip = character.get_action()
 	if is_guarding() or clip != null and clip.id == KNOCKDOWN:
 		return
@@ -1271,6 +1336,7 @@ func miss(place: Vector2) -> void:
 	if clip == null or not clip.strikes():
 		return
 	var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
+	combo.miss()
 	character.open_for = rules.missed_time.y if is_heavy else rules.missed_time.x
 
 

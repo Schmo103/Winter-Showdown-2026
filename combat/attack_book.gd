@@ -39,6 +39,8 @@ const DRAWS_BACK_SLOWER: float = 1.3
 @export var shield_high_guard: ActionClip
 
 var _kinds: Dictionary[StringName, Kind] = {}
+var _drawn: Dictionary[StringName, DrawnBlow] = {}
+var _follow_ups: Dictionary[DrawnBlow, ActionClip] = {}
 ## The clips as they are played, for the drawn ones that need changing.
 var _prepared: Dictionary[ActionClip, Dictionary] = {}
 var _made: Dictionary[ActionClip, bool] = {}
@@ -67,6 +69,77 @@ func find_attack(definition: CharacterDefinition, kind: Kind) -> ActionClip:
 	return prepare(_own(definition, known.thrust), kind, _times(known, 0))
 
 
+## Returns the drawn blow of [param kind] that [param definition] strikes on the ground, a light one at
+## [param zone], or null.
+func pick_drawn(
+	definition: CharacterDefinition, kind: Kind, zone: GuardStance.Id = GuardStance.Id.MID
+) -> DrawnBlow:
+	var known: AttackSet = find_set(definition) if definition != null else null
+	if known == null or known.lights.is_empty():
+		return null
+	if not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
+		return null
+	match kind:
+		Kind.OVERHEAD:
+			return known.heavy_up
+		Kind.UNDERHAND:
+			return known.heavy_down
+		Kind.THRUST:
+			return known.lights[zone]
+	return null
+
+
+## Returns the kinds of the blows in the combo of [param definition]. Empty if there is none.
+func find_combo(definition: CharacterDefinition) -> PackedInt32Array:
+	var known: AttackSet = find_set(definition) if definition != null else null
+	return known.combo if known != null and not known.lights.is_empty() else PackedInt32Array()
+
+
+## Returns the drawn blow that [param clip] is, or null.
+func find_drawn(clip: ActionClip) -> DrawnBlow:
+	_read_ids()
+	return _drawn.get(clip.id) if clip != null else null
+
+
+## Returns which part of the body [param clip] is drawn for, or [param otherwise] for one that goes where the
+## mouse is.
+func zone_of(
+	definition: CharacterDefinition, clip: ActionClip, otherwise: GuardStance.Id
+) -> GuardStance.Id:
+	var known: AttackSet = find_set(definition)
+	var place: int = known.lights.find(find_drawn(clip)) if known != null else -1
+	return place as GuardStance.Id if place >= 0 else otherwise
+
+
+## Returns the clip of [param blow] for when it follows another one, with less of a wind-up. The same blow
+## always gives the same copy.
+func find_follow_up(blow: DrawnBlow) -> ActionClip:
+	if _follow_ups.has(blow):
+		return _follow_ups[blow]
+	var clip: ActionClip = blow.clip.duplicate() as ActionClip
+	var sooner: float = blow.clip.strike_from * (1.0 - blow.follows_in)
+	var keys: Array[ActionKey] = []
+	for key: ActionKey in blow.clip.keys:
+		var other: ActionKey = key.duplicate() as ActionKey
+		if key.time < clip.strike_from:
+			other.time *= blow.follows_in
+		else:
+			other.time -= sooner
+		keys.append(other)
+	clip.keys = keys
+	clip.length -= sooner
+	clip.next_from -= sooner
+	clip.strike_from -= sooner
+	clip.strike_to -= sooner
+	_follow_ups[blow] = clip
+	return clip
+
+
+## Returns whether [param clip] is a blow that follows another one.
+func follows(clip: ActionClip) -> bool:
+	return clip in _follow_ups.values()
+
+
 ## Returns how [param definition] blocks now, with its shield if it has one. Null if it cannot.
 func find_guard(definition: CharacterDefinition) -> ActionClip:
 	return find_stance(definition, GuardStance.Id.MID)
@@ -92,10 +165,13 @@ func kind_of(clip: ActionClip) -> Kind:
 	return _kinds.get(clip.id, Kind.THRUST) if clip != null else Kind.THRUST
 
 
-## Returns whether [param clip] is a thrust that [param definition] does as a flat swipe.
+## Returns whether [param clip] is a light attack that [param definition] does as a flat swipe or a cut.
 func is_swipe(definition: CharacterDefinition, clip: ActionClip) -> bool:
 	var known: AttackSet = find_set(definition)
-	return known != null and known.swipes and kind_of(clip) == Kind.THRUST
+	if kind_of(clip) != Kind.THRUST:
+		return false
+	var drawn: DrawnBlow = find_drawn(clip)
+	return not drawn.stabs if drawn != null else known != null and known.swipes
 
 
 ## Returns whether a blow of [param kind] is a heavy one, which takes longer and hits harder.
@@ -270,3 +346,11 @@ func _read_ids() -> void:
 		_kinds[known.thrust.id] = Kind.THRUST
 		_kinds[known.overhead.id] = Kind.OVERHEAD
 		_kinds[known.underhand.id] = Kind.UNDERHAND
+		for blow: DrawnBlow in known.lights:
+			_drawn[blow.clip.id] = blow
+			_kinds[blow.clip.id] = Kind.THRUST
+		if not known.lights.is_empty():
+			_drawn[known.heavy_up.clip.id] = known.heavy_up
+			_kinds[known.heavy_up.clip.id] = Kind.OVERHEAD
+			_drawn[known.heavy_down.clip.id] = known.heavy_down
+			_kinds[known.heavy_down.clip.id] = Kind.UNDERHAND

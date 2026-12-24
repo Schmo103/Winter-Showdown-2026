@@ -49,6 +49,14 @@ extends Resource
 ## How long after a light and after a heavy blow that landed the attacker can do nothing. Whoever was
 ## hit gets to act before the next one can land.
 @export var landed_time: Vector2 = Vector2(0.42, 0.62)
+@export_group("Combos")
+## How long after a blow of a combo is over the button for the next one still counts.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var combo_patience: float = 0.2
+## How long before the strike of a blow it already counts. Pressed sooner, it ends the combo.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var combo_haste: float = 0.12
+## The least and the most that a blow of a combo throws whoever it hits back, in pixels. In between it is as
+## far as the next one needs, see [method Combo.find_next_spot].
+@export var combo_push: Vector2 = Vector2(20.0, 130.0)
 @export_group("Ways to strike")
 ## The mouse only says which way and how high a blow goes, and [AutoRange] finds how far. Off, a blow
 ## lands right where the mouse is.

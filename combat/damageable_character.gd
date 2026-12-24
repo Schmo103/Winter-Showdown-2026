@@ -592,6 +592,7 @@ func animate(delta: float) -> void:
 	if is_on:
 		var is_thrust: bool = rules.attacks.kind_of(clip) == AttackBook.Kind.THRUST
 		_streak.is_stab = is_thrust and not rules.attacks.is_swipe(definition, clip)
+		_streak.is_wide = rules.attacks.find_drawn(clip) != null
 		var from: float = STREAK_FROM.y if _streak.is_stab else STREAK_FROM.x
 		var time: float = get_action_time()
 		is_on = time >= clip.strike_from * from and time <= clip.strike_to + STREAK_AFTER
