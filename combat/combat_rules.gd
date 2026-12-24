@@ -35,6 +35,12 @@ extends Resource
 ## Only a roll or a dash goes through, or a jump over them.
 @export_range(0.0, 100.0, 1.0) var fighting_gap: float = 60.0
 
+@export_group("Locking on")
+## A player who faces an opponent this near is locked on to them, see [LockOn], and until they are this
+## far apart, in pixels.
+@export_range(0.0, 1000.0, 5.0, "suffix:px") var locks_at: float = 130.0
+@export_range(0.0, 1000.0, 5.0, "suffix:px") var lock_ends_at: float = 240.0
+
 @export_group("Being hit")
 ## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var flinch_time: float = 0.2

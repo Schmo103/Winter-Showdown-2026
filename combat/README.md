@@ -80,6 +80,7 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 - **Armor**: a whole suit of steel takes 36% of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
 - **Tired**: without stamina a fighter can still block. The block then lets part of the damage through (`tired_block_damage`), though that never kills, and is shoved back further (`tired_block_push`).
 - **Gap**: opponents on the ground stop `fighting_gap` pixels apart. Only a roll, a dash or a jump gets past. Whoever strikes from that near takes a small step back in the wind-up, so that the arm can swing all the way out. A kick takes a step forward (`kick_step`).
+- **Lock**: a player who faces an opponent nearby is locked on to them (`LockOn`, `locks_at`), which marks at their feet show. Until the two are far apart (`lock_ends_at`) the player keeps facing them and backs off at a walk. A button lets go, or locks on again, and so does striking at someone. A flick, the stick or the free mouse to the other side changes to an opponent near there. The computer turns by itself.
 - **Roll**: nothing hits a fighter who rolls, and they pass through others (`FighterBody.is_rolling`).
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).

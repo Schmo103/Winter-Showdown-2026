@@ -30,6 +30,7 @@ The right thumb aims, so what is needed while aiming is on the triggers and bump
 | Down, a direction and A | roll, or slide in a run |
 | Right stick clicked | crouch |
 | D-pad up | throw |
+| Back | let go of the opponent the fighter is locked on to, or lock on (X on a keyboard) |
 | Start | pause |
 
-`StickAim` turns the right stick into a place in the level. A stick left alone aims at the torso of the nearest opponent, and the fighter keeps facing them while walking backward. While running, the fighter faces the way they go. Heights are measured on the opponent for blows and on the fighter for blocks.
+`StickAim` turns the right stick into a place in the level. A stick left alone aims at the torso of the nearest opponent, and the fighter keeps facing them while walking backward. While running, the fighter faces the way they go. Heights are measured on the opponent for blows and on the fighter for blocks. While locked on, the fighter faces that opponent whatever the stick or the mouse does, unless another one is near on the other side.

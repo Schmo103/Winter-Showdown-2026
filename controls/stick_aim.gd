@@ -32,7 +32,17 @@ func find(fighter: FighterController, body: FighterBody, stick: Vector2) -> Vect
 	var here: Vector2 = fighter.global_position
 	var wanted: float = signf(stick.x) if absf(stick.x) >= TURNS_FROM else 0.0
 	var target: FighterBody = _find_opponent(body, wanted)
-	_turn(fighter, target, stick)
+	var locked: FighterBody = body.lock.target
+	if is_instance_valid(locked):
+		# The other side only counts if there is someone to fight.
+		var near: FighterBody = null
+		if wanted * LockOn.side_of(body, locked) < 0.0:
+			near = body.lock.find_near(body, wanted, body.rules.lock_ends_at)
+		target = near if near != null else locked
+		var side: float = LockOn.side_of(body, target)
+		_side = side if side != 0.0 else _side
+	else:
+		_turn(fighter, target, stick, body.lock.is_off)
 	var rules: CombatRules = body.rules
 	var pushed: float = maxf(absf(stick.y) - SLACK, 0.0) / (FULL_HEIGHT - SLACK)
 	var goal: float = rules.low_guard_at if stick.y > 0.0 else rules.high_guard_at
@@ -51,13 +61,18 @@ func find(fighter: FighterController, body: FighterBody, stick: Vector2) -> Vect
 	return Vector2(here.x + _side * away, y)
 
 
-func _turn(fighter: FighterController, target: FighterBody, stick: Vector2) -> void:
+## Someone who let go turns the way they walk, too.
+func _turn(
+	fighter: FighterController, target: FighterBody, stick: Vector2, is_off: bool
+) -> void:
 	var steering: float = signf(fighter.get_move_direction())
 	if absf(stick.x) >= TURNS_FROM:
 		_side = signf(stick.x)
-	elif steering != 0.0 and (target == null or fighter.pad.is_pressed(ControlLayout.RUN)):
+	elif steering != 0.0 and (
+		target == null or is_off or fighter.pad.is_pressed(ControlLayout.RUN)
+	):
 		_side = steering
-	elif target != null:
+	elif target != null and not is_off:
 		var gap: float = target.character.global_position.x - fighter.global_position.x
 		_side = signf(gap) if absf(gap) > PlatformerController2D.POINTER_MARGIN else _side
 

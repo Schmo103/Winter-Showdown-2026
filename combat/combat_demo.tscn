@@ -78,7 +78,7 @@ dummy_plate = NodePath("../Interface/DummyPlate")
 text = "[A] [D] move   [Shift] run   [Space] jump, hold for higher   [S] drop through a platform, or fall faster   [Ctrl] or [C] hold to crouch
 [Q] roll   [E] dash, or backstep while going backward   [S] + [A] [D] + [Space] roll, or slide while running   [G] throw
 [W] hold to climb a ladder, wall or ledge, tap to hang from a ledge   [S] climb down   [Space] jump off
-The mouse aims blows, and blocks high, mid or low   [M] free the mouse, to click the list   [B] show the hit shapes   [Esc] main menu"
+The mouse aims blows, and blocks high, mid or low   [X] let go of who you face, or lock on   [M] free the mouse, to click the list   [B] show the hit shapes   [Esc] main menu"
 
 [node name="CharacterName" parent="Interface" index="1"]
 offset_top = 132.0

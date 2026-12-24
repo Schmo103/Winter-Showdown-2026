@@ -22,24 +22,26 @@ const UNDERHAND: StringName = &"underhand"
 const GUARD: StringName = &"guard"
 const KICK: StringName = &"kick"
 const THROW: StringName = &"throw"
+## Lets go of the opponent the fighter faces, or locks on to one.
+const LOCK: StringName = &"lock_on"
 ## Opens the pause menu. It belongs to no fighter.
 const PAUSE: StringName = &"pause"
 
 const ANY_GAMEPAD: int = -1
 const FIGHTER_ACTIONS: Array[StringName] = [
 	MOVE_LEFT, MOVE_RIGHT, MOVE_DOWN, CLIMB_UP, CLIMB_LEAVE, JUMP, RUN, CROUCH, ROLL, DASH,
-	THRUST, OVERHEAD, UNDERHAND, GUARD, KICK, THROW,
+	THRUST, OVERHEAD, UNDERHAND, GUARD, KICK, THROW, LOCK,
 ]
 const GAMEPAD_HELP: String = (
 	"(LS) move, up climbs, down drops   (Click LS) run   (RS) aim high, mid or low   (Click RS) crouch"
 	+ "\n(RT) thrust   (RB) overhead   (LB) underhand   (LT) block   (X) kick"
-	+ "\n(A) jump   (B) roll   (Y) dash   (D-pad up) throw   (Start) pause"
+	+ "\n(A) jump   (B) roll   (Y) dash   (D-pad up) throw   (Back) lock on or let go   (Start) pause"
 )
 const KEYBOARD_HELP: String = (
 	"[A] [D] move   [W] climb   [S] drop   [Shift] run   [Mouse] aim high, mid or low"
 	+ "\n[Left click] thrust   [Scroll up] or [R] overhead   [Scroll down] or [V] underhand"
 	+ "   [Right click] block   [F] kick"
-	+ "\n[Space] jump   [Q] roll   [E] dash   [Ctrl] or [C] crouch   [G] throw   [Esc] pause"
+	+ "\n[Space] jump   [Q] roll   [E] dash   [Ctrl] or [C] crouch   [G] throw   [X] lock on or let go   [Esc] pause"
 )
 
 
@@ -130,6 +132,7 @@ static func add_to_input_map() -> void:
 	)
 	_add(KICK, [InputDefaults.key(KEY_F), InputDefaults.pad(JOY_BUTTON_X)])
 	_add(THROW, [InputDefaults.key(KEY_G), InputDefaults.pad(JOY_BUTTON_DPAD_UP)])
+	_add(LOCK, [InputDefaults.key(KEY_X), InputDefaults.pad(JOY_BUTTON_BACK)])
 	_add(PAUSE, [InputDefaults.key(KEY_ESCAPE), InputDefaults.pad(JOY_BUTTON_START)])
 
 
