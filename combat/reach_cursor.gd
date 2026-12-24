@@ -7,6 +7,8 @@ extends Node2D
 ## A player who aims with a stick, or keeps the mouse near the fighter, has no cursor on the screen, so
 ## the dot or ring is drawn where they aim. So it is for a computer fighter, whose dot is only there
 ## while it fights a player.
+##
+## Once a heavy attack has started, the dot goes to where that will land.
 
 const NEAR: Texture2D = preload("res://ui/cursor_dot.png")
 const FAR: Texture2D = preload("res://ui/cursor_far.png")
@@ -77,12 +79,30 @@ func _process(_delta: float) -> void:
 		_has_dot = true
 		_has_mark = false
 		_is_near = is_near
-		global_position = body.get_aim() if computer != null and body.is_striking() else place
+		global_position = place
+		if _shows_blow():
+			_is_near = true
+			global_position = body.get_aim()
 		return
+	if _shows_blow():
+		# The cursor is where the mouse is, so the mark shows it.
+		_has_mark = true
+		global_position = body.get_aim()
 	if is_near == _is_near:
 		return
 	_is_near = is_near
 	Input.set_custom_mouse_cursor(NEAR if is_near else FAR, Input.CURSOR_ARROW, HOTSPOT)
+
+
+## While a heavy attack goes to its target, that is what counts and not the mouse. For a computer
+## fighter this is so for every blow.
+func _shows_blow() -> bool:
+	var clip: ActionClip = body.character.get_action()
+	if clip == null or not clip.strikes() or body.character.aim_layer.aim_at == Vector2.INF:
+		return false
+	if computer == null and body.character.get_action_time() > clip.strike_to:
+		return false
+	return computer != null or AttackBook.is_heavy(body.rules.attacks.kind_of(clip))
 
 
 func _draw() -> void:

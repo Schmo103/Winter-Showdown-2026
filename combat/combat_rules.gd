@@ -85,7 +85,7 @@ extends Resource
 ## A block raised sooner than this after the last one cannot parry.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parry_rest: float = 0.6
 ## How long a fighter whose heavy blow was parried staggers and can do nothing.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 0.85
+@export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 1.05
 ## Stamina it costs to be parried.
 @export_range(0.0, 200.0, 1.0) var parried_cost: float = 26.0
 ## How fast the weapon flies back from a parry, as a share of how fast it came.
@@ -93,12 +93,12 @@ extends Resource
 ## How long both are held still at the moment of a parry.
 @export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.13
 ## How long a fighter whose guard was kicked open can do nothing.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.7
+@export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.9
 @export_range(0.0, 200.0, 1.0) var broken_cost: float = 22.0
 ## Speed that the kick gives a fighter whose guard it breaks.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 310.0
 ## How long a kick that is not blocked stuns, and how long after that no kick stuns again.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.6
+@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.8
 @export_range(0.0, 3.0, 0.05, "suffix:s") var steady_time: float = 0.8
 ## Speed that a kick gives whoever it hits without a block.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var kick_push: float = 340.0
@@ -107,9 +107,9 @@ extends Resource
 @export_group("Open for a counter")
 ## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
 ## end of the blow plays on meanwhile.
-@export var missed_time: Vector2 = Vector2(0.63, 0.67)
+@export var missed_time: Vector2 = Vector2(0.83, 0.87)
 ## The same after a blow that was blocked, and how much of that the weapon flies back.
-@export var blocked_time: Vector2 = Vector2(0.75, 0.88)
+@export var blocked_time: Vector2 = Vector2(0.95, 1.08)
 @export_range(0.0, 1.0, 0.01, "suffix:s") var blocked_flight: float = 0.3
 @export_group("Knocking down")
 ## Speed that a parry gives an attacker whose thrust it stops, and who falls.
