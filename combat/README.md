@@ -39,21 +39,21 @@ The overhead and the underhand are heavy attacks. They wind up longer than a thr
 
 Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor, and counts what armor takes. Here the thrust hits the torso, the overhead the head and the underhand a leg. No single blow takes more than `strongest_blow`.
 
-Light blows land after .3 to .5 seconds and heavy ones after .5 to .7. A slow weapon hits a little harder than its numbers in `combat_rules.tres` say and a quick one a little softer (`power`). A thrust pulls back early and waits there, so that others see it coming, and then goes as fast as it was drawn (`_wait_drawn_back`).
+Light blows land after .5 to .7 seconds and heavy ones after .7 to .9. `more_prep` in `attack_book.tres` is the part of that which every blow has, all of it spent drawing back. A slow weapon hits a little harder than its numbers in `combat_rules.tres` say and a quick one a little softer (`power`). A thrust pulls back early and waits there, so that others see it coming, and then goes as fast as it was drawn (`_wait_drawn_back`).
 
 | | Reach | Hits after (s) | Damage | The thrust is |
 |---|---|---|---|---|
-| Sabre | 120 / 112 / 112 | .30 / .50 / .52 | 17 / 64 / 21 | a lunge from beside the head |
-| Sword | 128 / 120 / 120 | .35 / .55 / .58 | 21 / 48 / 19 | a lunge from the hip |
-| Twinblade | 128 / 88 / 112 | .33 / .53 / .55 | 19 / 44 / 21 | a two-handed lance |
-| Mace | 120 / 104 / 112 | .38 / .57 / .58 | 21 / 51 / 18 | a flat swing |
-| Axe | 104 / 112 / 112 | .42 / .60 / .62 | 27 / 69 / 24 | a flat hew from the shoulder |
-| Cleaver | 120 / 112 / 120 | .43 / .62 / .63 | 27 / 65 / 24 | a flat hew from the shoulder |
-| War hammer | 104 / 112 / 112 | .50 / .70 / .72 | 35 / 77 / 31 | a sledge swing off the shoulder |
-| Scythe | 104 / 120 / 120 | .45 / .65 / .67 | 36 / 80 / 39 | a mowing swing |
-| Spear | 136 / 136 / 128 | .38 / .58 / .60 | 24 / 50 / 26 | a two-handed stab |
-| Greatsword | 136 / 128 / 144 | .45 / .63 / .65 | 27 / 92 / 34 | a two-handed drive from the hip |
-| Flail | 120 / 128 / 136 | .48 / .67 / .67 | 36 / 77 / 36 | a flat swing of the ball |
+| Sabre | 120 / 112 / 112 | .50 / .70 / .72 | 17 / 64 / 21 | a lunge from beside the head |
+| Sword | 128 / 120 / 120 | .55 / .75 / .78 | 21 / 48 / 19 | a lunge from the hip |
+| Twinblade | 128 / 88 / 112 | .53 / .73 / .75 | 19 / 44 / 21 | a two-handed lance |
+| Mace | 120 / 104 / 112 | .58 / .77 / .78 | 21 / 51 / 18 | a flat swing |
+| Axe | 104 / 112 / 112 | .62 / .80 / .82 | 27 / 69 / 24 | a flat hew from the shoulder |
+| Cleaver | 120 / 112 / 120 | .63 / .82 / .83 | 27 / 65 / 24 | a flat hew from the shoulder |
+| War hammer | 104 / 112 / 112 | .70 / .90 / .92 | 35 / 77 / 31 | a sledge swing off the shoulder |
+| Scythe | 104 / 120 / 120 | .65 / .85 / .87 | 36 / 80 / 39 | a mowing swing |
+| Spear | 136 / 136 / 128 | .58 / .78 / .80 | 24 / 50 / 26 | a two-handed stab |
+| Greatsword | 136 / 128 / 144 | .65 / .83 / .85 | 27 / 92 / 34 | a two-handed drive from the hip |
+| Flail | 120 / 128 / 136 | .68 / .87 / .87 | 36 / 77 / 36 | a flat swing of the ball |
 
 The left click is drawn for each kind of weapon, after how it is really used. Stabs load on the rear leg with the hand at the hip, then the arm goes first, the rear leg pushes and the front foot lands last. Axe, mace, cleaver, scythe and flail load over the rear shoulder like a baseball bat, the hips turn first, and the weapon swings flat past the viewer at the height of the mouse. All go a little past their goal and pull back. A flat swing gets no extra damage for being faster than a stab.
 

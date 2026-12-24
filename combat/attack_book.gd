@@ -28,6 +28,9 @@ const DRAWS_BACK_SLOWER: float = 1.3
 ## How much the mouse aims blows. At 1 they go right where it is. At 0 each goes the way it is
 ## drawn and the mouse only decides which way the fighter faces.
 @export_range(0.0, 1.0, 0.01) var mouse_aim: float = 1.0
+## Added to the wind-up of every blow, kicks too, in seconds. All of it is spent drawing back, so that
+## others see the blow coming.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var more_prep: float = 0.2
 ## Seconds from the button to the start of a kick, and from the end of it until the next blow.
 @export var kick_times: Vector2 = Vector2(0.19, 0.15)
 ## Poses of a block with a shield.
@@ -52,7 +55,7 @@ func find_set(definition: CharacterDefinition) -> AttackSet:
 ## lost the arm for it.
 func find_attack(definition: CharacterDefinition, kind: Kind) -> ActionClip:
 	if kind == Kind.KICK:
-		return prepare(definition.find_action(KICK), kind, kick_times)
+		return prepare(definition.find_action(KICK), kind, kick_times + Vector2(more_prep, 0.0))
 	var known: AttackSet = find_set(definition)
 	if known == null or not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
 		return null
@@ -242,7 +245,7 @@ func _hand_of(key: ActionKey) -> Vector2:
 
 
 func _times(known: AttackSet, kind: int) -> Vector2:
-	return Vector2(known.start_times[kind], known.end_times[kind])
+	return Vector2(known.start_times[kind] + more_prep, known.end_times[kind])
 
 
 func _own(definition: CharacterDefinition, clip: ActionClip) -> ActionClip:
