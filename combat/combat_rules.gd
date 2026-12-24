@@ -6,6 +6,11 @@ extends Resource
 ## No single blow takes more health than this.
 @export_range(1.0, 1000.0, 1.0) var strongest_blow: float = 80.0
 
+## How much more health a bigger fighter has, and how much of its speed that costs, for each time
+## its size ([BodySize]) is above the average. Smaller ones have less and are faster.
+@export_range(0.0, 2.0, 0.05) var size_health: float = 0.8
+@export_range(0.0, 2.0, 0.05) var size_burden: float = 0.6
+
 @export_group("Blows")
 ## Speed of the weapon where it lands, in pixels per second, at which it does the damage listed.
 @export_range(50.0, 5000.0, 10.0, "suffix:px/s") var reference_speed: float = 1400.0
@@ -42,6 +47,11 @@ extends Resource
 ## The mouse only says which way and how high a blow goes, and [AutoRange] finds how far. Off, a blow
 ## lands right where the mouse is.
 @export var auto_range: bool = true
+## How high a low, a middle and a high thrust go, in leg lengths above the feet of the opponent. The
+## mouse only picks one of them, with the borders of the stances. Needs [member auto_range].
+@export var thrust_heights: Vector3 = Vector3(0.45, 1.2, 1.7)
+## A fighter whose head is lower than this ducks under high thrusts, in leg lengths above the feet.
+@export var ducked_below: float = 1.4
 ## What each kind of blow does to the damage: a thrust, an overhead, an underhand and a kick.
 @export var kind_damage: Vector4 = Vector4(1.05, 1.3, 1.5, 0.45)
 ## What they do to how fast armor and shields wear down.

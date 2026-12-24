@@ -151,9 +151,9 @@ func _add_fighter(seat: VersusSetup.Seat) -> void:
 	if device != null:
 		device.kind = seat.kind
 		device.gamepad = seat.gamepad
-		(fighter.get_node(^"Reach") as ReachCursor).tint = seat.get_color()
 	else:
 		_prepare_computer(fighter as Dummy)
+	(fighter.get_node(^"Reach") as ReachCursor).tint = seat.get_color()
 	var tag: NameTag = NameTag.new()
 	tag.text = ("P%d" if device != null else "CPU %d") % (seat.number + 1)
 	tag.color = seat.get_color()

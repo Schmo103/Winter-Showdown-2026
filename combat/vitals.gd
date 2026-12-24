@@ -30,8 +30,8 @@ var cuts: PackedFloat32Array = []
 var lost: int = 0
 
 
-func _init(rules: CombatRules, full_armor: PackedFloat32Array, has_shield: bool) -> void:
-	health = rules.health
+func _init(rules: CombatRules, full_armor: PackedFloat32Array, has_shield: bool, most_health: float) -> void:
+	health = most_health
 	armor = full_armor.duplicate()
 	shield = rules.shield_strength if has_shield else 0.0
 	cuts.resize(BodyZone.COUNT)

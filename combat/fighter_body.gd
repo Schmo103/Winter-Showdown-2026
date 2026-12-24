@@ -130,6 +130,9 @@ var _was_guarding: bool = false
 ## Where the mouse was when the blow began, whom it is meant for, and where they stood then.
 var _clicked: Vector2 = Vector2.ZERO
 var _target: FighterBody
+## Whether the blow is a thrust that snaps to a part of the body, and to which.
+var _snaps: bool = false
+var _zone: GuardStance.Id = GuardStance.Id.MID
 var _clicked_from: float = 0.0
 ## Whom a blow that was started in a run chases, how fast, and how near it wants to get.
 var _chased: FighterBody
@@ -194,13 +197,20 @@ func _physics_process(delta: float) -> void:
 	_show_bleeding(delta)
 
 
-## Returns the share of its speed that the fighter loses to the armor it still wears.
+## Returns the health of the unhurt fighter. Bigger ones have more.
+func get_most_health() -> float:
+	return rules.health * (1.0 + (character.body_size - 1.0) * rules.size_health)
+
+
+## Returns the share of its speed that the fighter loses to its size and to the armor it still wears.
+## Below 0 for a small one without armor, who is faster than others.
 func get_burden() -> float:
 	var weight: float = 0.0
 	for zone: int in BodyZone.COUNT:
 		if vitals.armor[zone] > 0.0 and vitals.has(zone):
 			weight += character.armor_weights[zone]
-	return weight * rules.armor_burden
+	var size: float = (character.body_size - 1.0) * rules.size_burden
+	return 1.0 - (1.0 - weight * rules.armor_burden) * (1.0 - size)
 
 
 ## Makes the fighter whole again.
@@ -315,6 +325,18 @@ func is_down() -> bool:
 	return down > 0.0
 
 
+## Returns whether the head is far below where it is when standing.
+func is_ducked() -> bool:
+	if is_down() or not vitals.has(BodyZone.Id.HEAD):
+		return false
+	return height_of(get_zone_place(BodyZone.Id.HEAD)) < rules.ducked_below
+
+
+## A high thrust goes over whoever ducks, however wide the weapon swings.
+func passes_over(other: FighterBody) -> bool:
+	return _snaps and _zone == GuardStance.Id.HIGH and is_striking() and other.is_ducked()
+
+
 ## Returns whether the block that is up covers [param zone], hit at [param place] in world space.
 ## Where the torso meets the legs or the head, the guard for the height of the blow will do too.
 ## A heavy attack of [param kind] is only stopped by its own guard, wherever it lands.
@@ -323,7 +345,7 @@ func covers(zone: int, place: Vector2, kind: int = -1) -> bool:
 		return false
 	if AttackBook.is_heavy(kind):
 		return stance == GuardStance.against(kind)
-	var height: float = _height_of(place)
+	var height: float = height_of(place)
 	return GuardStance.covering(zone, height, rules) == stance or (
 		GuardStance.at(height, -1, rules) == stance
 	)
@@ -333,11 +355,11 @@ func covers(zone: int, place: Vector2, kind: int = -1) -> bool:
 func get_stance_for(zone: int, place: Vector2, kind: int = -1) -> GuardStance.Id:
 	if AttackBook.is_heavy(kind):
 		return GuardStance.against(kind)
-	return GuardStance.covering(zone, _height_of(place), rules)
+	return GuardStance.covering(zone, height_of(place), rules)
 
 
 ## Returns how high [param place] is above the feet, in leg lengths.
-func _height_of(place: Vector2) -> float:
+func height_of(place: Vector2) -> float:
 	return (character.global_position.y - place.y) / (character.get_leg_length() * get_size())
 
 
@@ -393,6 +415,11 @@ func _find_step(goal: Vector2) -> float:
 	return clampf((get_shoulder().distance_to(goal) - near) / whole, LEAST_STEP, 1.0)
 
 
+func is_striking() -> bool:
+	var clip: ActionClip = character.get_action()
+	return clip != null and clip.strikes()
+
+
 ## Returns where the blow that is playing goes, in world space.
 func get_aim() -> Vector2:
 	if character.aim_layer.aim_at != Vector2.INF:
@@ -408,14 +435,20 @@ func _on_action_started(clip: ActionClip) -> void:
 	var kind: AttackBook.Kind = rules.attacks.kind_of(clip)
 	var is_heavy: bool = AttackBook.is_heavy(kind)
 	_clicked = _find_aim()
+	_snaps = false
 	if is_heavy:
 		_clicked.y = _find_heavy_height(kind)
+	elif kind == AttackBook.Kind.THRUST and rules.auto_range:
+		var aimed_at: FighterBody = AutoRange.find_target(self, _clicked)
+		_snaps = true
+		_zone = AutoRange.pick_zone(self, aimed_at, _clicked)
+		_clicked = AutoRange.snap(self, aimed_at, _clicked, _zone)
 	if rules.auto_range:
 		_target = AutoRange.find_target(self, _clicked)
 		if _target != null:
 			_clicked_from = _target.character.global_position.x
 		var on_front: bool = is_heavy or rules.attacks.is_swipe(character.definition, clip)
-		character.aim_layer.aim_at = AutoRange.find(self, _clicked, on_front)
+		character.aim_layer.aim_at = AutoRange.find(self, _clicked, on_front, false, _snaps)
 	else:
 		_target = null
 		character.aim_layer.aim_at = _find_front(_clicked) if is_heavy else _clicked
@@ -465,11 +498,13 @@ func _keep_range() -> void:
 	var moved: float = _target.character.global_position.x - _clicked_from
 	var mouse: Vector2 = _clicked + Vector2(moved, 0.0)
 	if AutoRange.find_target(self, mouse) == _target:
+		if _snaps:
+			mouse = AutoRange.snap(self, _target, mouse, _zone)
 		var on_front: bool = (
 			AttackBook.is_heavy(rules.attacks.kind_of(clip))
 			or rules.attacks.is_swipe(character.definition, clip)
 		)
-		var goal: Vector2 = AutoRange.find(self, mouse, on_front, _follows_a_runner())
+		var goal: Vector2 = AutoRange.find(self, mouse, on_front, _follows_a_runner(), _snaps)
 		character.aim_layer.move_aim(goal)
 		var way: float = _find_step(goal) - character.aim_layer.step
 		character.aim_layer.step += clampf(way, -STEP_CHANGE, STEP_CHANGE)
@@ -1429,7 +1464,9 @@ func _start_over() -> void:
 	shove = 0.0
 	down = 0.0
 	steady = 0.0
-	vitals = Vitals.new(rules, character.armor_strengths, character.has_shield())
+	vitals = Vitals.new(
+		rules, character.armor_strengths, character.has_shield(), get_most_health()
+	)
 	for zone: int in BodyZone.COUNT:
 		if not character.has_zone(zone):
 			vitals.leave_out(zone)

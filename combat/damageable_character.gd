@@ -53,6 +53,8 @@ const BARE_GUARD_GAP: float = 5.0
 var armor_strengths: PackedFloat32Array = []
 ## How heavy the armor of each zone is. A whole suit of steel weighs 1.
 var armor_weights: PackedFloat32Array = []
+## How big the body is, 1 for an average one, see [BodySize].
+var body_size: float = 1.0
 ## Bends the body when it is hit.
 var hit_layer: HitLayer
 ## Lets the weapon bounce back from what it hits.
@@ -865,6 +867,7 @@ func _sort_parts() -> void:
 
 
 func _find_armor() -> void:
+	body_size = BodySize.measure(_zone_parts, get_leg_length())
 	_plates.clear()
 	_mail.clear()
 	_under.clear()

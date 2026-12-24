@@ -42,6 +42,16 @@ static func against(kind: int) -> Id:
 	return Id.HIGH if kind == AttackBook.Kind.OVERHEAD else Id.LOW
 
 
+## Returns how high a thrust at a stance goes at someone who stands, in leg lengths above the feet.
+static func thrust_height_of(stance: Id, rules: CombatRules) -> float:
+	match stance:
+		Id.LOW:
+			return rules.thrust_heights.x
+		Id.HIGH:
+			return rules.thrust_heights.z
+	return rules.thrust_heights.y
+
+
 ## Returns how high the hands of a stance are, in leg lengths above the feet.
 static func height_of(stance: Id, rules: CombatRules) -> float:
 	match stance:

@@ -276,7 +276,7 @@ func _rise(index: int) -> void:
 	var fell_off: bool = _fighters[index].position.y > _fall_limit
 	_make_whole(index)
 	_builds[index].lives_left = left
-	_bodies[index].vitals.health = _builds[index].rules.health * RISES_WITH
+	_bodies[index].vitals.health = _bodies[index].get_most_health() * RISES_WITH
 	_builds[index].update()
 	if fell_off:
 		_put_back(index)
