@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("2_2in6g")
 attacks = ExtResource("1_j7ql1")
-most = 130.0
+most = 180.0
 refill = 32.0
 refill_delay = 0.9
-breath = 80.0
+breath = 95.0
 run = 12.0
 climb = 13.0
 guard = 6.0

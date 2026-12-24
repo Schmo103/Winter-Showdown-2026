@@ -103,4 +103,4 @@ weapons = Dictionary[StringName, ExtResource("2_2xs8o")]({
 attacks = ExtResource("1_2xs8o")
 unarmed = SubResource("Resource_dw2lp")
 health_shares = PackedFloat32Array(1.7, 1, 0.6, 0.6, 0.5, 0.5, 0.75, 0.75, 0.6, 0.6)
-limb_strengths = PackedFloat32Array(52, 0, 48, 48, 38, 38, 70, 70, 54, 54)
+limb_strengths = PackedFloat32Array(78, 0, 84, 84, 66, 66, 105, 105, 81, 81)

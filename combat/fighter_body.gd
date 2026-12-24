@@ -14,6 +14,7 @@ signal restored
 
 const GROUP: StringName = &"fighter_bodies"
 const STAGGER: StringName = &"stagger"
+const DASH: StringName = &"dash"
 const KNOCKDOWN: StringName = &"knockdown"
 ## Distance between the middles of two fighters from which they no longer touch, in character pixels.
 const CLEAR_OF: float = 26.0
@@ -21,6 +22,16 @@ const CLEAR_OF: float = 26.0
 ## someone's body the feet have to be for that, in character pixels.
 const APART_SPEED: float = 130.0
 const BODY_HEIGHT: float = 90.0
+## Someone this much higher or lower than an opponent does not have to keep the distance of
+## [member CombatRules.fighting_gap], in character pixels. That leaves room to jump over them.
+const GAP_HEIGHT: float = 45.0
+## Heavy attacks stay this far inside the part of the body they are meant for, as a share of it.
+const HEAVY_ROOM: float = 0.25
+## A blow at someone nearer than this share of what the weapon reaches with a small step starts with a
+## step back, and how fast that is, in pixels per second.
+const SWINGS_OUT_FROM: float = 0.88
+const STANDS: float = 0.1
+const MAKES_ROOM: float = 110.0
 const COLLAPSE: StringName = &"collapse"
 ## How long a stump spurts, and how often per second.
 const SPURT_TIME: float = 2.2
@@ -62,6 +73,8 @@ const PASSES_BY: float = 0.93
 const CARRIES_FROM: float = 100.0
 const CLOSES_IN: float = 8.0
 const CHASES_TO: float = 0.8
+## Someone who gets away faster than this is running, in pixels per second.
+const RUNS_FROM: float = 60.0
 ## How much faster than their run they get for that, so that armor does not leave them behind.
 const CHASES_FASTER: float = 1.25
 ## How fast it runs out after a miss, in pixels per second each second, and how far ahead there has to
@@ -122,6 +135,12 @@ var _clicked_from: float = 0.0
 var _chased: FighterBody
 var _chase_speed: float = 0.0
 var _chase_gap: float = 0.0
+## Where the body was a tick ago.
+var _last_x: float = 0.0
+## How fast the fighter came at someone who was too near to go on.
+var _held_back: float = 0.0
+## Whether the fighter keeps the room they made for their blow.
+var _holds_room: bool = false
 ## Fighters this one rolled into and is not clear of yet.
 var _passing: Array[CharacterBody2D] = []
 ## The fall as it is played, for each one that is drawn.
@@ -147,6 +166,8 @@ func _physics_process(delta: float) -> void:
 	_move_guard(delta)
 	_keep_range()
 	_chase(delta)
+	_make_room()
+	_step_into_kick(delta)
 	_go_to_meet(delta)
 	_get_up(delta)
 	_pass_through()
@@ -167,6 +188,7 @@ func _physics_process(delta: float) -> void:
 		shove = move_toward(shove, 0.0, rules.push_friction * delta)
 	else:
 		_pusher = null
+	_keep_gap(delta)
 	_body.set(&"burden", get_burden())
 	_body.set(&"faces_opponent", _is_facing_anyone())
 	_show_bleeding(delta)
@@ -216,6 +238,15 @@ func is_rolling() -> bool:
 		and clip.id == FighterController.ROLL_CLIP
 		and character.get_action_time() < clip.lead_out()
 	)
+
+
+## Returns whether the fighter gets through others now, in a roll or a dash.
+func passes_others() -> bool:
+	var clip: ActionClip = character.get_action()
+	var is_dashing: bool = (
+		clip != null and clip.id == DASH and character.get_action_time() < clip.lead_out()
+	)
+	return is_dashing or is_rolling()
 
 
 ## Returns whether the fighter still has what [param clip] hits with.
@@ -286,9 +317,12 @@ func is_down() -> bool:
 
 ## Returns whether the block that is up covers [param zone], hit at [param place] in world space.
 ## Where the torso meets the legs or the head, the guard for the height of the blow will do too.
-func covers(zone: int, place: Vector2) -> bool:
+## A heavy attack of [param kind] is only stopped by its own guard, wherever it lands.
+func covers(zone: int, place: Vector2, kind: int = -1) -> bool:
 	if not is_guarding():
 		return false
+	if AttackBook.is_heavy(kind):
+		return stance == GuardStance.against(kind)
 	var height: float = _height_of(place)
 	return GuardStance.covering(zone, height, rules) == stance or (
 		GuardStance.at(height, -1, rules) == stance
@@ -296,7 +330,9 @@ func covers(zone: int, place: Vector2) -> bool:
 
 
 ## Returns the stance that would stop a blow at [param zone], hit at [param place] in world space.
-func get_stance_for(zone: int, place: Vector2) -> GuardStance.Id:
+func get_stance_for(zone: int, place: Vector2, kind: int = -1) -> GuardStance.Id:
+	if AttackBook.is_heavy(kind):
+		return GuardStance.against(kind)
 	return GuardStance.covering(zone, _height_of(place), rules)
 
 
@@ -369,19 +405,39 @@ func _on_action_started(clip: ActionClip) -> void:
 	if not clip.strikes():
 		character.aim_layer.aim_at = Vector2.INF
 		return
-	var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
+	var kind: AttackBook.Kind = rules.attacks.kind_of(clip)
+	var is_heavy: bool = AttackBook.is_heavy(kind)
 	_clicked = _find_aim()
+	if is_heavy:
+		_clicked.y = _find_heavy_height(kind)
 	if rules.auto_range:
 		_target = AutoRange.find_target(self, _clicked)
 		if _target != null:
 			_clicked_from = _target.character.global_position.x
-		character.aim_layer.aim_at = AutoRange.find(self, _clicked, is_heavy)
+		var on_front: bool = is_heavy or rules.attacks.is_swipe(character.definition, clip)
+		character.aim_layer.aim_at = AutoRange.find(self, _clicked, on_front)
 	else:
 		_target = null
 		character.aim_layer.aim_at = _find_front(_clicked) if is_heavy else _clicked
 	character.aim_layer.step = _find_step(character.aim_layer.aim_at)
 	character.aim_layer.is_free = _is_way_free(clip)
 	_start_chase()
+
+
+## An overhead goes for the upper body and an underhand for the legs. The mouse only chooses within
+## that. Returns how high that is in world space.
+func _find_heavy_height(kind: AttackBook.Kind) -> float:
+	var target: FighterBody = null
+	if rules.auto_range:
+		target = AutoRange.find_target(self, _clicked)
+		if target == null:
+			target = AutoRange.find_target(self, Vector2(_clicked.x, get_shoulder().y))
+	var who: FighterBody = target if target != null else self
+	var unit: float = who.character.get_leg_length() * who.get_size()
+	var feet: float = who.character.global_position.y
+	var span: Vector2 = GuardStance.span_of(GuardStance.against(kind), rules)
+	var room: float = (span.y - span.x) * HEAVY_ROOM
+	return clampf(_clicked.y, feet - (span.y - room) * unit, feet - (span.x + room) * unit)
 
 
 ## Returns whether [param clip] can swing wide: at nobody, at the first thing in its way, or flat.
@@ -409,8 +465,11 @@ func _keep_range() -> void:
 	var moved: float = _target.character.global_position.x - _clicked_from
 	var mouse: Vector2 = _clicked + Vector2(moved, 0.0)
 	if AutoRange.find_target(self, mouse) == _target:
-		var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
-		var goal: Vector2 = AutoRange.find(self, mouse, is_heavy, _chase_speed != 0.0)
+		var on_front: bool = (
+			AttackBook.is_heavy(rules.attacks.kind_of(clip))
+			or rules.attacks.is_swipe(character.definition, clip)
+		)
+		var goal: Vector2 = AutoRange.find(self, mouse, on_front, _follows_a_runner())
 		character.aim_layer.move_aim(goal)
 		var way: float = _find_step(goal) - character.aim_layer.step
 		character.aim_layer.step += clampf(way, -STEP_CHANGE, STEP_CHANGE)
@@ -423,11 +482,16 @@ func _start_chase() -> void:
 	if _target == null or not _body.is_on_floor():
 		return
 	var gap: float = _target.character.global_position.x - character.global_position.x
-	if absf(_body.velocity.x) < CARRIES_FROM or _body.velocity.x * gap <= 0.0:
+	var speed: float = _body.velocity.x
+	var movement: PlatformerMovement = _body.get(&"movement") as PlatformerMovement
+	if _held_back != 0.0 and movement != null:
+		# They press on and only stand because the other one is in the way.
+		speed = signf(_held_back) * movement.run_speed * (1.0 - get_burden())
+	if absf(speed) < CARRIES_FROM or speed * gap <= 0.0:
 		return
 	_chased = _target
-	_chase_speed = _body.velocity.x
-	_chase_gap = minf(absf(gap), get_easy_reach() * CHASES_TO)
+	_chase_speed = speed
+	_chase_gap = get_easy_reach() * CHASES_TO
 	_body.set(&"carried", _chase_speed)
 
 
@@ -463,6 +527,57 @@ func _chase(delta: float) -> void:
 	_body.set(&"carried", speed * side)
 	if _chase_speed == 0.0:
 		end_chase()
+
+
+## Returns whether this fighter chases someone who is running away right now.
+func _follows_a_runner() -> bool:
+	if _chase_speed == 0.0 or not is_instance_valid(_chased):
+		return false
+	return _chased.get_velocity().x * signf(_chase_speed) > RUNS_FROM
+
+
+## Steps back in the wind-up from someone too near for the weapon, so that the arm can swing all the way
+## out. It holds that place until the blow is over, even if the fighter presses on.
+func _make_room() -> void:
+	if _holds_room and _chase_speed == 0.0:
+		_body.set(&"carried", 0.0)
+	var held: bool = _holds_room
+	_holds_room = false
+	var clip: ActionClip = character.get_action()
+	if clip == null or not clip.strikes() or _follows_a_runner() or not _body.is_on_floor():
+		return
+	if clip.strikes_with != ActionClip.Striker.WEAPON or clip.moves_shield:
+		return
+	var time: float = character.get_action_time()
+	if time > clip.strike_to or character.recoil.is_stopped():
+		return
+	var speed: float = STANDS
+	var side: float = -character.get_facing()
+	if _target != null and time <= clip.strike_from:
+		var way: Vector2 = character.aim_layer.aim_at - get_shoulder()
+		var reach: float = get_easy_reach() * SWINGS_OUT_FROM
+		var missing: float = sqrt(maxf(reach * reach - way.y * way.y, 0.0)) - absf(way.x)
+		side = -signf(way.x)
+		if missing > 0.0:
+			held = true
+			if _has_floor_ahead(side):
+				speed = clampf(missing * CLOSES_IN, STANDS, MAKES_ROOM)
+	if held:
+		_holds_room = true
+		_body.set(&"carried", side * speed)
+
+
+## A kick takes a step forward, which gives it more range.
+func _step_into_kick(delta: float) -> void:
+	var clip: ActionClip = character.get_action()
+	if clip == null or not clip.strikes() or not _body.is_on_floor() or _follows_a_runner():
+		return
+	if rules.attacks.kind_of(clip) != AttackBook.Kind.KICK or character.recoil.wait > 0.0:
+		return
+	var side: float = character.get_facing()
+	if character.get_action_time() < clip.strike_from and _has_floor_ahead(side):
+		var step: float = rules.kick_step * get_size() * delta / clip.strike_from
+		_body.move_and_collide(Vector2(side * step, 0.0))
 
 
 func _has_floor_ahead(side: float) -> bool:
@@ -557,7 +672,8 @@ func _go_to_meet(delta: float) -> void:
 				continue
 			var goal: Vector2 = other.get_aim()
 			var zone: BodyZone = find_zone_at(goal, GUARD_FRONT * 0.5)
-			if zone != null and covers(zone.id, goal) and other.can_reach(goal):
+			var kind: int = rules.attacks.kind_of(other.character.get_action())
+			if zone != null and covers(zone.id, goal, kind) and other.can_reach(goal):
 				_expect_blow(goal, other, delta)
 	character.meeting.step(delta)
 
@@ -650,7 +766,7 @@ func _get_up(delta: float) -> void:
 ## Lets a fighter who rolls through the others, until they are clear of them. Nobody stands on a head
 ## either: they come down beside it.
 func _pass_through() -> void:
-	if is_rolling():
+	if passes_others():
 		for node: Node in get_tree().get_nodes_in_group(GROUP):
 			var other: CharacterBody2D = (node as FighterBody)._body
 			if other != _body and not other in _passing:
@@ -692,6 +808,39 @@ func _step_apart(other: CharacterBody2D) -> void:
 	if side == 0.0:
 		side = 1.0 if _body.get_index() > other.get_index() else -1.0
 	_body.move_and_collide(Vector2(side * APART_SPEED * _body.get_physics_process_delta_time(), 0.0))
+
+
+## Stops the fighter a little in front of every opponent, however they move, unless they roll or dash.
+## Nobody is pushed by someone who walks up to them. Two who are too near anyway drift apart.
+func _keep_gap(delta: float) -> void:
+	var moved: float = _body.global_position.x - _last_x
+	_held_back = 0.0
+	# A body that climbs collides with nothing.
+	if _body.collision_mask != 0 and not passes_others():
+		for node: Node in get_tree().get_nodes_in_group(GROUP):
+			var other: FighterBody = node as FighterBody
+			if is_against(other) and not other.is_dead() and not other.passes_others():
+				_stay_clear_of(other, moved, delta)
+	_last_x = _body.global_position.x
+
+
+func _stay_clear_of(other: FighterBody, moved: float, delta: float) -> void:
+	var size: float = (get_size() + other.get_size()) * 0.5
+	var away: Vector2 = _body.global_position - other._body.global_position
+	var missing: float = rules.fighting_gap * size - absf(away.x)
+	if missing <= 0.0 or absf(away.y) > GAP_HEIGHT * size or other._body.collision_mask == 0:
+		return
+	var side: float = signf(away.x)
+	if side == 0.0:
+		side = 1.0 if _body.get_index() > other._body.get_index() else -1.0
+	var back: float = maxf(-moved * side, 0.0)
+	if not character.is_action_moving_body():
+		back = maxf(back, APART_SPEED * delta)
+	_body.move_and_collide(Vector2(side * minf(back, missing), 0.0))
+	if _body.velocity.x * side < 0.0:
+		_held_back = _body.velocity.x
+		# Whoever follows someone goes on as fast as they do.
+		_body.velocity.x = -side * minf(absf(_held_back), maxf(-other.get_velocity().x * side, 0.0))
 
 
 ## Returns whoever this fighter stands on, or null.
@@ -828,6 +977,12 @@ func _pay(cost: float) -> void:
 ## Takes [param cost] from its stamina, as when its blow was blocked.
 func tire(cost: float) -> void:
 	_pay(cost)
+
+
+## Returns whether the fighter ran out of stamina and has not caught their breath yet.
+func is_winded() -> bool:
+	var stamina: Stamina = _body.get(&"stamina") as Stamina
+	return stamina != null and stamina.is_out_of_breath
 
 
 func _regain(gain: float) -> void:
@@ -996,7 +1151,7 @@ func will_block(blow: Blow) -> bool:
 func _is_guarding_against(blow: Blow) -> bool:
 	if not is_guarding():
 		return false
-	var is_covered: bool = blow.on != Blow.On.BODY or covers(blow.zone, blow.point)
+	var is_covered: bool = blow.on != Blow.On.BODY or covers(blow.zone, blow.point, blow.kind)
 	if not is_covered:
 		is_covered = _covers_aim_of(blow)
 	if blow.kind != AttackBook.Kind.KICK and not is_covered:
@@ -1012,7 +1167,7 @@ func _covers_aim_of(blow: Blow) -> bool:
 	if goal.distance_to(blow.point) > (ARM_ROOM if is_arm else ZONE_ROOM) * get_size():
 		return false
 	var aimed: BodyZone = find_zone_at(goal, ZONE_ROOM, false)
-	return aimed != null and covers(aimed.id, goal)
+	return aimed != null and covers(aimed.id, goal, blow.kind)
 
 
 ## Throws the weapon back. Whoever swung it finds out from [member Blow.result].
@@ -1068,6 +1223,7 @@ func is_open() -> bool:
 
 
 func _block(blow: Blow) -> void:
+	var is_weak: bool = is_guarding() and is_winded()
 	blow.result = Blow.Result.BLOCKED
 	blow.was_guarded = is_guarding()
 	# Both weapons rest against each other for an instant before they give way.
@@ -1096,9 +1252,16 @@ func _block(blow: Blow) -> void:
 		blow.attacker.tire(rules.blocked_cost)
 	if is_guarding() or outcome.armor_broke:
 		_pay(outcome.stopped * rules.guard_cost)
-	_show_cue(blow.point, FightCues.BLOCK, 13.0, "Blocked" if not outcome.armor_broke else "Shield broken")
+	if is_weak:
+		outcome.health_lost = vitals.take_through_block(blow, rules)
+		character.flash(blow.zone, HIT_FLASH)
+	var word: String = "Tired block" if is_weak else "Blocked"
+	_show_cue(blow.point, FightCues.BLOCK, 13.0, "Shield broken" if outcome.armor_broke else word)
 	_pause(blow, rules.hit_pause)
-	shove += signf(blow.direction.x) * blow.push * rules.guarded_push
+	var side: float = signf(blow.direction.x)
+	shove += side * blow.push * (1.0 if is_weak else rules.guarded_push)
+	if is_weak:
+		shove = side * maxf(shove * side, rules.tired_block_push)
 	was_hit.emit(blow, outcome, true)
 
 

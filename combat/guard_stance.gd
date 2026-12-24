@@ -36,6 +36,12 @@ static func covering(zone: int, height: float, rules: CombatRules) -> Id:
 	return at(height, -1, rules)
 
 
+## Returns the only stance that stops a heavy attack of [param kind]: high for an overhead and low for
+## an underhand, whatever they hit.
+static func against(kind: int) -> Id:
+	return Id.HIGH if kind == AttackBook.Kind.OVERHEAD else Id.LOW
+
+
 ## Returns how high the hands of a stance are, in leg lengths above the feet.
 static func height_of(stance: Id, rules: CombatRules) -> float:
 	match stance:

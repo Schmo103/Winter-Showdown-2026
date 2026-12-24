@@ -93,6 +93,14 @@ func take(blow: Blow, on_armor: bool, rules: CombatRules) -> Outcome:
 	return outcome
 
 
+## Lets part of [param blow] through a block that is too weak for it. It hurts, but does not kill.
+func take_through_block(blow: Blow, rules: CombatRules) -> float:
+	var most: float = minf(rules.strongest_blow, maxf(health - 1.0, 0.0))
+	var lost: float = clampf(blow.total() * rules.tired_block_damage, 0.0, most)
+	health -= lost
+	return lost
+
+
 ## Stops [param blow] with the shield, or with the weapon if there is none.
 func block(blow: Blow, rules: CombatRules) -> Outcome:
 	var outcome: Outcome = Outcome.new()
