@@ -1,58 +1,58 @@
 [gd_resource type="Resource" script_class="ActionClip" format=3]
 
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_knbdw"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_vw83k"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_key"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_clip"]
 
-[sub_resource type="Resource" id="Resource_y4c1s"]
-script = ExtResource("1_knbdw")
+[sub_resource type="Resource" id="Key_0"]
+script = ExtResource("1_key")
 time = 0.09
-hips = Vector2(-4, 22)
-torso = 20.0
-head = 4.0
-chest_turn = 0.2
-near_arm = Vector2(34, 72)
-far_arm = Vector2(0, 0)
-weapon_angle = 50.0
-weapon_roll = 180.0
-far_hand_on_weapon = 1.0
-far_grip = 28.0
-near_foot = Vector2(-8, 0)
-far_foot = Vector2(10, 0)
+hips = Vector2(-4.0, 25.0)
+torso = 13.0
+head = -6.0
+chest_turn = 0.4
+hips_turn = 0.24
+near_arm = Vector2(56.0, 80.0)
+far_arm = Vector2(-40.0, 70.0)
+weapon_angle = 34.0
+near_foot = Vector2(-40.0, 0)
+near_foot_pitch = 14.0
+far_foot = Vector2(30.0, 0)
+far_foot_pitch = 0.0
 
-[sub_resource type="Resource" id="Resource_qsm8i"]
-script = ExtResource("1_knbdw")
+[sub_resource type="Resource" id="Key_1"]
+script = ExtResource("1_key")
 time = 0.5
-hips = Vector2(-5, 23.4)
-torso = 21.0
-head = 4.0
-chest_turn = 0.2
-near_arm = Vector2(34, 72)
-far_arm = Vector2(0, 0)
-weapon_angle = 51.0
-weapon_roll = 180.0
-far_hand_on_weapon = 1.0
-far_grip = 28.0
-near_foot = Vector2(-8, 0)
-far_foot = Vector2(10, 0)
+hips = Vector2(-4.6, 26.4)
+torso = 14.0
+head = -6.0
+chest_turn = 0.4
+hips_turn = 0.24
+near_arm = Vector2(56.0, 80.0)
+far_arm = Vector2(-40.0, 70.0)
+weapon_angle = 35.0
+near_foot = Vector2(-40.0, 0)
+near_foot_pitch = 14.0
+far_foot = Vector2(30.0, 0)
+far_foot_pitch = 0.0
 
-[sub_resource type="Resource" id="Resource_11d4x"]
-script = ExtResource("1_knbdw")
+[sub_resource type="Resource" id="Key_2"]
+script = ExtResource("1_key")
 time = 0.76
-hips = Vector2(-4, 22)
-torso = 20.0
-head = 4.0
-chest_turn = 0.2
-near_arm = Vector2(34, 72)
-far_arm = Vector2(0, 0)
-weapon_angle = 50.0
-weapon_roll = 180.0
-far_hand_on_weapon = 1.0
-far_grip = 28.0
-near_foot = Vector2(-8, 0)
-far_foot = Vector2(10, 0)
+hips = Vector2(-4.0, 25.0)
+torso = 13.0
+head = -6.0
+chest_turn = 0.4
+hips_turn = 0.24
+near_arm = Vector2(56.0, 80.0)
+far_arm = Vector2(-40.0, 70.0)
+weapon_angle = 34.0
+near_foot = Vector2(-40.0, 0)
+near_foot_pitch = 14.0
+far_foot = Vector2(30.0, 0)
+far_foot_pitch = 0.0
 
 [resource]
-script = ExtResource("2_vw83k")
+script = ExtResource("2_clip")
 id = &"cleaver_low_guard"
 display_name = "Low guard"
 kind = 1
@@ -61,4 +61,4 @@ loops = true
 loop_from = 0.09
 loop_to = 0.76
 next_from = 0.1
-keys = Array[ExtResource("1_knbdw")]([SubResource("Resource_y4c1s"), SubResource("Resource_qsm8i"), SubResource("Resource_11d4x")])
+keys = Array[ExtResource("1_key")]([SubResource("Key_0"), SubResource("Key_1"), SubResource("Key_2")])

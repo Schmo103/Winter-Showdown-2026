@@ -471,7 +471,7 @@ func _react(touch: Touch) -> void:
 		recoil.shift_speed = (normal * into * blow.bounce).limit_length(WeaponRecoil.FASTEST_SHIFT)
 	var strength: float = clampf(into * body.get_size() / rules.reference_speed, 0.0, 1.0)
 	if blow.result == Blow.Result.PARRIED:
-		body.be_parried(blow, strength)
+		body.be_parried(blow.defender, strength)
 	else:
 		body.lose_control(blow.clip, strength, blow.was_guarded)
 	body.shove += blow.normal.x * blow.push * rules.push_back
@@ -510,7 +510,9 @@ func _measure(
 	blow.direction = velocity.normalized() if velocity != Vector2.ZERO else axis
 	blow.kind = rules.attacks.kind_of(clip)
 	var is_swipe: bool = rules.attacks.is_swipe(body.character.definition, clip)
-	var speed_share: float = rules.speed_share(blow.speed)
+	var drawn: DrawnBlow = rules.attacks.find_drawn(clip)
+	# A drawn blow is as strong wherever in the swing it lands. Or an answer from up close is too weak.
+	var speed_share: float = rules.speed_share(blow.speed) if drawn == null else 1.0
 	if is_swipe:
 		# A wide swing gets faster than a stab can, but it is not meant to hit harder.
 		speed_share = minf(speed_share, 1.0)
@@ -519,7 +521,6 @@ func _measure(
 	var known: AttackSet = rules.attacks.find_set(body.character.definition)
 	if known != null and blow.kind != AttackBook.Kind.KICK:
 		power *= known.power
-	var drawn: DrawnBlow = rules.attacks.find_drawn(clip)
 	if drawn != null:
 		power *= drawn.power
 	# An edge cuts across its length. A point stabs along it.

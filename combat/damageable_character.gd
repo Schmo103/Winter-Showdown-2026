@@ -554,6 +554,19 @@ func flash(zone: int, color: Color) -> void:
 	_lit_left = FLASH_TIME
 
 
+## Lights up the weapon, or the shield if there is one, for [param seconds] and a moment longer.
+func flash_guard(color: Color, seconds: float, on_shield: bool) -> void:
+	_put_out()
+	var held: Array[StringName] = _item_bones
+	if on_shield and _shield_layer != null:
+		held = [_shield_layer.shield_bone]
+	for part: BodyPart in _renderers:
+		if held.has(part.bone_name) and _is_shown(part):
+			_lit.append(_renderers[part])
+			_tint(_renderers[part], color)
+	_lit_left = seconds + FLASH_TIME
+
+
 func _process(delta: float) -> void:
 	super(delta)
 	if _lit_left <= 0.0:

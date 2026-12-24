@@ -45,6 +45,12 @@ func miss() -> void:
 		stop()
 
 
+## Returns whether [param clip] is the last blow of a combo of which all the others hit.
+func is_finisher(clip: ActionClip) -> bool:
+	var kinds: PackedInt32Array = _body.rules.attacks.find_combo(_body.character.definition)
+	return _is_open and _step > 0 and _step == kinds.size() - 1 and clip == _playing
+
+
 ## Returns the [enum AttackBook.Kind] of the blow that may follow the one that is playing, or -1.
 func get_next() -> int:
 	var kinds: PackedInt32Array = _body.rules.attacks.find_combo(_body.character.definition)

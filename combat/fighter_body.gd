@@ -40,6 +40,8 @@ const SPURT_TIME: float = 2.2
 const SPURT_RATE: float = 2.6
 const HIT_FLASH: Color = Color(2.6, 1.9, 1.7)
 const ARMOR_FLASH: Color = Color(2.0, 2.2, 2.6)
+const BLOCK_FLASH: Color = Color(2.6, 2.2, 1.3)
+const PARRY_FLASH: Color = Color(1.4, 2.6, 3.0)
 ## How far in front of its middle a fighter blocks, in character pixels.
 const GUARD_FRONT: float = 24.0
 ## A block starts to go to where a blow will come in this many seconds before it lands, and
@@ -101,6 +103,8 @@ const CRACKS_BELOW: float = 0.5
 
 var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
+## Who parried this fighter, until they can move again.
+var parried_by: FighterBody
 ## Whom a player faces, whatever they press.
 var lock: LockOn = LockOn.new()
 ## Which blow of a combo comes next.
@@ -173,6 +177,8 @@ func _physics_process(delta: float) -> void:
 	if _splatter == null:
 		_splatter = Splatter.find(self)
 	parry.step(delta)
+	if parried_by != null and not is_staggered():
+		parried_by = null
 	_move_guard(delta)
 	_keep_range()
 	_chase(delta)
@@ -1066,20 +1072,20 @@ func lose_control(clip: ActionClip, strength: float, was_blocked: bool = false) 
 	_broken_off = clip
 
 
-## Pays for [param blow], of [param strength] from 0 to 1, that was parried. A thrust knocks its
-## attacker down, and a heavy blow makes them stagger.
-func be_parried(blow: Blow, strength: float) -> void:
-	var falls: bool = blow.kind == AttackBook.Kind.THRUST
-	if not falls or not _fall_down(-signf(blow.direction.x), rules.parry_pause):
-		_stagger_for(rules.parried_time, rules.parry_pause)
+## Pays for a blow, of [param strength] from 0 to 1, that [param by] parried: it leaves the fighter reeling
+## and wide open.
+func be_parried(by: FighterBody, strength: float) -> void:
+	_stagger_for(rules.parried_time, rules.parry_pause, rules.parried_clip)
+	parried_by = by
 	character.recoil.flight = lerpf(rules.flight.x, rules.flight.y, strength)
 	_pay(rules.parried_cost)
 
 
-func _stagger_for(seconds: float, pause: float) -> void:
+func _stagger_for(seconds: float, pause: float, with: ActionClip = null) -> void:
 	combo.stop()
 	_broken_off = null
-	var clip: ActionClip = character.definition.find_action(STAGGER)
+	parried_by = null
+	var clip: ActionClip = with if with != null else character.definition.find_action(STAGGER)
 	if clip != null:
 		character.play_action(clip)
 	else:
@@ -1145,6 +1151,7 @@ func _pause_self(seconds: float) -> void:
 func take(blow: Blow) -> void:
 	if is_dead():
 		return
+	blow.defender = self
 	if _is_guarding_against(blow):
 		if blow.kind == AttackBook.Kind.KICK:
 			_break_guard(blow)
@@ -1166,6 +1173,17 @@ func take(blow: Blow) -> void:
 		blow.cut *= rules.back_damage
 		blow.stab *= rules.back_damage
 		blow.blunt *= rules.back_damage
+	var is_riposte: bool = (
+		parried_by != null
+		and blow.attacker == parried_by
+		and blow.kind != AttackBook.Kind.KICK
+	)
+	var is_finisher: bool = blow.attacker != null and blow.attacker.combo.is_finisher(blow.clip)
+	if is_riposte or is_finisher:
+		var more: float = rules.riposte_damage if is_riposte else rules.finisher_damage
+		blow.cut *= more
+		blow.stab *= more
+		blow.blunt *= more
 	var on_armor: bool = (
 		vitals.armor[blow.zone] > 0.0 and character.is_on_armor(blow.zone, blow.point)
 	)
@@ -1182,13 +1200,18 @@ func take(blow: Blow) -> void:
 	_show_blow(blow, outcome, on_armor)
 	var is_armor_hit: bool = on_armor and outcome.stopped > outcome.health_lost
 	character.flash(blow.zone, ARMOR_FLASH if is_armor_hit else HIT_FLASH)
-	_show_cue(
-		blow.point,
-		FightCues.ARMOR if is_armor_hit else FightCues.HIT,
-		13.0,
-		"In the back" if is_in_back else "Armor" if is_armor_hit else "",
-		not is_armor_hit
-	)
+	if is_riposte:
+		_show_cue(blow.point, FightCues.PARRY, 26.0, "Riposte", FightCues.Shape.BURST)
+	elif is_finisher:
+		_show_cue(blow.point, FightCues.BREAK, 26.0, "Full combo", FightCues.Shape.BURST)
+	else:
+		_show_cue(
+			blow.point,
+			FightCues.ARMOR if is_armor_hit else FightCues.HIT,
+			13.0,
+			"In the back" if is_in_back else "Armor" if is_armor_hit else "",
+			FightCues.Shape.RING if is_armor_hit else FightCues.Shape.BURST
+		)
 	if outcome.severed:
 		_lose_limb(blow)
 	if outcome.died:
@@ -1201,6 +1224,11 @@ func take(blow: Blow) -> void:
 			_flinch()
 	elif is_down():
 		shove += blow.direction.x * blow.push * 0.5
+	elif is_riposte or is_finisher:
+		_push_back(blow)
+		combo.stop()
+		parried_by = null
+		_fall_down(signf(blow.direction.x), rules.hit_pause)
 	else:
 		_push_back(blow)
 		var goes_on: bool = blow.attacker != null and blow.attacker.combo.get_next() >= 0
@@ -1297,7 +1325,11 @@ func _is_guarding_against(blow: Blow) -> bool:
 	if not is_guarding():
 		return false
 	var is_covered: bool = blow.on != Blow.On.BODY or covers(blow.zone, blow.point, blow.kind)
-	if not is_covered:
+	if blow.kind == AttackBook.Kind.THRUST and rules.attacks.find_drawn(blow.clip) != null:
+		# It is drawn for one height, and only the stance for that stops it, whatever it touches.
+		var by: CharacterDefinition = blow.attacker.character.definition
+		is_covered = stance == rules.attacks.zone_of(by, blow.clip, stance)
+	elif not is_covered:
 		is_covered = _covers_aim_of(blow)
 	if blow.kind != AttackBook.Kind.KICK and not is_covered:
 		return false
@@ -1323,9 +1355,11 @@ func _parry(blow: Blow) -> void:
 	var outcome: Vitals.Outcome = Vitals.Outcome.new()
 	outcome.stopped = blow.total()
 	_pause(blow, rules.parry_pause)
+	_regain(rules.parry_breath)
 	if _splatter != null:
-		_splatter.spark(blow.point, blow.normal * 340.0 + Vector2(0.0, -90.0), 26)
-	_show_cue(blow.point, FightCues.PARRY, 26.0, "Parry")
+		_splatter.spark(blow.point, blow.normal * 380.0 + Vector2(0.0, -110.0), 40)
+	character.flash_guard(PARRY_FLASH, rules.parry_pause, blow.on == Blow.On.SHIELD)
+	_show_cue(blow.point, FightCues.PARRY, 34.0, "Parry!", FightCues.Shape.STAR)
 	was_hit.emit(blow, outcome, true)
 
 
@@ -1344,11 +1378,15 @@ func _break_guard(blow: Blow) -> void:
 
 
 func _show_cue(
-	place: Vector2, color: Color, size: float, word: String = "", is_burst: bool = false
+	place: Vector2,
+	color: Color,
+	size: float,
+	word: String = "",
+	shape: FightCues.Shape = FightCues.Shape.RING
 ) -> void:
 	var cues: FightCues = FightCues.find(self)
 	if cues != null:
-		cues.show_cue(place, color, size * get_size(), word, is_burst)
+		cues.show_cue(place, color, size * get_size(), word, shape, character.get_facing())
 
 
 ## Leaves the fighter open after a blow that touched nothing. It ends as it was drawn, but nothing
@@ -1402,7 +1440,12 @@ func _block(blow: Blow) -> void:
 		outcome.health_lost = vitals.take_through_block(blow, rules)
 		character.flash(blow.zone, HIT_FLASH)
 	var word: String = "Tired block" if is_weak else "Blocked"
-	_show_cue(blow.point, FightCues.BLOCK, 13.0, "Shield broken" if outcome.armor_broke else word)
+	if is_guarding() and not is_weak and not outcome.armor_broke:
+		character.flash_guard(BLOCK_FLASH, rules.hit_pause, on_shield)
+		_show_cue(blow.point, FightCues.BLOCK, 20.0, word, FightCues.Shape.WALL)
+	else:
+		var color: Color = FightCues.BREAK if is_weak or outcome.armor_broke else FightCues.BLOCK
+		_show_cue(blow.point, color, 15.0, "Shield broken" if outcome.armor_broke else word)
 	_pause(blow, rules.hit_pause)
 	var side: float = signf(blow.direction.x)
 	shove += side * blow.push * (1.0 if is_weak else rules.guarded_push)

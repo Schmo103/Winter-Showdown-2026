@@ -70,74 +70,74 @@
 [ext_resource type="Resource" path="res://combat/moves/spear_stab.tres" id="62_058i6"]
 [ext_resource type="Resource" path="res://combat/moves/spear_scoop.tres" id="63_hjb0x"]
 [ext_resource type="Resource" path="res://combat/moves/flail_high_guard.tres" id="64_xt8cp"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_guard.tres" id="66_4hk8n"]
+[ext_resource type="Resource" path="res://combat/moves/flail_mid_guard.tres" id="66_4hk8n"]
 [ext_resource type="Resource" path="res://combat/moves/flail_cast.tres" id="68_dsr1s"]
 [ext_resource type="Resource" path="res://combat/moves/flail_fall.tres" id="69_d4hx7"]
 [ext_resource type="Resource" path="res://combat/moves/twin_high_guard.tres" id="70_vgl3a"]
 [ext_resource type="Resource" path="res://combat/moves/flail_rise.tres" id="71_pxnhq"]
-[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_guard.tres" id="72_kqwyv"]
+[ext_resource type="Resource" path="res://combat/moves/twin_mid_guard.tres" id="72_kqwyv"]
 [ext_resource type="Resource" path="res://combat/moves/twin_lance.tres" id="74_f7k58"]
 [ext_resource type="Script" path="res://combat/drawn_blow.gd" id="drawn_blow"]
-[ext_resource type="Resource" path="res://combat/moves/sword_light_low.tres" id="drawn_sword_low"]
-[ext_resource type="Resource" path="res://combat/moves/sword_light_mid.tres" id="drawn_sword_mid"]
-[ext_resource type="Resource" path="res://combat/moves/sword_light_high.tres" id="drawn_sword_high"]
-[ext_resource type="Resource" path="res://combat/moves/sword_heavy_up.tres" id="drawn_sword_up"]
-[ext_resource type="Resource" path="res://combat/moves/sword_heavy_down.tres" id="drawn_sword_down"]
-[ext_resource type="Resource" path="res://combat/moves/cleaver_light_low.tres" id="drawn_cleaver_low"]
-[ext_resource type="Resource" path="res://combat/moves/cleaver_light_mid.tres" id="drawn_cleaver_mid"]
-[ext_resource type="Resource" path="res://combat/moves/cleaver_light_high.tres" id="drawn_cleaver_high"]
-[ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_up.tres" id="drawn_cleaver_up"]
-[ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_down.tres" id="drawn_cleaver_down"]
-[ext_resource type="Resource" path="res://combat/moves/flail_light_low.tres" id="drawn_flail_low"]
-[ext_resource type="Resource" path="res://combat/moves/flail_light_mid.tres" id="drawn_flail_mid"]
-[ext_resource type="Resource" path="res://combat/moves/flail_light_high.tres" id="drawn_flail_high"]
-[ext_resource type="Resource" path="res://combat/moves/flail_heavy_up.tres" id="drawn_flail_up"]
-[ext_resource type="Resource" path="res://combat/moves/flail_heavy_down.tres" id="drawn_flail_down"]
-[ext_resource type="Resource" path="res://combat/moves/sabre_light_low.tres" id="drawn_sabre_low"]
-[ext_resource type="Resource" path="res://combat/moves/sabre_light_mid.tres" id="drawn_sabre_mid"]
-[ext_resource type="Resource" path="res://combat/moves/sabre_light_high.tres" id="drawn_sabre_high"]
-[ext_resource type="Resource" path="res://combat/moves/sabre_heavy_up.tres" id="drawn_sabre_up"]
-[ext_resource type="Resource" path="res://combat/moves/sabre_heavy_down.tres" id="drawn_sabre_down"]
-[ext_resource type="Resource" path="res://combat/moves/bare_light_low.tres" id="drawn_bare_low"]
-[ext_resource type="Resource" path="res://combat/moves/bare_light_mid.tres" id="drawn_bare_mid"]
-[ext_resource type="Resource" path="res://combat/moves/bare_light_high.tres" id="drawn_bare_high"]
-[ext_resource type="Resource" path="res://combat/moves/bare_heavy_up.tres" id="drawn_bare_up"]
-[ext_resource type="Resource" path="res://combat/moves/bare_heavy_down.tres" id="drawn_bare_down"]
-[ext_resource type="Resource" path="res://combat/moves/axe_light_low.tres" id="drawn_axe_low"]
-[ext_resource type="Resource" path="res://combat/moves/axe_light_mid.tres" id="drawn_axe_mid"]
-[ext_resource type="Resource" path="res://combat/moves/axe_light_high.tres" id="drawn_axe_high"]
-[ext_resource type="Resource" path="res://combat/moves/axe_heavy_up.tres" id="drawn_axe_up"]
-[ext_resource type="Resource" path="res://combat/moves/axe_heavy_down.tres" id="drawn_axe_down"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_low.tres" id="drawn_war_hammer_low"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_mid.tres" id="drawn_war_hammer_mid"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_high.tres" id="drawn_war_hammer_high"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_up.tres" id="drawn_war_hammer_up"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_down.tres" id="drawn_war_hammer_down"]
 [ext_resource type="Resource" path="res://combat/moves/spear_light_low.tres" id="drawn_spear_low"]
 [ext_resource type="Resource" path="res://combat/moves/spear_light_mid.tres" id="drawn_spear_mid"]
 [ext_resource type="Resource" path="res://combat/moves/spear_light_high.tres" id="drawn_spear_high"]
 [ext_resource type="Resource" path="res://combat/moves/spear_heavy_up.tres" id="drawn_spear_up"]
 [ext_resource type="Resource" path="res://combat/moves/spear_heavy_down.tres" id="drawn_spear_down"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_light_low.tres" id="drawn_scythe_low"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_light_mid.tres" id="drawn_scythe_mid"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_light_high.tres" id="drawn_scythe_high"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_up.tres" id="drawn_scythe_up"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_down.tres" id="drawn_scythe_down"]
+[ext_resource type="Resource" path="res://combat/moves/axe_light_low.tres" id="drawn_axe_low"]
+[ext_resource type="Resource" path="res://combat/moves/axe_light_mid.tres" id="drawn_axe_mid"]
+[ext_resource type="Resource" path="res://combat/moves/axe_light_high.tres" id="drawn_axe_high"]
+[ext_resource type="Resource" path="res://combat/moves/axe_heavy_up.tres" id="drawn_axe_up"]
+[ext_resource type="Resource" path="res://combat/moves/axe_heavy_down.tres" id="drawn_axe_down"]
+[ext_resource type="Resource" path="res://combat/moves/sword_light_low.tres" id="drawn_sword_low"]
+[ext_resource type="Resource" path="res://combat/moves/sword_light_mid.tres" id="drawn_sword_mid"]
+[ext_resource type="Resource" path="res://combat/moves/sword_light_high.tres" id="drawn_sword_high"]
+[ext_resource type="Resource" path="res://combat/moves/sword_heavy_up.tres" id="drawn_sword_up"]
+[ext_resource type="Resource" path="res://combat/moves/sword_heavy_down.tres" id="drawn_sword_down"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_light_low.tres" id="drawn_sabre_low"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_light_mid.tres" id="drawn_sabre_mid"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_light_high.tres" id="drawn_sabre_high"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_heavy_up.tres" id="drawn_sabre_up"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_heavy_down.tres" id="drawn_sabre_down"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_light_low.tres" id="drawn_cleaver_low"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_light_mid.tres" id="drawn_cleaver_mid"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_light_high.tres" id="drawn_cleaver_high"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_up.tres" id="drawn_cleaver_up"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_down.tres" id="drawn_cleaver_down"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_light_low.tres" id="drawn_twinblade_low"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_light_mid.tres" id="drawn_twinblade_mid"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_light_high.tres" id="drawn_twinblade_high"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_heavy_up.tres" id="drawn_twinblade_up"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_heavy_down.tres" id="drawn_twinblade_down"]
-[ext_resource type="Resource" path="res://combat/moves/mace_light_low.tres" id="drawn_mace_low"]
-[ext_resource type="Resource" path="res://combat/moves/mace_light_mid.tres" id="drawn_mace_mid"]
-[ext_resource type="Resource" path="res://combat/moves/mace_light_high.tres" id="drawn_mace_high"]
-[ext_resource type="Resource" path="res://combat/moves/mace_heavy_up.tres" id="drawn_mace_up"]
-[ext_resource type="Resource" path="res://combat/moves/mace_heavy_down.tres" id="drawn_mace_down"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_low.tres" id="drawn_war_hammer_low"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_mid.tres" id="drawn_war_hammer_mid"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_high.tres" id="drawn_war_hammer_high"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_up.tres" id="drawn_war_hammer_up"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_down.tres" id="drawn_war_hammer_down"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_low.tres" id="drawn_scythe_low"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_mid.tres" id="drawn_scythe_mid"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_high.tres" id="drawn_scythe_high"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_up.tres" id="drawn_scythe_up"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_down.tres" id="drawn_scythe_down"]
+[ext_resource type="Resource" path="res://combat/moves/bare_light_low.tres" id="drawn_bare_low"]
+[ext_resource type="Resource" path="res://combat/moves/bare_light_mid.tres" id="drawn_bare_mid"]
+[ext_resource type="Resource" path="res://combat/moves/bare_light_high.tres" id="drawn_bare_high"]
+[ext_resource type="Resource" path="res://combat/moves/bare_heavy_up.tres" id="drawn_bare_up"]
+[ext_resource type="Resource" path="res://combat/moves/bare_heavy_down.tres" id="drawn_bare_down"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_light_low.tres" id="drawn_greatsword_low"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_light_mid.tres" id="drawn_greatsword_mid"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_light_high.tres" id="drawn_greatsword_high"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_up.tres" id="drawn_greatsword_up"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_down.tres" id="drawn_greatsword_down"]
+[ext_resource type="Resource" path="res://combat/moves/mace_light_low.tres" id="drawn_mace_low"]
+[ext_resource type="Resource" path="res://combat/moves/mace_light_mid.tres" id="drawn_mace_mid"]
+[ext_resource type="Resource" path="res://combat/moves/mace_light_high.tres" id="drawn_mace_high"]
+[ext_resource type="Resource" path="res://combat/moves/mace_heavy_up.tres" id="drawn_mace_up"]
+[ext_resource type="Resource" path="res://combat/moves/mace_heavy_down.tres" id="drawn_mace_down"]
+[ext_resource type="Resource" path="res://combat/moves/flail_light_low.tres" id="drawn_flail_low"]
+[ext_resource type="Resource" path="res://combat/moves/flail_light_mid.tres" id="drawn_flail_mid"]
+[ext_resource type="Resource" path="res://combat/moves/flail_light_high.tres" id="drawn_flail_high"]
+[ext_resource type="Resource" path="res://combat/moves/flail_heavy_up.tres" id="drawn_flail_up"]
+[ext_resource type="Resource" path="res://combat/moves/flail_heavy_down.tres" id="drawn_flail_down"]
 
 [sub_resource type="Resource" id="Drawn_bare_low"]
 script = ExtResource("drawn_blow")
@@ -146,7 +146,7 @@ stabs = true
 lands_at = 0.43
 meets_at = 64
 follows_in = 0.8
-power = 2
+power = 1.45
 
 [sub_resource type="Resource" id="Drawn_bare_mid"]
 script = ExtResource("drawn_blow")
@@ -155,7 +155,7 @@ stabs = true
 lands_at = 0.415
 meets_at = 60
 follows_in = 0.8
-power = 2
+power = 1.55
 
 [sub_resource type="Resource" id="Drawn_bare_high"]
 script = ExtResource("drawn_blow")
@@ -164,7 +164,7 @@ stabs = true
 lands_at = 0.41
 meets_at = 60
 follows_in = 0.8
-power = 2
+power = 1.4
 
 [sub_resource type="Resource" id="Drawn_bare_up"]
 script = ExtResource("drawn_blow")
@@ -173,7 +173,7 @@ stabs = true
 lands_at = 0.6
 meets_at = 60
 follows_in = 0.8
-power = 2
+power = 1.4
 stamps_at = 0.6
 snow = 14
 
@@ -184,7 +184,7 @@ stabs = true
 lands_at = 0.62
 meets_at = 66
 follows_in = 0.8
-power = 2
+power = 1.4
 stamps_at = 0.6
 snow = 14
 
@@ -220,7 +220,7 @@ stabs = true
 lands_at = 0.58
 meets_at = 76.0
 follows_in = 0.7
-power = 1.0
+power = 0.85
 
 [sub_resource type="Resource" id="Drawn_sword_high"]
 script = ExtResource("drawn_blow")
@@ -282,7 +282,7 @@ stabs = true
 lands_at = 0.565
 meets_at = 78
 follows_in = 0.7
-power = 1.4
+power = 0.85
 
 [sub_resource type="Resource" id="Drawn_sabre_high"]
 script = ExtResource("drawn_blow")
@@ -298,7 +298,7 @@ clip = ExtResource("drawn_sabre_up")
 lands_at = 0.695
 meets_at = 74
 follows_in = 0.78
-power = 0.95
+power = 0.85
 stamps_at = 0.6911999999999999
 snow = 16
 
@@ -336,7 +336,7 @@ clip = ExtResource("drawn_axe_low")
 lands_at = 0.61
 meets_at = 82
 follows_in = 0.7
-power = 1.2
+power = 1.1
 
 [sub_resource type="Resource" id="Drawn_axe_mid"]
 script = ExtResource("drawn_blow")
@@ -344,7 +344,7 @@ clip = ExtResource("drawn_axe_mid")
 lands_at = 0.61
 meets_at = 82
 follows_in = 0.7
-power = 1.5
+power = 1.15
 
 [sub_resource type="Resource" id="Drawn_axe_high"]
 script = ExtResource("drawn_blow")
@@ -370,7 +370,7 @@ clip = ExtResource("drawn_axe_down")
 lands_at = 0.75
 meets_at = 82
 follows_in = 0.79
-power = 1.3
+power = 1.1
 stamps_at = 0.68
 snow = 12
 
@@ -406,7 +406,7 @@ clip = ExtResource("drawn_mace_mid")
 lands_at = 0.6
 meets_at = 80
 follows_in = 0.7
-power = 1.6
+power = 1.15
 
 [sub_resource type="Resource" id="Drawn_mace_high"]
 script = ExtResource("drawn_blow")
@@ -414,7 +414,7 @@ clip = ExtResource("drawn_mace_high")
 lands_at = 0.59
 meets_at = 80
 follows_in = 0.7
-power = 1.0
+power = 0.9
 
 [sub_resource type="Resource" id="Drawn_mace_up"]
 script = ExtResource("drawn_blow")
@@ -432,7 +432,7 @@ clip = ExtResource("drawn_mace_down")
 lands_at = 0.735
 meets_at = 80
 follows_in = 0.79
-power = 1.5
+power = 1.95
 stamps_at = 0.6664
 snow = 12
 
@@ -467,7 +467,7 @@ clip = ExtResource("drawn_cleaver_mid")
 lands_at = 0.635
 meets_at = 80
 follows_in = 0.72
-power = 1.7
+power = 1.2
 
 [sub_resource type="Resource" id="Drawn_cleaver_high"]
 script = ExtResource("drawn_blow")
@@ -475,7 +475,7 @@ clip = ExtResource("drawn_cleaver_high")
 lands_at = 0.62
 meets_at = 80
 follows_in = 0.72
-power = 0.95
+power = 0.8
 
 [sub_resource type="Resource" id="Drawn_cleaver_up"]
 script = ExtResource("drawn_blow")
@@ -522,7 +522,7 @@ clip = ExtResource("drawn_greatsword_low")
 lands_at = 0.65
 meets_at = 88
 follows_in = 0.74
-power = 1.3
+power = 1.7
 
 [sub_resource type="Resource" id="Drawn_greatsword_mid"]
 script = ExtResource("drawn_blow")
@@ -531,7 +531,7 @@ stabs = true
 lands_at = 0.63
 meets_at = 88
 follows_in = 0.74
-power = 1.5
+power = 1.3
 
 [sub_resource type="Resource" id="Drawn_greatsword_high"]
 script = ExtResource("drawn_blow")
@@ -539,7 +539,7 @@ clip = ExtResource("drawn_greatsword_high")
 lands_at = 0.65
 meets_at = 88
 follows_in = 0.74
-power = 1.2
+power = 1
 
 [sub_resource type="Resource" id="Drawn_greatsword_up"]
 script = ExtResource("drawn_blow")
@@ -547,7 +547,7 @@ clip = ExtResource("drawn_greatsword_up")
 lands_at = 0.8
 meets_at = 88
 follows_in = 0.85
-power = 0.75
+power = 0.68
 stamps_at = 0.7668
 snow = 18
 
@@ -585,7 +585,7 @@ clip = ExtResource("drawn_war_hammer_low")
 lands_at = 0.685
 meets_at = 78
 follows_in = 0.72
-power = 1.3
+power = 0.95
 
 [sub_resource type="Resource" id="Drawn_war_hammer_mid"]
 script = ExtResource("drawn_blow")
@@ -593,7 +593,7 @@ clip = ExtResource("drawn_war_hammer_mid")
 lands_at = 0.69
 meets_at = 78
 follows_in = 0.72
-power = 1.4
+power = 1
 
 [sub_resource type="Resource" id="Drawn_war_hammer_high"]
 script = ExtResource("drawn_blow")
@@ -601,7 +601,7 @@ clip = ExtResource("drawn_war_hammer_high")
 lands_at = 0.68
 meets_at = 78
 follows_in = 0.72
-power = 0.8
+power = 0.75
 
 [sub_resource type="Resource" id="Drawn_war_hammer_up"]
 script = ExtResource("drawn_blow")
@@ -609,7 +609,7 @@ clip = ExtResource("drawn_war_hammer_up")
 lands_at = 0.83
 meets_at = 78
 follows_in = 0.8
-power = 0.8
+power = 0.65
 stamps_at = 0.7974720000000001
 snow = 26
 
@@ -619,7 +619,7 @@ clip = ExtResource("drawn_war_hammer_down")
 lands_at = 0.835
 meets_at = 78
 follows_in = 0.8
-power = 1.3
+power = 0.9
 stamps_at = 0.7616000000000002
 snow = 18
 
@@ -649,7 +649,7 @@ clip = ExtResource("drawn_scythe_low")
 lands_at = 0.665
 meets_at = 80
 follows_in = 0.73
-power = 1.2
+power = 0.95
 
 [sub_resource type="Resource" id="Drawn_scythe_mid"]
 script = ExtResource("drawn_blow")
@@ -657,7 +657,7 @@ clip = ExtResource("drawn_scythe_mid")
 lands_at = 0.665
 meets_at = 80
 follows_in = 0.73
-power = 1.5
+power = 1.05
 
 [sub_resource type="Resource" id="Drawn_scythe_high"]
 script = ExtResource("drawn_blow")
@@ -665,7 +665,7 @@ clip = ExtResource("drawn_scythe_high")
 lands_at = 0.655
 meets_at = 80
 follows_in = 0.73
-power = 0.85
+power = 0.7
 
 [sub_resource type="Resource" id="Drawn_scythe_up"]
 script = ExtResource("drawn_blow")
@@ -673,7 +673,7 @@ clip = ExtResource("drawn_scythe_up")
 lands_at = 0.745
 meets_at = 80
 follows_in = 0.8
-power = 0.75
+power = 0.65
 stamps_at = 0.72
 snow = 16
 
@@ -683,7 +683,7 @@ clip = ExtResource("drawn_scythe_down")
 lands_at = 0.83
 meets_at = 80
 follows_in = 0.8
-power = 1.5
+power = 1.05
 stamps_at = 0.7480000000000001
 snow = 12
 
@@ -713,7 +713,7 @@ stabs = true
 lands_at = 0.59
 meets_at = 90
 follows_in = 0.7
-power = 1.2
+power = 1
 
 [sub_resource type="Resource" id="Drawn_spear_mid"]
 script = ExtResource("drawn_blow")
@@ -731,7 +731,7 @@ stabs = true
 lands_at = 0.59
 meets_at = 90
 follows_in = 0.7
-power = 1.0
+power = 0.75
 
 [sub_resource type="Resource" id="Drawn_spear_up"]
 script = ExtResource("drawn_blow")
@@ -740,7 +740,7 @@ stabs = true
 lands_at = 0.72
 meets_at = 90
 follows_in = 0.78
-power = 0.9
+power = 0.65
 stamps_at = 0.72
 snow = 16
 
@@ -775,7 +775,7 @@ combo = PackedInt32Array(0, 2, 0)
 [sub_resource type="Resource" id="Drawn_flail_low"]
 script = ExtResource("drawn_blow")
 clip = ExtResource("drawn_flail_low")
-lands_at = 0.67
+lands_at = 0.6
 meets_at = 80
 follows_in = 0.74
 power = 1.2
@@ -783,18 +783,18 @@ power = 1.2
 [sub_resource type="Resource" id="Drawn_flail_mid"]
 script = ExtResource("drawn_blow")
 clip = ExtResource("drawn_flail_mid")
-lands_at = 0.67
+lands_at = 0.6
 meets_at = 80
 follows_in = 0.74
-power = 1.5
+power = 1.05
 
 [sub_resource type="Resource" id="Drawn_flail_high"]
 script = ExtResource("drawn_blow")
 clip = ExtResource("drawn_flail_high")
-lands_at = 0.66
+lands_at = 0.595
 meets_at = 80
 follows_in = 0.74
-power = 0.8
+power = 0.6
 
 [sub_resource type="Resource" id="Drawn_flail_up"]
 script = ExtResource("drawn_blow")
@@ -802,7 +802,7 @@ clip = ExtResource("drawn_flail_up")
 lands_at = 0.8
 meets_at = 80
 follows_in = 0.8
-power = 0.75
+power = 0.55
 stamps_at = 0.7776000000000001
 snow = 16
 
@@ -812,7 +812,7 @@ clip = ExtResource("drawn_flail_down")
 lands_at = 0.81
 meets_at = 80
 follows_in = 0.8
-power = 1.2
+power = 1.05
 stamps_at = 0.7344
 snow = 12
 
@@ -850,7 +850,7 @@ stabs = true
 lands_at = 0.57
 meets_at = 82
 follows_in = 0.7
-power = 1.0
+power = 1.2
 
 [sub_resource type="Resource" id="Drawn_twinblade_high"]
 script = ExtResource("drawn_blow")
@@ -876,7 +876,7 @@ clip = ExtResource("drawn_twinblade_down")
 lands_at = 0.73
 meets_at = 76
 follows_in = 0.78
-power = 1.4
+power = 1.8
 stamps_at = 0.6596000000000001
 snow = 12
 

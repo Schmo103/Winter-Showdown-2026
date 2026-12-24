@@ -92,14 +92,19 @@ extends Resource
 @export_range(0.0, 1.0, 0.005, "suffix:s") var parry_window: float = 0.15
 ## A block raised sooner than this after the last one cannot parry.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parry_rest: float = 0.6
-## How long a fighter whose heavy blow was parried staggers and can do nothing.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 1.05
+## How long a fighter whose blow was parried reels and can do nothing, and how they do that.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 1.5
+@export var parried_clip: ActionClip = preload("res://combat/moves/parried.tres")
+## How much harder whoever parried hits them meanwhile. That blow also knocks them down.
+@export_range(1.0, 5.0, 0.05) var riposte_damage: float = 1.6
 ## Stamina it costs to be parried.
-@export_range(0.0, 200.0, 1.0) var parried_cost: float = 26.0
+@export_range(0.0, 200.0, 1.0) var parried_cost: float = 36.0
+## Stamina that it gives whoever parried.
+@export_range(0.0, 200.0, 1.0) var parry_breath: float = 40.0
 ## How fast the weapon flies back from a parry, as a share of how fast it came.
 @export_range(0.0, 2.0, 0.01) var parry_bounce: float = 1.0
 ## How long both are held still at the moment of a parry.
-@export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.13
+@export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.2
 ## How long a fighter whose guard was kicked open can do nothing.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.9
 @export_range(0.0, 200.0, 1.0) var broken_cost: float = 22.0
@@ -117,10 +122,12 @@ extends Resource
 ## end of the blow plays on meanwhile.
 @export var missed_time: Vector2 = Vector2(0.83, 0.87)
 ## The same after a blow that was blocked, and how much of that the weapon flies back.
-@export var blocked_time: Vector2 = Vector2(0.95, 1.08)
+@export var blocked_time: Vector2 = Vector2(1.2, 1.3)
 @export_range(0.0, 1.0, 0.01, "suffix:s") var blocked_flight: float = 0.3
 @export_group("Knocking down")
-## Speed that a parry gives an attacker whose thrust it stops, and who falls.
+## How much harder the last blow of a full combo hits. It also knocks down.
+@export_range(1.0, 5.0, 0.05) var finisher_damage: float = 1.5
+## Speed that it gives whoever is knocked down.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
 ## How long they lie there, and how many times faster than drawn they get up.
 @export_range(0.0, 5.0, 0.01, "suffix:s") var lying_time: float = 0.08
