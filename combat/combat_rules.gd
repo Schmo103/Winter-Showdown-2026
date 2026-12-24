@@ -28,6 +28,11 @@ extends Resource
 @export_group("Being hit")
 ## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var flinch_time: float = 0.2
+## Speed that a blow gives whoever it hits at least, so that nobody can stay in their face.
+@export_range(0.0, 2000.0, 5.0, "suffix:px/s") var hit_push: float = 300.0
+## How long after a light and after a heavy blow that landed the attacker can do nothing. Whoever was
+## hit gets to act before the next one can land.
+@export var landed_time: Vector2 = Vector2(0.42, 0.62)
 @export_group("Ways to strike")
 ## The mouse only says which way and how high a blow goes, and [AutoRange] finds how far. Off, a blow
 ## lands right where the mouse is.
@@ -141,6 +146,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var guarded_push: float = 0.4
 ## Stamina a guard costs for each point of damage it stops.
 @export_range(0.0, 5.0, 0.05) var guard_cost: float = 0.4
+## Stamina that a block which stops a blow gives back, and what it costs whoever struck it. Throwing
+## blows at a block tires the attacker and not the blocker.
+@export_range(0.0, 200.0, 1.0) var block_breath: float = 20.0
+@export_range(0.0, 200.0, 1.0) var blocked_cost: float = 12.0
 
 @export_group("Clashing")
 ## Two blows of the same kind clash if the later one strikes within this time of the other one.

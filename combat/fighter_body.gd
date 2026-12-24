@@ -74,6 +74,8 @@ const FACES_WITHIN: Vector2 = Vector2(330.0, 130.0)
 const STEP_CHANGE: float = 0.08
 ## Share of its speed a fighter who can do nothing keeps each tick.
 const STUNNED_SPEED: float = 0.15
+## A surface that faces to the side at least this much is a wall and not a slope.
+const STEEP: float = 0.7
 ## Below this share of its strength, armor shows cracks.
 const CRACKS_BELOW: float = 0.5
 
@@ -96,6 +98,8 @@ var steady: float = 0.0
 ## Speed the blows gave the body, on top of how it moves itself.
 var shove: float = 0.0
 
+## Who gave it that speed with a blow.
+var _pusher: FighterBody
 var _body: CharacterBody2D
 ## The physics layer that the others run into. A dead fighter is on none.
 var _layer: int = 0
@@ -154,8 +158,15 @@ func _physics_process(delta: float) -> void:
 	if is_stunned and _body.is_on_floor():
 		_body.velocity.x *= STUNNED_SPEED
 	if shove != 0.0:
-		_body.move_and_collide(Vector2(shove * delta, 0.0))
+		var stop: KinematicCollision2D = _body.move_and_collide(Vector2(shove * delta, 0.0))
+		if stop != null and stop.get_normal().x * shove < 0.0 and is_instance_valid(_pusher):
+			# With the back to a wall there is no way to go, so the other one has to.
+			if absf(stop.get_normal().x) > STEEP:
+				_pusher.shove = -shove
+				shove = 0.0
 		shove = move_toward(shove, 0.0, rules.push_friction * delta)
+	else:
+		_pusher = null
 	_body.set(&"burden", get_burden())
 	_body.set(&"faces_opponent", _is_facing_anyone())
 	_show_bleeding(delta)
@@ -814,6 +825,17 @@ func _pay(cost: float) -> void:
 		stamina.pay(cost, _body.get(&"stamina_rules") as StaminaRules)
 
 
+## Takes [param cost] from its stamina, as when its blow was blocked.
+func tire(cost: float) -> void:
+	_pay(cost)
+
+
+func _regain(gain: float) -> void:
+	var stamina: Stamina = _body.get(&"stamina") as Stamina
+	if stamina != null:
+		stamina.regain(gain, _body.get(&"stamina_rules") as StaminaRules)
+
+
 func _step_recoil(delta: float) -> void:
 	var recoil: WeaponRecoil = character.recoil
 	var clip: ActionClip = character.get_action()
@@ -861,6 +883,7 @@ func take(blow: Blow) -> void:
 		# Both were striking.
 		_block(blow)
 		return
+	var was_open: bool = is_open()
 	var is_in_back: bool = blow.attacker != null and not is_facing(blow.attacker) and not is_down()
 	if is_in_back:
 		blow.cut *= rules.back_damage
@@ -900,11 +923,34 @@ func take(blow: Blow) -> void:
 		shove += blow.direction.x * blow.push * 0.5
 	else:
 		_push_back(blow)
+		if not is_in_back and not was_open:
+			_make_space(blow)
 		if is_in_back and steady <= 0.0:
 			_stumble()
 		else:
 			_flinch()
+	if not was_open and blow.attacker != null and blow.kind != AttackBook.Kind.KICK:
+		blow.attacker.recover_from(blow)
 	was_hit.emit(blow, outcome, false)
+
+
+## Gets the fighter out of easy reach of whoever hit them.
+func _make_space(blow: Blow) -> void:
+	if blow.attacker == null:
+		return
+	var away: float = character.global_position.x - blow.attacker.character.global_position.x
+	var side: float = signf(away) if away != 0.0 else signf(blow.direction.x)
+	shove = side * maxf(shove * side, rules.hit_push)
+	_pusher = blow.attacker
+
+
+## Leaves the fighter open for a moment after [param blow] landed, so that no blow follows before the
+## other one can do something. It ends as it was drawn meanwhile. A blow at someone who was open, such
+## as after they were blocked, does not do that: whoever earned it can go on.
+func recover_from(blow: Blow) -> void:
+	var is_heavy: bool = AttackBook.is_heavy(blow.kind)
+	var seconds: float = rules.landed_time.y if is_heavy else rules.landed_time.x
+	character.open_for = maxf(character.open_for, seconds)
 
 
 ## Returns whether [param blow] pushes something blunt straight ahead, which can't go through.
@@ -1045,6 +1091,9 @@ func _block(blow: Blow) -> void:
 		LoosePiece.create(character, character.take_shield(), _fling(blow), randf_range(-9.0, 9.0))
 		_disable(character.definition.get_shield_actions(false))
 		character.stop_action()
+	if is_guarding() and blow.attacker != null:
+		_regain(rules.block_breath)
+		blow.attacker.tire(rules.blocked_cost)
 	if is_guarding() or outcome.armor_broke:
 		_pay(outcome.stopped * rules.guard_cost)
 	_show_cue(blow.point, FightCues.BLOCK, 13.0, "Blocked" if not outcome.armor_broke else "Shield broken")

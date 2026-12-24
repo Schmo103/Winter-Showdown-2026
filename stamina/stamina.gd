@@ -27,6 +27,11 @@ func pay(cost: float, rules: StaminaRules) -> void:
 	is_out_of_breath = is_out_of_breath or amount <= 0.0
 
 
+## Gives back [param gain]. It does not end being out of breath by itself.
+func regain(gain: float, rules: StaminaRules) -> void:
+	amount = minf(amount + gain, rules.most)
+
+
 ## Goes on by [param delta] seconds in which [param drain] was used per second.
 func step(delta: float, drain: float, rules: StaminaRules) -> void:
 	if drain > 0.0:
