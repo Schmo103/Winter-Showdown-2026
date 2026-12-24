@@ -120,6 +120,9 @@ func prepare(clip: ActionClip, kind: int = -1, times: Vector2 = Vector2.ZERO) ->
 	# A block is not turned. [GuardLayer] brings it to its stance.
 	var is_blow: bool = clip.kind == ActionClip.Kind.ATTACK
 	changed.aiming = clip.aiming * mouse_aim if is_blow else 0.0
+	if kind == Kind.KICK:
+		# It goes for the belly. Aimed at the feet it would pass between the legs.
+		changed.aiming = 0.0
 	if is_blow and kind >= 0 and clip.strikes():
 		_retime(clip, changed, times.x, times.y)
 	known[key] = changed

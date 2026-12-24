@@ -132,7 +132,7 @@ var _was_guarding: bool = false
 ## Where the mouse was when the blow began, whom it is meant for, and where they stood then.
 var _clicked: Vector2 = Vector2.ZERO
 var _target: FighterBody
-## Whether the blow is a thrust that snaps to a part of the body, and to which.
+## Whether the blow snaps to a part of the body, and to which. A kick always goes for the middle.
 var _snaps: bool = false
 var _zone: GuardStance.Id = GuardStance.Id.MID
 var _clicked_from: float = 0.0
@@ -455,10 +455,12 @@ func _on_action_started(clip: ActionClip) -> void:
 	_snaps = false
 	if is_heavy:
 		_clicked.y = _find_heavy_height(kind)
-	elif kind == AttackBook.Kind.THRUST and rules.auto_range:
+	elif rules.auto_range:
 		var aimed_at: FighterBody = AutoRange.find_target(self, _clicked)
 		_snaps = true
-		_zone = AutoRange.pick_zone(self, aimed_at, _clicked)
+		_zone = GuardStance.Id.MID
+		if kind != AttackBook.Kind.KICK:
+			_zone = AutoRange.pick_zone(self, aimed_at, _clicked)
 		_clicked = AutoRange.snap(self, aimed_at, _clicked, _zone)
 	if rules.auto_range:
 		_target = AutoRange.find_target(self, _clicked)
