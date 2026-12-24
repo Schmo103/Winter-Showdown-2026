@@ -12,6 +12,7 @@ const FROST_TIME: float = 0.35
 @export var resume_button: Button
 @export var rematch_button: Button
 @export var characters_button: Button
+@export var gore_button: Button
 @export var menu_button: Button
 @export var frost: CanvasItem
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 	resume_button.pressed.connect(close)
 	rematch_button.pressed.connect(_go_to.bind(VersusSetup.arena))
 	characters_button.pressed.connect(_go_to.bind(VersusSetup.JOIN_SCREEN))
+	gore_button.pressed.connect(_change_gore)
 	menu_button.pressed.connect(_go_to.bind(VersusSetup.MENU))
 
 
@@ -52,6 +54,7 @@ func open(heading: String, is_final: bool = false) -> void:
 	_is_final = is_final
 	title.text = heading
 	resume_button.visible = not is_final
+	_show_gore()
 	if not visible:
 		_was_mouse_hidden = Input.mouse_mode == Input.MOUSE_MODE_HIDDEN
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -74,6 +77,15 @@ func close() -> void:
 	if _was_mouse_hidden:
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	resumed.emit()
+
+
+func _change_gore() -> void:
+	Gore.choose_next()
+	_show_gore()
+
+
+func _show_gore() -> void:
+	gore_button.text = "Blood and gore: %s" % Gore.get_label()
 
 
 func _go_to(scene: String) -> void:

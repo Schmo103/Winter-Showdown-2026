@@ -21,6 +21,9 @@ const COLORS: Dictionary[StringName, Color] = {
 	GLINT: Color(0.88, 0.89, 0.86),
 }
 
+## The colors of everything that bleeds.
+const BLOODY: Array[StringName] = [GORE, GORE_DARK, GORE_LIGHT, MARROW]
+
 ## Where the mark is, which way the weapon went and which way is down, all in bone space.
 var place: Vector2
 var way: Vector2

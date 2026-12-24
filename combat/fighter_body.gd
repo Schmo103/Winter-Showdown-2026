@@ -154,6 +154,7 @@ var _falls: Dictionary[ActionClip, ActionClip] = {}
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(Gore.GROUP)
 	_body = get_parent() as CharacterBody2D
 	_layer = _body.collision_layer
 	character.rebuilt.connect(_start_over)
@@ -1395,6 +1396,11 @@ func _show_blow(blow: Blow, outcome: Vitals.Outcome, on_armor: bool) -> void:
 	if wounds < (6.0 if on_armor else 1.0):
 		return
 	_open_zone = zone
+	if not Gore.has_blood():
+		if _splatter != null:
+			var count: int = clampi(roundi(wounds * 0.4), 4, 14)
+			_splatter.puff(blow.point, blow.direction * 110.0 + Vector2(0.0, -40.0), count)
+		return
 	var kind: StringName = &"bruise"
 	if blow.cut > blow.blunt or blow.stab > blow.blunt:
 		kind = &"cut" if blow.cut >= blow.stab else &"stab"
@@ -1420,9 +1426,13 @@ func _fling(blow: Blow) -> Vector2:
 func _lose_limb(blow: Blow) -> void:
 	var zone: BodyZone = BodyZone.all()[blow.zone]
 	var spin: float = signf(blow.direction.x) * randf_range(5.0, 11.0)
-	LoosePiece.create(character, character.take_limb(zone.id), _fling(blow), spin)
-	_spurts[zone.id] = SPURT_TIME
-	_spurt_time = 0.0
+	if Gore.cuts_off_limbs():
+		LoosePiece.create(character, character.take_limb(zone.id), _fling(blow), spin)
+		_spurts[zone.id] = SPURT_TIME
+		_spurt_time = 0.0
+	else:
+		_drop_held(zone.id, blow, spin)
+		character.let_limb_hang(zone.id)
 	if _splatter != null:
 		_splatter.bleed(blow.point, blow.direction * 330.0 + Vector2(0.0, -120.0), 36, 1.3, 1.6)
 	var definition: CharacterDefinition = character.definition
@@ -1435,6 +1445,26 @@ func _lose_limb(blow: Blow) -> void:
 	var playing: ActionClip = character.get_action()
 	if playing != null and not (is_guarding() and _can_still_block(playing)):
 		character.stop_action()
+
+
+## Lets go of what the arm that [param zone] belongs to holds.
+func _drop_held(zone: int, blow: Blow, spin: float) -> void:
+	if BodyZone.WEAPON_ARM.has(zone):
+		LoosePiece.create(character, character.take_weapon(), _fling(blow), spin)
+	elif BodyZone.SHIELD_ARM.has(zone):
+		LoosePiece.create(character, character.take_shield(), _fling(blow), spin)
+
+
+## Shows what already happened the way the player wants to see it now. See [constant Gore.GROUP].
+func follow_gore() -> void:
+	if vitals == null or character.get_rig_root() == null:
+		return
+	if not Gore.cuts_off_limbs():
+		_spurts.clear()
+		character.reattach_limbs()
+	if not Gore.has_blood():
+		character.wipe_blood()
+	character.refresh()
 
 
 ## Returns whether what [param clip] blocks with is still there.
@@ -1462,7 +1492,7 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 		)
 	var missing: Array[StringName] = []
 	for gone: BodyZone in BodyZone.all():
-		if not vitals.has(gone.id):
+		if character.is_cut_off(gone.id):
 			missing.append(gone.bone)
 	_ragdoll = Ragdoll.create(
 		character, missing, get_velocity(), character.get_zone_bone(zone), push, point

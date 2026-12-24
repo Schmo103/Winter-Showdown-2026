@@ -1,7 +1,9 @@
 """Paints the valley behind the main menu: mountains around a frozen lake, and in front of it the
 snow where a fight was lost long ago.
 
-    python ui/tools/paint_menu_scene.py [valley] [snow]
+    python ui/tools/paint_menu_scene.py [valley] [snow] [clean]
+
+`clean` is the snow again without any blood, for players who turned that off.
 
 The land is a real height map. Peaks are set by hand, then thousands of drops of water run down and
 carve their gullies. It is looked at from the shore and lit by a low sun on the right, and the light
@@ -629,7 +631,7 @@ def spill_blood(land, color, light):
     return color + (np.array(OLD_BLOOD) * light - color) * (deep * 0.8)[..., None]
 
 
-def weather(thing, seed):
+def weather(thing, seed, has_blood):
     """Cools a thing's colors, puts blood on the weapons, and lays snow on whatever faces up."""
     color, solid = thing.colors[..., :3].copy(), thing.colors[..., 3]
     rows = np.arange(color.shape[0])[:, None] + thing.top
@@ -638,7 +640,7 @@ def weather(thing, seed):
         color = np.where(color[..., 1:2] > color[..., :1] * 1.08, gray, color)
     color = gray + (color - gray) * 0.80
     color = color * np.array((1.04, 0.96, 0.94) if thing.kind in ("bone", "rib") else (0.96, 0.95, 1.07))
-    if thing.kind in ("greatsword", "bearded_axe", "sword", "spear"):
+    if has_blood and thing.kind in ("greatsword", "bearded_axe", "sword", "spear"):
         near = (rows - thing.top if thing.kind == "spear" else thing.ground - rows) / SNOW_SCALE
         stains = fbm(solid.shape, (60, 26), dice(len(thing.kind)), 4) - 0.5
         bloody = np.clip(((40 - near) / 70 + stains * 3.0) * 3, 0, 1) * (near < 130)
@@ -671,7 +673,7 @@ def weather(thing, seed):
     return full
 
 
-def paint_snow():
+def paint_snow(name, has_blood):
     land = lay_ground()
     land.look(SNOW_SCALE, 1.0, 1500)
     shape, rng = land.shown.shape, dice(21)
@@ -693,11 +695,12 @@ def paint_snow():
     color = color + ramp(light, [0, 0.1, 0.2, 0.3, 0.42, 0.55, 0.75], SNOW) * 0.62
     near = np.clip((5.2 - land.pz) / 2.6, 0, 1)
     color = color * (1 - near * 0.42)[..., None] + near[..., None] * np.array((0.02, 0.03, 0.07))
-    color = spill_blood(land, color, light)
+    if has_blood:
+        color = spill_blood(land, color, light)
     alpha = land.shown.astype(np.float32)
     color = color * alpha[..., None]
     for number, thing in enumerate(things):
-        picture = weather(thing, number)
+        picture = weather(thing, number, has_blood)
         rows, columns = picture.shape[:2]
         top, low = max(thing.top, 0), min(thing.top + rows, shape[0])
         left, right = max(thing.left, 0), min(thing.left + columns, shape[1])
@@ -711,11 +714,13 @@ def paint_snow():
         solid = picture[..., 3] * (1 - ndimage.gaussian_filter(hidden.astype(np.float32), 0.7))
         color[area] = color[area] * (1 - solid[..., None]) + picture[..., :3] * solid[..., None]
         alpha[area] = alpha[area] * (1 - solid) + solid
-    save_picture("menu_snow", color / np.maximum(alpha, 1e-3)[..., None], alpha)
+    save_picture(name, color / np.maximum(alpha, 1e-3)[..., None], alpha)
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 1 or "valley" in sys.argv:
         paint_valley()
     if len(sys.argv) == 1 or "snow" in sys.argv:
-        paint_snow()
+        paint_snow("menu_snow", True)
+    if len(sys.argv) == 1 or "clean" in sys.argv:
+        paint_snow("menu_snow_clean", False)

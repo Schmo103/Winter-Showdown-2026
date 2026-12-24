@@ -30,6 +30,7 @@ const BLOOD: Array[Color] = [
 ]
 const STAIN: Color = Color(0.36, 0.035, 0.05, 0.92)
 const INK: Color = Color(0.09, 0.01, 0.02)
+const DUST: Array[Color] = [Color(0.78, 0.8, 0.84), Color(0.6, 0.62, 0.68), Color(0.42, 0.43, 0.5)]
 const SPARK: Array[Color] = [Color(1.0, 0.86, 0.55), Color(1.0, 0.68, 0.3), Color(0.95, 0.95, 0.9)]
 ## Pieces of its way that a drop is followed along to find where it lands.
 const LOOK_AHEAD: int = 5
@@ -48,6 +49,7 @@ static func find(node: Node) -> Splatter:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(Gore.GROUP)
 	z_index = 2
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for index: int in SHEETS:
@@ -60,8 +62,11 @@ func _ready() -> void:
 
 
 ## Throws [param count] drops of blood from [param place], about as fast as [param speed].
-## [param spread] is how far they stray from its direction, in radians.
+## [param spread] is how far they stray from its direction, in radians. Does nothing for players who
+## want no blood.
 func bleed(place: Vector2, speed: Vector2, count: int, spread: float, width: float = 1.6) -> void:
+	if not Gore.has_blood():
+		return
 	for index: int in count:
 		var drop: Drop = _throw(place, speed, spread, 0.9)
 		drop.width = width * randf_range(0.55, 1.5)
@@ -75,6 +80,20 @@ func spark(place: Vector2, speed: Vector2, count: int) -> void:
 		var drop: Drop = _throw(place, speed, 0.8, randf_range(0.08, 0.24))
 		drop.width = randf_range(0.6, 1.3)
 		drop.color = SPARK.pick_random()
+
+
+## Dust knocked out of clothes, which shows a hit where there is no blood.
+func puff(place: Vector2, speed: Vector2, count: int) -> void:
+	for index: int in count:
+		var drop: Drop = _throw(place, speed, 1.4, randf_range(0.1, 0.26))
+		drop.width = randf_range(0.9, 2.0)
+		drop.color = DUST.pick_random()
+
+
+## See [constant Gore.GROUP].
+func follow_gore() -> void:
+	if not Gore.has_blood():
+		clear()
 
 
 func clear() -> void:
