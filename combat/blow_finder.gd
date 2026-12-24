@@ -529,7 +529,7 @@ func _measure(
 	blow.stab = weapon.stab * power * along if is_stab else 0.0
 	blow.cut = 0.0 if is_stab else weapon.cut * power * across
 	blow.blunt = weapon.blunt * power
-	if not contact.is_edge and share < _sharp_from(clip):
+	if drawn == null and not contact.is_edge and share < _sharp_from(clip):
 		blow.stab *= rules.haft_damage
 		blow.cut *= rules.haft_damage
 		blow.blunt *= rules.haft_damage

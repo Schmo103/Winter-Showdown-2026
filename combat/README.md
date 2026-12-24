@@ -37,9 +37,11 @@ The overhead and the underhand are heavy attacks. They wind up longer than a thr
 
 ### Drawn attacks and combos
 
-The sword has its own drawing for every attack instead of a shared one that is bent to the target: three lights (head, torso and legs, picked by the mouse) and two heavies (up for the head, down for the legs). They are `DrawnBlow` resources in the sword's `AttackSet`. They always play the same way and reach equally far, so `AutoRange` and `AimLayer` leave them alone. In the air the sword still uses the shared ones, because the drawn ones need the ground. Weapons without them fight as before.
+Every weapon, and bare hands, has its own drawing for every attack instead of a shared one that is bent to the target: three lights (head, torso and legs, picked by the mouse) and two heavies (up for the head, down for the legs). They are `DrawnBlow` resources in the weapon's `AttackSet`. They always play the same way and reach equally far, so `AutoRange` and `AimLayer` leave them alone. In the air a fighter still uses the shared ones, because the drawn ones need the ground. The windup shows where the blow goes: low behind the body for the legs, beside the body for the torso, raised for the head.
 
-An attack set can also have a `combo`, an order of lights and heavies (`Combo`). The sword's is light, light, heavy up:
+The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. A drawn blow does the same damage anywhere along the weapon, and armor does not throw it back, so it always plays to its end.
+
+An attack set can also have a `combo`, an order of lights and heavies (`Combo`):
 
 - Press the next attack as the last one ends (`combo_haste`, `combo_patience`). Too late gives the usual attack. Pressing the wrong one or far too early ends the combo, so that hammering buttons doesn't get through it.
 - A light in a combo goes where the mouse is, so all of them can be blocked.
@@ -49,7 +51,26 @@ An attack set can also have a `combo`, an order of lights and heavies (`Combo`).
 
 Computer fighters use the drawn attacks but no combos yet.
 
+Damage is to a standing fighter in a test, with the middle of three distances:
+
+| | Combo | Hits after (s), light / heavy | Damage: head / torso / legs / up / down |
+|---|---|---|---|
+| Sword | light, light, up | 0.58 / 0.72 | 36 / 25 / 17 / 52 / 32 |
+| Sabre | light, light, light, down | 0.56 / 0.69 | 31 / 13 / 17 / 43 / 27 |
+| Greatsword | up, light, down | 0.63 / 0.80 | 52 / 36 / 25 / 77 / 45 |
+| Twinblade | light, down, up | 0.57 / 0.70 | 30 / 24 / 14 / 45 / 33 |
+| Axe | light, down, up | 0.61 / 0.73 | 45 / 19 / 18 / 61 / 32 |
+| Cleaver | light, light, down | 0.64 / 0.76 | 38 / 20 / 23 / 61 / 42 |
+| Mace | up, light, up | 0.60 / 0.72 | 41 / 19 / 24 / 55 / 46 |
+| War hammer | down, up | 0.69 / 0.83 | 45 / 21 / 20 / 67 / 37 |
+| Spear | light, down, light | 0.59 / 0.72 | 44 / 36 / 18 / 46 / 37 |
+| Scythe | down, light, up | 0.67 / 0.74 | 45 / 23 / 21 / 69 / 24 |
+| Flail | light, up, down | 0.67 / 0.80 | 37 / 23 / 24 / 44 / 34 |
+| Bare hands | light, light, down | 0.41 / 0.60 | 22 / 10 / 10 / 28 / 11 |
+
 ### The weapons
+
+This is about the shared attacks, which are only used in the air now.
 
 Reach is the largest distance between two fighters at which the blow still hits, in pixels. The time is from the click to the hit at a distance of 72. Damage is to a standing fighter without much armor, and counts what armor takes. Here the thrust hits the torso, the overhead the head and the underhand a leg. No single blow takes more than `strongest_blow`.
 

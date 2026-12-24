@@ -205,7 +205,7 @@ func _stay_above_ground(
 	var radius: float = context.to_world_length(weight_bone.tip.length() * 0.5)
 	var root: Vector2 = rope.points[0]
 	var lowest: float = _floor_at(rope.points[-1], context) - radius - ABOVE_GROUND
-	if rope.points[-1].y <= lowest or lowest <= root.y:
+	if rope.points[-1].y <= lowest or lowest <= root.y and led <= 0.0:
 		return
 	if led > 0.0:
 		# In a low sweep it drags over the ground.

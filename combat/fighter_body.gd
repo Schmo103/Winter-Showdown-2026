@@ -176,7 +176,7 @@ func _physics_process(delta: float) -> void:
 	_move_guard(delta)
 	_keep_range()
 	_chase(delta)
-	_make_room()
+	_make_room(delta)
 	_step_into_kick(delta)
 	_stamp(delta)
 	_go_to_meet(delta)
@@ -625,7 +625,7 @@ func _follows_a_runner() -> bool:
 
 ## Steps back in the wind-up from someone too near for the weapon, so that the arm can swing all the way
 ## out. It holds that place until the blow is over, even if the fighter presses on.
-func _make_room() -> void:
+func _make_room(delta: float) -> void:
 	if _holds_room and _chase_speed == 0.0:
 		_body.set(&"carried", 0.0)
 	var held: bool = _holds_room
@@ -633,9 +633,11 @@ func _make_room() -> void:
 	var clip: ActionClip = character.get_action()
 	if clip == null or not clip.strikes() or _follows_a_runner() or not _body.is_on_floor():
 		return
-	if clip.strikes_with != ActionClip.Striker.WEAPON or clip.moves_shield:
+	var drawn: DrawnBlow = rules.attacks.find_drawn(clip)
+	if drawn != null:
+		_step_to_reach(drawn, delta)
 		return
-	if rules.attacks.find_drawn(clip) != null:
+	if clip.strikes_with != ActionClip.Striker.WEAPON or clip.moves_shield:
 		return
 	var time: float = character.get_action_time()
 	if time > clip.strike_to or character.recoil.is_stopped():
@@ -654,6 +656,18 @@ func _make_room() -> void:
 	if held:
 		_holds_room = true
 		_body.set(&"carried", side * speed)
+
+
+## Whoever strikes [param drawn] steps in only until its blade and not its handle is on the opponent, and
+## a little back if they stand too near for that.
+func _step_to_reach(drawn: DrawnBlow, delta: float) -> void:
+	var room: float = INF
+	if _target != null:
+		room = absf(_target.character.global_position.x - character.global_position.x)
+		room -= drawn.meets_at * get_size()
+		if room < 0.0:
+			room *= CLOSES_IN * delta
+	character.aim_layer.room_ahead = room
 
 
 ## A kick takes a step forward, which gives it more range.
@@ -1161,6 +1175,9 @@ func take(blow: Blow) -> void:
 			blow.bounce = rules.armor_bounce
 	if blow.bounce < 0.0 and _is_ram(blow):
 		blow.bounce = rules.body_bounce
+	if rules.attacks.find_drawn(blow.clip) != null:
+		# It plays to its end, so that the next blow of a combo can follow.
+		blow.bounce = -1.0
 	_pause(blow, rules.hit_pause)
 	_show_blow(blow, outcome, on_armor)
 	var is_armor_hit: bool = on_armor and outcome.stopped > outcome.health_lost
@@ -1186,14 +1203,15 @@ func take(blow: Blow) -> void:
 		shove += blow.direction.x * blow.push * 0.5
 	else:
 		_push_back(blow)
-		if blow.attacker != null and blow.attacker.combo.get_next() >= 0:
-			_go_to_next_spot(blow.attacker)
-		elif not is_in_back and not was_open:
+		var goes_on: bool = blow.attacker != null and blow.attacker.combo.get_next() >= 0
+		if not goes_on and not is_in_back and not was_open:
 			_make_space(blow)
 		if is_in_back and steady <= 0.0:
 			_stumble()
 		else:
 			_flinch()
+		if goes_on:
+			_go_to_next_spot(blow.attacker)
 	if not was_open and blow.attacker != null and blow.kind != AttackBook.Kind.KICK:
 		blow.attacker.recover_from(blow)
 	was_hit.emit(blow, outcome, false)
@@ -1215,6 +1233,11 @@ func _go_to_next_spot(attacker: FighterBody) -> void:
 	var gap: float = character.global_position.x - attacker.character.global_position.x
 	var side: float = signf(gap) if gap != 0.0 else attacker.character.get_facing()
 	var way: float = attacker.combo.find_next_spot() - absf(gap)
+	var clip: ActionClip = character.get_action()
+	if clip != null and character.get_facing() != side:
+		# A stagger already takes them some of the way.
+		var steps: float = DrawnBlow.travel(clip, character.get_action_time(), clip.length)
+		way += steps * character.get_leg_length() / 100.0 * get_size()
 	way = clampf(way, rules.combo_push.x, rules.combo_push.y)
 	shove = side * sqrt(2.0 * rules.push_friction * way)
 	_pusher = attacker

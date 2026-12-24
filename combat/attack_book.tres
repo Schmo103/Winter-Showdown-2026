@@ -83,6 +83,110 @@
 [ext_resource type="Resource" path="res://combat/moves/sword_light_high.tres" id="drawn_sword_high"]
 [ext_resource type="Resource" path="res://combat/moves/sword_heavy_up.tres" id="drawn_sword_up"]
 [ext_resource type="Resource" path="res://combat/moves/sword_heavy_down.tres" id="drawn_sword_down"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_light_low.tres" id="drawn_cleaver_low"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_light_mid.tres" id="drawn_cleaver_mid"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_light_high.tres" id="drawn_cleaver_high"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_up.tres" id="drawn_cleaver_up"]
+[ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_down.tres" id="drawn_cleaver_down"]
+[ext_resource type="Resource" path="res://combat/moves/flail_light_low.tres" id="drawn_flail_low"]
+[ext_resource type="Resource" path="res://combat/moves/flail_light_mid.tres" id="drawn_flail_mid"]
+[ext_resource type="Resource" path="res://combat/moves/flail_light_high.tres" id="drawn_flail_high"]
+[ext_resource type="Resource" path="res://combat/moves/flail_heavy_up.tres" id="drawn_flail_up"]
+[ext_resource type="Resource" path="res://combat/moves/flail_heavy_down.tres" id="drawn_flail_down"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_light_low.tres" id="drawn_sabre_low"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_light_mid.tres" id="drawn_sabre_mid"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_light_high.tres" id="drawn_sabre_high"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_heavy_up.tres" id="drawn_sabre_up"]
+[ext_resource type="Resource" path="res://combat/moves/sabre_heavy_down.tres" id="drawn_sabre_down"]
+[ext_resource type="Resource" path="res://combat/moves/bare_light_low.tres" id="drawn_bare_low"]
+[ext_resource type="Resource" path="res://combat/moves/bare_light_mid.tres" id="drawn_bare_mid"]
+[ext_resource type="Resource" path="res://combat/moves/bare_light_high.tres" id="drawn_bare_high"]
+[ext_resource type="Resource" path="res://combat/moves/bare_heavy_up.tres" id="drawn_bare_up"]
+[ext_resource type="Resource" path="res://combat/moves/bare_heavy_down.tres" id="drawn_bare_down"]
+[ext_resource type="Resource" path="res://combat/moves/axe_light_low.tres" id="drawn_axe_low"]
+[ext_resource type="Resource" path="res://combat/moves/axe_light_mid.tres" id="drawn_axe_mid"]
+[ext_resource type="Resource" path="res://combat/moves/axe_light_high.tres" id="drawn_axe_high"]
+[ext_resource type="Resource" path="res://combat/moves/axe_heavy_up.tres" id="drawn_axe_up"]
+[ext_resource type="Resource" path="res://combat/moves/axe_heavy_down.tres" id="drawn_axe_down"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_low.tres" id="drawn_war_hammer_low"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_mid.tres" id="drawn_war_hammer_mid"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_high.tres" id="drawn_war_hammer_high"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_up.tres" id="drawn_war_hammer_up"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_down.tres" id="drawn_war_hammer_down"]
+[ext_resource type="Resource" path="res://combat/moves/spear_light_low.tres" id="drawn_spear_low"]
+[ext_resource type="Resource" path="res://combat/moves/spear_light_mid.tres" id="drawn_spear_mid"]
+[ext_resource type="Resource" path="res://combat/moves/spear_light_high.tres" id="drawn_spear_high"]
+[ext_resource type="Resource" path="res://combat/moves/spear_heavy_up.tres" id="drawn_spear_up"]
+[ext_resource type="Resource" path="res://combat/moves/spear_heavy_down.tres" id="drawn_spear_down"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_low.tres" id="drawn_scythe_low"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_mid.tres" id="drawn_scythe_mid"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_high.tres" id="drawn_scythe_high"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_up.tres" id="drawn_scythe_up"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_down.tres" id="drawn_scythe_down"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_light_low.tres" id="drawn_greatsword_low"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_light_mid.tres" id="drawn_greatsword_mid"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_light_high.tres" id="drawn_greatsword_high"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_up.tres" id="drawn_greatsword_up"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_down.tres" id="drawn_greatsword_down"]
+[ext_resource type="Resource" path="res://combat/moves/twinblade_light_low.tres" id="drawn_twinblade_low"]
+[ext_resource type="Resource" path="res://combat/moves/twinblade_light_mid.tres" id="drawn_twinblade_mid"]
+[ext_resource type="Resource" path="res://combat/moves/twinblade_light_high.tres" id="drawn_twinblade_high"]
+[ext_resource type="Resource" path="res://combat/moves/twinblade_heavy_up.tres" id="drawn_twinblade_up"]
+[ext_resource type="Resource" path="res://combat/moves/twinblade_heavy_down.tres" id="drawn_twinblade_down"]
+[ext_resource type="Resource" path="res://combat/moves/mace_light_low.tres" id="drawn_mace_low"]
+[ext_resource type="Resource" path="res://combat/moves/mace_light_mid.tres" id="drawn_mace_mid"]
+[ext_resource type="Resource" path="res://combat/moves/mace_light_high.tres" id="drawn_mace_high"]
+[ext_resource type="Resource" path="res://combat/moves/mace_heavy_up.tres" id="drawn_mace_up"]
+[ext_resource type="Resource" path="res://combat/moves/mace_heavy_down.tres" id="drawn_mace_down"]
+
+[sub_resource type="Resource" id="Drawn_bare_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_bare_low")
+stabs = true
+lands_at = 0.43
+meets_at = 64
+follows_in = 0.8
+power = 2
+
+[sub_resource type="Resource" id="Drawn_bare_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_bare_mid")
+stabs = true
+lands_at = 0.415
+meets_at = 60
+follows_in = 0.8
+power = 2
+
+[sub_resource type="Resource" id="Drawn_bare_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_bare_high")
+stabs = true
+lands_at = 0.41
+meets_at = 60
+follows_in = 0.8
+power = 2
+
+[sub_resource type="Resource" id="Drawn_bare_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_bare_up")
+stabs = true
+lands_at = 0.6
+meets_at = 60
+follows_in = 0.8
+power = 2
+stamps_at = 0.6
+snow = 14
+
+[sub_resource type="Resource" id="Drawn_bare_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_bare_down")
+stabs = true
+lands_at = 0.62
+meets_at = 66
+follows_in = 0.8
+power = 2
+stamps_at = 0.6
+snow = 14
 
 [sub_resource type="Resource" id="Resource_d4hx7"]
 script = ExtResource("3_7pnhs")
@@ -96,6 +200,10 @@ start_times = Vector3(0.31, 0.45, 0.44)
 end_times = Vector3(0.07, 0.12, 0.09)
 tiring = 0.8
 sharp_from = 0.0
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_bare_low"), SubResource("Drawn_bare_mid"), SubResource("Drawn_bare_high")])
+heavy_up = SubResource("Drawn_bare_up")
+heavy_down = SubResource("Drawn_bare_down")
+combo = PackedInt32Array(0, 0, 2)
 
 [sub_resource type="Resource" id="Drawn_sword_low"]
 script = ExtResource("drawn_blow")
@@ -159,6 +267,51 @@ heavy_up = SubResource("Drawn_sword_up")
 heavy_down = SubResource("Drawn_sword_down")
 combo = PackedInt32Array(0, 0, 1)
 
+[sub_resource type="Resource" id="Drawn_sabre_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sabre_low")
+lands_at = 0.575
+meets_at = 74
+follows_in = 0.7
+power = 1.5
+
+[sub_resource type="Resource" id="Drawn_sabre_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sabre_mid")
+stabs = true
+lands_at = 0.565
+meets_at = 78
+follows_in = 0.7
+power = 1.4
+
+[sub_resource type="Resource" id="Drawn_sabre_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sabre_high")
+lands_at = 0.57
+meets_at = 76
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_sabre_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sabre_up")
+lands_at = 0.695
+meets_at = 74
+follows_in = 0.78
+power = 0.95
+stamps_at = 0.6911999999999999
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_sabre_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_sabre_down")
+lands_at = 0.72
+meets_at = 76
+follows_in = 0.78
+power = 1.5
+stamps_at = 0.6528
+snow = 12
+
 [sub_resource type="Resource" id="Resource_jq72r"]
 script = ExtResource("3_7pnhs")
 thrust = ExtResource("22_i8ixf")
@@ -172,6 +325,54 @@ end_times = Vector3(0.06, 0.11, 0.08)
 tiring = 0.85
 sharp_from = 0.25
 power = 0.9
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_sabre_low"), SubResource("Drawn_sabre_mid"), SubResource("Drawn_sabre_high")])
+heavy_up = SubResource("Drawn_sabre_up")
+heavy_down = SubResource("Drawn_sabre_down")
+combo = PackedInt32Array(0, 0, 0, 2)
+
+[sub_resource type="Resource" id="Drawn_axe_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_axe_low")
+lands_at = 0.61
+meets_at = 82
+follows_in = 0.7
+power = 1.2
+
+[sub_resource type="Resource" id="Drawn_axe_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_axe_mid")
+lands_at = 0.61
+meets_at = 82
+follows_in = 0.7
+power = 1.5
+
+[sub_resource type="Resource" id="Drawn_axe_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_axe_high")
+lands_at = 0.605
+meets_at = 82
+follows_in = 0.7
+power = 0.95
+
+[sub_resource type="Resource" id="Drawn_axe_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_axe_up")
+lands_at = 0.735
+meets_at = 82
+follows_in = 0.79
+power = 0.85
+stamps_at = 0.72
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_axe_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_axe_down")
+lands_at = 0.75
+meets_at = 82
+follows_in = 0.79
+power = 1.3
+stamps_at = 0.68
+snow = 12
 
 [sub_resource type="Resource" id="Resource_euh01"]
 script = ExtResource("3_7pnhs")
@@ -186,6 +387,54 @@ tiring = 1.05
 swipes = true
 sharp_from = 0.4
 power = 1.02
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_axe_low"), SubResource("Drawn_axe_mid"), SubResource("Drawn_axe_high")])
+heavy_up = SubResource("Drawn_axe_up")
+heavy_down = SubResource("Drawn_axe_down")
+combo = PackedInt32Array(0, 2, 1)
+
+[sub_resource type="Resource" id="Drawn_mace_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_mace_low")
+lands_at = 0.6
+meets_at = 80
+follows_in = 0.7
+power = 1.5
+
+[sub_resource type="Resource" id="Drawn_mace_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_mace_mid")
+lands_at = 0.6
+meets_at = 80
+follows_in = 0.7
+power = 1.6
+
+[sub_resource type="Resource" id="Drawn_mace_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_mace_high")
+lands_at = 0.59
+meets_at = 80
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_mace_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_mace_up")
+lands_at = 0.725
+meets_at = 80
+follows_in = 0.79
+power = 0.95
+stamps_at = 0.7056
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_mace_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_mace_down")
+lands_at = 0.735
+meets_at = 80
+follows_in = 0.79
+power = 1.5
+stamps_at = 0.6664
+snow = 12
 
 [sub_resource type="Resource" id="Resource_058i6"]
 script = ExtResource("3_7pnhs")
@@ -199,6 +448,54 @@ start_times = Vector3(0.3, 0.485, 0.5)
 swipes = true
 sharp_from = 0.4
 power = 0.98
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_mace_low"), SubResource("Drawn_mace_mid"), SubResource("Drawn_mace_high")])
+heavy_up = SubResource("Drawn_mace_up")
+heavy_down = SubResource("Drawn_mace_down")
+combo = PackedInt32Array(1, 0, 1)
+
+[sub_resource type="Resource" id="Drawn_cleaver_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_cleaver_low")
+lands_at = 0.625
+meets_at = 80
+follows_in = 0.72
+power = 1.4
+
+[sub_resource type="Resource" id="Drawn_cleaver_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_cleaver_mid")
+lands_at = 0.635
+meets_at = 80
+follows_in = 0.72
+power = 1.7
+
+[sub_resource type="Resource" id="Drawn_cleaver_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_cleaver_high")
+lands_at = 0.62
+meets_at = 80
+follows_in = 0.72
+power = 0.95
+
+[sub_resource type="Resource" id="Drawn_cleaver_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_cleaver_up")
+lands_at = 0.755
+meets_at = 78
+follows_in = 0.79
+power = 0.85
+stamps_at = 0.738684
+snow = 20
+
+[sub_resource type="Resource" id="Drawn_cleaver_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_cleaver_down")
+lands_at = 0.76
+meets_at = 78
+follows_in = 0.79
+power = 1.4
+stamps_at = 0.6936000000000001
+snow = 12
 
 [sub_resource type="Resource" id="Resource_lflyv"]
 script = ExtResource("3_7pnhs")
@@ -214,6 +511,55 @@ tiring = 1.15
 swipes = true
 sharp_from = 0.35
 power = 1.02
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_cleaver_low"), SubResource("Drawn_cleaver_mid"), SubResource("Drawn_cleaver_high")])
+heavy_up = SubResource("Drawn_cleaver_up")
+heavy_down = SubResource("Drawn_cleaver_down")
+combo = PackedInt32Array(0, 0, 2)
+
+[sub_resource type="Resource" id="Drawn_greatsword_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_greatsword_low")
+lands_at = 0.65
+meets_at = 88
+follows_in = 0.74
+power = 1.2
+
+[sub_resource type="Resource" id="Drawn_greatsword_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_greatsword_mid")
+stabs = true
+lands_at = 0.63
+meets_at = 88
+follows_in = 0.74
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_greatsword_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_greatsword_high")
+lands_at = 0.65
+meets_at = 88
+follows_in = 0.74
+power = 0.9
+
+[sub_resource type="Resource" id="Drawn_greatsword_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_greatsword_up")
+lands_at = 0.8
+meets_at = 88
+follows_in = 0.85
+power = 0.8
+stamps_at = 0.7668
+snow = 18
+
+[sub_resource type="Resource" id="Drawn_greatsword_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_greatsword_down")
+lands_at = 0.82
+meets_at = 88
+follows_in = 0.85
+power = 1.3
+stamps_at = 0.7344
+snow = 12
 
 [sub_resource type="Resource" id="Resource_i8ixf"]
 script = ExtResource("3_7pnhs")
@@ -228,6 +574,54 @@ end_times = Vector3(0.13, 0.17, 0.14)
 tiring = 1.35
 sharp_from = 0.35
 power = 1.04
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_greatsword_low"), SubResource("Drawn_greatsword_mid"), SubResource("Drawn_greatsword_high")])
+heavy_up = SubResource("Drawn_greatsword_up")
+heavy_down = SubResource("Drawn_greatsword_down")
+combo = PackedInt32Array(1, 0, 2)
+
+[sub_resource type="Resource" id="Drawn_war_hammer_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_war_hammer_low")
+lands_at = 0.685
+meets_at = 78
+follows_in = 0.72
+power = 1.3
+
+[sub_resource type="Resource" id="Drawn_war_hammer_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_war_hammer_mid")
+lands_at = 0.69
+meets_at = 78
+follows_in = 0.72
+power = 1.4
+
+[sub_resource type="Resource" id="Drawn_war_hammer_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_war_hammer_high")
+lands_at = 0.68
+meets_at = 78
+follows_in = 0.72
+power = 0.8
+
+[sub_resource type="Resource" id="Drawn_war_hammer_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_war_hammer_up")
+lands_at = 0.83
+meets_at = 78
+follows_in = 0.8
+power = 0.8
+stamps_at = 0.7974720000000001
+snow = 26
+
+[sub_resource type="Resource" id="Drawn_war_hammer_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_war_hammer_down")
+lands_at = 0.835
+meets_at = 78
+follows_in = 0.8
+power = 1.3
+stamps_at = 0.7616000000000002
+snow = 18
 
 [sub_resource type="Resource" id="Resource_5wm2r"]
 script = ExtResource("3_7pnhs")
@@ -244,6 +638,54 @@ swipes = true
 swipe_power = 0.76
 sharp_from = 0.45
 power = 1.1
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_war_hammer_low"), SubResource("Drawn_war_hammer_mid"), SubResource("Drawn_war_hammer_high")])
+heavy_up = SubResource("Drawn_war_hammer_up")
+heavy_down = SubResource("Drawn_war_hammer_down")
+combo = PackedInt32Array(2, 1)
+
+[sub_resource type="Resource" id="Drawn_scythe_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_scythe_low")
+lands_at = 0.665
+meets_at = 80
+follows_in = 0.73
+power = 1.2
+
+[sub_resource type="Resource" id="Drawn_scythe_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_scythe_mid")
+lands_at = 0.665
+meets_at = 80
+follows_in = 0.73
+power = 1.5
+
+[sub_resource type="Resource" id="Drawn_scythe_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_scythe_high")
+lands_at = 0.655
+meets_at = 80
+follows_in = 0.73
+power = 0.85
+
+[sub_resource type="Resource" id="Drawn_scythe_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_scythe_up")
+lands_at = 0.745
+meets_at = 80
+follows_in = 0.8
+power = 0.75
+stamps_at = 0.72
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_scythe_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_scythe_down")
+lands_at = 0.83
+meets_at = 80
+follows_in = 0.8
+power = 1.5
+stamps_at = 0.7480000000000001
+snow = 12
 
 [sub_resource type="Resource" id="Resource_27ale"]
 script = ExtResource("3_7pnhs")
@@ -259,6 +701,58 @@ tiring = 1.25
 swipes = true
 sharp_from = 0.5
 power = 1.06
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_scythe_low"), SubResource("Drawn_scythe_mid"), SubResource("Drawn_scythe_high")])
+heavy_up = SubResource("Drawn_scythe_up")
+heavy_down = SubResource("Drawn_scythe_down")
+combo = PackedInt32Array(2, 0, 1)
+
+[sub_resource type="Resource" id="Drawn_spear_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_spear_low")
+stabs = true
+lands_at = 0.59
+meets_at = 90
+follows_in = 0.7
+power = 1.2
+
+[sub_resource type="Resource" id="Drawn_spear_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_spear_mid")
+stabs = true
+lands_at = 0.59
+meets_at = 90
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_spear_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_spear_high")
+stabs = true
+lands_at = 0.59
+meets_at = 90
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_spear_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_spear_up")
+stabs = true
+lands_at = 0.72
+meets_at = 90
+follows_in = 0.78
+power = 0.9
+stamps_at = 0.72
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_spear_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_spear_down")
+lands_at = 0.755
+meets_at = 90
+follows_in = 0.78
+power = 1.3
+stamps_at = 0.68
+snow = 12
 
 [sub_resource type="Resource" id="Resource_kauua"]
 script = ExtResource("3_7pnhs")
@@ -273,6 +767,54 @@ end_times = Vector3(0.11, 0.15, 0.12)
 tiring = 1.05
 sharp_from = 0.5
 power = 0.98
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_spear_low"), SubResource("Drawn_spear_mid"), SubResource("Drawn_spear_high")])
+heavy_up = SubResource("Drawn_spear_up")
+heavy_down = SubResource("Drawn_spear_down")
+combo = PackedInt32Array(0, 2, 0)
+
+[sub_resource type="Resource" id="Drawn_flail_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_flail_low")
+lands_at = 0.67
+meets_at = 80
+follows_in = 0.74
+power = 1.2
+
+[sub_resource type="Resource" id="Drawn_flail_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_flail_mid")
+lands_at = 0.67
+meets_at = 80
+follows_in = 0.74
+power = 1.5
+
+[sub_resource type="Resource" id="Drawn_flail_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_flail_high")
+lands_at = 0.66
+meets_at = 80
+follows_in = 0.74
+power = 0.8
+
+[sub_resource type="Resource" id="Drawn_flail_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_flail_up")
+lands_at = 0.8
+meets_at = 80
+follows_in = 0.8
+power = 0.75
+stamps_at = 0.7776000000000001
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_flail_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_flail_down")
+lands_at = 0.81
+meets_at = 80
+follows_in = 0.8
+power = 1.2
+stamps_at = 0.7344
+snow = 12
 
 [sub_resource type="Resource" id="Resource_70l34"]
 script = ExtResource("3_7pnhs")
@@ -288,6 +830,55 @@ tiring = 1.2
 swipes = true
 sharp_from = 0.55
 power = 1.07
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_flail_low"), SubResource("Drawn_flail_mid"), SubResource("Drawn_flail_high")])
+heavy_up = SubResource("Drawn_flail_up")
+heavy_down = SubResource("Drawn_flail_down")
+combo = PackedInt32Array(0, 1, 2)
+
+[sub_resource type="Resource" id="Drawn_twinblade_low"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_twinblade_low")
+lands_at = 0.58
+meets_at = 74
+follows_in = 0.7
+power = 1.3
+
+[sub_resource type="Resource" id="Drawn_twinblade_mid"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_twinblade_mid")
+stabs = true
+lands_at = 0.57
+meets_at = 82
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_twinblade_high"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_twinblade_high")
+lands_at = 0.58
+meets_at = 78
+follows_in = 0.7
+power = 1.0
+
+[sub_resource type="Resource" id="Drawn_twinblade_up"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_twinblade_up")
+lands_at = 0.705
+meets_at = 76
+follows_in = 0.78
+power = 0.95
+stamps_at = 0.6983999999999999
+snow = 16
+
+[sub_resource type="Resource" id="Drawn_twinblade_down"]
+script = ExtResource("drawn_blow")
+clip = ExtResource("drawn_twinblade_down")
+lands_at = 0.73
+meets_at = 76
+follows_in = 0.78
+power = 1.4
+stamps_at = 0.6596000000000001
+snow = 12
 
 [sub_resource type="Resource" id="Resource_mny7q"]
 script = ExtResource("3_7pnhs")
@@ -302,6 +893,10 @@ end_times = Vector3(0.09, 0.07, 0.08)
 tiring = 1.1
 sharp_from = 0.25
 power = 0.93
+lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_twinblade_low"), SubResource("Drawn_twinblade_mid"), SubResource("Drawn_twinblade_high")])
+heavy_up = SubResource("Drawn_twinblade_up")
+heavy_down = SubResource("Drawn_twinblade_down")
+combo = PackedInt32Array(0, 2, 1)
 
 [resource]
 script = ExtResource("6_kah4y")
