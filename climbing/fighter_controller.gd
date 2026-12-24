@@ -27,6 +27,8 @@ const STEERING_DROP_WAIT: float = 0.15
 const SLIDE_DOWN: float = 0.42
 ## Slower than this, in pixels per second, nothing is left of a slide.
 const SLIDE_OVER: float = 20.0
+## How far to the side a fighter looks at least who has to face someone, in pixels.
+const LOOKS_AHEAD: float = 30.0
 
 ## What moves cost. Empty never tires.
 @export var stamina_rules: StaminaRules
@@ -43,6 +45,8 @@ var burden: float = 0.0
 var carried: float = 0.0
 ## True while an opponent is in front of the fighter, who then backs away no faster than a walk.
 var faces_opponent: bool = false
+## The character this fighter keeps facing wherever the pad aims, or null, see [LockOn].
+var faced: Node2D
 
 ## Does the climbing, if there is any. [ClimbControls] fills it in.
 var climbing: ClimbControls
@@ -254,8 +258,14 @@ func _aim_at_pointer() -> void:
 	if not pad.has_aim:
 		character.aim = 0.0
 		return
-	character.motion.look_target = pad.aim
-	var way: Vector2 = pad.aim - global_position
+	var place: Vector2 = pad.aim
+	if is_instance_valid(faced):
+		var there: float = faced.global_position.x - global_position.x
+		var ahead: float = absf(pad.aim.x - global_position.x)
+		if absf(there) > POINTER_MARGIN and there * (pad.aim.x - global_position.x) <= 0.0:
+			place.x = global_position.x + signf(there) * maxf(ahead, LOOKS_AHEAD)
+	character.motion.look_target = place
+	var way: Vector2 = place - global_position
 	if absf(way.x) > POINTER_MARGIN + absf(way.y) * STEEP_MARGIN:
 		character.aim = way.x
 

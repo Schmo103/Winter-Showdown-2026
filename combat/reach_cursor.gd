@@ -22,6 +22,11 @@ const DOT_SIZE: float = 6.5
 const RING_SIZE: float = 8.5
 const RING_WIDTH: float = 3.0
 const EDGE: float = 2.5
+## The marks at the feet of whom a player is locked on to, in pixels of the level: how far they are from
+## the middle, how long and how thick.
+const LOCK_WIDTH: float = 19.0
+const LOCK_LENGTH: float = 7.0
+const LOCK_THICKNESS: float = 2.0
 const DOT_EDGE: Color = Color(0.02, 0.02, 0.05, 0.95)
 
 @export var body: FighterBody
@@ -81,11 +86,25 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if computer == null and is_instance_valid(body.lock.target) and not body.is_dead():
+		_draw_lock(body.lock.target)
 	if _has_dot:
 		_draw_dot(1.0 / get_canvas_transform().get_scale().x)
 	if _has_mark:
 		draw_circle(Vector2.ZERO, MARK_SIZE + 0.7, MARK_EDGE)
 		draw_circle(Vector2.ZERO, MARK_SIZE, MARK)
+
+
+func _draw_lock(target: FighterBody) -> void:
+	var size: float = target.get_size()
+	var feet: Vector2 = target.character.global_position - global_position
+	for side: float in [-1.0, 1.0]:
+		var corner: Vector2 = feet + Vector2(side * LOCK_WIDTH * size, 2.0)
+		var line: PackedVector2Array = [
+			corner - Vector2(0.0, LOCK_LENGTH), corner, corner - Vector2(side * LOCK_LENGTH, 0.0)
+		]
+		draw_polyline(line, DOT_EDGE, LOCK_THICKNESS + 1.6)
+		draw_polyline(line, tint, LOCK_THICKNESS)
 
 
 func _draw_dot(pixel: float) -> void:

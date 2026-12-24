@@ -99,6 +99,8 @@ const CRACKS_BELOW: float = 0.5
 
 var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
+## Whom a player faces, whatever they press.
+var lock: LockOn = LockOn.new()
 ## What a block covers.
 var stance: GuardStance.Id = GuardStance.Id.MID
 ## How high the hands of a block are, in character pixels above the ground. It only follows
@@ -193,8 +195,23 @@ func _physics_process(delta: float) -> void:
 		_pusher = null
 	_keep_gap(delta)
 	_body.set(&"burden", get_burden())
+	_step_lock()
 	_body.set(&"faces_opponent", _is_facing_anyone())
 	_show_bleeding(delta)
+
+
+## Only players lock on. The computer turns by itself.
+func _step_lock() -> void:
+	var fighter: FighterController = _body as FighterController
+	if fighter == null or not fighter.faces_pointer:
+		return
+	if fighter.climbing != null and fighter.climbing.is_climbing():
+		lock.reset()
+	else:
+		var way: float = fighter.pad.aim.x - character.global_position.x
+		var side: float = signf(way) if absf(way) > PlatformerController2D.POINTER_MARGIN else 0.0
+		lock.step(self, fighter.pad.is_just_pressed(ControlLayout.LOCK), side)
+	fighter.faced = lock.target.character if lock.target != null else null
 
 
 ## Returns the health of the unhurt fighter. Bigger ones have more.
@@ -452,6 +469,8 @@ func _on_action_started(clip: ActionClip) -> void:
 	else:
 		_target = null
 		character.aim_layer.aim_at = _find_front(_clicked) if is_heavy else _clicked
+	if _target != null:
+		lock.strike_at(self, _target)
 	character.aim_layer.step = _find_step(character.aim_layer.aim_at)
 	character.aim_layer.is_free = _is_way_free(clip)
 	_start_chase()
@@ -1464,6 +1483,7 @@ func _start_over() -> void:
 	shove = 0.0
 	down = 0.0
 	steady = 0.0
+	lock.reset()
 	vitals = Vitals.new(
 		rules, character.armor_strengths, character.has_shield(), get_most_health()
 	)

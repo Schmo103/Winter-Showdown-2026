@@ -87,7 +87,11 @@ func step(fighter: FighterController, body: FighterBody, delta: float) -> Vector
 	var pushed: float = 0.0
 	if _height != 0.0:
 		pushed = signf(_height) * lerpf(SLACK, FULL_HEIGHT, absf(_height))
-	return find(fighter, body, Vector2(_held, pushed))
+	var place: Vector2 = find(fighter, body, Vector2(_held, pushed))
+	if body.lock.target != null:
+		# A flick changes to someone else once.
+		_held = 0.0
+	return place
 
 
 func _has_opponent(body: FighterBody, side: float) -> bool:
