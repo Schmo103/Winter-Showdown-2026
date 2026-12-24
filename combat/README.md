@@ -57,7 +57,7 @@ Damage is to a standing fighter in a test, with the middle of three distances:
 |---|---|---|---|
 | Sword | light, light, up | 0.58 / 0.72 | 36 / 25 / 17 / 52 / 32 |
 | Sabre | light, light, light, down | 0.56 / 0.69 | 31 / 13 / 17 / 43 / 27 |
-| Greatsword | up, light, down | 0.63 / 0.80 | 52 / 36 / 25 / 77 / 45 |
+| Greatsword | up, light, down | 0.63 / 0.80 | 69 / 54 / 27 / 72 / 45 |
 | Twinblade | light, down, up | 0.57 / 0.70 | 30 / 24 / 14 / 45 / 33 |
 | Axe | light, down, up | 0.61 / 0.73 | 45 / 19 / 18 / 61 / 32 |
 | Cleaver | light, light, down | 0.64 / 0.76 | 38 / 20 / 23 / 61 / 42 |

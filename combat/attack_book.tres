@@ -123,11 +123,6 @@
 [ext_resource type="Resource" path="res://combat/moves/scythe_light_high.tres" id="drawn_scythe_high"]
 [ext_resource type="Resource" path="res://combat/moves/scythe_heavy_up.tres" id="drawn_scythe_up"]
 [ext_resource type="Resource" path="res://combat/moves/scythe_heavy_down.tres" id="drawn_scythe_down"]
-[ext_resource type="Resource" path="res://combat/moves/greatsword_light_low.tres" id="drawn_greatsword_low"]
-[ext_resource type="Resource" path="res://combat/moves/greatsword_light_mid.tres" id="drawn_greatsword_mid"]
-[ext_resource type="Resource" path="res://combat/moves/greatsword_light_high.tres" id="drawn_greatsword_high"]
-[ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_up.tres" id="drawn_greatsword_up"]
-[ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_down.tres" id="drawn_greatsword_down"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_light_low.tres" id="drawn_twinblade_low"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_light_mid.tres" id="drawn_twinblade_mid"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_light_high.tres" id="drawn_twinblade_high"]
@@ -138,6 +133,11 @@
 [ext_resource type="Resource" path="res://combat/moves/mace_light_high.tres" id="drawn_mace_high"]
 [ext_resource type="Resource" path="res://combat/moves/mace_heavy_up.tres" id="drawn_mace_up"]
 [ext_resource type="Resource" path="res://combat/moves/mace_heavy_down.tres" id="drawn_mace_down"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_light_low.tres" id="drawn_greatsword_low"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_light_mid.tres" id="drawn_greatsword_mid"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_light_high.tres" id="drawn_greatsword_high"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_up.tres" id="drawn_greatsword_up"]
+[ext_resource type="Resource" path="res://combat/moves/greatsword_heavy_down.tres" id="drawn_greatsword_down"]
 
 [sub_resource type="Resource" id="Drawn_bare_low"]
 script = ExtResource("drawn_blow")
@@ -522,7 +522,7 @@ clip = ExtResource("drawn_greatsword_low")
 lands_at = 0.65
 meets_at = 88
 follows_in = 0.74
-power = 1.2
+power = 1.3
 
 [sub_resource type="Resource" id="Drawn_greatsword_mid"]
 script = ExtResource("drawn_blow")
@@ -531,7 +531,7 @@ stabs = true
 lands_at = 0.63
 meets_at = 88
 follows_in = 0.74
-power = 1.0
+power = 1.5
 
 [sub_resource type="Resource" id="Drawn_greatsword_high"]
 script = ExtResource("drawn_blow")
@@ -539,7 +539,7 @@ clip = ExtResource("drawn_greatsword_high")
 lands_at = 0.65
 meets_at = 88
 follows_in = 0.74
-power = 0.9
+power = 1.2
 
 [sub_resource type="Resource" id="Drawn_greatsword_up"]
 script = ExtResource("drawn_blow")
@@ -547,7 +547,7 @@ clip = ExtResource("drawn_greatsword_up")
 lands_at = 0.8
 meets_at = 88
 follows_in = 0.85
-power = 0.8
+power = 0.75
 stamps_at = 0.7668
 snow = 18
 
