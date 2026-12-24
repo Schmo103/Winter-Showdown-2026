@@ -23,7 +23,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var share: float = 1.0
 	if enemy.is_alive():
-		share = enemy.body.vitals.health / enemy.body.rules.health
+		share = enemy.body.vitals.health / enemy.body.get_most_health()
 	visible = enemy.is_alive() and (share < 1.0 or enemy.kind.is_boss)
 	if visible and not is_equal_approx(share, _shown):
 		_shown = share

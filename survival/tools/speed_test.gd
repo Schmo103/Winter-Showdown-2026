@@ -149,7 +149,7 @@ func _play(index: int) -> void:
 	var me: FighterController = _game.get_fighter(index)
 	var body: FighterBody = _game._bodies[index]
 	if not body.is_dead():
-		body.vitals.health = body.rules.health
+		body.vitals.health = body.get_most_health()
 	var nearest: WaveEnemy = null
 	for enemy: WaveEnemy in _game._crowd.get_enemies():
 		if not enemy.is_alive():

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://combat/dummy/fighter_brain.gd" id="8_brain"]
 [ext_resource type="Script" path="res://combat/dummy/pad_climb_controls.gd" id="9_climb"]
 [ext_resource type="Resource" path="res://single_player_demo/demo_movement.tres" id="10_move"]
+[ext_resource type="Script" path="res://combat/reach_cursor.gd" id="11_reach"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_dummy"]
 radius = 11.0
@@ -46,3 +47,9 @@ script = ExtResource("8_brain")
 
 [node name="ClimbControls" type="Node" parent="."]
 script = ExtResource("9_climb")
+
+[node name="Reach" type="Node2D" parent="." node_paths=PackedStringArray("body", "computer")]
+script = ExtResource("11_reach")
+body = NodePath("../Body")
+computer = NodePath("..")
+tint = Color(1, 0.36, 0.3, 1)

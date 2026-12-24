@@ -84,6 +84,11 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 
 
+## Returns whether the player it fights sees where it aims.
+func shows_aim() -> bool:
+	return mode != Mode.STAND and is_instance_valid(opponent) and not opponent is Dummy
+
+
 ## Puts it back where it started, whole.
 func get_up() -> void:
 	_down_time = 0.0

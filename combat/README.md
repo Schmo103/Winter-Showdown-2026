@@ -15,11 +15,12 @@ The button picks the blow and the mouse says which way and how high it goes. How
 
 One flick of the wheel is one attack. A button pressed during a blow counts as soon as that is over.
 
-The blow finds its own distance (`AutoRange`). It lands on the nearest opponent on the side of the mouse, at the height of the mouse, or right under the mouse if that is on them. If nobody is near, it goes toward the mouse at the standard range, with only a small step. The long lunge is for an opponent who can't be reached without it. The height is fixed at the click; the distance follows the opponent for most of the wind-up. `AimLayer` brings the weapon there and lets the fighter step in only as far as needed.
+The blow finds its own distance (`AutoRange`). It lands on the nearest opponent on the side of the mouse, at the height the blow goes to. If nobody is near, it goes toward the mouse at the standard range, with only a small step. The long lunge is for an opponent who can't be reached without it. The height is fixed at the click; the distance follows the opponent for most of the wind-up. `AimLayer` brings the weapon there and lets the fighter step in only as far as needed.
 
-The mouse is a dot, or a ring while the opponent is too far away. When the mouse is beside them, a small mark on the opponent shows where the blow will land (`ReachCursor`). With `auto_range` off in `combat_rules.tres`, a blow lands exactly where the mouse is instead.
+The mouse is a dot, or a ring while the opponent is too far away. When the mouse is beside them, a small mark on the opponent shows where the blow will land (`ReachCursor`). With `auto_range` off in `combat_rules.tres`, a blow lands exactly where the mouse is instead. A computer fighter that fights a player shows its own dot, which stays where its blow goes until that is over.
 
 - A thrust goes straight to any part of the body.
+- A thrust snaps to the head, the torso or the legs (`thrust_heights`). The mouse only picks one of the three, with the same borders as the stances of a block. Whoever crouches ducks under a high thrust, and a middle or low one goes for the torso or the legs, below the head.
 - An overhead always goes for the head, wherever the mouse is, and only a high block stops it.
 - An underhand always goes for the legs, and only a low block stops it.
 
@@ -75,6 +76,7 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 - **Running away**: a blow at someone takes along the speed with which its fighter comes at them, a little faster if it has to, and follows them until it lands (`FighterBody._chase`). One that misses slides on. It never carries anyone over an edge.
 - **In the back**: does more (`back_damage`) and makes them stumble for `stun_time`, but not twice in a row (`steady_time`).
 - **Backing up**: whoever faces an opponent nearby only backs away at a walk.
+- **Size**: `BodySize` measures how big a character is drawn. Bigger ones have more health and are slower (`size_health`, `size_burden`), smaller ones the other way around. Enemies of the waves are left out, since their kind says how tough and fast they are.
 - **Armor**: a whole suit of steel takes 36% of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
 - **Tired**: without stamina a fighter can still block. The block then lets part of the damage through (`tired_block_damage`), though that never kills, and is shoved back further (`tired_block_push`).
 - **Gap**: opponents on the ground stop `fighting_gap` pixels apart. Only a roll, a dash or a jump gets past. Whoever strikes from that near takes a small step back in the wind-up, so that the arm can swing all the way out. A kick takes a step forward (`kick_step`).

@@ -115,6 +115,11 @@ func go_for(new_target: FighterController) -> void:
 	mode = Mode.ATTACK
 
 
+## Those who wait for their turn would only fill the screen with dots.
+func shows_aim() -> bool:
+	return has_turn and super()
+
+
 func is_alive() -> bool:
 	return is_out and not body.is_dead()
 
@@ -169,6 +174,9 @@ func _lie(delta: float) -> void:
 func _create_rules() -> CombatRules:
 	var rules: CombatRules = Crowd.RULES.duplicate()
 	rules.health = kind.health
+	# Its kind already says how tough and how fast it is.
+	rules.size_health = 0.0
+	rules.size_burden = 0.0
 	rules.kind_damage *= kind.damage
 	var limbs: PackedFloat32Array = rules.limb_strengths.duplicate()
 	for zone: int in limbs.size():

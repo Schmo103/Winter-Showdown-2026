@@ -42,7 +42,7 @@ func watch(fighter: FighterController, new_body: FighterBody, title: String, col
 func _process(_delta: float) -> void:
 	if body == null or body.vitals == null:
 		return
-	_blade.show_health(body.vitals.health, body.rules.health)
+	_blade.show_health(body.vitals.health, body.get_most_health())
 	_seen += 1
 	if _seen % LOOKS_EVERY != 0:
 		return

@@ -93,14 +93,14 @@ func restore() -> void:
 ## Works out how hard the fighter hits now.
 func update() -> void:
 	var rate: float = damage
-	if _body.vitals != null and _body.vitals.health < rules.health * CORNERED:
+	if _body.vitals != null and _body.vitals.health < _body.get_most_health() * CORNERED:
 		rate += rage
 	rules.kind_damage = _usual_damage * kinds * rate
 
 
 func heal(amount: float) -> void:
 	if amount > 0.0 and not _body.is_dead():
-		_body.vitals.health = minf(_body.vitals.health + amount, rules.health)
+		_body.vitals.health = minf(_body.vitals.health + amount, _body.get_most_health())
 		update()
 
 

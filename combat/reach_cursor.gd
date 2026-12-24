@@ -5,7 +5,8 @@ extends Node2D
 ## would land, see [AutoRange]. Put one beside the fighter. Only for show.
 ##
 ## A player who aims with a stick, or keeps the mouse near the fighter, has no cursor on the screen, so
-## the dot or ring is drawn where they aim.
+## the dot or ring is drawn where they aim. So it is for a computer fighter, whose dot is only there
+## while it fights a player.
 
 const NEAR: Texture2D = preload("res://ui/cursor_dot.png")
 const FAR: Texture2D = preload("res://ui/cursor_far.png")
@@ -26,6 +27,8 @@ const DOT_EDGE: Color = Color(0.02, 0.02, 0.05, 0.95)
 @export var body: FighterBody
 ## Says whether the mouse aims. Without one it does.
 @export var device: PlayerDevice
+## The computer that aims, if it is no player.
+@export var computer: Dummy
 ## The color of the dot and the ring that are drawn.
 @export var tint: Color = Color(1.0, 0.86, 0.25)
 
@@ -49,6 +52,8 @@ func _process(_delta: float) -> void:
 	_has_mark = false
 	_has_dot = false
 	queue_redraw()
+	if computer != null and not computer.shows_aim():
+		return
 	if body.is_dead() or not body.character.motion.has_look_target:
 		return
 	var mouse: Vector2 = body.character.motion.look_target
@@ -56,17 +61,18 @@ func _process(_delta: float) -> void:
 	var is_near: bool = body.can_reach(mouse)
 	if body.rules.auto_range:
 		var target: FighterBody = AutoRange.find_target(body, mouse)
+		mouse = AutoRange.snap(body, target, mouse, AutoRange.pick_zone(body, target, mouse))
 		is_near = true
 		if target != null:
 			place = AutoRange.place_on(target, mouse, body.character.global_position.x, false)
 			is_near = body.can_reach(place)
-			_has_mark = is_near and place.distance_to(mouse) > APART
+			_has_mark = is_near and place.distance_to(body.character.motion.look_target) > APART
 			global_position = place
-	if device != null and not device.has_free_cursor():
+	if computer != null or device != null and not device.has_free_cursor():
 		_has_dot = true
 		_has_mark = false
 		_is_near = is_near
-		global_position = place
+		global_position = body.get_aim() if computer != null and body.is_striking() else place
 		return
 	if is_near == _is_near:
 		return
@@ -94,6 +100,6 @@ func _draw_dot(pixel: float) -> void:
 
 
 func _exit_tree() -> void:
-	if device != null and not device.has_free_cursor():
+	if computer != null or device != null and not device.has_free_cursor():
 		return
 	Input.set_custom_mouse_cursor(NEAR, Input.CURSOR_ARROW, HOTSPOT)
