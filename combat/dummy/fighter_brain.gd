@@ -19,7 +19,7 @@ const NO_BLOW: int = -1
 ## Nearer than this it makes room before it strikes, in character pixels.
 const CLOSEST: float = 30.0
 ## How near it gets for a kick, with the step that a kick takes, in character pixels.
-const KICKS_FROM: float = 74.0
+const KICKS_FROM: float = 98.0
 ## How near to its goal the mouse has to be before it strikes, in pixels.
 const ON_TARGET: float = 6.0
 ## Someone this much higher or lower is out of reach, in pixels.

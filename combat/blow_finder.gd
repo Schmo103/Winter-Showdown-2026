@@ -269,7 +269,10 @@ func _find_part(
 	var to: PackedVector2Array = lines[index]
 	var steps: int = _steps(from, to)
 	var size: float = target.get_size()
-	var aimed: BodyZone = target.find_zone_at(body.get_aim(), AIM_ROOM)
+	var aimed: BodyZone = null
+	if body.rules.attacks.kind_of(clip) != AttackBook.Kind.KICK:
+		# A kick lands on whatever it touches.
+		aimed = target.find_zone_at(body.get_aim(), AIM_ROOM)
 	var is_swipe: bool = body.rules.attacks.is_swipe(body.character.definition, clip)
 	var zones: Array[BodyZone] = []
 	var places: Array[PackedVector2Array] = []

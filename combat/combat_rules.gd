@@ -103,7 +103,7 @@ extends Resource
 ## Speed that a kick gives whoever it hits without a block.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var kick_push: float = 340.0
 ## How far a kick steps forward, in character pixels.
-@export_range(0.0, 100.0, 1.0) var kick_step: float = 28.0
+@export_range(0.0, 100.0, 1.0) var kick_step: float = 70.0
 @export_group("Open for a counter")
 ## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
 ## end of the blow plays on meanwhile.
