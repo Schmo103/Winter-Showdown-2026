@@ -242,7 +242,7 @@ func _step_lock() -> void:
 
 ## Returns the health of the unhurt fighter. Bigger ones have more.
 func get_most_health() -> float:
-	return rules.health * (1.0 + (character.body_size - 1.0) * rules.size_health)
+	return rules.health_for(character.body_size)
 
 
 ## Returns the share of its speed that the fighter loses to its size and to the armor it still wears.
@@ -252,8 +252,7 @@ func get_burden() -> float:
 	for zone: int in BodyZone.COUNT:
 		if vitals.armor[zone] > 0.0 and vitals.has(zone):
 			weight += character.armor_weights[zone]
-	var size: float = (character.body_size - 1.0) * rules.size_burden
-	return 1.0 - (1.0 - weight * rules.armor_burden) * (1.0 - size)
+	return rules.burden_for(character.body_size, weight)
 
 
 ## Makes the fighter whole again.

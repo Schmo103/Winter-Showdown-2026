@@ -9,7 +9,8 @@ extends Control
 ## Which fight that is, and how many it takes, is in [VersusSetup].
 
 enum Command {
-	NONE, ACCEPT, BACK, PREVIOUS, NEXT, CREATE, COMPUTER, COMPUTER_PREVIOUS, COMPUTER_NEXT
+	NONE, ACCEPT, BACK, PREVIOUS, NEXT, CREATE, STATS, COMPUTER, COMPUTER_PREVIOUS,
+	COMPUTER_NEXT
 }
 
 const KEYS: Dictionary[Key, Command] = {
@@ -22,6 +23,7 @@ const KEYS: Dictionary[Key, Command] = {
 	KEY_D: Command.NEXT,
 	KEY_RIGHT: Command.NEXT,
 	KEY_E: Command.CREATE,
+	KEY_TAB: Command.STATS,
 	KEY_C: Command.COMPUTER,
 	KEY_W: Command.COMPUTER_PREVIOUS,
 	KEY_UP: Command.COMPUTER_PREVIOUS,
@@ -35,6 +37,7 @@ const BUTTONS: Dictionary[JoyButton, Command] = {
 	JOY_BUTTON_DPAD_LEFT: Command.PREVIOUS,
 	JOY_BUTTON_DPAD_RIGHT: Command.NEXT,
 	JOY_BUTTON_Y: Command.CREATE,
+	JOY_BUTTON_RIGHT_SHOULDER: Command.STATS,
 	JOY_BUTTON_X: Command.COMPUTER,
 	JOY_BUTTON_DPAD_UP: Command.COMPUTER_PREVIOUS,
 	JOY_BUTTON_DPAD_DOWN: Command.COMPUTER_NEXT,
@@ -54,6 +57,8 @@ class Place:
 	var seat: VersusSetup.Seat
 	var index: int = 0
 	var is_ready: bool = false
+	## Whether its player looks at the stats of their character.
+	var has_stats: bool = false
 
 
 ## The number of the player who is in the character creator, or -1.
@@ -184,6 +189,8 @@ func _obey(command: Command, kind: PlayerDevice.Kind, gamepad: int) -> void:
 			own.is_ready = own.seat.character != null
 		Command.CREATE:
 			_open_creator(own)
+		Command.STATS:
+			own.has_stats = not own.has_stats
 		Command.BACK:
 			_step_back(own)
 		Command.PREVIOUS, Command.NEXT:
@@ -349,8 +356,16 @@ func _refresh() -> void:
 			_panels[index].show_empty(hint)
 			continue
 		_panels[index].show_seat(
-			place.seat, _describe_name(place), _describe_choices(place), place.is_ready
+			place.seat, _describe_name(place), _describe_choices(place), place.is_ready,
+			_shows_stats(place)
 		)
+
+
+## The computer has no button for it, so its stats are open while those of any player are.
+func _shows_stats(place: Place) -> bool:
+	if not place.seat.is_computer:
+		return place.has_stats
+	return _get_taken().any(func(other: Place) -> bool: return other.has_stats)
 
 
 func _describe_status() -> String:
@@ -379,8 +394,9 @@ func _describe_choices(place: Place) -> String:
 			lines.append("[C] or (X) send computers away")
 		return "\n".join(lines)
 	var is_pad: bool = place.seat.kind == PlayerDevice.Kind.GAMEPAD
+	var stats: String = "%s %s" % ["(RB)" if is_pad else "[Tab]", "hide stats" if place.has_stats else "stats"]
 	if place.is_ready:
-		return "%s not yet" % ("(B)" if is_pad else "[Esc]")
+		return "%s not yet   %s" % ["(B)" if is_pad else "[Esc]", stats]
 	if is_pad:
-		return "(LS) change   (Y) create\n(A) ready   (B) leave"
-	return "[A] [D] change   [E] create\n[Space] ready   [Esc] leave"
+		return "(LS) change   (Y) create\n(A) ready   (B) leave   %s" % stats
+	return "[A] [D] change   [E] create\n[Space] ready   [Esc] leave   %s" % stats

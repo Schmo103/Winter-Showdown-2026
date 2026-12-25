@@ -8,12 +8,6 @@ extends RefCounted
 enum Type { SLASH, PIERCE, BLUNT }
 
 const TYPE_NAMES: PackedStringArray = ["Slash", "Pierce", "Blunt"]
-## What each type is good and bad at.
-const TYPE_TRAITS: PackedStringArray = [
-	"Bleeds and cuts off limbs", "Gets through armor", "Breaks armor and shields"
-]
-## The same for a weapon with two types.
-const SHORT_TRAITS: PackedStringArray = ["cuts off limbs", "gets through armor", "breaks armor"]
 const BARE_HANDS: String = "Bare hands"
 ## What the kinds of the blows in a combo are called, by [enum AttackBook.Kind].
 const KIND_NAMES: PackedStringArray = ["light", "heavy up", "heavy down"]
@@ -64,16 +58,6 @@ func describe_types() -> String:
 	for type: Type in types:
 		names.append(TYPE_NAMES[type] if names.is_empty() else TYPE_NAMES[type].to_lower())
 	return ", ".join(names)
-
-
-func describe_trait() -> String:
-	if types.size() == 1:
-		return TYPE_TRAITS[types[0]]
-	var traits: PackedStringArray = []
-	for type: Type in types:
-		traits.append(SHORT_TRAITS[type])
-	var line: String = " and ".join(traits)
-	return line.left(1).to_upper() + line.substr(1)
 
 
 ## Returns the combo in words, such as "light, light, heavy up".

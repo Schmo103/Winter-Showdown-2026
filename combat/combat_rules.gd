@@ -251,3 +251,14 @@ func damage_of(definition: CharacterDefinition, clip: ActionClip) -> WeaponDamag
 func speed_share(speed: float) -> float:
 	var share: float = pow(speed / reference_speed, speed_power)
 	return clampf(share, speed_limits.x, speed_limits.y)
+
+
+## Returns the health of an unhurt fighter of [param size], see [BodySize].
+func health_for(size: float) -> float:
+	return health * (1.0 + (size - 1.0) * size_health)
+
+
+## Returns the share of its speed that a fighter of [param size] loses when its armor weighs [param weight],
+## where a whole suit of steel weighs 1. Below 0 for a small one without armor.
+func burden_for(size: float, weight: float) -> float:
+	return 1.0 - (1.0 - weight * armor_burden) * (1.0 - (size - 1.0) * size_burden)
