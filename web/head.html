@@ -24,6 +24,10 @@ body {
 }
 </style>
 <script>
+// Browsers also report a moving finger as a pointer, which Godot takes for a mouse. It gets the touch itself.
+window.addEventListener('pointermove', (event) => {
+	if (event.pointerType === 'touch') event.stopImmediatePropagation();
+}, true);
 // No sharper than 1080 lines on phones and tablets and 1440 on anything else. More of them can't be told
 // apart, but would cost a weak graphics chip most of its time.
 (() => {
