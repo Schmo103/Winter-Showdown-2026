@@ -1,0 +1,7 @@
+{
+	"enabled_classes": [
+		"Geometry2D",
+		"OS",
+		"RefCounted"
+	]
+}

@@ -6,6 +6,8 @@ extends VerletCloth
 ## cost more than the math. Here all of it is one long method without calls, on local variables. That
 ## also lets several sheets be worked out at the same time, see [ClothCrew].
 ##
+## On most computers the steps themselves are done by a compiled library, see [QuickMath].
+##
 ## When an update of the addon changes [VerletCloth], this has to change with it. The test in
 ## [code]combat/tools/swift_cloth_test.gd[/code] tells whether both still agree.
 
@@ -110,6 +112,21 @@ func solve() -> void:
 				held_columns.append(column)
 				held_sides.append(sides[column])
 	var held: int = held_limbs.size()
+
+	var library: RefCounted = QuickMath.library
+	if library != null:
+		var done: Array = library.call(
+			&"hang",
+			[at, speeds, target, last, lengths, spans, gaps, floors],
+			[starts, ends, last_starts, last_ends, radii, held_limbs, held_columns, held_sides],
+			PackedFloat64Array([
+				steps, delta, wide, pinned, keep, spring, straightness, 1.0 if glides else 0.0
+			]),
+			slowed.origin
+		)
+		at = done[0]
+		speeds = done[1]
+		steps = 0
 
 	for index: int in steps:
 		var share: float = float(index + 1) / steps

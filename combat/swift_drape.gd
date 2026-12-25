@@ -82,6 +82,7 @@ func solve() -> void:
 		joint_reaches.append(joint.reach)
 		joint_thighs.append(1 if joint.is_thigh else 0)
 
+	var library: RefCounted = QuickMath.library
 	for which: int in 2:
 		var edge: Edge = _front if which == 0 else _back
 		var side: float = edge.side
@@ -95,8 +96,25 @@ func solve() -> void:
 		edge.speeds = PackedFloat32Array()
 		edge.line = PackedVector2Array()
 
-		# As in _swing.
 		var push: float = (_lean * side + _flare) * upright
+		if library != null:
+			var done: Array = library.call(
+				&"lay_edge",
+				[angles, lengths, swings, speeds, line, downs],
+				placed,
+				[joint_places, joint_radii, joint_reaches, joint_thighs],
+				[heights, edges, breaks],
+				PackedFloat64Array([
+					delta, side, column, columns, rows, loose, fitted, push, _clock, _flutter, _rate,
+					_max_bend, 1.0 if is_level else 0.0, ground_reach
+				])
+			)
+			edge.swings = done[0]
+			edge.speeds = done[1]
+			edge.line = done[2]
+			continue
+
+		# As in _swing.
 		for row: int in range(fitted, rows):
 			var low: float = float(row - fitted + 1) / (rows - fitted)
 			var wave: float = sin(_clock * FLUTTER_RATE - row * 0.75) * side

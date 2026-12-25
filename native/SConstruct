@@ -1,0 +1,11 @@
+import os
+
+ARGUMENTS.setdefault("build_profile", File("build_profile.json").abspath)
+env = SConscript(os.path.join(ARGUMENTS.get("godot_cpp", "godot-cpp"), "SConstruct"))
+if not env.get("is_msvc", False):
+    # The same rounding as in GDScript, and small files.
+    env.Append(CCFLAGS=["-ffp-contract=off"], LINKFLAGS=["-s"])
+library = env.SharedLibrary(
+    "bin/quick_cloth.{}.{}{}".format(env["platform"], env["arch"], env["SHLIBSUFFIX"]), Glob("src/*.cpp")
+)
+Default(library)

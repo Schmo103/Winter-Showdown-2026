@@ -109,6 +109,17 @@ func _is_flat() -> bool:
 ## Works out [param shape] around [param corners] of the cloth at [param grid]. It is what
 ## [method PartPainter.draw_area] comes to for flat parts, in one go. See [SwiftCloth] for why.
 func _shape(shape: Shape, corners: SheetPoints, grid: PackedVector2Array) -> void:
+	var library: RefCounted = QuickMath.library
+	if library != null:
+		var done: Array = library.call(
+			&"outline", corners._corners, corners._within, corners._columns, grid, _part.smoothing,
+			shape.feather
+		)
+		shape.outline = done[0]
+		shape.triangles = done[1]
+		if not shape.triangles.is_empty():
+			shape.points = done[2]
+		return
 	# As in SheetPoints.placed.
 	var places: PackedInt32Array = corners._corners
 	var shares: PackedVector2Array = corners._within

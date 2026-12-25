@@ -1,0 +1,10 @@
+[configuration]
+
+entry_symbol = "quick_cloth_start"
+compatibility_minimum = "4.5"
+reloadable = true
+
+[libraries]
+
+windows.x86_64 = "res://native/bin/libquick_cloth.windows.x86_64.dll"
+linux.x86_64 = "res://native/bin/libquick_cloth.linux.x86_64.so"

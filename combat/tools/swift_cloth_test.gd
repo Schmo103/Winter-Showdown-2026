@@ -9,6 +9,17 @@ const ROWS: int = 9
 
 
 func _init() -> void:
+	var library: RefCounted = QuickMath.library
+	print("Compiled library: ", "found" if library != null else "not found")
+	var compiled: float = _compare() if library != null else 0.0
+	QuickMath.library = null
+	print("Without it:")
+	var scripted: float = _compare()
+	# The library may round the last digit of some numbers in another way.
+	quit(0 if scripted == 0.0 and compiled < 0.01 else 1)
+
+
+func _compare() -> float:
 	var furthest: float = 0.0
 	var times: Vector2i = Vector2i.ZERO
 	for sheet: int in SHEETS:
@@ -53,7 +64,7 @@ func _init() -> void:
 	furthest = maxf(furthest, _compare_drapes())
 	print("Furthest apart: ", furthest)
 	print("Microseconds per step: addon ", times.x / (SHEETS * TICKS), ", swift ", times.y / (SHEETS * TICKS))
-	quit(0 if furthest == 0.0 else 1)
+	return furthest
 
 
 ## Returns how far apart cloth that goes around the legs gets.
