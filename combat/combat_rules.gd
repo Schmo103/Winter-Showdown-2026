@@ -12,7 +12,7 @@ extends Resource
 @export_range(0.0, 2.0, 0.05) var size_burden: float = 0.6
 ## Bodies are small below the first size, medium up to the second one, then large, and huge from the
 ## third one on.
-@export var size_borders: Vector3 = Vector3(0.94, 1.06, 1.095)
+@export var size_borders: Vector3 = Vector3(0.94, 1.06, 1.2)
 ## Share of its speed that a huge fighter loses on top of that.
 @export_range(0.0, 1.0, 0.01) var huge_burden: float = 0.1
 
