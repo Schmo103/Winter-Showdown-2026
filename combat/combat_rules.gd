@@ -114,17 +114,23 @@ extends Resource
 ## How long both are held still at the moment of a parry.
 @export_range(0.0, 0.5, 0.005, "suffix:s") var parry_pause: float = 0.2
 ## How long a fighter whose guard was kicked open can do nothing.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 0.9
+@export_range(0.0, 3.0, 0.05, "suffix:s") var broken_time: float = 1.05
 @export_range(0.0, 200.0, 1.0) var broken_cost: float = 22.0
 ## Speed that the kick gives a fighter whose guard it breaks.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var broken_push: float = 310.0
+## How long a hit in the back makes someone stumble.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var stumble_time: float = 0.9
 ## How long a kick that is not blocked stuns, and how long after that no kick stuns again.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 0.8
+@export_range(0.0, 3.0, 0.05, "suffix:s") var stun_time: float = 1.05
 @export_range(0.0, 3.0, 0.05, "suffix:s") var steady_time: float = 0.8
+## Whoever is kicked can kick back from when to when after it, in seconds. They have one try.
+@export var kick_back_window: Vector2 = Vector2(0.1, 0.32)
 ## Speed that a kick gives whoever it hits without a block.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var kick_push: float = 340.0
 ## How far a kick steps forward, in character pixels.
 @export_range(0.0, 100.0, 1.0) var kick_step: float = 70.0
+## The furthest that someone who kicks back steps to get to who kicked them.
+@export_range(0.0, 200.0, 1.0) var kick_back_step: float = 160.0
 @export_group("Open for a counter")
 ## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
 ## end of the blow plays on meanwhile.
@@ -159,7 +165,7 @@ extends Resource
 ## How much damage a piece of each material takes before it breaks. By palette slot: whatever a
 ## character has drawn in these colors is armor.
 @export var materials: Dictionary[StringName, float] = {
-	&"steel": 24.0, &"brass": 22.0, &"iron": 20.0, &"bone": 17.0, &"wood": 17.0, &"leather": 9.0
+	&"steel": 17.0, &"brass": 15.5, &"iron": 14.0, &"bone": 12.0, &"wood": 12.0, &"leather": 6.5
 }
 ## Share of its speed that a fighter loses who wears steel from head to foot. Less armor, and
 ## lighter one, slows down less, and what has broken off no longer does.
@@ -168,7 +174,8 @@ extends Resource
 @export var stops: Vector3 = Vector3(0.9, 0.45, 0.6)
 ## How much a cut, a stab and a blunt blow wear down the armor or the shield that they land on.
 @export var wears: Vector3 = Vector3(0.75, 0.8, 1.6)
-@export_range(1.0, 500.0, 1.0) var shield_strength: float = 110.0
+## How much damage a shield takes in blocks before it breaks. Its owner blocks with the weapon from then on.
+@export_range(1.0, 500.0, 1.0) var shield_strength: float = 180.0
 
 @export_group("Bleeding")
 ## Health lost per second for each point of cut and of stab damage, right after the wound. Blunt blows don't

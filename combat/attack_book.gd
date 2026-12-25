@@ -6,6 +6,10 @@ extends Resource
 enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK }
 
 const KICK: StringName = &"kick"
+## Written into [member CharacterDefinition.disabled_actions] of a fighter who has lost the arm that holds
+## the weapon, and the other one.
+const NO_WEAPON_ARM: StringName = &"no_weapon_arm"
+const NO_OFF_ARM: StringName = &"no_off_arm"
 ## From when to when the weapon hangs in the air before a blow, as shares of the wind-up.
 const HANGS: Vector2 = Vector2(0.42, 0.88)
 ## A clip with this many keys before its strike is left as it is drawn.
@@ -31,6 +35,9 @@ const DRAWS_BACK_SLOWER: float = 1.3
 ## Added to the wind-up of every blow, kicks too, in seconds. All of it is spent drawing back, so that
 ## others see the blow coming.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var more_prep: float = 0.2
+## Seconds from the button to the start of a kick at someone who has just kicked, see
+## [method FighterBody.kick_back].
+@export_range(0.05, 1.0, 0.01, "suffix:s") var kick_back_time: float = 0.17
 ## Seconds from the button to the start of a kick, and from the end of it until the next blow.
 @export var kick_times: Vector2 = Vector2(0.19, 0.15)
 ## Poses of a block with a shield.
@@ -40,15 +47,36 @@ const DRAWS_BACK_SLOWER: float = 1.3
 
 var _kinds: Dictionary[StringName, Kind] = {}
 var _drawn: Dictionary[StringName, DrawnBlow] = {}
-var _follow_ups: Dictionary[DrawnBlow, ActionClip] = {}
+## For each blow the ones that go on from it in a combo, by [DrawnBlow].
+var _follow_ups: Dictionary[ActionClip, Dictionary] = {}
+var _linked: Dictionary[ActionClip, bool] = {}
 ## The clips as they are played, for the drawn ones that need changing.
 var _prepared: Dictionary[ActionClip, Dictionary] = {}
 var _made: Dictionary[ActionClip, bool] = {}
+## The blows of the fists, struck with the other one.
+var _other_hand: Dictionary[ActionClip, ActionClip] = {}
+var _other_blows: Dictionary[DrawnBlow, DrawnBlow] = {}
+
+
+## Returns whether [param definition] fights without a weapon, or has lost it with the arm.
+static func is_bare(definition: CharacterDefinition) -> bool:
+	return definition.weapon == null or definition.disabled_actions.has(NO_WEAPON_ARM)
+
+
+## Returns whether [param definition] has only the other arm left to punch and block with.
+static func uses_off_arm(definition: CharacterDefinition) -> bool:
+	return definition.disabled_actions.has(NO_WEAPON_ARM)
+
+
+## Returns whether [param definition] has no arm left.
+static func has_no_arms(definition: CharacterDefinition) -> bool:
+	var off: Array[StringName] = definition.disabled_actions
+	return off.has(NO_WEAPON_ARM) and off.has(NO_OFF_ARM)
 
 
 ## Returns the attacks of [param definition], whatever it holds. Null for an unknown weapon.
 func find_set(definition: CharacterDefinition) -> AttackSet:
-	if definition.weapon == null:
+	if is_bare(definition):
 		return bare_hands
 	return weapons.get(WeaponShape.name_of(definition))
 
@@ -59,14 +87,19 @@ func find_attack(definition: CharacterDefinition, kind: Kind) -> ActionClip:
 	if kind == Kind.KICK:
 		return prepare(definition.find_action(KICK), kind, kick_times + Vector2(more_prep, 0.0))
 	var known: AttackSet = find_set(definition)
-	if known == null or not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
+	if known == null or has_no_arms(definition):
 		return null
 	match kind:
 		Kind.OVERHEAD:
-			return prepare(_own(definition, known.overhead), kind, _times(known, 1))
+			return _in_hand(definition, known.overhead, kind, _times(known, 1))
 		Kind.UNDERHAND:
-			return prepare(_own(definition, known.underhand), kind, _times(known, 2))
-	return prepare(_own(definition, known.thrust), kind, _times(known, 0))
+			return _in_hand(definition, known.underhand, kind, _times(known, 2))
+	return _in_hand(definition, known.thrust, kind, _times(known, 0))
+
+
+## Returns the quick kick of someone who was just kicked, or null if they can't kick.
+func find_kick_back(definition: CharacterDefinition) -> ActionClip:
+	return prepare(definition.find_action(KICK), Kind.KICK, Vector2(kick_back_time, kick_times.y))
 
 
 ## Returns the drawn blow of [param kind] that [param definition] strikes on the ground, a light one at
@@ -77,16 +110,20 @@ func pick_drawn(
 	var known: AttackSet = find_set(definition) if definition != null else null
 	if known == null or known.lights.is_empty():
 		return null
-	if not _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK):
-		return null
+	if has_no_arms(definition):
+		# Only the kicks are left.
+		zone = GuardStance.Id.LOW
+		if kind == Kind.OVERHEAD:
+			kind = Kind.UNDERHAND
+	var blow: DrawnBlow = null
 	match kind:
 		Kind.OVERHEAD:
-			return known.heavy_up
+			blow = known.heavy_up
 		Kind.UNDERHAND:
-			return known.heavy_down
+			blow = known.heavy_down
 		Kind.THRUST:
-			return known.lights[zone]
-	return null
+			blow = known.lights[zone]
+	return _with_off_arm(blow) if uses_off_arm(definition) else blow
 
 
 ## Returns the kinds of the blows in the combo of [param definition]. Empty if there is none.
@@ -107,37 +144,23 @@ func zone_of(
 	definition: CharacterDefinition, clip: ActionClip, otherwise: GuardStance.Id
 ) -> GuardStance.Id:
 	var known: AttackSet = find_set(definition)
-	var place: int = known.lights.find(find_drawn(clip)) if known != null else -1
+	var place: int = known.find_light(find_drawn(clip)) if known != null else -1
 	return place as GuardStance.Id if place >= 0 else otherwise
 
 
-## Returns the clip of [param blow] for when it follows another one, with less of a wind-up. The same blow
-## always gives the same copy.
-func find_follow_up(blow: DrawnBlow) -> ActionClip:
-	if _follow_ups.has(blow):
-		return _follow_ups[blow]
-	var clip: ActionClip = blow.clip.duplicate() as ActionClip
-	var sooner: float = blow.clip.strike_from * (1.0 - blow.follows_in)
-	var keys: Array[ActionKey] = []
-	for key: ActionKey in blow.clip.keys:
-		var other: ActionKey = key.duplicate() as ActionKey
-		if key.time < clip.strike_from:
-			other.time *= blow.follows_in
-		else:
-			other.time -= sooner
-		keys.append(other)
-	clip.keys = keys
-	clip.length -= sooner
-	clip.next_from -= sooner
-	clip.strike_from -= sooner
-	clip.strike_to -= sooner
-	_follow_ups[blow] = clip
-	return clip
+## Returns the clip of [param blow] for right after [param before], see [ComboLink]. The same two always
+## give the same copy.
+func find_follow_up(before: ActionClip, blow: DrawnBlow) -> ActionClip:
+	var links: Dictionary = _follow_ups.get_or_add(before, {})
+	if not links.has(blow):
+		links[blow] = ComboLink.draw(before, blow)
+		_linked[links[blow]] = true
+	return links[blow]
 
 
 ## Returns whether [param clip] is a blow that follows another one.
 func follows(clip: ActionClip) -> bool:
-	return clip in _follow_ups.values()
+	return _linked.has(clip)
 
 
 ## Returns how [param definition] blocks now, with its shield if it has one. Null if it cannot.
@@ -150,13 +173,9 @@ func find_stance(definition: CharacterDefinition, stance: GuardStance.Id) -> Act
 	if _has_any(definition.get_shield_actions(), ActionClip.Kind.DEFENSE):
 		return prepare([shield_low_guard, shield_mid_guard, shield_high_guard][stance])
 	var known: AttackSet = find_set(definition)
-	var has_hand: bool = (
-		definition.weapon == null
-		or _has_any(definition.get_weapon_actions(), ActionClip.Kind.ATTACK)
-	)
-	if known == null or not has_hand:
+	if known == null or has_no_arms(definition):
 		return null
-	return prepare([known.low_guard, known.mid_guard, known.high_guard][stance])
+	return _in_hand(definition, [known.low_guard, known.mid_guard, known.high_guard][stance], -1)
 
 
 ## Returns what kind of attack [param clip] is. Those that are not listed count as thrusts.
@@ -325,6 +344,44 @@ func _hand_of(key: ActionKey) -> Vector2:
 
 func _times(known: AttackSet, kind: int) -> Vector2:
 	return Vector2(known.start_times[kind] + more_prep, known.end_times[kind])
+
+
+## Returns [param clip] as [param definition] plays it, with the arm that is left. See [method prepare].
+func _in_hand(
+	definition: CharacterDefinition, clip: ActionClip, kind: int, times: Vector2 = Vector2.ZERO
+) -> ActionClip:
+	var ready: ActionClip = prepare(_own(definition, clip), kind, times)
+	return _switch_arms(ready) if uses_off_arm(definition) else ready
+
+
+func _with_off_arm(blow: DrawnBlow) -> DrawnBlow:
+	if not _other_blows.has(blow):
+		var other: DrawnBlow = blow.duplicate() as DrawnBlow
+		other.clip = _switch_arms(blow.clip)
+		_other_blows[blow] = other
+	return _other_blows[blow]
+
+
+## Returns [param clip] with the arms the other way around. The same clip always gives the same copy.
+func _switch_arms(clip: ActionClip) -> ActionClip:
+	if clip == null or _other_hand.has(clip):
+		return _other_hand.get(clip)
+	var changed: ActionClip = clip.duplicate() as ActionClip
+	var keys: Array[ActionKey] = []
+	for key: ActionKey in clip.keys:
+		var other: ActionKey = key.duplicate() as ActionKey
+		other.near_arm = key.far_arm
+		other.far_arm = key.near_arm
+		if clip.strikes_with == ActionClip.Striker.NEAR_HAND:
+			# The other shoulder goes along with the fist.
+			other.chest_turn = -key.chest_turn
+		keys.append(other)
+	changed.keys = keys
+	if clip.strikes_with == ActionClip.Striker.NEAR_HAND:
+		changed.strikes_with = ActionClip.Striker.FAR_HAND
+	_other_hand[clip] = changed
+	_made[changed] = true
+	return changed
 
 
 func _own(definition: CharacterDefinition, clip: ActionClip) -> ActionClip:

@@ -79,8 +79,8 @@ offset_right = 1020.0
 offset_bottom = -12.0
 grow_vertical = 0
 script = ExtResource("14_prompts")
-text = "[A] [D] move   [Shift] run   [Space] jump, hold for higher   [S] drop through a platform, or fall faster   [Ctrl] or [C] hold to crouch
-[Left click] attack   [Middle click] or [R] heavy attack   [Right click] hold to guard   [Q] roll   [E] dash, or backstep while going backward
+text = "[A] [D] move   [Shift] run, tap it with a direction to dash   [Space] jump, hold for higher   [S] drop through a platform, or fall faster   [Ctrl] or [C] hold to crouch
+[Left click] attack   [Middle click] or [R] heavy attack   [Right click] hold to guard   [Q] roll
 [S] + [A] [D] + [Space] roll, or slide while running   [F] kick   [G] throw
 [W] hold to climb a ladder, wall or ledge, tap to hang from a ledge   [S] climb down   [Space] jump off"
 font_size = 16

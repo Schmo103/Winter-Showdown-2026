@@ -42,7 +42,7 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 	var place: Vector2 = context.rig_to_world.affine_inverse() * meeting.place
 	if with_shield:
 		_bring_shield(pose, context, place, amount)
-	elif definition.weapon == null:
+	elif AttackBook.is_bare(definition):
 		_bring_arm(pose, context, place, amount)
 	else:
 		_bring_weapon(pose, context, place, amount)
@@ -95,13 +95,14 @@ func _turn_across(angle: float, coming: Vector2) -> float:
 
 
 func _bring_arm(pose: Pose, context: MotionContext, place: Vector2, amount: float) -> void:
+	var forearm: StringName = far_forearm if AttackBook.uses_off_arm(definition) else near_forearm
 	for step: int in TRIES:
-		var arm: ArmSolver.Arm = ArmSolver.read(context, pose, near_forearm)
+		var arm: ArmSolver.Arm = ArmSolver.read(context, pose, forearm)
 		if arm == null:
 			return
 		var near: Vector2 = Geometry2D.get_closest_point_to_segment(place, arm.elbow, arm.hand)
 		ArmSolver.reach(context, pose, arm, arm.hand + (place - near) * amount)
-	var there: ArmSolver.Arm = ArmSolver.read(context, pose, near_forearm)
+	var there: ArmSolver.Arm = ArmSolver.read(context, pose, forearm)
 	var missing: Vector2 = (
 		place - Geometry2D.get_closest_point_to_segment(place, there.elbow, there.hand)
 	)

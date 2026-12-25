@@ -18,6 +18,9 @@ const WHEEL: Array[MouseButton] = [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOW
 ## How far a stick has to move before it counts as being used.
 const STICK_IN_USE: float = 0.3
 
+## The run key with a direction dashes if it is let go of within this time, in seconds.
+const DASH_TAP: float = 0.2
+
 @export var kind: Kind = Kind.ANY:
 	set(value):
 		kind = value
@@ -47,6 +50,8 @@ var _keeps_running: bool = false
 ## The keys and buttons of this player for each action, and how far a stick has to go for it.
 var _events: Dictionary[StringName, Array] = {}
 var _deadzones: Dictionary[StringName, float] = {}
+## For how long the run key has been held, or below 0.
+var _run_held: float = -1.0
 var _wheel_button: MouseButton = MOUSE_BUTTON_NONE
 var _wheel_time: float = -WHEEL_REST
 
@@ -166,6 +171,8 @@ func _physics_process(delta: float) -> void:
 	pad.next()
 	if buttons_enabled:
 		_press_buttons(pad)
+		if not _uses_gamepad:
+			_read_dash(pad, delta)
 	_taps.clear()
 	_aim(pad, delta)
 
@@ -188,6 +195,23 @@ func _press_buttons(pad: VirtualPad) -> void:
 	_keeps_running = _keeps_running and (is_steering or _taps.has(ControlLayout.RUN))
 	if _keeps_running:
 		pad.press(ControlLayout.RUN)
+
+
+## Holding the run key runs. A quick tap of it with a direction dashes that way.
+func _read_dash(pad: VirtualPad, delta: float) -> void:
+	if pad.is_just_pressed(ControlLayout.RUN):
+		_run_held = 0.0
+	if _run_held < 0.0:
+		return
+	_run_held += delta
+	if _read(ControlLayout.RUN) > 0.0:
+		return
+	var is_steering: bool = (
+		pad.is_pressed(ControlLayout.MOVE_LEFT) != pad.is_pressed(ControlLayout.MOVE_RIGHT)
+	)
+	if is_steering and _run_held <= DASH_TAP:
+		pad.tap(ControlLayout.DASH)
+	_run_held = -1.0
 
 
 func _aim(pad: VirtualPad, delta: float) -> void:

@@ -14,6 +14,8 @@ In a fight the mouse is captured and moves a dot in the same zone as the right s
 
 A menu that shows while the game goes on belongs in the group `PlayerDevice.MENU_GROUP`, so that it gets the mouse.
 
+On the keyboard a quick tap of the run key (Shift) with a direction dashes, and holding it runs, see `PlayerDevice.DASH_TAP`.
+
 ## Gamepad
 
 The right thumb aims, so what is needed while aiming is on the triggers and bumpers.

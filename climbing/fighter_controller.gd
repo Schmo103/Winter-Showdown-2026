@@ -43,7 +43,7 @@ var pad: VirtualPad = VirtualPad.new()
 var burden: float = 0.0
 ## Speed of the run that a blow takes along, or 0.
 var carried: float = 0.0
-## True while an opponent is in front of the fighter, who then backs away no faster than a walk.
+## True while an opponent is in front of the fighter, who then only backs away at a slow walk.
 var faces_opponent: bool = false
 ## The character this fighter keeps facing wherever the pad aims, or null, see [LockOn].
 var faced: Node2D
@@ -97,6 +97,8 @@ func _physics_process(delta: float) -> void:
 		(movement as FighterMovement).burden = burden
 		(movement as FighterMovement).carried = carried
 		(movement as FighterMovement).has_wings = character != null and character.has_wings()
+		(movement as FighterMovement).can_hover = stamina == null or not stamina.is_out_of_breath
+		(movement as FighterMovement).is_retreating = faces_opponent and is_backing_away()
 	# The addon asks this to keep a body that backs away from running.
 	_is_moving = not faces_opponent
 	super(delta)
@@ -108,6 +110,8 @@ func _physics_process(delta: float) -> void:
 		(movement as FighterMovement).vigor = 1.0
 		(movement as FighterMovement).burden = 0.0
 		(movement as FighterMovement).carried = 0.0
+		(movement as FighterMovement).can_hover = false
+		(movement as FighterMovement).is_retreating = false
 		(movement as FighterMovement).has_wings = false
 
 
@@ -122,6 +126,13 @@ func can_start(clip: ActionClip) -> bool:
 ## Returns how fast the fighter climbs up, compared to a fresh one.
 func get_climb_rate() -> float:
 	return lerpf(stamina_rules.tired_climb, 1.0, stamina.vigor) if stamina != null else 1.0
+
+
+## Returns whether the fighter stays up with its wings now, because jump is held in the air.
+func is_hovering() -> bool:
+	if is_on_floor() or _is_climbing() or character == null or not character.has_wings():
+		return false
+	return velocity.y >= 0.0 and _pressed(jump_action) and not _pressed(move_down_action)
 
 
 func is_backing_away() -> bool:
@@ -160,6 +171,8 @@ func _tire(delta: float) -> void:
 	var drain: float = 0.0
 	if _is_climbing():
 		drain = stamina_rules.climb if climbing.is_climbing_up() else 0.0
+	elif is_hovering():
+		drain = stamina_rules.hover if not stamina.is_out_of_breath else 0.0
 	elif is_guarding:
 		drain = stamina_rules.guard if not stamina.is_out_of_breath else 0.0
 	elif _is_sprinting() and not stamina.is_out_of_breath:

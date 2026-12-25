@@ -69,6 +69,11 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 			_shapes[index].feather = SoftBrush.feather_on(_pieces[index].canvas)
 
 
+## Returns the room that the cloth took up after its last step.
+func get_reach() -> Rect2:
+	return _reach
+
+
 ## Returns whether there is a step of the cloth to do.
 func is_waiting() -> bool:
 	if _drape != null:

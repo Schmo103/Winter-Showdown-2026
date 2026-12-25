@@ -28,18 +28,20 @@ enum Mark { NEAR, FAR, CLAW }
 const SIZE: float = 38.0
 const STRIKING_SIZE: float = 50.0
 ## The claw, compared to the ring, and how far from its middle it is.
-const CLAW_SIZE: float = 0.62
-const CLAW_AWAY: float = 0.66
+const CLAW_SIZE: float = 0.72
+const CLAW_AWAY: float = 0.86
+## The heavy red band around the ring of a heavy blow, compared to the ring: how far out it is, how thick, and
+## how much wider it starts, before it closes in.
+const BAND_AWAY: float = 0.54
+const BAND_WIDTH: float = 0.09
+const BAND_EDGE: float = 0.05
+const BAND_FROM: float = 0.9
+const BAND_CLOSES: float = 9.0
+const BAND: Color = Color(0.72, 0.13, 0.2)
+const INK: Color = Color(0.02, 0.02, 0.05, 0.95)
 ## How fast the mark moves to a new place, as a share of the way in a second, and how near counts as there.
 const FOLLOWS: float = 34.0
 const JUMPS_FROM: float = 90.0
-## The marks at the feet of whom a player is locked on to, in pixels of the level: how far they are from
-## the middle, how long and how thick.
-const LOCK_WIDTH: float = 19.0
-const LOCK_LENGTH: float = 7.0
-const LOCK_THICKNESS: float = 2.0
-const DOT_EDGE: Color = Color(0.02, 0.02, 0.05, 0.95)
-
 @export var body: FighterBody
 ## Says whether the mouse aims. Without one it does.
 @export var device: PlayerDevice
@@ -55,13 +57,25 @@ var _kind: AttackBook.Kind = AttackBook.Kind.THRUST
 var _is_striking: bool = false
 ## Whether the mouse has a cursor that shows if it is near, and which one that is.
 var _cursor: Texture2D = null
-## The tick that this was last worked out for. The aim and the bodies only move in ticks.
-var _tick: int = -1
+## Whom the mark goes along with, where it belongs seen from their feet, and how far off that it still is.
+var _under: DrawnPlace = DrawnPlace.new()
+var _spot: Vector2 = Vector2.ZERO
+var _off: Vector2 = Vector2.ZERO
+var _lock_mark: LockMark
+## How far the band of a heavy blow still is from closed, from 1 to 0.
+var _open: float = 0.0
 
 
 func _ready() -> void:
 	top_level = true
 	z_index = 60
+	# After everyone has moved.
+	process_physics_priority = 100
+	# It goes along with what is drawn, not with the ticks.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if computer == null:
+		_lock_mark = LockMark.new()
+		add_child(_lock_mark, false, Node.INTERNAL_MODE_BACK)
 
 
 ## Returns where the mark is, in world space.
@@ -69,27 +83,43 @@ func get_place() -> Vector2:
 	return global_position
 
 
-func _process(_delta: float) -> void:
-	if Engine.get_physics_frames() == _tick:
-		return
-	_tick = Engine.get_physics_frames()
+func _process(delta: float) -> void:
+	_off *= exp(-FOLLOWS * delta)
+	global_position = _under.find() + _spot + _off
+	_open *= exp(-BAND_CLOSES * delta)
+	queue_redraw()
+
+
+func _physics_process(_delta: float) -> void:
+	_find_place()
+	if _lock_mark != null:
+		var locked: FighterBody = body.lock.target
+		var is_locked: bool = is_instance_valid(locked) and not body.is_dead()
+		_lock_mark.tint = tint
+		_lock_mark.tick(locked if is_locked else null)
+
+
+func _find_place() -> void:
 	var was_shown: bool = _is_shown
 	_is_shown = false
-	queue_redraw()
 	if computer != null and not computer.shows_aim():
 		return
 	if body.is_dead() or not body.character.motion.has_look_target:
 		return
 	var landing: FighterBody.Landing = body.find_landing()
 	_is_shown = true
+	if landing.is_striking and (not _is_striking or landing.kind != _kind):
+		_open = 1.0
 	_is_near = landing.is_near
 	_kind = landing.kind
 	_is_striking = landing.is_striking
-	var step: float = FOLLOWS * get_physics_process_delta_time()
-	var is_far: bool = global_position.distance_to(landing.place) > JUMPS_FROM
-	if not was_shown or is_far or _is_striking:
-		step = 1.0
-	global_position = global_position.lerp(landing.place, minf(step, 1.0))
+	var on: Node2D = landing.target.character if landing.target != null else body.character
+	_under.follow(on)
+	_spot = landing.place - on.global_position
+	# It glides to a new place from where it was.
+	_off = global_position - _under.find() - _spot
+	if not was_shown or _off.length() > JUMPS_FROM or _is_striking:
+		_off = Vector2.ZERO
 	if computer == null and (device == null or device.has_free_cursor()):
 		_show_cursor(NEAR if _is_near else FAR)
 
@@ -101,16 +131,24 @@ func _show_cursor(cursor: Texture2D) -> void:
 
 
 func _draw() -> void:
-	if computer == null and is_instance_valid(body.lock.target) and not body.is_dead():
-		_draw_lock(body.lock.target)
 	if not _is_shown:
 		return
 	var pixel: float = 1.0 / get_canvas_transform().get_scale().x
 	var size: float = (STRIKING_SIZE if _is_striking else SIZE) * pixel
 	_draw_mark(Mark.NEAR if _is_near else Mark.FAR, Vector2.ZERO, size)
 	if AttackBook.is_heavy(_kind):
+		_draw_band(size)
 		var from: float = -1.0 if _kind == AttackBook.Kind.OVERHEAD else 1.0
 		_draw_mark(Mark.CLAW, Vector2(0.0, from * CLAW_AWAY * size), size * CLAW_SIZE, from > 0.0)
+
+
+## A heavy blow is told from a light one at a glance, from the moment that it is wound up.
+func _draw_band(size: float) -> void:
+	var away: float = size * BAND_AWAY * (1.0 + _open * BAND_FROM)
+	var width: float = size * BAND_WIDTH
+	var fade: Color = Color(1.0, 1.0, 1.0, 1.0 - _open * 0.6)
+	draw_arc(Vector2.ZERO, away, 0.0, TAU, 40, INK * fade, width + size * BAND_EDGE * 2.0, true)
+	draw_arc(Vector2.ZERO, away, 0.0, TAU, 40, BAND * fade, width, true)
 
 
 func _draw_mark(mark: Mark, place: Vector2, size: float, is_turned: bool = false) -> void:
@@ -122,18 +160,6 @@ func _draw_mark(mark: Mark, place: Vector2, size: float, is_turned: bool = false
 		tint
 	)
 	draw_set_transform(Vector2.ZERO)
-
-
-func _draw_lock(target: FighterBody) -> void:
-	var size: float = target.get_size()
-	var feet: Vector2 = target.character.global_position - global_position
-	for side: float in [-1.0, 1.0]:
-		var corner: Vector2 = feet + Vector2(side * LOCK_WIDTH * size, 2.0)
-		var line: PackedVector2Array = [
-			corner - Vector2(0.0, LOCK_LENGTH), corner, corner - Vector2(side * LOCK_LENGTH, 0.0)
-		]
-		draw_polyline(line, DOT_EDGE, LOCK_THICKNESS + 1.6)
-		draw_polyline(line, tint, LOCK_THICKNESS)
 
 
 func _exit_tree() -> void:

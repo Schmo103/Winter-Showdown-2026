@@ -17,6 +17,6 @@ attack = 16.0
 heavy_attack = 33.0
 roll = 36.0
 slide = 21.0
-dash = 26.0
+dash = 14.0
 tired_walk = 0.45
 tired_climb = 0.25

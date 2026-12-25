@@ -37,3 +37,12 @@ extends Resource
 ## Below this share of the weapon's length there is only a haft or a dull part, which does little.
 ## Long weapons are weak against someone who gets inside.
 @export_range(0.0, 1.0, 0.01) var sharp_from: float = 0.3
+
+
+## Returns the place of [param blow] in [member lights], also if it is struck with the other hand, or -1.
+func find_light(blow: DrawnBlow) -> int:
+	if blow == null:
+		return -1
+	return lights.find_custom(
+		func(light: DrawnBlow) -> bool: return light.clip.id == blow.clip.id
+	)

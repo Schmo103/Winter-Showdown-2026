@@ -39,13 +39,13 @@ The overhead and the underhand are heavy attacks. They wind up longer than a thr
 
 Every weapon, and bare hands, has its own drawing for every attack instead of a shared one that is bent to the target: three lights (head, torso and legs, picked by the mouse) and two heavies (up for the head, down for the legs). They are `DrawnBlow` resources in the weapon's `AttackSet`. They always play the same way and reach equally far (`DrawnBlow.reach`), so `AutoRange` and `AimLayer` leave them alone. In the air a fighter still uses the shared ones, because the drawn ones need the ground. The windup shows where the blow goes: low behind the body for the legs, beside the body for the torso, raised for the head.
 
-The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. The feet step as much shorter as the body does and always come down where the leg reaches the ground (`FootingLayer`). The dot sits on the opponent where the blow will land (see `ReachCursor` below). A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
+The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. `FootingLayer` does the footwork: a foot that is on the ground stays exactly there, and when the body goes too far for it, it lifts and steps to where it will be needed. That goes for the steps drawn in a clip, for a run-in before it and for stepping back into the stance. The dot sits on the opponent where the blow will land (see `ReachCursor` below). A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
 
 An attack set can also have a `combo`, an order of lights and heavies (`Combo`):
 
 - Press the next attack as the last one ends (`combo_haste`, `combo_patience`). Too late gives the usual attack. Pressing the wrong one or far too early ends the combo, so that hammering buttons doesn't get through it.
 - A light in a combo goes where the mouse is, so all of them can be blocked.
-- A blow that follows starts sooner than usual (`DrawnBlow.follows_in`).
+- A blow that follows starts sooner than usual (`DrawnBlow.follows_in`). `ComboLink` draws how one goes over into the next: the weapon swings on, the arm folds past the body and is wound up in the same sweep, and the rear foot steps through. Nobody goes back to the stance in between.
 - Each hit pushes the opponent to where the next one lands (`FighterBody._go_to_next_spot`, `combo_push`), and the attacker's own steps carry them there.
 - A block, a parry, a miss or being hit ends it. The opponent can block, roll or hit back between the blows.
 - If all of them hit, the last one does `finisher_damage` times as much and knocks the opponent down. Nothing else in the game makes a drawn blow do more.
@@ -56,16 +56,16 @@ Reach is from the middle of one fighter to the middle of the other, in pixels, t
 
 | | Combo | Reach | Type | Hits after (s), light / heavy | Damage: legs / torso / head / up / down | Knockback |
 |---|---|---|---|---|---|---|
-| Spear | light, down, light | 175 | stab | .59 / .72 | 22 / 24 / 28 / 46 / 32 | 0.80 |
+| Spear | light, down, light | 176 | stab | .59 / .72 | 22 / 24 / 28 / 46 / 32 | 0.80 |
 | Greatsword | up, light, down | 157 | cut | .63 / .80 | 35 / 38 / 43 / 59 / 46 | 1.10 |
 | Flail | light, up, down | 153 | blunt | .60 / .80 | 27 / 29 / 34 / 58 / 42 | 1.25 |
-| Sword | light, light, up | 143 | cut | .59 / .73 | 23 / 25 / 29 / 50 / 36 | 0.95 |
-| Scythe | down, light, up | 142 | cut | .67 / .74 | 29 / 31 / 36 / 62 / 46 | 1.00 |
-| Twinblade | light, down, up | 140 | cut | .57 / .70 | 21 / 23 / 27 / 46 / 33 | 0.95 |
-| Sabre | light, light, light, down | 138 | cut | .56 / .69 | 20 / 22 / 26 / 46 / 32 | 0.90 |
-| Cleaver | light, light, down | 133 | cut | .64 / .76 | 28 / 31 / 36 / 61 / 45 | 1.00 |
-| War hammer | down, up | 128 | blunt | .69 / .83 | 37 / 40 / 46 / 78 / 58 | 1.45 |
-| Axe | light, down, up | 126 | cut and blunt | .61 / .73 | 27 / 29 / 34 / 58 / 42 | 1.10 |
+| Sword | light, light, up | 144 | cut | .59 / .73 | 23 / 25 / 29 / 50 / 36 | 0.95 |
+| Scythe | down, light, up | 148 | cut | .67 / .74 | 29 / 31 / 36 / 62 / 46 | 1.00 |
+| Twinblade | light, down, up | 141 | cut | .57 / .70 | 21 / 23 / 27 / 46 / 33 | 0.95 |
+| Sabre | light, light, light, down | 139 | cut | .56 / .69 | 20 / 22 / 26 / 46 / 32 | 0.90 |
+| Cleaver | light, light, down | 132 | cut | .64 / .76 | 28 / 31 / 36 / 61 / 45 | 1.00 |
+| War hammer | down, up | 131 | blunt | .69 / .83 | 37 / 40 / 46 / 78 / 58 | 1.45 |
+| Axe | light, down, up | 131 | cut and blunt | .61 / .73 | 27 / 29 / 34 / 58 / 42 | 1.10 |
 | Mace | up, light, up | 115 | blunt | .60 / .72 | 26 / 28 / 33 / 56 / 40 | 1.25 |
 | Bare hands | light, light, down | 105 | blunt | .41 / .60 | 16 / 18 / 21 / 34 / 24 | 1.05 |
 
@@ -115,12 +115,14 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 - **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). Whoever was parried reels, wide open, for `parried_time`, with a ring of ice splinters over the head that go out one by one. If the one who parried hits them meanwhile, that knocks them down. It does the usual damage. A parry also gives stamina back (`parry_breath`). Holding the block never parries, and raising it again within `parry_rest` doesn't either.
 - **Hit**: shoves whoever was hit out of easy reach (`hit_push`), and the attacker can do nothing for `landed_time`. So the one who was hit gets to act before the next blow can land. With their back to a wall, it is the attacker who slides back. A blow at someone who was open, such as after they missed or were blocked, does neither: whoever earned that hit can go on.
 - **Kick**: opens any block for a moment. It always goes for the middle of the body, wherever the mouse is. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`. Every kick shoves them back, with a block or without (`broken_push`, `kick_push`).
+- **Kicking back**: whoever was just kicked can press kick for a brief moment (`kick_back_window`). They step in and stun the first kicker instead (`FighterBody.kick_back`). Pressed too early or too late, they stay stunned.
 - **Knocked down**: they can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike.
 - **Miss**: a blow that touches nothing plays to its end and can't be cut short (`missed_time`), long enough for a quick answer.
 - **Running away**: a blow at someone takes along the speed with which its fighter comes at them, a little faster if it has to, and follows them until it lands (`FighterBody._chase`). One that misses slides on. It never carries anyone over an edge.
-- **In the back**: makes them stumble for `stun_time`, but not twice in a row (`steady_time`).
+- **In the back**: makes them stumble for `stumble_time`, but not twice in a row (`steady_time`).
 - **Backing up**: whoever faces an opponent nearby only backs away at a walk.
 - **Size**: `BodySize` measures how big a character is drawn. Bigger ones have more health and are slower (`size_health`, `size_burden`), smaller ones the other way around. From `size_borders.z` on they are huge and lose another 10% of their speed (`huge_burden`). Enemies of the waves are left out, since their kind says how tough and fast they are.
+- **Without a weapon**: whoever loses the weapon arm goes on with the bare hands' attacks, punching and blocking with the other arm. With no arms left, all buttons kick (`AttackBook.uses_off_arm`, `has_no_arms`). When a shield breaks, the weapon blocks.
 - **Armor**: a whole suit of steel takes 36% of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
 - **Tired**: without stamina a fighter can still block. The block then lets part of the damage through (`tired_block_damage`), though that never kills, and is shoved back further (`tired_block_push`).
 - **Gap**: opponents on the ground stop `fighting_gap` pixels apart. Only a roll, a dash or a jump gets past. Whoever strikes from that near takes a small step back in the wind-up, so that the arm can swing all the way out. A kick takes a step forward (`kick_step`).
@@ -131,7 +133,7 @@ Whoever is hit loses the blow they were striking and can do nothing for a moment
 
 `FightCues` shows one sign for each blow, where it landed: a red splash for a hit, a wall of pale splinters for a block, a big blue star of ice for a parry, a larger red one for a full combo, a ring with "Armor", "Guard broken" or "Stunned", and a small "Miss". They are painted strips in `effects/`, made by `tools/paint_effects.py`: thick ink, few big shapes and flat tones. The part that was hit lights up, and so does the weapon or shield that blocked.
 
-`ReachCursor` is the dot. It shows where the blow that the mouse picks would land on the opponent nearby, for a combo the next one. The ring is whole when the blow reaches them from here and broken when it does not. A claw above or below it stands for a heavy.
+`ReachCursor` is the dot. It shows where the blow that the mouse picks would land on the opponent nearby, for a combo the next one. The ring is whole when the blow reaches them from here and broken when it does not. A claw above or below it stands for a heavy. From the first moment of a heavy a dark red band closes in around the ring, for every fighter whose dot is shown. `LockMark` is the bracket at the feet of the opponent they are locked on to.
 
 ## Seeing why
 
@@ -202,6 +204,8 @@ Under the `CharacterBody2D`: a `DamageableCharacter` instead of a `ProceduralCha
 ## When the addon is updated
 
 `damageable_character.gd`, `loose_piece.gd`, `cloth_crew.gd` and everything named `swift_` use private members of the addon's character and part renderers. Check those first. The addon itself is unchanged.
+
+`BlendingCover` keeps black boxes away. Godot's Compatibility renderer stops blending when the last thing it drew in a `CanvasGroup` was solid, so the addon draws something see-through last. That has to be in the picture whenever any part of the character is, also the tip of a long weapon at the edge of the screen.
 
 ### Keeping it quick
 

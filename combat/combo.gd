@@ -72,12 +72,17 @@ func press(kind: int) -> ActionClip:
 	if next != kind or time < _playing.strike_from - _body.rules.combo_haste:
 		stop()
 		return null
-	return _body.rules.attacks.find_follow_up(_body.pick_drawn(kind))
+	return _body.rules.attacks.find_follow_up(_playing, _body.pick_drawn(kind))
 
 
 ## Returns whether [param clip], a blow that follows, can start now.
 func is_ready() -> bool:
-	return get_next() >= 0 and _body.character.get_action_time() >= _playing.next_from
+	return get_next() >= 0 and _body.character.get_action_time() >= get_leave_time()
+
+
+## Returns when in the blow that is playing the next one takes over.
+func get_leave_time() -> float:
+	return ComboLink.leaves_at(_playing)
 
 
 ## Returns how far from the attacker the opponent has to be now, in pixels, so that the next blow lands on
@@ -88,7 +93,7 @@ func find_next_spot() -> float:
 		return 0.0
 	var next: DrawnBlow = _body.pick_drawn(kind)
 	var time: float = _body.character.get_action_time()
-	var way: float = DrawnBlow.travel(_playing, time, _playing.next_from)
+	var way: float = maxf(DrawnBlow.travel(_playing, time, get_leave_time()), 0.0)
 	way += DrawnBlow.travel(next.clip, 0.0, next.lands_at)
 	var unit: float = _body.character.get_leg_length() / 100.0
 	return (way * unit + next.meets_at) * _body.get_size()

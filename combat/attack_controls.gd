@@ -40,6 +40,9 @@ func _read_buttons() -> void:
 			continue
 		if action == guard_action:
 			body.parry.press(body.rules)
+		if action == ControlLayout.KICK and body.kick_back():
+			_waiting = null
+			continue
 		_press(action)
 
 

@@ -40,6 +40,8 @@ const CLOTH_CALM: float = 0.6
 const CLOTH_DRAG: float = 0.28
 const CLOTH_STIFFNESS: float = 0.24
 ## It bends no further than this from row to row, so it does not roll up.
+## How far cloth and sleeves can get in one step, in character pixels. Their room is known a step late.
+const LAGS_BEHIND: float = 6.0
 const CLOTH_BEND: float = deg_to_rad(28.0)
 ## The streak of a swing and of a stab starts at this share of the wind-up. It ends this long
 ## after the strike.
@@ -120,8 +122,9 @@ var _moves: SwiftBendRenderer.Moves
 var _carried: Array[Node2D] = []
 var _carried_by: PackedInt32Array = []
 var _carried_at: Array[Transform2D] = []
-## Whether something is drawn that hangs on no bone.
-var _has_loose_layers: bool = false
+var _carried_rooms: Array[Rect2] = []
+## What is drawn but hangs on no bone.
+var _loose_layers: Array[Node2D] = []
 ## Those of the parts that hang.
 var _cloth_renderers: Array[SwiftClothRenderer] = []
 ## Parts whose look has changed, or that have not been painted yet though nobody sees them.
@@ -182,7 +185,6 @@ func _follow_bones() -> void:
 	if not _layers._surfaces.is_empty() and _layers._inherited_modulate() != _layers._shown_modulate:
 		# It passes the new color on.
 		_layers.follow_bones(_bones.values())
-		return
 	var places: Array[Transform2D] = _moves.places
 	places.clear()
 	for index: int in _carriers.size():
@@ -194,12 +196,15 @@ func _follow_bones() -> void:
 	for index: int in _carried.size():
 		var spot: Transform2D = places[_carried_by[index]] * _carried_at[index]
 		_carried[index].transform = spot
-		least = least.min(spot.origin)
-		most = most.max(spot.origin)
-	if _has_loose_layers:
-		least = least.min(Vector2.ZERO)
-		most = most.max(Vector2.ZERO)
-	_layers._cover_with_reset(Rect2(least, most - least))
+		var room: Rect2 = spot * _carried_rooms[index]
+		least = least.min(room.position)
+		most = most.max(room.end)
+	for layer: Node2D in _loose_layers:
+		var room: Rect2 = BlendingCover.room_of(layer)
+		if room.has_area():
+			least = least.min(room.position)
+			most = most.max(room.end)
+	BlendingCover.put_over(_layers, Rect2(least, most - least).grow(LAGS_BEHIND))
 	_moves.update()
 
 
@@ -210,7 +215,8 @@ func _find_carriers() -> void:
 	_carried.clear()
 	_carried_by.clear()
 	_carried_at.clear()
-	_has_loose_layers = false
+	_carried_rooms.clear()
+	_loose_layers.clear()
 	_moves = SwiftBendRenderer.Moves.new(_context.bones_parent_first, _rest)
 	for part: PosedPartRenderer in _posed_parts:
 		if part is SwiftBendRenderer:
@@ -221,11 +227,12 @@ func _find_carriers() -> void:
 		_carriers.append(node)
 	for layer: PartLayers.Layer in _layers._layers:
 		if layer.bone == null:
-			_has_loose_layers = true
+			_loose_layers.append(layer.item)
 			continue
 		_carried.append(layer.item)
 		_carried_by.append(_carriers.find(layer.bone))
 		_carried_at.append(layer.on_bone)
+		_carried_rooms.append(BlendingCover.room_of(layer.item))
 
 
 func get_cloth_renderers() -> Array[SwiftClothRenderer]:
@@ -470,9 +477,20 @@ func take_shield() -> Array[BodyPart]:
 	return pieces
 
 
+## Takes away what floats around the body and returns the parts of each thing.
+func take_floating() -> Array[Array]:
+	var things: Array[Array] = []
+	for layer: MotionLayer in definition.get_layers():
+		if layer is HoverLayer:
+			for bone: StringName in (layer as HoverLayer).bones:
+				if get_bone(bone) != null:
+					things.append(_take_on(get_bones_from(bone)))
+	return things
+
+
 ## Returns the weapon from grip to tip in world space. Empty if there is none in the hand.
 func get_weapon_line() -> PackedVector2Array:
-	if definition == null or definition.weapon == null or _action_layer == null:
+	if definition == null or AttackBook.is_bare(definition) or _action_layer == null:
 		return []
 	var bone: Node2D = get_bone(_action_layer.item_bone)
 	if bone == null:
@@ -504,16 +522,19 @@ func get_guard_line() -> PackedVector2Array:
 	if line.is_empty():
 		line = get_weapon_line()
 	if line.is_empty() and _action_layer != null:
-		var fore: Node2D = get_bone(_action_layer.near_forearm)
+		var arm: StringName = _action_layer.near_forearm
+		if AttackBook.uses_off_arm(definition):
+			arm = _action_layer.far_forearm
+		var fore: Node2D = get_bone(arm)
 		if fore != null:
-			var tip: Vector2 = definition.rig.find_bone(_action_layer.near_forearm).tip
+			var tip: Vector2 = definition.rig.find_bone(arm).tip
 			line = PackedVector2Array([fore.global_position, fore.to_global(tip)])
 	return line
 
 
 ## Returns how far before the body a guard stops blows, in pixels. Bare arms do not get as far out.
 func get_guard_gap() -> float:
-	var is_bare: bool = definition.weapon == null and get_shield_line().is_empty()
+	var is_bare: bool = AttackBook.is_bare(definition) and get_shield_line().is_empty()
 	return BARE_GUARD_GAP if is_bare else GUARD_GAP
 
 
@@ -802,6 +823,7 @@ func _rebuild() -> void:
 	var footing_layer: FootingLayer = FootingLayer.new()
 	footing_layer.near_foot = _action_layer.near_foot
 	footing_layer.far_foot = _action_layer.far_foot
+	footing_layer.aim_layer = aim_layer
 	var place: int = _own_and_shared_layers.find(_action_layer) + 1
 	_own_and_shared_layers.insert(place, footing_layer)
 	_own_and_shared_layers.insert(place, recoil_layer)

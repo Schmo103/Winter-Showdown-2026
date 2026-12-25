@@ -123,11 +123,6 @@
 [ext_resource type="Resource" path="res://combat/moves/spear_light_high.tres" id="drawn_spear_high"]
 [ext_resource type="Resource" path="res://combat/moves/spear_heavy_up.tres" id="drawn_spear_up"]
 [ext_resource type="Resource" path="res://combat/moves/spear_heavy_down.tres" id="drawn_spear_down"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_light_low.tres" id="drawn_scythe_low"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_light_mid.tres" id="drawn_scythe_mid"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_light_high.tres" id="drawn_scythe_high"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_up.tres" id="drawn_scythe_up"]
-[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_down.tres" id="drawn_scythe_down"]
 [ext_resource type="Resource" path="res://combat/moves/flail_light_low.tres" id="drawn_flail_low"]
 [ext_resource type="Resource" path="res://combat/moves/flail_light_mid.tres" id="drawn_flail_mid"]
 [ext_resource type="Resource" path="res://combat/moves/flail_light_high.tres" id="drawn_flail_high"]
@@ -138,6 +133,11 @@
 [ext_resource type="Resource" path="res://combat/moves/bare_light_high.tres" id="drawn_bare_high"]
 [ext_resource type="Resource" path="res://combat/moves/bare_heavy_up.tres" id="drawn_bare_up"]
 [ext_resource type="Resource" path="res://combat/moves/bare_heavy_down.tres" id="drawn_bare_down"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_low.tres" id="drawn_scythe_low"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_mid.tres" id="drawn_scythe_mid"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_light_high.tres" id="drawn_scythe_high"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_up.tres" id="drawn_scythe_up"]
+[ext_resource type="Resource" path="res://combat/moves/scythe_heavy_down.tres" id="drawn_scythe_down"]
 
 [sub_resource type="Resource" id="Drawn_bare_low"]
 script = ExtResource("drawn_blow")
@@ -147,7 +147,7 @@ lands_at = 0.43
 meets_at = 64
 follows_in = 0.8
 power = 2.822
-reach = 103
+reach = 104
 hits_at = 0.48
 
 [sub_resource type="Resource" id="Drawn_bare_mid"]
@@ -159,7 +159,7 @@ meets_at = 60
 follows_in = 0.8
 power = 1.905
 reach = 105
-hits_at = 0.93
+hits_at = 0.95
 
 [sub_resource type="Resource" id="Drawn_bare_high"]
 script = ExtResource("drawn_blow")
@@ -181,7 +181,7 @@ meets_at = 60
 follows_in = 0.8
 power = 1.709
 reach = 128
-hits_at = 1.84
+hits_at = 1.82
 stamps_at = 0.6
 snow = 14
 
@@ -195,7 +195,7 @@ follows_in = 0.8
 power = 2.963
 reach = 99
 hits_at = 0.16
-stamps_at = 0.6
+stamps_at = 0.605
 snow = 14
 
 [sub_resource type="Resource" id="Resource_d4hx7"]
@@ -223,7 +223,7 @@ meets_at = 76.0
 follows_in = 0.7
 power = 1.408
 reach = 128
-hits_at = 0.16
+hits_at = 0.09
 
 [sub_resource type="Resource" id="Drawn_sword_mid"]
 script = ExtResource("drawn_blow")
@@ -234,7 +234,7 @@ meets_at = 76.0
 follows_in = 0.7
 power = 0.919
 reach = 144
-hits_at = 0.85
+hits_at = 0.84
 
 [sub_resource type="Resource" id="Drawn_sword_high"]
 script = ExtResource("drawn_blow")
@@ -243,8 +243,8 @@ lands_at = 0.6
 meets_at = 76.0
 follows_in = 0.7
 power = 0.627
-reach = 129
-hits_at = 1.91
+reach = 134
+hits_at = 1.89
 
 [sub_resource type="Resource" id="Drawn_sword_up"]
 script = ExtResource("drawn_blow")
@@ -254,8 +254,8 @@ meets_at = 76.0
 follows_in = 0.78
 power = 0.873
 reach = 166
-hits_at = 1.91
-stamps_at = 0.72
+hits_at = 1.89
+stamps_at = 0.721
 snow = 16
 
 [sub_resource type="Resource" id="Drawn_sword_down"]
@@ -267,7 +267,7 @@ follows_in = 0.78
 power = 1.543
 reach = 150
 hits_at = -0.0
-stamps_at = 0.68
+stamps_at = 0.698
 snow = 12
 
 [sub_resource type="Resource" id="Resource_pxnhq"]
@@ -295,7 +295,7 @@ meets_at = 74
 follows_in = 0.7
 power = 1.357
 reach = 128
-hits_at = 0.24
+hits_at = 0.2
 
 [sub_resource type="Resource" id="Drawn_sabre_mid"]
 script = ExtResource("drawn_blow")
@@ -305,7 +305,7 @@ lands_at = 0.565
 meets_at = 78
 follows_in = 0.7
 power = 0.931
-reach = 136
+reach = 138
 hits_at = 1.14
 
 [sub_resource type="Resource" id="Drawn_sabre_high"]
@@ -315,8 +315,8 @@ lands_at = 0.57
 meets_at = 76
 follows_in = 0.7
 power = 0.622
-reach = 119
-hits_at = 1.92
+reach = 125
+hits_at = 1.91
 
 [sub_resource type="Resource" id="Drawn_sabre_up"]
 script = ExtResource("drawn_blow")
@@ -325,9 +325,9 @@ lands_at = 0.695
 meets_at = 74
 follows_in = 0.78
 power = 0.89
-reach = 163
-hits_at = 1.88
-stamps_at = 0.6911999999999999
+reach = 161
+hits_at = 1.87
+stamps_at = 0.692
 snow = 16
 
 [sub_resource type="Resource" id="Drawn_sabre_down"]
@@ -338,8 +338,8 @@ meets_at = 76
 follows_in = 0.78
 power = 1.519
 reach = 144
-hits_at = 0.06
-stamps_at = 0.6528
+hits_at = 0.05
+stamps_at = 0.67
 snow = 12
 
 [sub_resource type="Resource" id="Resource_jq72r"]
@@ -367,8 +367,8 @@ lands_at = 0.61
 meets_at = 82
 follows_in = 0.7
 power = 1.449
-reach = 113
-hits_at = 0.3
+reach = 126
+hits_at = 0.28
 
 [sub_resource type="Resource" id="Drawn_axe_mid"]
 script = ExtResource("drawn_blow")
@@ -377,8 +377,8 @@ lands_at = 0.61
 meets_at = 82
 follows_in = 0.7
 power = 0.934
-reach = 123
-hits_at = 1.41
+reach = 129
+hits_at = 1.37
 
 [sub_resource type="Resource" id="Drawn_axe_high"]
 script = ExtResource("drawn_blow")
@@ -387,8 +387,8 @@ lands_at = 0.605
 meets_at = 82
 follows_in = 0.7
 power = 0.644
-reach = 116
-hits_at = 1.93
+reach = 120
+hits_at = 1.92
 
 [sub_resource type="Resource" id="Drawn_axe_up"]
 script = ExtResource("drawn_blow")
@@ -398,8 +398,8 @@ meets_at = 82
 follows_in = 0.79
 power = 0.887
 reach = 150
-hits_at = 1.91
-stamps_at = 0.72
+hits_at = 1.97
+stamps_at = 0.724
 snow = 16
 
 [sub_resource type="Resource" id="Drawn_axe_down"]
@@ -410,8 +410,8 @@ meets_at = 82
 follows_in = 0.79
 power = 1.578
 reach = 131
-hits_at = 0.22
-stamps_at = 0.68
+hits_at = 0.21
+stamps_at = 0.698
 snow = 12
 
 [sub_resource type="Resource" id="Resource_euh01"]
@@ -440,7 +440,7 @@ meets_at = 80
 follows_in = 0.7
 power = 1.56
 reach = 114
-hits_at = 0.18
+hits_at = 0.19
 
 [sub_resource type="Resource" id="Drawn_mace_mid"]
 script = ExtResource("drawn_blow")
@@ -450,7 +450,7 @@ meets_at = 80
 follows_in = 0.7
 power = 1.008
 reach = 105
-hits_at = 1.25
+hits_at = 1.24
 
 [sub_resource type="Resource" id="Drawn_mace_high"]
 script = ExtResource("drawn_blow")
@@ -469,9 +469,9 @@ lands_at = 0.725
 meets_at = 80
 follows_in = 0.79
 power = 0.958
-reach = 128
+reach = 129
 hits_at = 1.74
-stamps_at = 0.7056
+stamps_at = 0.71
 snow = 16
 
 [sub_resource type="Resource" id="Drawn_mace_down"]
@@ -482,8 +482,8 @@ meets_at = 80
 follows_in = 0.79
 power = 1.68
 reach = 118
-hits_at = 0.08
-stamps_at = 0.6664
+hits_at = 0.11
+stamps_at = 0.684
 snow = 12
 
 [sub_resource type="Resource" id="Resource_058i6"]
@@ -510,7 +510,7 @@ lands_at = 0.625
 meets_at = 80
 follows_in = 0.72
 power = 1.452
-reach = 120
+reach = 119
 hits_at = 0.16
 
 [sub_resource type="Resource" id="Drawn_cleaver_mid"]
@@ -520,7 +520,7 @@ lands_at = 0.635
 meets_at = 80
 follows_in = 0.72
 power = 0.965
-reach = 135
+reach = 134
 hits_at = 1.33
 
 [sub_resource type="Resource" id="Drawn_cleaver_high"]
@@ -531,7 +531,7 @@ meets_at = 80
 follows_in = 0.72
 power = 0.659
 reach = 131
-hits_at = 1.9
+hits_at = 1.89
 
 [sub_resource type="Resource" id="Drawn_cleaver_up"]
 script = ExtResource("drawn_blow")
@@ -540,9 +540,9 @@ lands_at = 0.755
 meets_at = 78
 follows_in = 0.79
 power = 0.902
-reach = 143
-hits_at = 1.89
-stamps_at = 0.738684
+reach = 141
+hits_at = 1.87
+stamps_at = 0.743
 snow = 20
 
 [sub_resource type="Resource" id="Drawn_cleaver_down"]
@@ -553,8 +553,8 @@ meets_at = 78
 follows_in = 0.79
 power = 1.634
 reach = 136
-hits_at = 0.11
-stamps_at = 0.6936000000000001
+hits_at = 0.1
+stamps_at = 0.71
 snow = 12
 
 [sub_resource type="Resource" id="Resource_lflyv"]
@@ -595,7 +595,7 @@ meets_at = 88
 follows_in = 0.74
 power = 1.023
 reach = 160
-hits_at = 0.94
+hits_at = 0.96
 
 [sub_resource type="Resource" id="Drawn_greatsword_high"]
 script = ExtResource("drawn_blow")
@@ -605,7 +605,7 @@ meets_at = 88
 follows_in = 0.74
 power = 0.643
 reach = 153
-hits_at = 1.92
+hits_at = 1.93
 
 [sub_resource type="Resource" id="Drawn_greatsword_up"]
 script = ExtResource("drawn_blow")
@@ -616,7 +616,7 @@ follows_in = 0.85
 power = 0.713
 reach = 168
 hits_at = 1.9
-stamps_at = 0.7668
+stamps_at = 0.775
 snow = 18
 
 [sub_resource type="Resource" id="Drawn_greatsword_down"]
@@ -626,9 +626,9 @@ lands_at = 0.82
 meets_at = 88
 follows_in = 0.85
 power = 1.365
-reach = 160
+reach = 159
 hits_at = 0.01
-stamps_at = 0.7344
+stamps_at = 0.756
 snow = 12
 
 [sub_resource type="Resource" id="Resource_i8ixf"]
@@ -656,8 +656,8 @@ lands_at = 0.685
 meets_at = 78
 follows_in = 0.72
 power = 1.302
-reach = 114
-hits_at = 0.28
+reach = 129
+hits_at = 0.41
 
 [sub_resource type="Resource" id="Drawn_war_hammer_mid"]
 script = ExtResource("drawn_blow")
@@ -666,8 +666,8 @@ lands_at = 0.69
 meets_at = 78
 follows_in = 0.72
 power = 0.845
-reach = 128
-hits_at = 1.34
+reach = 133
+hits_at = 1.32
 
 [sub_resource type="Resource" id="Drawn_war_hammer_high"]
 script = ExtResource("drawn_blow")
@@ -677,7 +677,7 @@ meets_at = 78
 follows_in = 0.72
 power = 0.571
 reach = 121
-hits_at = 1.9
+hits_at = 1.88
 
 [sub_resource type="Resource" id="Drawn_war_hammer_up"]
 script = ExtResource("drawn_blow")
@@ -686,9 +686,9 @@ lands_at = 0.83
 meets_at = 78
 follows_in = 0.8
 power = 0.783
-reach = 143
+reach = 141
 hits_at = 1.89
-stamps_at = 0.7974720000000001
+stamps_at = 0.806
 snow = 26
 
 [sub_resource type="Resource" id="Drawn_war_hammer_down"]
@@ -699,8 +699,8 @@ meets_at = 78
 follows_in = 0.8
 power = 1.429
 reach = 134
-hits_at = 0.28
-stamps_at = 0.7616000000000002
+hits_at = 0.25
+stamps_at = 0.78
 snow = 18
 
 [sub_resource type="Resource" id="Resource_5wm2r"]
@@ -730,8 +730,8 @@ lands_at = 0.665
 meets_at = 80
 follows_in = 0.73
 power = 1.143
-reach = 120
-hits_at = 0.26
+reach = 141
+hits_at = 0.44
 
 [sub_resource type="Resource" id="Drawn_scythe_mid"]
 script = ExtResource("drawn_blow")
@@ -740,8 +740,8 @@ lands_at = 0.665
 meets_at = 80
 follows_in = 0.73
 power = 0.733
-reach = 135
-hits_at = 1.37
+reach = 144
+hits_at = 1.33
 
 [sub_resource type="Resource" id="Drawn_scythe_high"]
 script = ExtResource("drawn_blow")
@@ -750,8 +750,8 @@ lands_at = 0.655
 meets_at = 80
 follows_in = 0.73
 power = 0.501
-reach = 129
-hits_at = 1.9
+reach = 133
+hits_at = 1.89
 
 [sub_resource type="Resource" id="Drawn_scythe_up"]
 script = ExtResource("drawn_blow")
@@ -760,9 +760,9 @@ lands_at = 0.745
 meets_at = 80
 follows_in = 0.8
 power = 0.696
-reach = 175
-hits_at = 1.87
-stamps_at = 0.72
+reach = 174
+hits_at = 1.86
+stamps_at = 0.726
 snow = 16
 
 [sub_resource type="Resource" id="Drawn_scythe_down"]
@@ -774,7 +774,7 @@ follows_in = 0.8
 power = 1.269
 reach = 151
 hits_at = 0.26
-stamps_at = 0.7480000000000001
+stamps_at = 0.769
 snow = 12
 
 [sub_resource type="Resource" id="Resource_27ale"]
@@ -805,7 +805,7 @@ meets_at = 90
 follows_in = 0.7
 power = 1.188
 reach = 170
-hits_at = 0.28
+hits_at = 0.32
 
 [sub_resource type="Resource" id="Drawn_spear_mid"]
 script = ExtResource("drawn_blow")
@@ -815,8 +815,8 @@ lands_at = 0.59
 meets_at = 90
 follows_in = 0.7
 power = 0.777
-reach = 176
-hits_at = 0.93
+reach = 175
+hits_at = 0.94
 
 [sub_resource type="Resource" id="Drawn_spear_high"]
 script = ExtResource("drawn_blow")
@@ -837,8 +837,8 @@ lands_at = 0.72
 meets_at = 90
 follows_in = 0.78
 power = 0.708
-reach = 199
-hits_at = 1.66
+reach = 198
+hits_at = 1.71
 stamps_at = 0.72
 snow = 16
 
@@ -849,9 +849,9 @@ lands_at = 0.755
 meets_at = 90
 follows_in = 0.78
 power = 1.395
-reach = 170
+reach = 176
 hits_at = 0.08
-stamps_at = 0.68
+stamps_at = 0.699
 snow = 12
 
 [sub_resource type="Resource" id="Resource_kauua"]
@@ -880,7 +880,7 @@ meets_at = 80
 follows_in = 0.74
 power = 1.214
 reach = 138
-hits_at = 0.14
+hits_at = 0.13
 
 [sub_resource type="Resource" id="Drawn_flail_mid"]
 script = ExtResource("drawn_blow")
@@ -890,7 +890,7 @@ meets_at = 80
 follows_in = 0.74
 power = 0.782
 reach = 151
-hits_at = 1.36
+hits_at = 1.35
 
 [sub_resource type="Resource" id="Drawn_flail_high"]
 script = ExtResource("drawn_blow")
@@ -900,7 +900,7 @@ meets_at = 80
 follows_in = 0.74
 power = 0.539
 reach = 151
-hits_at = 1.9
+hits_at = 1.89
 
 [sub_resource type="Resource" id="Drawn_flail_up"]
 script = ExtResource("drawn_blow")
@@ -910,8 +910,8 @@ meets_at = 80
 follows_in = 0.8
 power = 0.743
 reach = 174
-hits_at = 1.88
-stamps_at = 0.7776000000000001
+hits_at = 1.86
+stamps_at = 0.783
 snow = 16
 
 [sub_resource type="Resource" id="Drawn_flail_down"]
@@ -922,8 +922,8 @@ meets_at = 80
 follows_in = 0.8
 power = 1.322
 reach = 151
-hits_at = 0.1
-stamps_at = 0.7344
+hits_at = 0.09
+stamps_at = 0.753
 snow = 12
 
 [sub_resource type="Resource" id="Resource_70l34"]
@@ -952,8 +952,8 @@ lands_at = 0.58
 meets_at = 74
 follows_in = 0.7
 power = 1.379
-reach = 125
-hits_at = 0.22
+reach = 134
+hits_at = 0.43
 
 [sub_resource type="Resource" id="Drawn_twinblade_mid"]
 script = ExtResource("drawn_blow")
@@ -973,8 +973,8 @@ lands_at = 0.58
 meets_at = 78
 follows_in = 0.7
 power = 0.626
-reach = 121
-hits_at = 1.94
+reach = 119
+hits_at = 1.92
 
 [sub_resource type="Resource" id="Drawn_twinblade_up"]
 script = ExtResource("drawn_blow")
@@ -984,8 +984,8 @@ meets_at = 76
 follows_in = 0.78
 power = 0.861
 reach = 165
-hits_at = 1.95
-stamps_at = 0.6983999999999999
+hits_at = 1.97
+stamps_at = 0.7
 snow = 16
 
 [sub_resource type="Resource" id="Drawn_twinblade_down"]
@@ -995,9 +995,9 @@ lands_at = 0.73
 meets_at = 76
 follows_in = 0.78
 power = 1.516
-reach = 149
-hits_at = 0.05
-stamps_at = 0.6596000000000001
+reach = 148
+hits_at = 0.03
+stamps_at = 0.677
 snow = 12
 
 [sub_resource type="Resource" id="Resource_mny7q"]

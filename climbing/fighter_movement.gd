@@ -6,6 +6,8 @@ extends PlatformerMovement
 @export_group("Speed")
 ## Time to ease down from a run to a walk when only run is let go of.
 @export_range(0.0, 2.0, 0.01, "suffix:s") var slow_down_time: float = 0.18
+## How fast a fighter walks backward away from an opponent in front of them, compared to a usual walk.
+@export_range(0.1, 1.0, 0.05) var back_speed: float = 0.35
 
 @export_group("Slide")
 ## Speed at the start of a slide, compared to the speed the fighter comes in with.
@@ -23,12 +25,16 @@ extends PlatformerMovement
 @export_group("Wings")
 ## Gravity on a fighter with wings, compared to others: while it rises, and while it falls.
 @export var wing_gravity: Vector2 = Vector2(0.7, 0.35)
-## Fastest fall with wings, unless down is held. Holding jump glides, which is slower still.
+## Fastest fall with wings, unless down is held. Holding jump hovers, or glides once the
+## fighter is out of breath.
 @export_range(1.0, 2000.0, 1.0, "suffix:px/s") var wing_fall_speed: float = 170.0
 ## How fast wings carry sideways in the air, compared to a run, and how much sooner they get to
 ## that speed, stop and turn around.
-@export_range(0.5, 3.0, 0.05) var wing_speed: float = 1.15
+@export_range(0.5, 3.0, 0.05) var wing_speed: float = 0.68
 @export_range(0.5, 5.0, 0.05) var wing_control: float = 1.8
+## How fast a hovering fighter sinks, and how quickly wings catch a fall, as a share of gravity.
+@export_range(0.0, 200.0, 1.0, "suffix:px/s") var hover_fall_speed: float = 0.0
+@export_range(0.05, 5.0, 0.05) var hover_strength: float = 0.7
 
 ## True while a slide still carries the body. [FighterController] sets it just for its own step.
 var is_coasting: bool = false
@@ -40,6 +46,10 @@ var tired_walk: float = 1.0
 ## [FighterController] sets both just for its own step.
 var burden: float = 0.0
 var has_wings: bool = false
+## True while the fighter walks backward away from an opponent. [FighterController] sets it too.
+var is_retreating: bool = false
+## True while the fighter has the breath to stay up with its wings. [FighterController] sets it too.
+var can_hover: bool = false
 ## Speed at which a blow carries the body along the ground, or 0. [FighterController] sets it too.
 var carried: float = 0.0
 
@@ -53,7 +63,7 @@ func next_speed(
 	var fresh_run: float = run_speed
 	walk_speed = fresh_walk * lerpf(tired_walk, 1.0, vigor)
 	run_speed = lerpf(fresh_walk * tired_walk, fresh_run, vigor)
-	walk_speed *= 1.0 - burden
+	walk_speed *= (1.0 - burden) * (back_speed if is_retreating and on_floor else 1.0)
 	run_speed *= 1.0 - burden
 	var is_flying: bool = has_wings and not on_floor
 	if is_flying:
@@ -76,6 +86,12 @@ func gravity_for(velocity_y: float, jump_held: bool, down_held: bool) -> float:
 	if not has_wings or velocity_y > 0.0 and down_held:
 		return gravity
 	return gravity * (wing_gravity.x if velocity_y < 0.0 else wing_gravity.y)
+
+
+func glide_speed(velocity_y: float, delta: float) -> float:
+	if not can_hover:
+		return super(velocity_y, delta)
+	return move_toward(velocity_y, hover_fall_speed, base_gravity() * hover_strength * delta)
 
 
 func fall_speed_limit(down_held: bool) -> float:

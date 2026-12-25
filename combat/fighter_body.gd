@@ -16,6 +16,8 @@ signal restored
 ## Where a blow will land, see [method find_landing].
 class Landing:
 	extends RefCounted
+	## Whom it is for, or null.
+	var target: FighterBody
 	var place: Vector2
 	var kind: AttackBook.Kind = AttackBook.Kind.THRUST
 	## Whether it gets as far as whoever it is meant for. False with nobody there.
@@ -28,6 +30,8 @@ const GROUP: StringName = &"fighter_bodies"
 const STAGGER: StringName = &"stagger"
 const DASH: StringName = &"dash"
 const KNOCKDOWN: StringName = &"knockdown"
+## Share of its wind-up after which a kick back is there.
+const KICKS_BACK_BY: float = 0.75
 ## Distance between the middles of two fighters from which they no longer touch, in character pixels.
 const CLEAR_OF: float = 26.0
 ## How fast fighters who overlap get out of each other, in pixels per second, and how far down
@@ -132,6 +136,11 @@ var guard_height: float = 0.0
 var down: float = 0.0
 ## Seconds until a kick can stun the fighter again.
 var steady: float = 0.0
+## Seconds since a kick that the fighter can still kick back at, or INF.
+var _since_kick: float = INF
+## Whom the drawn blow that is playing steps in to.
+var _steps_to: FighterBody
+var _kicked_by: FighterBody
 ## Speed the blows gave the body, on top of how it moves itself.
 var shove: float = 0.0
 
@@ -474,6 +483,7 @@ func find_landing() -> Landing:
 	var target: FighterBody = AutoRange.find_target(self, mouse)
 	if target == null:
 		target = AutoRange.find_target(self, Vector2(mouse.x, get_shoulder().y))
+	landing.target = target
 	var drawn: DrawnBlow = rules.attacks.find_drawn(clip) if landing.is_striking else null
 	if not landing.is_striking and _body.is_on_floor():
 		drawn = pick_drawn(landing.kind)
@@ -506,7 +516,7 @@ func _find_drawn_landing(
 	if landing.is_striking:
 		reach -= DrawnBlow.travel(clip, 0.0, time) * unit / 100.0
 	elif combo.get_next() >= 0:
-		reach += DrawnBlow.travel(clip, time, clip.next_from) * unit / 100.0
+		reach += maxf(DrawnBlow.travel(clip, time, combo.get_leave_time()), 0.0) * unit / 100.0
 	if target == null:
 		var side: float = character.get_facing()
 		landing.place = Vector2(here.x + side * (reach - BODY_FRONT * get_size()), height)
@@ -517,7 +527,7 @@ func _find_drawn_landing(
 		height = minf(height, AutoRange.span_of(target).x)
 	# A flat swing comes around past the viewer and meets them in the middle, and a stab at the legs goes in
 	# between them.
-	var light: int = rules.attacks.find_set(character.definition).lights.find(drawn)
+	var light: int = rules.attacks.find_set(character.definition).find_light(drawn)
 	var goes_in: bool = light == (GuardStance.Id.LOW if drawn.stabs else GuardStance.Id.MID)
 	landing.place = AutoRange.place_on(target, Vector2(there.x, height), here.x, not goes_in)
 	landing.is_near = absf(there.x - here.x) <= reach
@@ -575,6 +585,7 @@ func _on_action_started(clip: ActionClip) -> void:
 	var is_heavy: bool = AttackBook.is_heavy(kind)
 	_clicked = _find_aim()
 	_snaps = false
+	_steps_to = null
 	if is_heavy:
 		_clicked.y = _find_heavy_height(kind)
 	elif rules.auto_range:
@@ -756,7 +767,10 @@ func _make_room(delta: float) -> void:
 func _step_to_reach(drawn: DrawnBlow, delta: float) -> void:
 	var room: float = INF
 	if _target != null:
-		room = absf(_target.character.global_position.x - character.global_position.x)
+		_steps_to = _target
+	# They stay in the way for as long as the blow lasts.
+	if is_instance_valid(_steps_to) and not _steps_to.is_dead() and is_facing(_steps_to):
+		room = absf(_steps_to.character.global_position.x - character.global_position.x)
 		room -= drawn.meets_at * get_size()
 		if room < 0.0:
 			room *= CLOSES_IN * delta
@@ -773,6 +787,12 @@ func _step_into_kick(delta: float) -> void:
 	var side: float = character.get_facing()
 	if character.get_action_time() < clip.strike_from and _has_floor_ahead(side):
 		var step: float = rules.kick_step * get_size() * delta / clip.strike_from
+		if is_instance_valid(_kicked_by) and clip == rules.attacks.find_kick_back(character.definition):
+			# It goes all the way to who kicked first, who has got away by then.
+			var gap: float = absf(_kicked_by.character.global_position.x - character.global_position.x)
+			var left: float = maxf(clip.strike_from * KICKS_BACK_BY - character.get_action_time(), delta)
+			var most: float = rules.kick_back_step * get_size() * delta / clip.strike_from
+			step = clampf((gap - rules.fighting_gap * get_size()) * delta / left, 0.0, most)
 		_body.move_and_collide(Vector2(side * step, 0.0))
 
 
@@ -973,6 +993,7 @@ func _quicken_fall(drawn: ActionClip) -> ActionClip:
 
 func _get_up(delta: float) -> void:
 	steady = maxf(steady - delta, 0.0)
+	_since_kick += delta
 	down = maxf(down - delta, 0.0)
 	var clip: ActionClip = character.get_action()
 	if clip == null or clip.id != KNOCKDOWN:
@@ -1389,13 +1410,41 @@ func _is_ram(blow: Blow) -> bool:
 ## A kick that is not blocked leaves the fighter open for a moment. It can't do that again right
 ## away, so nobody is kicked forever.
 func _be_stunned(blow: Blow) -> void:
-	_stumble()
+	_stagger_for(rules.stun_time, rules.hit_pause)
+	steady = rules.stun_time + rules.steady_time
 	_show_cue(blow.point, FightCues.BREAK, 20.0, "Stunned")
+	_let_kick_back(blow)
 
 
 func _stumble() -> void:
-	_stagger_for(rules.stun_time, rules.hit_pause)
-	steady = rules.stun_time + rules.steady_time
+	_stagger_for(rules.stumble_time, rules.hit_pause)
+	steady = rules.stumble_time + rules.steady_time
+
+
+## Gives whoever took the kick [param blow] a chance to kick back. Nobody can do that to one that came back.
+func _let_kick_back(blow: Blow) -> void:
+	if blow.clip != rules.attacks.find_kick_back(blow.attacker.character.definition):
+		_since_kick = 0.0
+		_kicked_by = blow.attacker
+
+
+## Call this when the kick button is pressed. Someone who was kicked a moment ago gets out of the stun and
+## kicks back at once. Too early or too late, they stay stunned and have no other try. Returns whether it
+## worked.
+func kick_back() -> bool:
+	var since: float = _since_kick
+	_since_kick = INF
+	if since < rules.kick_back_window.x or since > rules.kick_back_window.y or is_dead():
+		return false
+	var clip: ActionClip = rules.attacks.find_kick_back(character.definition)
+	if clip == null or not _body.is_on_floor():
+		return false
+	character.recoil.reset()
+	character.open_for = 0.0
+	shove = 0.0
+	character.play_action(clip, character.get_facing())
+	_show_cue(get_zone_place(BodyZone.Id.TORSO), FightCues.PARRY, 26.0, "Kick back!")
+	return true
 
 
 ## Whoever is hit first loses the blow they were striking.
@@ -1471,6 +1520,7 @@ func _break_guard(blow: Blow) -> void:
 	_pay(rules.broken_cost)
 	shove = signf(blow.direction.x) * rules.broken_push
 	_show_cue(blow.point, FightCues.BREAK, 20.0, "Guard broken")
+	_let_kick_back(blow)
 	was_hit.emit(blow, Vitals.Outcome.new(), true)
 
 
@@ -1670,9 +1720,11 @@ func _lose_limb(blow: Blow) -> void:
 	if BodyZone.WEAPON_ARM.has(zone.id):
 		_disable(definition.get_weapon_actions(false))
 		_disable([definition.find_action(&"throw")])
+		definition.disabled_actions += [AttackBook.NO_WEAPON_ARM] as Array[StringName]
 	elif BodyZone.SHIELD_ARM.has(zone.id):
 		vitals.shield = 0.0
 		_disable(definition.get_shield_actions(false))
+		definition.disabled_actions += [AttackBook.NO_OFF_ARM] as Array[StringName]
 	var playing: ActionClip = character.get_action()
 	if playing != null and not (is_guarding() and _can_still_block(playing)):
 		character.stop_action()
@@ -1721,6 +1773,14 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 		LoosePiece.create(
 			character, parts, push * 0.4 + Vector2(0.0, -90.0), randf_range(-6.0, 6.0)
 		)
+	# Nothing keeps them up any more.
+	for parts: Array[BodyPart] in character.take_floating():
+		LoosePiece.create(
+			character,
+			parts,
+			get_velocity() + push * randf_range(0.1, 0.3) + Vector2(0.0, randf_range(-70.0, -20.0)),
+			randf_range(-4.0, 4.0)
+		)
 	var missing: Array[StringName] = []
 	for gone: BodyZone in BodyZone.all():
 		if character.is_cut_off(gone.id):
@@ -1746,6 +1806,7 @@ func _start_over() -> void:
 	shove = 0.0
 	down = 0.0
 	steady = 0.0
+	_since_kick = INF
 	lock.reset()
 	vitals = Vitals.new(
 		rules, character.armor_strengths, character.has_shield(), get_most_health()

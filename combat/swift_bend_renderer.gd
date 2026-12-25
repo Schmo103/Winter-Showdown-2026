@@ -52,6 +52,8 @@ class Moves:
 
 ## Set by the character before [method update_pose]. Without it everything is as in the addon.
 var moves: Moves
+## The room it takes up in rig space since it was last moved the quick way.
+var room: Rect2 = Rect2()
 ## Where in it the bones of this part are.
 var _places_in_moves: PackedInt32Array = []
 
@@ -71,7 +73,7 @@ func _shows_moves() -> bool:
 		if moves.stretched[place] == 1:
 			return false
 	var bends: PackedVector4Array = []
-	var room: Rect2 = Rect2()
+	room = Rect2()
 	var rooms: Array[Rect2] = _paint_points._rooms
 	var first: Vector4 = moves.bends[_places_in_moves[0]]
 	for index: int in _places_in_moves.size():

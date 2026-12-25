@@ -20,6 +20,8 @@ extends Resource
 ## Climbing up a ladder or wall and pulling up onto a ledge.
 @export_range(0.0, 200.0, 1.0, "suffix:/s") var climb: float = 10.0
 @export_range(0.0, 200.0, 1.0, "suffix:/s") var guard: float = 8.0
+## Staying up in the air with wings.
+@export_range(0.0, 200.0, 1.0, "suffix:/s") var hover: float = 14.0
 
 @export_group("Costs per move")
 ## Every attack but the heavy one, kicks and throws too.

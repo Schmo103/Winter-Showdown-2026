@@ -38,10 +38,10 @@ const GAMEPAD_HELP: String = (
 	+ "\n(A) jump   (B) roll   (Y) dash   (D-pad up) throw   (Back) lock on or let go   (Start) pause"
 )
 const KEYBOARD_HELP: String = (
-	"[A] [D] move   [W] climb   [S] drop   [Shift] run   [Mouse] aim high, mid or low"
+	"[A] [D] move   [W] climb   [S] drop   [Shift] run, tap it to dash   [Mouse] aim high, mid or low"
 	+ "\n[Left click] thrust   [Scroll up] or [R] overhead   [Scroll down] or [V] underhand"
 	+ "   [Right click] block   [F] kick"
-	+ "\n[Space] jump   [Q] roll   [E] dash   [Ctrl] or [C] crouch   [G] throw   [X] lock on or let go   [Esc] pause"
+	+ "\n[Space] jump   [Q] roll   [Ctrl] or [C] crouch   [G] throw   [X] lock on or let go   [Esc] pause"
 )
 
 
@@ -96,7 +96,8 @@ static func add_to_input_map() -> void:
 		]
 	)
 	_add(ROLL, [InputDefaults.key(KEY_Q), InputDefaults.pad(JOY_BUTTON_B)])
-	_add(DASH, [InputDefaults.key(KEY_E), InputDefaults.pad(JOY_BUTTON_Y)])
+	# On the keyboard it is a tap of the run key, see [PlayerDevice].
+	_add(DASH, [InputDefaults.pad(JOY_BUTTON_Y)])
 	_add(
 		THRUST,
 		[

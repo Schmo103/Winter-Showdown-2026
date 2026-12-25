@@ -156,11 +156,11 @@ func _button_hint(clip: ActionClip) -> String:
 	if clip.id == CombatControls.SLIDE_CLIP:
 		return "  (run + Space + S)"
 	if clip.id == CombatControls.BACKSTEP_CLIP:
-		return "  (backward + %s)" % _name_button(controls.dash_action)
+		return "  (tap Shift going backward)"
 	if clip.id == CombatControls.CROUCH_CLIP:
 		return "  (%s)" % _name_button(controls.crouch_action)
 	if clip.id == CombatControls.DASH_CLIP:
-		return "  (%s)" % _name_button(controls.dash_action)
+		return "  (tap Shift with a direction)"
 	var action: Variant = controls.clip_actions.find_key(clip.id)
 	return "  (%s)" % _name_button(action) if action != null else ""
 

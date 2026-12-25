@@ -115,3 +115,4 @@ func _take_pose(character: DamageableCharacter) -> void:
 	_drawing._layers.follow_bones(_drawing._bones.values())
 	for part: PosedPartRenderer in _drawing._posed_parts:
 		part.show_rest(_drawing._bones)
+	BlendingCover.cover_all(_drawing._layers)
