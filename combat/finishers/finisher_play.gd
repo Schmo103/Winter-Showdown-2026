@@ -83,6 +83,7 @@ var _hold: Dictionary = {}
 var _fatal: Blow
 var _land_clip: ActionClip
 var _since_thrown: float = -1.0
+var _lies_for: float = LIES_FOR
 var _since_landed: float = -1.0
 var _trails: Array[Dictionary] = []
 var _streams: Array[Dictionary] = []
@@ -358,7 +359,7 @@ func _step_landing(delta: float) -> void:
 		_puff(place, 7)
 	if _since_landed >= 0.0:
 		_since_landed += delta
-	if _since_landed >= LIES_FOR or _since_thrown >= FALLS_FOR:
+	if _since_landed >= _lies_for or _since_thrown >= FALLS_FOR:
 		var is_face_down: bool = _land_clip != null and _land_clip.keys[-1].spin > 0.0
 		var lies: bool = _land_clip != null and _since_landed >= 0.0
 		var body: FighterBody = victim.body
@@ -497,7 +498,8 @@ func _will_let_go() -> bool:
 	return false
 
 
-## who, speed, clip, land, back: throws the opponent, who shows "clip" in the air and "land" on the ground.
+## who, speed, clip, land, lies, back: throws the opponent, who shows "clip" in the air and "land" on the ground,
+## where they stay for "lies" seconds.
 func _throw(settings: Dictionary) -> void:
 	var who: LedFighter = _who(settings, "v")
 	if who == null:
@@ -509,6 +511,7 @@ func _throw(settings: Dictionary) -> void:
 		who.throw(_turn(settings.speed) * _unit)
 	if settings.has("land"):
 		_land_clip = settings.land
+		_lies_for = settings.get("lies", LIES_FOR)
 		_since_thrown = 0.0
 
 
@@ -536,6 +539,9 @@ func _hit(settings: Dictionary) -> void:
 	var is_end: bool = victim.body.suffer(blow, finisher.title if is_last else "", is_last and not goes_on)
 	if is_last and is_end and goes_on:
 		_fatal = blow
+	if is_last and not goes_on:
+		# Whatever the cues say, nobody is held after this.
+		_since_thrown = 0.0
 	if victim == null or victim.body.is_dead():
 		return
 	_throw(settings)
