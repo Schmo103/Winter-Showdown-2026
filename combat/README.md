@@ -238,7 +238,9 @@ Under the `CharacterBody2D`: a `DamageableCharacter` instead of a `ProceduralCha
 
 Moving bones and cloth is most of what a fight costs, so:
 
-- `ClothCrew` lets cloth, sleeves and trousers follow the bones once for every picture, not in every physics tick. Nothing in the rules reads them. The steps of hanging cloth run on all processor cores.
+- `ClothCrew` lets cloth, sleeves and trousers follow the bones once for every picture, not in every physics tick. Nothing in the rules reads them. Without the compiled library, the steps of hanging cloth run on all processor cores.
 - `SwiftCloth` and `SwiftDrape` do the math of the addon's `VerletCloth` and `GarmentDrape` in one method without calls. After an addon update, run `godot --headless --path . -s res://combat/tools/swift_cloth_test.gd`: the cloth of both must be 0 apart. If it is not, copy what changed.
 - `SwiftGround` keeps limbs out of the ground like `BodyGround`, and skips what is nowhere near it.
 - Marks are painted a few parts per frame, and enemies are painted before they come in, so neither makes the game stop for a moment.
+- `QuickMath` finds the compiled library of `native/`, which does the math of `SwiftCloth`, `SwiftDrape` and `SwiftClothRenderer` about ten times faster. There is one for Windows and one for Linux. Without it, on the web or a Mac, the scripts do the same work, so change both when the math changes. The test above compares them all.
+- `ReachCursor` looks for where a blow would land once for every picture, and only follows the fighter in between. `SwiftGroundProfile` looks for the ground again only after its fighter or the ground moved.

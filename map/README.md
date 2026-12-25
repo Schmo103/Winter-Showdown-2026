@@ -50,3 +50,13 @@ The fire basket burns with three small shaders, `fire`, `smoke` and `glow`, and 
 Show the pictures at the size they were made, never scaled or stretched, or their lines and grain stop matching the rest. To resize something, change its piece and make its picture again. Stones are about 29 high, and rows are added from the bottom up, because each stone is shaded by the ones after it.
 
 `styles` holds Heavy Ink with its rounding widened for stonework.
+
+## Keeping it quick
+
+Drawing layers over each other is what costs a weak graphics card the most, so the large pictures are not drawn where they are empty, or where something in front hides them. `cut_picture.gd` draws only the pieces that show. The pieces are found by a script, which needs numpy, scipy and pillow. Run it after painting, baking or moving anything on a map, or a part may be missing:
+
+    python map/tools/cut_pictures.py
+
+It knows how far the camera goes on each map (`MAPS` in the script). A camera that shows more than that gets the whole pictures.
+
+The script also adds empty rows and columns to make the sides of some pictures multiples of 4. The large pictures are compressed on the graphics card (Compress > Mode: VRAM Compressed, High Quality in the Import dock), which needs that. They look the same, take a third of the memory and load faster. The first import after a change takes about a minute.

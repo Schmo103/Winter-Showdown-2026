@@ -37,3 +37,7 @@ godot --headless --path . -s res://ui/tools/make_theme.gd     theme.tres and the
 
 The painting tools need numpy, scipy and pillow. `theme.tres` is written by its tool, so change the
 tool and not the theme.
+
+## Keeping it quick
+
+`StillPicture.keep(control)` draws a control once into a picture and shows that picture until the control changes, instead of drawing all its parts in every frame. The figures on the plates and the help text use it. It is for things that seldom change; something that moves all the time gets slower by it.
