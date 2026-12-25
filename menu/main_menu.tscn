@@ -157,9 +157,9 @@ piece = 2
 
 [node name="Title" type="TextureRect" parent="Interface"]
 offset_left = 39.0
-offset_top = 2.0
+offset_top = 18.0
 offset_right = 577.0
-offset_bottom = 263.0
+offset_bottom = 238.0
 expand_mode = 1
 mouse_filter = 2
 texture = ExtResource("3_title")

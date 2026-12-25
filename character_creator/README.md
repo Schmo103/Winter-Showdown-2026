@@ -9,7 +9,7 @@ Open `character_creator.tscn` and press F6. Players make a character here and sa
 
 ## Saved characters
 
-Each is a small text file in `user://characters` (on Windows `%APPDATA%\Godot\app_userdata\Winter Showdown 2026\characters`), so it also works in an exported game. The file holds what the player chose and not the drawing:
+Each is a small text file in `user://characters` (on Windows `%APPDATA%\Godot\app_userdata\Winter Showdown 2026\characters`), so it also works in an exported game. The folder keeps the first name of the game on purpose (`custom_user_dir_name` in `project.godot`): changing it would leave everyone's characters and settings behind. The file holds what the player chose and not the drawing:
 
 - the look it starts from,
 - the kits that were swapped, by group and file name,
