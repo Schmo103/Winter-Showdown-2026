@@ -38,6 +38,10 @@ window/stretch/aspect="expand"
 mouse_cursor/custom_image="res://ui/pointer.png"
 mouse_cursor/custom_image_hotspot=Vector2(3, 2)
 
+[editor]
+
+export/convert_text_resources_to_binary=false
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/character_designer/plugin.cfg", "res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg", "res://addons/netfox/plugin.cfg")

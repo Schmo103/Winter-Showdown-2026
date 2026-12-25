@@ -18,3 +18,7 @@ and open http://localhost:8000. To put it online, upload that folder to any site
 After changing `native/src`, run `web/engine/build.sh` too, or raise the version number so that the scripts do the work until then.
 
 The page of `web/build.sh` is made from `preset.cfg`. Exporting from the editor works too, but uses Godot's own slower version.
+
+## Exporting for anything
+
+`editor/export/convert_text_resources_to_binary` in the project settings has to stay off. With it on, Godot 4.7 leaves the packed arrays of our own resources out of the exported game, without a word: weapons had no combos (`WeaponCombo.buttons`) and limbs the wrong strength (`CombatRules.limb_strengths`).
