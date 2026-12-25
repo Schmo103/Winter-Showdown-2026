@@ -37,6 +37,13 @@ static func around(points: PackedVector2Array) -> Rect2:
 	return Rect2(least, most - least)
 
 
+## The same as [method room_of] for a sleeve or a trouser leg that was never drawn.
+static func _room_before_paint(bent: BendPartRenderer) -> Rect2:
+	if bent._transforms.is_empty():
+		return Rect2()
+	return bent._tie(bent._part.points).reach(bent._transforms)
+
+
 ## Puts the reset of [param layers] over everything in [param room], in the space of the layers.
 static func put_over(layers: PartLayers, room: Rect2) -> void:
 	# The addon adds some room of its own.
@@ -48,6 +55,8 @@ static func cover_all(layers: PartLayers) -> void:
 	var room: Rect2 = Rect2()
 	for layer: PartLayers.Layer in layers._layers:
 		var own: Rect2 = layer.item.transform * room_of(layer.item)
+		if not own.has_area() and layer.item is BendPartRenderer:
+			own = _room_before_paint(layer.item as BendPartRenderer)
 		if own.has_area():
 			room = room.merge(own) if room.has_area() else own
 	if room.has_area():
