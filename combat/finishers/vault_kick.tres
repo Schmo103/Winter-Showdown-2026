@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown.tres" id="thrown"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/vault_kick.tres" id="vault_kick"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.33
+act = &"things"
+settings = {
+"at": "a.tip",
+"count": 4,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "dust",
+"sizes": Vector2(25.6, 25.6),
+"spread": Vector2(12.0, 2.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.52
+act = &"trail"
+settings = {
+"every": 2,
+"ghost": {
+"color": Color(0.659, 0.784, 0.627, 1),
+"life": 0.22,
+"strength": 0.5
+},
+"time": 0.1
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.612
+act = &"hit"
+settings = {
+"by": "a.foot",
+"clip": ExtResource("thrown"),
+"land": ExtResource("lands_on_back"),
+"last": true,
+"share": 1.0,
+"speed": Vector2(300.0, -200.0),
+"stop": 0.14,
+"type": "blunt",
+"zone": 1
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Vault kick"
+clip = ExtResource("vault_kick")
+joins_at = 0.27
+catches_at = 0.612
+hurry = 1.0
+ends_at = 1.2
+starts_at = 106.0
+reach = 132.0
+finds_them = false
+zone = 1
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2")])

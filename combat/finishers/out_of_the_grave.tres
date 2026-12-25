@@ -1,0 +1,238 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/out_of_the_grave_cut.tres" id="out_of_the_grave_cut"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown_forward.tres" id="thrown_forward"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_face.tres" id="lands_on_face"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/out_of_the_grave.tres" id="out_of_the_grave"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.3
+act = &"shade"
+settings = {
+"strength": 0.24
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.4
+act = &"things"
+settings = {
+"at": "a",
+"count": 16,
+"drag": 2.0,
+"every": 0.02,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "smoke",
+"sizes": Vector2(48.0, 48.0),
+"spread": Vector2(18.0, 4.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.45
+act = &"things"
+settings = {
+"at": "a",
+"count": 5,
+"every": 0.04,
+"grows": 0.15,
+"life": 0.6,
+"picture": "soul_flame",
+"rate": 12.0,
+"rises": true,
+"shrinks": 0.2,
+"sizes": Vector2(28.16, 28.16),
+"spread": Vector2(20.0, 0.0)
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.66
+act = &"ghost"
+settings = {
+"color": Color(0.29, 0.251, 0.376, 1),
+"life": 0.5,
+"mode": 0,
+"order": 0,
+"speed": Vector2(0.0, 70.0),
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.67
+act = &"show"
+settings = {
+"on": false
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.68
+act = &"things"
+settings = {
+"at": "a",
+"count": 9,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "smoke",
+"sizes": Vector2(54.4, 54.4),
+"spread": Vector2(12.0, 6.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 0.74
+act = &"things"
+settings = {
+"at": "a",
+"count": 11,
+"every": 0.03,
+"life": 0.45,
+"picture": "smoke",
+"row": 16.0,
+"sizes": Vector2(27.2, 27.2),
+"speed": Vector2(10.0, -8.0)
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 0.8
+act = &"things"
+settings = {
+"at": "a",
+"count": 9,
+"every": 0.036,
+"grows": 0.1,
+"life": 0.35,
+"picture": "soul_flame",
+"rate": 12.0,
+"rises": true,
+"row": 18.0,
+"shift": Vector2(10.0, 0.0),
+"shrinks": 0.12,
+"sizes": Vector2(19.2, 19.2)
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 1.16
+act = &"things"
+settings = {
+"at": Vector2(162.0, -4.0),
+"count": 14,
+"drag": 2.0,
+"every": 0.01,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "smoke",
+"sizes": Vector2(54.4, 54.4),
+"spread": Vector2(12.0, 8.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_9"]
+script = ExtResource("cue")
+time = 1.18
+act = &"appear"
+settings = {
+"ahead": 46.0,
+"side": -1
+}
+
+[sub_resource type="Resource" id="Cue_10"]
+script = ExtResource("cue")
+time = 1.18
+act = &"play"
+settings = {
+"clip": ExtResource("out_of_the_grave_cut")
+}
+
+[sub_resource type="Resource" id="Cue_11"]
+script = ExtResource("cue")
+time = 1.18
+act = &"tint"
+settings = {
+"color": Color(0.561, 0.941, 0.784, 1)
+}
+
+[sub_resource type="Resource" id="Cue_12"]
+script = ExtResource("cue")
+time = 1.2
+act = &"show"
+settings = {
+"on": true
+}
+
+[sub_resource type="Resource" id="Cue_13"]
+script = ExtResource("cue")
+time = 1.2
+act = &"things"
+settings = {
+"at": "a",
+"behind": true,
+"count": 7,
+"grows": 0.08,
+"life": 0.5,
+"picture": "soul_flame",
+"rate": 12.0,
+"rises": true,
+"shrinks": 0.2,
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(26.0, 0.0)
+}
+
+[sub_resource type="Resource" id="Cue_14"]
+script = ExtResource("cue")
+time = 1.37
+act = &"hit"
+settings = {
+"back": true,
+"by": "blade",
+"clip": ExtResource("thrown_forward"),
+"land": ExtResource("lands_on_face"),
+"last": true,
+"share": 1.0,
+"speed": Vector2(80.0, -390.0),
+"stop": 0.14,
+"type": "cut",
+"way": Vector2(1.0, -1.0),
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_15"]
+script = ExtResource("cue")
+time = 1.4
+act = &"shade"
+settings = {
+"strength": 0.0
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Out of the grave"
+clip = ExtResource("out_of_the_grave")
+joins_at = 0.3
+catches_at = 1.37
+hurry = 1.6
+ends_at = 1.7
+starts_at = 118.0
+reach = 188.0
+finds_them = true
+zone = 1
+from_behind = true
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15")])

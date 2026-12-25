@@ -1,0 +1,195 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown.tres" id="thrown"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/spirit_wolf.tres" id="spirit_wolf"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.25
+act = &"shade"
+settings = {
+"strength": 0.3
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.5
+act = &"things"
+settings = {
+"at": "a.mouth",
+"color": Color(0.624, 0.863, 0.957, 1),
+"life": 0.45,
+"picture": "ring",
+"sizes": Vector2(18.8, 122.2)
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.62
+act = &"things"
+settings = {
+"at": "a.mouth",
+"color": Color(0.624, 0.863, 0.957, 1),
+"life": 0.45,
+"picture": "ring",
+"sizes": Vector2(18.8, 136.3)
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.7
+act = &"things"
+settings = {
+"at": Vector2(-50.0, -26.0),
+"behind": true,
+"count": 12,
+"drag": 2.0,
+"every": 0.02,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "frost_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(30.0, 18.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.74
+act = &"things"
+settings = {
+"at": "a.mouth",
+"color": Color(0.624, 0.863, 0.957, 1),
+"life": 0.45,
+"picture": "ring",
+"sizes": Vector2(18.8, 150.4)
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.86
+act = &"things"
+settings = {
+"at": Vector2(-62.0, -37.0),
+"grows": 0.12,
+"life": 0.66,
+"picture": "wolf",
+"rate": 15.0,
+"speed": Vector2(330.0, -6.0),
+"tag": "wolf"
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 0.88
+act = &"stream"
+settings = {
+"every": 3,
+"things": {
+"at": "tag:wolf",
+"life": 0.4,
+"picture": "frost_puff",
+"sizes": Vector2(20.48, 20.48),
+"speed": Vector2(60.0, -20.0),
+"spread": Vector2(40.0, 14.0)
+},
+"time": 0.6
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 1.18
+act = &"fly_to"
+settings = {
+"shift": Vector2(-50.0, 12.0),
+"tag": "wolf",
+"time": 0.21,
+"to": "v.neck"
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 1.37
+act = &"hit"
+settings = {
+"by": "tag:wolf",
+"clip": ExtResource("thrown"),
+"land": ExtResource("lands_on_back"),
+"last": true,
+"share": 1.0,
+"speed": Vector2(210.0, -150.0),
+"stop": 0.14,
+"type": "stab",
+"wide": 54.0,
+"zone": 0
+}
+
+[sub_resource type="Resource" id="Cue_9"]
+script = ExtResource("cue")
+time = 1.38
+act = &"remove"
+settings = {
+"tag": "wolf"
+}
+
+[sub_resource type="Resource" id="Cue_10"]
+script = ExtResource("cue")
+time = 1.38
+act = &"things"
+settings = {
+"angle": 0.12,
+"at": "v.neck",
+"fades": 0.1,
+"follows": "v.chest",
+"frame": 2,
+"life": 0.4,
+"picture": "wolf",
+"shift": Vector2(-56.0, -10.0)
+}
+
+[sub_resource type="Resource" id="Cue_11"]
+script = ExtResource("cue")
+time = 1.7
+act = &"shade"
+settings = {
+"strength": 0.0
+}
+
+[sub_resource type="Resource" id="Cue_12"]
+script = ExtResource("cue")
+time = 1.72
+act = &"things"
+settings = {
+"at": "v.chest",
+"count": 14,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "frost_puff",
+"sizes": Vector2(40.96, 40.96),
+"spread": Vector2(36.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Spirit wolf"
+clip = ExtResource("spirit_wolf")
+joins_at = 0.3
+catches_at = 1.37
+hurry = 1.6
+ends_at = 1.62
+starts_at = 168.0
+reach = 238.0
+finds_them = true
+zone = 0
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12")])

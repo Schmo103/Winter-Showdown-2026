@@ -50,6 +50,8 @@ var _drawn: Dictionary[StringName, DrawnBlow] = {}
 ## For each blow the ones that go on from it in a combo, by [DrawnBlow].
 var _follow_ups: Dictionary[ActionClip, Dictionary] = {}
 var _linked: Dictionary[ActionClip, bool] = {}
+## By the id of their first clip, which links into them keep.
+var _finishers: Dictionary[StringName, Finisher] = {}
 ## The clips as they are played, for the drawn ones that need changing.
 var _prepared: Dictionary[ActionClip, Dictionary] = {}
 var _made: Dictionary[ActionClip, bool] = {}
@@ -126,10 +128,21 @@ func pick_drawn(
 	return _with_off_arm(blow) if uses_off_arm(definition) else blow
 
 
-## Returns the kinds of the blows in the combo of [param definition]. Empty if there is none.
-func find_combo(definition: CharacterDefinition) -> PackedInt32Array:
+## Returns the combo of [param definition] that begins with a blow of [param kind], or null.
+func find_combo(definition: CharacterDefinition, kind: Kind) -> WeaponCombo:
 	var known: AttackSet = find_set(definition) if definition != null else null
-	return known.combo if known != null and not known.lights.is_empty() else PackedInt32Array()
+	if known == null or known.lights.is_empty():
+		return null
+	for combo: WeaponCombo in known.combos:
+		if combo.buttons[0] == kind:
+			return combo
+	return null
+
+
+## Returns the finisher that [param clip] begins, or null.
+func find_finisher(clip: ActionClip) -> Finisher:
+	_read_ids()
+	return _finishers.get(clip.id) if clip != null else null
 
 
 ## Returns the drawn blow that [param clip] is, or null.
@@ -156,6 +169,15 @@ func find_follow_up(before: ActionClip, blow: DrawnBlow) -> ActionClip:
 		links[blow] = ComboLink.draw(before, blow)
 		_linked[links[blow]] = true
 	return links[blow]
+
+
+## Returns the first clip of [param finisher] for right after [param before].
+func find_link(before: ActionClip, finisher: Finisher) -> ActionClip:
+	var links: Dictionary = _follow_ups.get_or_add(before, {})
+	if not links.has(finisher):
+		links[finisher] = ComboLink.draw_into(before, finisher)
+		_linked[links[finisher]] = true
+	return links[finisher]
 
 
 ## Returns whether [param clip] is a blow that follows another one.
@@ -411,3 +433,20 @@ func _read_ids() -> void:
 			_kinds[known.heavy_up.clip.id] = Kind.OVERHEAD
 			_drawn[known.heavy_down.clip.id] = known.heavy_down
 			_kinds[known.heavy_down.clip.id] = Kind.UNDERHAND
+		for combo: WeaponCombo in known.combos:
+			_read_finisher(combo.finisher, combo.buttons[-1])
+
+
+## A finisher counts as a blow of [param kind], the last button of its combo, whatever it does.
+func _read_finisher(finisher: Finisher, kind: Kind) -> void:
+	if finisher == null:
+		return
+	_finishers[finisher.clip.id] = finisher
+	for clip: ActionClip in finisher.get_clips():
+		var blow: DrawnBlow = DrawnBlow.new()
+		blow.clip = clip
+		blow.stabs = finisher.stabs
+		blow.lands_at = finisher.catches_at
+		blow.reach = finisher.reach
+		_drawn[clip.id] = blow
+		_kinds[clip.id] = kind

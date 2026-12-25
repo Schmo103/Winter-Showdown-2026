@@ -48,6 +48,9 @@ var faces_opponent: bool = false
 ## The character this fighter keeps facing wherever the pad aims, or null, see [LockOn].
 var faced: Node2D
 
+## True while a [FinisherPlay] moves the body.
+var is_led: bool = false
+
 ## Does the climbing, if there is any. [ClimbControls] fills it in.
 var climbing: ClimbControls
 
@@ -83,6 +86,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_led:
+		return
 	_forced_left -= delta
 	_drop_left -= delta
 	if _drop_left <= 0.0:
@@ -152,6 +157,8 @@ func jump() -> void:
 
 
 func _on_action_started(clip: ActionClip) -> void:
+	if is_led:
+		return
 	super(clip)
 	if stamina != null:
 		stamina.pay(stamina_rules.cost_of(clip, character.definition), stamina_rules)

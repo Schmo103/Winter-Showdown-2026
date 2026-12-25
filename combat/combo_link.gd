@@ -12,6 +12,8 @@ const LEAVES_AFTER: float = 0.06
 const SWEEPS_FOR: float = 0.05
 ## Time between two poses of a link, in seconds.
 const STEP: float = 0.03
+## How long the link into a finisher takes, in seconds.
+const JOINS_FOR: float = 0.18
 ## How much of its speed the body takes along, and how far that carries it at the most, in the units of
 ## the numbers.
 const SWINGS_ON: float = 0.8
@@ -76,6 +78,72 @@ static func draw(before: ActionClip, blow: DrawnBlow) -> ActionClip:
 	clip.strike_to -= sooner
 	_step_through(clip, blow, from, sooner)
 	return clip
+
+
+## Returns the first clip of [param finisher] for right after [param before]. The weapon swings on from the
+## blow and right into the pose at [member Finisher.joins_at].
+static func draw_into(before: ActionClip, finisher: Finisher) -> ActionClip:
+	var clip: ActionClip = finisher.clip.duplicate() as ActionClip
+	var old: ActionCurve = ActionCurve.new(before)
+	var leaves: float = leaves_at(before)
+	var from: PackedFloat32Array = old.sample(leaves)
+	var speed: PackedFloat32Array = old.sample(leaves - 0.02)
+	for channel: int in speed.size():
+		speed[channel] = (from[channel] - speed[channel]) / 0.02
+	var to: PackedFloat32Array = ActionCurve.new(finisher.clip).sample(finisher.joins_at)
+	to[ActionFrame.WEAPON_ANGLE] = from[ActionFrame.WEAPON_ANGLE] + wrapf(
+		to[ActionFrame.WEAPON_ANGLE] - from[ActionFrame.WEAPON_ANGLE], -180.0, 180.0
+	)
+	var sooner: float = finisher.joins_at - JOINS_FOR
+	var keys: Array[ActionKey] = []
+	var count: int = maxi(roundi(JOINS_FOR / STEP), 2)
+	for index: int in count:
+		var share: float = float(index) / count
+		var key: ActionKey = _sweep(from, speed, to, share, JOINS_FOR)
+		key.time = JOINS_FOR * share
+		_join_feet(key, from, to, share)
+		keys.append(key)
+	for key: ActionKey in finisher.clip.keys:
+		if key.time > finisher.joins_at - 0.005:
+			var other: ActionKey = key.duplicate() as ActionKey
+			other.time -= sooner
+			other.travel -= Vector2(to[ActionFrame.TRAVEL_X], to[ActionFrame.TRAVEL_Y])
+			other.near_foot -= Vector2(to[ActionFrame.TRAVEL_X], 0.0)
+			other.far_foot -= Vector2(to[ActionFrame.TRAVEL_X], 0.0)
+			keys.append(other)
+	clip.keys = keys
+	clip.length -= sooner
+	clip.next_from = maxf(clip.next_from - sooner, 0.0)
+	clip.strike_from -= sooner
+	clip.strike_to -= sooner
+	return clip
+
+
+## Brings the feet to where the finisher has them, one after the other. The one that has further to go steps
+## first.
+static func _join_feet(
+	key: ActionKey, from: PackedFloat32Array, to: PackedFloat32Array, share: float
+) -> void:
+	var gone: Vector2 = Vector2(from[ActionFrame.TRAVEL_X], to[ActionFrame.TRAVEL_X])
+	var ways: PackedFloat32Array = []
+	for foot: int in [ActionFrame.NEAR_FOOT_X, ActionFrame.FAR_FOOT_X]:
+		ways.append(absf(to[foot] - gone.y - from[foot] + gone.x))
+	for foot: int in 2:
+		var is_first: bool = ways[foot] > ways[1 - foot] or foot == 0 and ways[0] == ways[1]
+		var part: float = clampf(share * 2.0 - (0.0 if is_first else 1.0), 0.0, 1.0)
+		var channel: int = [ActionFrame.NEAR_FOOT_X, ActionFrame.FAR_FOOT_X][foot]
+		var place: Vector2 = Vector2(from[channel] - gone.x, from[channel + 1]).lerp(
+			Vector2(to[channel] - gone.y, to[channel + 1]), smoothstep(0.0, 1.0, part)
+		)
+		place.y -= sin(part * PI) * minf(ways[foot] * 0.3, STEP_HEIGHT * 0.7)
+		var pitch_at: int = [ActionFrame.NEAR_FOOT_PITCH, ActionFrame.FAR_FOOT_PITCH][foot]
+		var pitch: float = lerpf(from[pitch_at], to[pitch_at], part)
+		if foot == 0:
+			key.near_foot = place
+			key.near_foot_pitch = pitch
+		else:
+			key.far_foot = place
+			key.far_foot_pitch = pitch
 
 
 ## Returns the last pose before the strike, from which the weapon swings.

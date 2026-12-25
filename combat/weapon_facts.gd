@@ -25,8 +25,7 @@ var light_time: float = 0.0
 var heavy_time: float = 0.0
 ## How far it throws whoever it hits, compared to others.
 var knockback: float = 0.0
-## The [enum AttackBook.Kind] of each blow of the combo.
-var combo: PackedInt32Array = []
+var combos: Array[WeaponCombo] = []
 
 
 ## Returns the facts about the weapon of [param definition], or null if it has no drawn blows.
@@ -66,7 +65,7 @@ static func _work_out(
 	var facts: WeaponFacts = WeaponFacts.new()
 	facts.name = title
 	facts.knockback = damage.knockback
-	facts.combo = known.combo
+	facts.combos = known.combos
 	var shares: PackedFloat32Array = rules.health_shares
 	var head: float = shares[BodyZone.Id.HEAD]
 	var leg: float = shares[BodyZone.Id.NEAR_SHIN]

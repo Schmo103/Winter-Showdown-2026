@@ -1,0 +1,208 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/struck.tres" id="struck"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/doubled_over.tres" id="doubled_over"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown.tres" id="thrown"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/hundred_fists.tres" id="hundred_fists"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.36
+act = &"ghost"
+settings = {
+"color": Color(0.784, 0.659, 0.565, 1),
+"life": 0.5,
+"order": -1,
+"shift": Vector2(-8.0, 0.0),
+"strength": 0.5
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.45
+act = &"stream"
+settings = {
+"every": 2,
+"things": {
+"angle": -1.5708,
+"at": "a.chest",
+"fades": 0.04,
+"life": 0.11,
+"picture": "fist",
+"shift": Vector2(6.0, 0.0),
+"speed": Vector2(330.0, 0.0),
+"spread": Vector2(5.0, 22.0),
+"tumble": 0.12
+},
+"time": 0.74
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.45
+act = &"trail"
+settings = {
+"every": 5,
+"ghost": {
+"color": Color(0.784, 0.659, 0.565, 1),
+"life": 0.18,
+"shift": Vector2(5.0, 0.0),
+"strength": 0.5
+},
+"time": 0.7
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.5
+act = &"hit"
+settings = {
+"at": "v.head",
+"by": "v.chest",
+"clip": ExtResource("struck"),
+"share": 0.0769,
+"speed": Vector2(8.0, 0.0),
+"stop": 0.02,
+"type": "blunt",
+"zone": 0
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.62
+act = &"hit"
+settings = {
+"at": "v.chest",
+"by": "v.chest",
+"clip": ExtResource("doubled_over"),
+"share": 0.0769,
+"speed": Vector2(8.0, 0.0),
+"stop": 0.02,
+"type": "blunt",
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.74
+act = &"hit"
+settings = {
+"at": "v.belly",
+"by": "v.chest",
+"clip": ExtResource("struck"),
+"share": 0.0769,
+"speed": Vector2(8.0, 0.0),
+"stop": 0.02,
+"type": "blunt",
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 0.86
+act = &"hit"
+settings = {
+"at": "v.head",
+"by": "v.chest",
+"clip": ExtResource("doubled_over"),
+"share": 0.0769,
+"speed": Vector2(8.0, 0.0),
+"stop": 0.02,
+"type": "blunt",
+"zone": 0
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 0.98
+act = &"hit"
+settings = {
+"at": "v.chest",
+"by": "v.chest",
+"clip": ExtResource("struck"),
+"share": 0.0769,
+"speed": Vector2(8.0, 0.0),
+"stop": 0.02,
+"type": "blunt",
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 1.1
+act = &"hit"
+settings = {
+"at": "v.belly",
+"by": "v.chest",
+"clip": ExtResource("doubled_over"),
+"share": 0.0769,
+"speed": Vector2(8.0, 0.0),
+"stop": 0.02,
+"type": "blunt",
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_9"]
+script = ExtResource("cue")
+time = 1.36
+act = &"things"
+settings = {
+"at": "a",
+"count": 5,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "dust",
+"sizes": Vector2(30.72, 30.72),
+"spread": Vector2(12.0, 3.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_10"]
+script = ExtResource("cue")
+time = 1.415
+act = &"hit"
+settings = {
+"by": "a.hand",
+"clip": ExtResource("thrown"),
+"land": ExtResource("lands_on_back"),
+"last": true,
+"share": 0.5385,
+"speed": Vector2(330.0, -190.0),
+"stop": 0.14,
+"type": "blunt",
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_11"]
+script = ExtResource("cue")
+time = 1.415
+act = &"things"
+settings = {
+"at": "a.hand",
+"color": Color(0.941, 0.886, 0.745, 1),
+"life": 0.45,
+"picture": "ring",
+"sizes": Vector2(18.8, 141.0)
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Hundred fists"
+clip = ExtResource("hundred_fists")
+joins_at = 0.24
+catches_at = 0.5
+hurry = 1.0
+ends_at = 1.7
+starts_at = 62.0
+reach = 88.0
+finds_them = false
+zone = 0
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11")])

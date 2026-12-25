@@ -1,0 +1,187 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/tripped.tres" id="tripped"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/leg_snare.tres" id="leg_snare"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.6
+act = &"weapon"
+settings = {
+"chain": true,
+"on": false
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.6
+act = &"things"
+settings = {
+"at": "a.haft",
+"life": 5.0,
+"picture": "flail_ball",
+"tag": "ball",
+"turning": 16.0
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.601
+act = &"chain"
+settings = {
+"from": "a.haft",
+"life": 0.95,
+"sag": 3.0,
+"to": "tag:ball"
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.602
+act = &"fly_to"
+settings = {
+"stays": 5.0,
+"tag": "ball",
+"time": 0.17,
+"to": "v.legs"
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.775
+act = &"hit"
+settings = {
+"by": "tag:ball",
+"share": 0.2941,
+"stop": 0.07,
+"type": "blunt",
+"wide": 9.0,
+"zone": 6
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.776
+act = &"remove"
+settings = {
+"tag": "ball"
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 0.776
+act = &"things"
+settings = {
+"at": "v.legs",
+"circles": 13.0,
+"circling": 15.0,
+"follows": "v.legs",
+"life": 0.78,
+"picture": "flail_ball",
+"tag": "ball",
+"turning": 10.0
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 1.1
+act = &"play"
+settings = {
+"clip": ExtResource("tripped"),
+"who": "v"
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 1.1
+act = &"throw"
+settings = {
+"speed": Vector2(-330.0, -60.0)
+}
+
+[sub_resource type="Resource" id="Cue_9"]
+script = ExtResource("cue")
+time = 1.12
+act = &"things"
+settings = {
+"at": "v",
+"count": 6,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "dust",
+"sizes": Vector2(35.84, 35.84),
+"spread": Vector2(12.0, 3.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_10"]
+script = ExtResource("cue")
+time = 1.2
+act = &"stream"
+settings = {
+"every": 4,
+"things": {
+"at": "v",
+"life": 0.4,
+"picture": "dust",
+"shift": Vector2(0.0, -3.0),
+"sizes": Vector2(30.72, 30.72),
+"spread": Vector2(20.0, 0.0)
+},
+"time": 0.5
+}
+
+[sub_resource type="Resource" id="Cue_11"]
+script = ExtResource("cue")
+time = 1.36
+act = &"hit"
+settings = {
+"by": "v.legs",
+"land": ExtResource("lands_on_back"),
+"last": true,
+"share": 0.7059,
+"speed": Vector2(-170.0, -60.0),
+"stop": 0.08,
+"type": "blunt",
+"way": Vector2(-1.0, 0.0),
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_12"]
+script = ExtResource("cue")
+time = 1.545
+act = &"remove"
+settings = {
+"tag": "ball"
+}
+
+[sub_resource type="Resource" id="Cue_13"]
+script = ExtResource("cue")
+time = 1.55
+act = &"weapon"
+settings = {
+"chain": true,
+"on": true
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Leg snare"
+clip = ExtResource("leg_snare")
+joins_at = 0.3
+catches_at = 0.775
+hurry = 1.0
+ends_at = 1.62
+starts_at = 150.0
+reach = 220.0
+finds_them = true
+zone = 6
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13")])

@@ -12,9 +12,8 @@ extends Resource
 ## The heavy one for the head and the one for the legs.
 @export var heavy_up: DrawnBlow
 @export var heavy_down: DrawnBlow
-## The buttons of the combo, first to last: 0 for a light blow, 1 for the heavy one up and 2 for the heavy
-## one down.
-@export var combo: PackedInt32Array = []
+## Each begins with another button and ends in a finisher.
+@export var combos: Array[WeaponCombo] = []
 ## Poses of a block that is held low, in the middle and high. Only the first key counts, except in
 ## the middle one, which is the clip that plays.
 @export var low_guard: ActionClip

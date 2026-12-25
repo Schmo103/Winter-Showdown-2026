@@ -1,0 +1,463 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/struck.tres" id="struck"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/doubled_over.tres" id="doubled_over"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown.tres" id="thrown"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/wisp_storm.tres" id="wisp_storm"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.2
+act = &"shade"
+settings = {
+"strength": 0.3
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.22
+act = &"things"
+settings = {
+"at": "a.chest",
+"circles": 40.0,
+"circling": 7.0,
+"follows": "a.chest",
+"grows": 0.2,
+"life": 3.0,
+"phase": 0.0,
+"picture": "flame",
+"rate": 12.0,
+"sizes": Vector2(30.72, 30.72),
+"tag": "w0"
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.27
+act = &"things"
+settings = {
+"at": "a.chest",
+"circles": 40.0,
+"circling": 7.0,
+"follows": "a.chest",
+"grows": 0.2,
+"life": 3.0,
+"phase": 1.2566,
+"picture": "flame",
+"rate": 12.0,
+"sizes": Vector2(30.72, 30.72),
+"tag": "w1"
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.32
+act = &"things"
+settings = {
+"at": "a.chest",
+"circles": 40.0,
+"circling": 7.0,
+"follows": "a.chest",
+"grows": 0.2,
+"life": 3.0,
+"phase": 2.5132,
+"picture": "flame",
+"rate": 12.0,
+"sizes": Vector2(30.72, 30.72),
+"tag": "w2"
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.37
+act = &"things"
+settings = {
+"at": "a.chest",
+"circles": 40.0,
+"circling": 7.0,
+"follows": "a.chest",
+"grows": 0.2,
+"life": 3.0,
+"phase": 3.7698,
+"picture": "flame",
+"rate": 12.0,
+"sizes": Vector2(30.72, 30.72),
+"tag": "w3"
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.42
+act = &"things"
+settings = {
+"at": "a.chest",
+"circles": 40.0,
+"circling": 7.0,
+"follows": "a.chest",
+"grows": 0.2,
+"life": 3.0,
+"phase": 5.0264,
+"picture": "flame",
+"rate": 12.0,
+"sizes": Vector2(30.72, 30.72),
+"tag": "w4"
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 0.98
+act = &"fly_to"
+settings = {
+"tag": "w0",
+"time": 0.2,
+"to": "v.head"
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 0.98
+act = &"stream"
+settings = {
+"every": 2,
+"things": {
+"at": "tag:w0",
+"life": 0.3,
+"picture": "fire_puff",
+"sizes": Vector2(17.92, 17.92)
+},
+"time": 0.19
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 1.08
+act = &"fly_to"
+settings = {
+"tag": "w1",
+"time": 0.2,
+"to": "v.chest"
+}
+
+[sub_resource type="Resource" id="Cue_9"]
+script = ExtResource("cue")
+time = 1.08
+act = &"stream"
+settings = {
+"every": 2,
+"things": {
+"at": "tag:w1",
+"life": 0.3,
+"picture": "fire_puff",
+"sizes": Vector2(17.92, 17.92)
+},
+"time": 0.19
+}
+
+[sub_resource type="Resource" id="Cue_10"]
+script = ExtResource("cue")
+time = 1.165
+act = &"hit"
+settings = {
+"by": "tag:w0",
+"clip": ExtResource("struck"),
+"share": 0.1429,
+"speed": Vector2(30.0, 0.0),
+"stop": 0.03,
+"type": "blunt",
+"wide": 8.0,
+"zone": 0
+}
+
+[sub_resource type="Resource" id="Cue_11"]
+script = ExtResource("cue")
+time = 1.17
+act = &"things"
+settings = {
+"at": "v.chest",
+"count": 4,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "fire_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_12"]
+script = ExtResource("cue")
+time = 1.171
+act = &"remove"
+settings = {
+"tag": "w0"
+}
+
+[sub_resource type="Resource" id="Cue_13"]
+script = ExtResource("cue")
+time = 1.18
+act = &"fly_to"
+settings = {
+"tag": "w2",
+"time": 0.2,
+"to": "v.belly"
+}
+
+[sub_resource type="Resource" id="Cue_14"]
+script = ExtResource("cue")
+time = 1.18
+act = &"stream"
+settings = {
+"every": 2,
+"things": {
+"at": "tag:w2",
+"life": 0.3,
+"picture": "fire_puff",
+"sizes": Vector2(17.92, 17.92)
+},
+"time": 0.19
+}
+
+[sub_resource type="Resource" id="Cue_15"]
+script = ExtResource("cue")
+time = 1.265
+act = &"hit"
+settings = {
+"by": "tag:w1",
+"clip": ExtResource("doubled_over"),
+"share": 0.1429,
+"speed": Vector2(30.0, 0.0),
+"stop": 0.03,
+"type": "blunt",
+"wide": 8.0,
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_16"]
+script = ExtResource("cue")
+time = 1.27
+act = &"things"
+settings = {
+"at": "v.chest",
+"count": 4,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "fire_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_17"]
+script = ExtResource("cue")
+time = 1.271
+act = &"remove"
+settings = {
+"tag": "w1"
+}
+
+[sub_resource type="Resource" id="Cue_18"]
+script = ExtResource("cue")
+time = 1.28
+act = &"fly_to"
+settings = {
+"tag": "w3",
+"time": 0.2,
+"to": "v.head"
+}
+
+[sub_resource type="Resource" id="Cue_19"]
+script = ExtResource("cue")
+time = 1.28
+act = &"stream"
+settings = {
+"every": 2,
+"things": {
+"at": "tag:w3",
+"life": 0.3,
+"picture": "fire_puff",
+"sizes": Vector2(17.92, 17.92)
+},
+"time": 0.19
+}
+
+[sub_resource type="Resource" id="Cue_20"]
+script = ExtResource("cue")
+time = 1.365
+act = &"hit"
+settings = {
+"by": "tag:w2",
+"clip": ExtResource("doubled_over"),
+"share": 0.1429,
+"speed": Vector2(30.0, 0.0),
+"stop": 0.03,
+"type": "blunt",
+"wide": 8.0,
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_21"]
+script = ExtResource("cue")
+time = 1.37
+act = &"things"
+settings = {
+"at": "v.chest",
+"count": 4,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "fire_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_22"]
+script = ExtResource("cue")
+time = 1.371
+act = &"remove"
+settings = {
+"tag": "w2"
+}
+
+[sub_resource type="Resource" id="Cue_23"]
+script = ExtResource("cue")
+time = 1.38
+act = &"fly_to"
+settings = {
+"tag": "w4",
+"time": 0.2,
+"to": "v.chest"
+}
+
+[sub_resource type="Resource" id="Cue_24"]
+script = ExtResource("cue")
+time = 1.38
+act = &"stream"
+settings = {
+"every": 2,
+"things": {
+"at": "tag:w4",
+"life": 0.3,
+"picture": "fire_puff",
+"sizes": Vector2(17.92, 17.92)
+},
+"time": 0.19
+}
+
+[sub_resource type="Resource" id="Cue_25"]
+script = ExtResource("cue")
+time = 1.465
+act = &"hit"
+settings = {
+"by": "tag:w3",
+"clip": ExtResource("struck"),
+"share": 0.1429,
+"speed": Vector2(30.0, 0.0),
+"stop": 0.03,
+"type": "blunt",
+"wide": 8.0,
+"zone": 0
+}
+
+[sub_resource type="Resource" id="Cue_26"]
+script = ExtResource("cue")
+time = 1.47
+act = &"things"
+settings = {
+"at": "v.chest",
+"count": 4,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "fire_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_27"]
+script = ExtResource("cue")
+time = 1.471
+act = &"remove"
+settings = {
+"tag": "w3"
+}
+
+[sub_resource type="Resource" id="Cue_28"]
+script = ExtResource("cue")
+time = 1.565
+act = &"hit"
+settings = {
+"by": "tag:w4",
+"clip": ExtResource("thrown"),
+"land": ExtResource("lands_on_back"),
+"last": true,
+"share": 0.4286,
+"speed": Vector2(200.0, -190.0),
+"stop": 0.12,
+"type": "blunt",
+"wide": 8.0,
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_29"]
+script = ExtResource("cue")
+time = 1.57
+act = &"things"
+settings = {
+"at": "v.chest",
+"count": 4,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "fire_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_30"]
+script = ExtResource("cue")
+time = 1.571
+act = &"remove"
+settings = {
+"tag": "w4"
+}
+
+[sub_resource type="Resource" id="Cue_31"]
+script = ExtResource("cue")
+time = 1.7
+act = &"shade"
+settings = {
+"strength": 0.0
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Wisp storm"
+clip = ExtResource("wisp_storm")
+joins_at = 0.3
+catches_at = 1.165
+hurry = 1.4
+ends_at = 1.7
+starts_at = 146.0
+reach = 216.0
+finds_them = true
+zone = 0
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15"), SubResource("Cue_16"), SubResource("Cue_17"), SubResource("Cue_18"), SubResource("Cue_19"), SubResource("Cue_20"), SubResource("Cue_21"), SubResource("Cue_22"), SubResource("Cue_23"), SubResource("Cue_24"), SubResource("Cue_25"), SubResource("Cue_26"), SubResource("Cue_27"), SubResource("Cue_28"), SubResource("Cue_29"), SubResource("Cue_30"), SubResource("Cue_31")])

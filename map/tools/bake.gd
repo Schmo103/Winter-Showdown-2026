@@ -62,6 +62,7 @@ var pieces: String = PIECES
 var textures: String = TEXTURES
 var areas: Dictionary[String, Rect2] = AREAS
 var haze: Dictionary[String, Vector2] = HAZE
+var pixels: float = SCALE
 
 
 func _initialize() -> void:
@@ -74,7 +75,7 @@ func _initialize() -> void:
 
 func _bake(piece: String) -> void:
 	var area: Rect2 = areas[piece]
-	var size: Vector2i = Vector2i(area.size * SCALE)
+	var size: Vector2i = Vector2i(area.size * pixels)
 	var zoom: float = float(size.x * OVERSAMPLING) / area.size.x
 
 	var drawing: SubViewport = _add_viewport(size * OVERSAMPLING)

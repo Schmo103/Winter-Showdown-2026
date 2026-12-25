@@ -1,0 +1,255 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/impaled.tres" id="impaled"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown.tres" id="thrown"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/graveyard.tres" id="graveyard"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.4
+act = &"shade"
+settings = {
+"strength": 0.27
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.5
+act = &"things"
+settings = {
+"at": "a.hand",
+"count": 3,
+"life": 0.4,
+"picture": "soul_puff",
+"sizes": Vector2(25.6, 25.6),
+"spread": Vector2(6.0, 6.0)
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.8
+act = &"things"
+settings = {
+"at": Vector2(24.0, 0.0),
+"count": 9,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "dust",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 3.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.82
+act = &"things"
+settings = {
+"at": Vector2(24.0, -2.0),
+"color": Color(0.361, 0.808, 0.667, 1),
+"life": 0.45,
+"picture": "ring",
+"sizes": Vector2(18.8, 141.0)
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.9
+act = &"things"
+settings = {
+"angle": 0.12,
+"at": Vector2(48.0, 3.0),
+"behind": true,
+"count": 1,
+"frame": 0,
+"grows": 0.12,
+"life": 1.2,
+"picture": "blade",
+"rises": true,
+"shrinks": 0.25
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.9
+act = &"things"
+settings = {
+"any_frame": true,
+"at": Vector2(40.0, 0.0),
+"count": 16,
+"every": 0.018,
+"gravity": 700.0,
+"life": 0.6,
+"picture": "chip",
+"row": 6.0,
+"speed": Vector2(0.0, -190.0),
+"stir": 60.0,
+"turning": 6.0
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 1.0
+act = &"things"
+settings = {
+"angle": 0.05,
+"at": Vector2(74.0, 3.0),
+"frame": 1,
+"grows": 0.12,
+"life": 0.66,
+"picture": "blade",
+"rises": true,
+"shrinks": 0.25
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 1.1
+act = &"things"
+settings = {
+"at": "v",
+"behind": true,
+"frame": 2,
+"grows": 0.13,
+"life": 0.66,
+"picture": "blade",
+"rises": true,
+"shift": Vector2(0.0, 6.0),
+"shrinks": 0.2
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 1.1
+act = &"things"
+settings = {
+"angle": 0.2,
+"at": "v",
+"frame": 1,
+"grows": 0.13,
+"life": 0.66,
+"picture": "blade",
+"rises": true,
+"shift": Vector2(-16.0, 5.0),
+"shrinks": 0.2
+}
+
+[sub_resource type="Resource" id="Cue_9"]
+script = ExtResource("cue")
+time = 1.12
+act = &"things"
+settings = {
+"angle": -0.18,
+"at": "v",
+"frame": 1,
+"grows": 0.13,
+"life": 0.66,
+"picture": "blade",
+"rises": true,
+"shift": Vector2(17.0, 5.0),
+"shrinks": 0.2
+}
+
+[sub_resource type="Resource" id="Cue_10"]
+script = ExtResource("cue")
+time = 1.15
+act = &"hit"
+settings = {
+"by": "v.belly",
+"last": true,
+"share": 1.0,
+"speed": Vector2(0.0, -10.0),
+"stop": 0.14,
+"type": "stab",
+"way": Vector2(1.0, -1.0),
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_11"]
+script = ExtResource("cue")
+time = 1.16
+act = &"grab"
+settings = {
+"by": Vector2(122.0, -84.0),
+"clip": ExtResource("impaled"),
+"firmly": 0.35,
+"lifts": true,
+"part": "v.belly"
+}
+
+[sub_resource type="Resource" id="Cue_12"]
+script = ExtResource("cue")
+time = 1.2
+act = &"things"
+settings = {
+"at": "v",
+"count": 8,
+"every": 0.03,
+"floor": 0.0,
+"grows": 0.1,
+"life": 0.8,
+"picture": "soul_flame",
+"rate": 12.0,
+"rises": true,
+"shrinks": 0.2,
+"sizes": Vector2(30.72, 30.72),
+"spread": Vector2(30.0, 0.0)
+}
+
+[sub_resource type="Resource" id="Cue_13"]
+script = ExtResource("cue")
+time = 1.65
+act = &"shade"
+settings = {
+"strength": 0.0
+}
+
+[sub_resource type="Resource" id="Cue_14"]
+script = ExtResource("cue")
+time = 1.67
+act = &"things"
+settings = {
+"at": "v.belly",
+"count": 10,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "soul_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_15"]
+script = ExtResource("cue")
+time = 1.7
+act = &"drop"
+settings = {
+"clip": ExtResource("thrown"),
+"land": ExtResource("lands_on_back"),
+"speed": Vector2(20.0, -40.0)
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Graveyard"
+clip = ExtResource("graveyard")
+joins_at = 0.3
+catches_at = 1.15
+hurry = 1.37
+ends_at = 1.95
+starts_at = 122.0
+reach = 192.0
+finds_them = true
+zone = 1
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15")])

@@ -81,15 +81,16 @@ static func snap(
 	return Vector2(target.character.global_position.x, feet - height * unit)
 
 
-## Returns the nearest one a blow could be meant for, or null.
-static func find_target(body: FighterBody, mouse: Vector2) -> FighterBody:
+## Returns the nearest one a blow could be meant for, or null. They can be [param within] so many pixels, if
+## that is more than usual.
+static func find_target(body: FighterBody, mouse: Vector2, within: float = 0.0) -> FighterBody:
 	var here: float = body.character.global_position.x
 	var side: float = signf(mouse.x - here)
 	if absf(mouse.x - here) < OWN_WIDTH * body.get_size():
 		side = body.character.get_facing()
 	var shoulder: Vector2 = body.get_shoulder()
 	var best: FighterBody = null
-	var nearest: float = maxf(body.get_reach(), body.get_strike_reach()) * NOTICES
+	var nearest: float = maxf(maxf(body.get_reach(), body.get_strike_reach()) * NOTICES, within)
 	for node: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
 		var other: FighterBody = node as FighterBody
 		if not body.is_against(other) or other.is_dead():

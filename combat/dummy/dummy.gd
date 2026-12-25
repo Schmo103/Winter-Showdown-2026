@@ -74,6 +74,8 @@ func _physics_process(delta: float) -> void:
 	if position.y > fall_limit:
 		get_up()
 	pad.next()
+	if is_led:
+		return
 	if opponent != null:
 		if mode != Mode.STAND:
 			footwork.step(delta)

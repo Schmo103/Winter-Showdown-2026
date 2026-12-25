@@ -83,6 +83,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var clip: ActionClip = body.character.get_action()
+	if body.finisher != null:
+		# That decides by itself what it hits.
+		_was_live = false
+		_last_lines.clear()
+		return
 	if clip == null or not clip.strikes() or body.character.recoil.is_stopped():
 		_finish()
 		return

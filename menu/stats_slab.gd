@@ -111,7 +111,7 @@ func show_character(definition: CharacterDefinition, is_pad: bool) -> void:
 	_place()
 	_strip.visible = _weapon != null
 	if _weapon != null:
-		_strip.show_combo(_weapon.combo, is_pad)
+		_strip.show_combos(_weapon.combos, is_pad)
 	_figure.show_whole(_body.zones, _body.has_shield)
 	_weapon_rows = _make_weapon_rows()
 	_body_rows = _make_body_rows()

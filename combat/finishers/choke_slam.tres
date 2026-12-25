@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/choked.tres" id="choked"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/slammed.tres" id="slammed"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown.tres" id="thrown"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/choke_slam.tres" id="choke_slam"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.0
+act = &"order"
+settings = {
+"a": 1,
+"v": 0
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.49
+act = &"hit"
+settings = {
+"by": "a.far",
+"share": 0.1579,
+"stop": 0.09,
+"type": "blunt",
+"zone": 0
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.495
+act = &"grab"
+settings = {
+"by": "a.far",
+"clip": ExtResource("choked"),
+"lifts": true,
+"part": "v.neck",
+"shift": Vector2(3.0, 4.0)
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 1.36
+act = &"play"
+settings = {
+"clip": ExtResource("slammed"),
+"who": "v"
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 1.45
+act = &"drop"
+settings = {
+"speed": Vector2(0.0, 0.0)
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 1.455
+act = &"hit"
+settings = {
+"by": "a.far",
+"clip": ExtResource("thrown"),
+"land": ExtResource("lands_on_back"),
+"last": true,
+"share": 0.8421,
+"speed": Vector2(30.0, -110.0),
+"stop": 0.13,
+"type": "blunt",
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 1.455
+act = &"things"
+settings = {
+"at": "v",
+"count": 14,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "dust",
+"sizes": Vector2(46.08, 46.08),
+"spread": Vector2(26.0, 3.0),
+"stir": 60.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 1.455
+act = &"things"
+settings = {
+"any_frame": true,
+"at": "v",
+"count": 14,
+"floor": 0.0,
+"gravity": 800.0,
+"life": 0.8,
+"picture": "chip",
+"speed": Vector2(0.0, -210.0),
+"spread": Vector2(26.0, 0.0),
+"stir": 90.0,
+"turning": 7.0
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 1.455
+act = &"things"
+settings = {
+"at": "v",
+"color": Color(0.784, 0.816, 0.863, 1),
+"life": 0.45,
+"picture": "ring",
+"sizes": Vector2(18.8, 188.0)
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Choke slam"
+clip = ExtResource("choke_slam")
+joins_at = 0.22
+catches_at = 0.49
+hurry = 1.0
+ends_at = 1.8
+starts_at = 84.0
+reach = 110.0
+finds_them = false
+zone = 0
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8")])

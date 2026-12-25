@@ -1,0 +1,296 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lightning_step_cut.tres" id="lightning_step_cut"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/shocked.tres" id="shocked"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_face.tres" id="lands_on_face"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown_forward.tres" id="thrown_forward"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lightning_step.tres" id="lightning_step"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.2
+act = &"shade"
+settings = {
+"strength": 0.33
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.42
+act = &"bolt"
+settings = {
+"count": 1,
+"from": Vector2(-10.0, -190.0),
+"life": 0.12,
+"to": "a.hand",
+"width": 36.0,
+"wild": 12.0
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.56
+act = &"bolt"
+settings = {
+"count": 1,
+"from": Vector2(16.0, -190.0),
+"life": 0.12,
+"to": "a.hand",
+"width": 38.8,
+"wild": 14.0
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.72
+act = &"bolt"
+settings = {
+"count": 3,
+"from": Vector2(0.0, -200.0),
+"life": 0.3,
+"to": "a",
+"width": 57.0,
+"wild": 12.0
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.73
+act = &"things"
+settings = {
+"at": "a.belly",
+"count": 9,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "storm_puff",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.74
+act = &"ghost"
+settings = {
+"color": Color(0.91, 0.949, 1.0, 1),
+"life": 0.3,
+"order": 1,
+"strength": 1.0
+}
+
+[sub_resource type="Resource" id="Cue_6"]
+script = ExtResource("cue")
+time = 0.755
+act = &"show"
+settings = {
+"on": false
+}
+
+[sub_resource type="Resource" id="Cue_7"]
+script = ExtResource("cue")
+time = 0.76
+act = &"bolt"
+settings = {
+"count": 2,
+"from": Vector2(0.0, -46.0),
+"life": 0.24,
+"to": Vector2(62.0, -14.0),
+"width": 50.0,
+"wild": 9.0
+}
+
+[sub_resource type="Resource" id="Cue_8"]
+script = ExtResource("cue")
+time = 0.8
+act = &"bolt"
+settings = {
+"count": 2,
+"from": Vector2(62.0, -14.0),
+"life": 0.24,
+"to": Vector2(118.0, -96.0),
+"width": 50.0,
+"wild": 9.0
+}
+
+[sub_resource type="Resource" id="Cue_9"]
+script = ExtResource("cue")
+time = 0.84
+act = &"bolt"
+settings = {
+"count": 2,
+"from": Vector2(118.0, -96.0),
+"life": 0.24,
+"to": Vector2(166.0, -40.0),
+"width": 50.0,
+"wild": 9.0
+}
+
+[sub_resource type="Resource" id="Cue_10"]
+script = ExtResource("cue")
+time = 0.86
+act = &"appear"
+settings = {
+"ahead": 44.0,
+"side": -1
+}
+
+[sub_resource type="Resource" id="Cue_11"]
+script = ExtResource("cue")
+time = 0.86
+act = &"play"
+settings = {
+"clip": ExtResource("lightning_step_cut")
+}
+
+[sub_resource type="Resource" id="Cue_12"]
+script = ExtResource("cue")
+time = 0.86
+act = &"tint"
+settings = {
+"color": Color(0.627, 0.808, 1.0, 1)
+}
+
+[sub_resource type="Resource" id="Cue_13"]
+script = ExtResource("cue")
+time = 0.87
+act = &"things"
+settings = {
+"at": "a.belly",
+"count": 7,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "storm_puff",
+"sizes": Vector2(35.84, 35.84),
+"spread": Vector2(12.0, 30.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_14"]
+script = ExtResource("cue")
+time = 0.88
+act = &"show"
+settings = {
+"on": true
+}
+
+[sub_resource type="Resource" id="Cue_15"]
+script = ExtResource("cue")
+time = 1.03
+act = &"hit"
+settings = {
+"back": true,
+"by": "blade",
+"last": true,
+"share": 1.0,
+"speed": Vector2(20.0, 0.0),
+"stop": 0.14,
+"type": "cut",
+"zone": 1
+}
+
+[sub_resource type="Resource" id="Cue_16"]
+script = ExtResource("cue")
+time = 1.03
+act = &"play"
+settings = {
+"clip": ExtResource("shocked"),
+"who": "v"
+}
+
+[sub_resource type="Resource" id="Cue_17"]
+script = ExtResource("cue")
+time = 1.04
+act = &"bolt"
+settings = {
+"count": 3,
+"from": "a.hand",
+"life": 0.3,
+"to": "v.chest",
+"width": 38.8,
+"wild": 9.0
+}
+
+[sub_resource type="Resource" id="Cue_18"]
+script = ExtResource("cue")
+time = 1.1
+act = &"shade"
+settings = {
+"strength": 0.12
+}
+
+[sub_resource type="Resource" id="Cue_19"]
+script = ExtResource("cue")
+time = 1.12
+act = &"bolt"
+settings = {
+"count": 4,
+"from": "v.head",
+"life": 0.34,
+"to": "v.legs",
+"width": 36.0,
+"wild": 16.0
+}
+
+[sub_resource type="Resource" id="Cue_20"]
+script = ExtResource("cue")
+time = 1.3
+act = &"bolt"
+settings = {
+"count": 3,
+"from": "v.chest",
+"life": 0.3,
+"to": "v",
+"width": 34.6,
+"wild": 14.0
+}
+
+[sub_resource type="Resource" id="Cue_21"]
+script = ExtResource("cue")
+time = 1.48
+act = &"throw"
+settings = {
+"land": ExtResource("lands_on_face"),
+"speed": Vector2(60.0, -60.0)
+}
+
+[sub_resource type="Resource" id="Cue_22"]
+script = ExtResource("cue")
+time = 1.48
+act = &"play"
+settings = {
+"clip": ExtResource("thrown_forward"),
+"who": "v"
+}
+
+[sub_resource type="Resource" id="Cue_23"]
+script = ExtResource("cue")
+time = 1.5
+act = &"shade"
+settings = {
+"strength": 0.0
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Lightning step"
+clip = ExtResource("lightning_step")
+joins_at = 0.3
+catches_at = 1.03
+hurry = 1.18
+ends_at = 1.5
+starts_at = 124.0
+reach = 194.0
+finds_them = true
+zone = 1
+from_behind = true
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15"), SubResource("Cue_16"), SubResource("Cue_17"), SubResource("Cue_18"), SubResource("Cue_19"), SubResource("Cue_20"), SubResource("Cue_21"), SubResource("Cue_22"), SubResource("Cue_23")])

@@ -65,6 +65,8 @@ var hit_layer: HitLayer
 var recoil: WeaponRecoil = WeaponRecoil.new()
 ## Seconds until a fighter whose blow missed can do something again.
 var open_for: float = 0.0
+## Whether a [FinisherPlay] decides what the fighter does.
+var is_led: bool = false
 
 ## Aims blows.
 var aim_layer: AimLayer = AimLayer.new()
@@ -134,6 +136,8 @@ var _is_new: Dictionary[FilledPart, bool] = {}
 ## Asks the physics where the ground is. Made once, as it is asked dozens of times a tick.
 var _ground_query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.new()
 var _streak: SwingStreak
+## What is held but not shown, see [method hide_weapon].
+var _hidden: Array[BodyPart] = []
 
 
 func _init() -> void:
@@ -241,7 +245,7 @@ func get_cloth_renderers() -> Array[SwiftClothRenderer]:
 
 ## A fighter whose weapon just bounced off something, or whose blow missed, is open for a moment.
 func can_act() -> bool:
-	return not recoil.is_stopped() and open_for <= 0.0 and super()
+	return not is_led and not recoil.is_stopped() and open_for <= 0.0 and super()
 
 
 ## Plays [param clip] from the pose of the one before it, also in this tick and while it is held still. Without
@@ -565,6 +569,55 @@ func get_shield_half_width() -> float:
 	return bone.global_transform.basis_xform(Vector2(_shield_box.size.x * 0.5, 0.0)).length()
 
 
+## Turns the fighter to [param side] at once, 1 or -1, without the motion of turning around.
+func face_at_once(side: float) -> void:
+	_context.facing = int(side)
+	_context.clip_side = int(side)
+	_context.aim = side
+	_context._turn = side
+	_context._head_turn = side
+	_context._wanted_side = side
+	_context.turn_target = 0.0
+	aim = side
+
+
+## Call this after putting the fighter somewhere else at once: the clip is over, and nothing is dragged along
+## from where they were.
+func appear_at_once() -> void:
+	_context.action.stop()
+	_context.action.clip = null
+	motion.set_state(Vector2.ZERO, true, Vector2.UP)
+	force_update_transform()
+	animate(SHORT_STEP)
+	settle_chains()
+	for part: PosedPartRenderer in _posed_parts:
+		part.settle(_bones, _context)
+
+
+## Shows the hand without what it holds, or a flail without its chain and ball if [param only_chain].
+func hide_weapon(only_chain: bool = false) -> void:
+	show_weapon_again()
+	for part: BodyPart in _renderers:
+		var is_held: bool = String(part.bone_name).begins_with(CHAIN)
+		if not only_chain:
+			is_held = is_held or part.bone_name in _item_bones
+		if is_held and _is_shown(part):
+			_show(part, false)
+			_hidden.append(part)
+
+
+func show_weapon_again() -> void:
+	for part: BodyPart in _hidden:
+		if not _gone.has(part):
+			_show(part, true)
+	_hidden.clear()
+
+
+func tint_streak(color: Color) -> void:
+	if _streak != null:
+		_streak.modulate = color
+
+
 ## Puts the clip that is playing back by [param seconds], which slows it down.
 func hold_action_back(seconds: float) -> void:
 	_context.action.time = maxf(_context.action.time - seconds, 0.0)
@@ -707,13 +760,13 @@ func has_zone(zone: int) -> bool:
 	if zone == BodyZone.Id.TORSO:
 		return true
 	# The rig knows this before the bones are built.
-	return _has_human_body() and definition.rig.find_bone(get_zone_bone(zone)) != null
+	return has_human_body() and definition.rig.find_bone(get_zone_bone(zone)) != null
 
 
 ## Returns the bone [param zone] is on. The torso of a body without a spine is the first bone on
 ## its root.
 func get_zone_bone(zone: int) -> StringName:
-	if zone != BodyZone.Id.TORSO or _has_human_body():
+	if zone != BodyZone.Id.TORSO or has_human_body():
 		return BodyZone.all()[zone].bone
 	for bone: BoneDefinition in definition.rig.bones:
 		if not bone.parent_name.is_empty():
@@ -730,13 +783,13 @@ func get_zone_line(zone: int) -> PackedVector2Array:
 	if bone == null:
 		return []
 	var info: BodyZone = BodyZone.all()[zone]
-	if _has_human_body():
+	if has_human_body():
 		return PackedVector2Array([bone.to_global(info.start), bone.to_global(info.end)])
 	var tip: Vector2 = definition.rig.find_bone(bone.name).tip
 	return PackedVector2Array([bone.global_position, bone.to_global(tip)])
 
 
-func _has_human_body() -> bool:
+func has_human_body() -> bool:
 	return definition.rig.find_bone(BodyZone.all()[BodyZone.Id.TORSO].bone) != null
 
 
@@ -846,7 +899,7 @@ func _find_zones() -> void:
 	for zone: BodyZone in BodyZone.all():
 		var node: Node2D = get_bone(get_zone_bone(zone.id)) if has_zone(zone.id) else null
 		var line: PackedVector2Array = [zone.start, zone.end]
-		if node != null and not _has_human_body():
+		if node != null and not has_human_body():
 			line = [Vector2.ZERO, definition.rig.find_bone(node.name).tip]
 		_zone_nodes.append(node)
 		_zone_lines.append(line)

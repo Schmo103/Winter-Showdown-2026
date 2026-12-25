@@ -54,6 +54,11 @@ const COLLAPSE: StringName = &"collapse"
 ## How long a stump spurts, and how often per second.
 const SPURT_TIME: float = 2.2
 const SPURT_RATE: float = 2.6
+## Health that hits which can't kill are taken from.
+const SPARED: float = 10000.0
+## How long a finisher that missed leaves open, compared to a heavy blow. It has swung on for a while already.
+const MISSED_FINISHER: float = 0.7
+const FACE_DOWN_RISE: ActionClip = preload("res://combat/finishers/clips/rise_face_down.tres")
 const HIT_FLASH: Color = Color(2.6, 1.9, 1.7)
 const ARMOR_FLASH: Color = Color(2.0, 2.2, 2.6)
 const BLOCK_FLASH: Color = Color(2.6, 2.2, 1.3)
@@ -127,6 +132,8 @@ var parried_by: FighterBody
 var lock: LockOn = LockOn.new()
 ## Which blow of a combo comes next.
 var combo: Combo = Combo.new(self)
+## What the fighter is in the middle of, as the one who does it or the one it is done to, or null.
+var finisher: FinisherPlay
 ## What a block covers.
 var stance: GuardStance.Id = GuardStance.Id.MID
 ## How high the hands of a block are, in character pixels above the ground. It only follows
@@ -181,6 +188,8 @@ var _holds_room: bool = false
 var _passing: Array[CharacterBody2D] = []
 ## The fall as it is played, for each one that is drawn.
 var _falls: Dictionary[ActionClip, ActionClip] = {}
+## The same for getting up without the fall.
+var _rises: Dictionary[ActionClip, ActionClip] = {}
 
 
 func _ready() -> void:
@@ -199,6 +208,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _splatter == null:
 		_splatter = Splatter.find(self)
+	if finisher != null:
+		_show_bleeding(delta)
+		return
 	parry.step(delta)
 	if parried_by != null and not is_staggered():
 		parried_by = null
@@ -278,9 +290,10 @@ func is_dead() -> bool:
 	return vitals == null or vitals.is_dead()
 
 
-## Nothing hits a fighter who rolls.
+## Nothing hits a fighter who rolls, or who is in the middle of a finisher that has its victim already.
 func can_be_hit() -> bool:
-	return not is_dead() and not is_rolling()
+	var is_busy: bool = finisher != null and finisher.has_them()
+	return not is_dead() and not is_rolling() and not is_busy
 
 
 ## Ends the fight for this fighter without a blow, as a fall off the level does.
@@ -574,9 +587,15 @@ func pick_blow(kind: AttackBook.Kind) -> ActionClip:
 
 ## A blow goes where the mouse was when it started.
 func _on_action_started(clip: ActionClip) -> void:
+	if finisher != null:
+		return
 	if rules.attacks.follows(clip):
 		# It follows right away, although the fighter could do nothing else yet.
 		character.open_for = 0.0
+	var signature: Finisher = rules.attacks.find_finisher(clip)
+	if signature != null:
+		_start_finisher(signature, clip)
+		return
 	if not clip.strikes():
 		combo.start(clip, false)
 		character.aim_layer.aim_at = Vector2.INF
@@ -611,6 +630,130 @@ func _on_action_started(clip: ActionClip) -> void:
 	character.aim_layer.step = _find_step(character.aim_layer.aim_at)
 	character.aim_layer.is_free = _is_way_free(clip)
 	_start_chase()
+
+
+## Returns whether the fighter has all that [param signature] takes, and whoever it is for too.
+func can_finish(signature: Finisher) -> bool:
+	for arm: int in [BodyZone.Id.NEAR_FOREARM, BodyZone.Id.FAR_FOREARM]:
+		if not vitals.has(arm):
+			return false
+	var target: FighterBody = _find_victim(signature)
+	return character.has_human_body() and (target == null or target.character.has_human_body())
+
+
+func _find_victim(signature: Finisher) -> FighterBody:
+	var unit: float = character.get_leg_length() * get_size() / signature.drawn_leg
+	return AutoRange.find_target(self, _find_aim(), signature.reach * unit)
+
+
+func _start_finisher(signature: Finisher, clip: ActionClip) -> void:
+	_target = _find_victim(signature)
+	if _target != null:
+		lock.strike_at(self, _target)
+	combo.start(clip, _target != null)
+	combo.stop()
+	_steps_to = null
+	character.aim_layer.aim_at = Vector2.INF
+	FinisherPlay.start(signature, clip, self, _target)
+
+
+## Leaves the fighter to [param play], or to themselves again if that is null.
+func be_led(play: FinisherPlay) -> void:
+	finisher = play
+	var is_led: bool = play != null
+	character.is_led = is_led
+	(_body as FighterController).is_led = is_led
+	combo.stop()
+	parry.reset()
+	character.recoil.reset()
+	character.open_for = 0.0
+	_broken_off = null
+	parried_by = null
+	shove = 0.0
+	down = 0.0
+	end_chase()
+	character.aim_layer.aim_at = Vector2.INF
+	_last_x = _body.global_position.x
+	_pass_overlapping()
+
+
+## Lets this fighter and [param other] through each other until they are apart again.
+func pass_through(other: FighterBody) -> void:
+	if not other._body in _passing:
+		_passing.append(other._body)
+		_ignore(other._body, true)
+
+
+## Takes one of the hits of a finisher. Only the last one can kill. [param title] is what it says then.
+func suffer(blow: Blow, is_last: bool, title: String) -> void:
+	if is_dead():
+		return
+	blow.defender = self
+	var on_armor: bool = (
+		vitals.armor[blow.zone] > 0.0 and character.is_on_armor(blow.zone, blow.point)
+	)
+	var spared: float = 0.0 if is_last else SPARED
+	vitals.health += spared
+	var outcome: Vitals.Outcome = vitals.take(blow, on_armor, rules)
+	vitals.health = maxf(vitals.health - spared, 0.0 if is_last else 1.0)
+	_show_blow(blow, outcome, on_armor)
+	character.flash(blow.zone, ARMOR_FLASH if on_armor and outcome.stopped > outcome.health_lost else HIT_FLASH)
+	_show_cue(
+		blow.point,
+		FightCues.HIT,
+		46.0 if is_last else 22.0,
+		title,
+		FightCues.Shape.FINISH if is_last else FightCues.Shape.BURST,
+		blow.direction
+	)
+	if outcome.severed:
+		_lose_limb(blow)
+	if outcome.died:
+		_die(blow.direction * blow.push * 1.5, blow.zone, blow.point)
+	was_hit.emit(blow, outcome, false)
+
+
+## Gets up after a finisher, from the face or from the back.
+func rise(is_face_down: bool) -> void:
+	var clip: ActionClip = FACE_DOWN_RISE if is_face_down else _find_rise()
+	if clip == null or is_dead():
+		return
+	character.play_action(clip, character.get_facing())
+	character.recoil.out_of_control = clip.next_from
+	down = clip.length
+
+
+## Returns the end of the fall, from where the fighter lies on the ground.
+func _find_rise() -> ActionClip:
+	var fall: ActionClip = _find_fall()
+	if fall == null:
+		return null
+	if not _rises.has(fall):
+		var first: int = 1
+		for index: int in range(1, fall.keys.size()):
+			if absf(fall.keys[index].spin) >= absf(fall.keys[first].spin):
+				first = index
+		var clip: ActionClip = fall.duplicate() as ActionClip
+		var starts: float = fall.keys[first].time
+		var keys: Array[ActionKey] = []
+		for key: ActionKey in fall.keys.slice(first):
+			var other: ActionKey = key.duplicate() as ActionKey
+			other.time -= starts
+			other.travel -= fall.keys[first].travel
+			keys.append(other)
+		clip.keys = keys
+		clip.length -= starts
+		clip.next_from -= starts
+		_rises[fall] = clip
+	return _rises[fall]
+
+
+## Leaves the fighter open after a finisher that got nobody. [param zone] is where it should have landed.
+func miss_with(zone: int) -> void:
+	var ahead: float = character.get_facing() * character.get_leg_length() * get_size()
+	_show_cue(get_zone_place(zone) + Vector2(ahead, 0.0), FightCues.MISS, 5.0, "Miss")
+	character.stop_action()
+	character.open_for = rules.missed_time.y * MISSED_FINISHER
 
 
 ## An overhead goes for the upper body and an underhand for the legs. The mouse only chooses within
@@ -1122,7 +1265,7 @@ func clashes_with(other: FighterBody) -> bool:
 ## Returns the kind of the weapon blow that strikes now or in a moment, or -1.
 func _get_clashing_kind() -> int:
 	var clip: ActionClip = character.get_action()
-	if clip == null or not clip.strikes() or clip.moves_shield:
+	if clip == null or not clip.strikes() or clip.moves_shield or finisher != null:
 		return -1
 	if clip.strikes_with != ActionClip.Striker.WEAPON or character.recoil.is_stopped():
 		return -1
@@ -1267,6 +1410,9 @@ func _pause_self(seconds: float) -> void:
 func take(blow: Blow) -> void:
 	if is_dead():
 		return
+	if finisher != null:
+		# They were still winding up for it.
+		finisher.break_off()
 	blow.defender = self
 	if _is_guarding_against(blow):
 		if blow.kind == AttackBook.Kind.KICK:
@@ -1471,7 +1617,9 @@ func _is_guarding_against(blow: Blow) -> bool:
 	if not is_guarding():
 		return false
 	var is_covered: bool = blow.on != Blow.On.BODY or covers(blow.zone, blow.point, blow.kind)
-	if blow.kind == AttackBook.Kind.THRUST and rules.attacks.find_drawn(blow.clip) != null:
+	if blow.stopped_by >= 0:
+		is_covered = stance == blow.stopped_by
+	elif blow.kind == AttackBook.Kind.THRUST and rules.attacks.find_drawn(blow.clip) != null:
 		# It is drawn for one height, and only the stance for that stops it, whatever it touches.
 		var by: CharacterDefinition = blow.attacker.character.definition
 		is_covered = stance == rules.attacks.zone_of(by, blow.clip, stance)

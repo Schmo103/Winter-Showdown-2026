@@ -1,12 +1,14 @@
 class_name Combo
 extends RefCounted
-## Keeps track of where a fighter is in the combo of their weapon, see [member AttackSet.combo].
+## Keeps track of where a fighter is in a combo of their weapon, see [member AttackSet.combos]. The first blow
+## decides which one it is.
 ##
 ## Each blow of it follows if its button is pressed from the strike of the one before until shortly after
 ## that is over. A button that comes sooner or later, or another one, strikes the usual blow. A block, a
 ## parry, a miss or being hit ends the combo. With nobody near it goes on, so that it can be practiced.
 
 var _body: FighterBody
+var _combo: WeaponCombo
 ## Which blow of the combo is playing, or -1.
 var _step: int = -1
 ## Whether the next one may follow.
@@ -23,12 +25,13 @@ func _init(body: FighterBody) -> void:
 ## Call this for everything that the fighter starts to do.
 func start(clip: ActionClip, has_target: bool) -> void:
 	var book: AttackBook = _body.rules.attacks
-	var kinds: PackedInt32Array = book.find_combo(_body.character.definition)
-	if book.follows(clip) and _step + 1 < kinds.size():
+	if book.follows(clip) and _combo != null and _step + 1 < _combo.buttons.size():
 		_step += 1
 	else:
-		var is_first: bool = not kinds.is_empty() and book.find_drawn(clip) != null
-		_step = 0 if is_first and book.kind_of(clip) == kinds[0] else -1
+		_combo = null
+		if book.find_drawn(clip) != null:
+			_combo = book.find_combo(_body.character.definition, book.kind_of(clip))
+		_step = 0 if _combo != null else -1
 	_is_open = _step >= 0
 	_has_target = has_target
 	_playing = clip
@@ -47,16 +50,24 @@ func miss() -> void:
 
 ## Returns whether [param clip] is the last blow of a combo of which all the others hit.
 func is_finisher(clip: ActionClip) -> bool:
-	var kinds: PackedInt32Array = _body.rules.attacks.find_combo(_body.character.definition)
-	return _is_open and _step > 0 and _step == kinds.size() - 1 and clip == _playing
+	return _is_open and _step > 0 and _step == _combo.buttons.size() - 1 and clip == _playing
 
 
 ## Returns the [enum AttackBook.Kind] of the blow that may follow the one that is playing, or -1.
 func get_next() -> int:
-	var kinds: PackedInt32Array = _body.rules.attacks.find_combo(_body.character.definition)
-	if not _is_open or _step + 1 >= kinds.size() or _body.character.get_action() != _playing:
+	if not _is_open or _combo == null or _step + 1 >= _combo.buttons.size():
 		return -1
-	return kinds[_step + 1]
+	if _body.character.get_action() != _playing:
+		return -1
+	return _combo.buttons[_step + 1]
+
+
+## Returns the finisher that may follow the blow that is playing, or null if another blow comes first or the
+## fighter can't do it.
+func get_next_finisher() -> Finisher:
+	if get_next() < 0 or _step + 2 < _combo.buttons.size() or _combo.finisher == null:
+		return null
+	return _combo.finisher if _body.can_finish(_combo.finisher) else null
 
 
 ## Call this when the button for [param kind] is pressed. Returns the blow that it goes on with, or null.
@@ -72,6 +83,9 @@ func press(kind: int) -> ActionClip:
 	if next != kind or time < _playing.strike_from - _body.rules.combo_haste:
 		stop()
 		return null
+	var finisher: Finisher = get_next_finisher()
+	if finisher != null:
+		return _body.rules.attacks.find_link(_playing, finisher)
 	return _body.rules.attacks.find_follow_up(_playing, _body.pick_drawn(kind))
 
 
@@ -91,9 +105,12 @@ func find_next_spot() -> float:
 	var kind: int = get_next()
 	if kind < 0:
 		return 0.0
-	var next: DrawnBlow = _body.pick_drawn(kind)
 	var time: float = _body.character.get_action_time()
 	var way: float = maxf(DrawnBlow.travel(_playing, time, get_leave_time()), 0.0)
-	way += DrawnBlow.travel(next.clip, 0.0, next.lands_at)
 	var unit: float = _body.character.get_leg_length() / 100.0
+	var finisher: Finisher = get_next_finisher()
+	if finisher != null:
+		return (way + finisher.starts_at / finisher.drawn_leg * 100.0) * unit * _body.get_size()
+	var next: DrawnBlow = _body.pick_drawn(kind)
+	way += DrawnBlow.travel(next.clip, 0.0, next.lands_at)
 	return (way * unit + next.meets_at) * _body.get_size()

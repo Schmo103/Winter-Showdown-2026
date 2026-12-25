@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="Finisher" format=3]
+
+[ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
+[ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/struck.tres" id="struck"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/thrown_forward.tres" id="thrown_forward"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_face.tres" id="lands_on_face"]
+[ext_resource type="Resource" path="res://combat/finishers/clips/falling_star.tres" id="falling_star"]
+
+[sub_resource type="Resource" id="Cue_0"]
+script = ExtResource("cue")
+time = 0.24
+act = &"things"
+settings = {
+"at": "a",
+"count": 6,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "dust",
+"sizes": Vector2(33.28, 33.28),
+"spread": Vector2(12.0, 3.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[sub_resource type="Resource" id="Cue_1"]
+script = ExtResource("cue")
+time = 0.3
+act = &"trail"
+settings = {
+"every": 3,
+"ghost": {
+"color": Color(0.624, 0.769, 0.941, 1),
+"life": 0.24,
+"strength": 0.55
+},
+"time": 0.5
+}
+
+[sub_resource type="Resource" id="Cue_2"]
+script = ExtResource("cue")
+time = 0.545
+act = &"hit"
+settings = {
+"by": "blade",
+"clip": ExtResource("struck"),
+"last": true,
+"share": 1.0,
+"speed": Vector2(-70.0, -60.0),
+"stop": 0.13,
+"type": "cut",
+"way": Vector2(1.0, 0.6),
+"zone": 0
+}
+
+[sub_resource type="Resource" id="Cue_3"]
+script = ExtResource("cue")
+time = 0.545
+act = &"stroke"
+settings = {
+"at": "v.head",
+"color": Color(0.875, 0.914, 0.961, 1),
+"degrees": 80.0,
+"length": 60.0,
+"life": 0.35,
+"width": 10.0
+}
+
+[sub_resource type="Resource" id="Cue_4"]
+script = ExtResource("cue")
+time = 0.8
+act = &"throw"
+settings = {
+"clip": ExtResource("thrown_forward"),
+"land": ExtResource("lands_on_face"),
+"speed": Vector2(-20.0, -40.0)
+}
+
+[sub_resource type="Resource" id="Cue_5"]
+script = ExtResource("cue")
+time = 0.85
+act = &"things"
+settings = {
+"at": "a",
+"count": 8,
+"drag": 2.0,
+"gravity": -60.0,
+"life": 0.5,
+"picture": "dust",
+"sizes": Vector2(38.4, 38.4),
+"spread": Vector2(12.0, 3.0),
+"stir": 30.0,
+"tumble": 3.0,
+"vary": 0.35
+}
+
+[resource]
+script = ExtResource("finisher")
+title = "Falling star"
+clip = ExtResource("falling_star")
+joins_at = 0.24
+catches_at = 0.545
+hurry = 1.0
+ends_at = 1.0
+starts_at = 74.0
+reach = 100.0
+finds_them = false
+zone = 0
+from_behind = false
+stabs = false
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5")])
