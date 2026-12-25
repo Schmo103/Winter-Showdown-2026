@@ -51,12 +51,16 @@ func _process(_delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
 	_paint()
 	# The compiled library is done before another core would even start.
-	SwiftCloth.waits = QuickMath.library == null
+	var has_library: bool = QuickMath.library != null
+	SwiftCloth.waits = true
 	for character: DamageableCharacter in _members:
 		if character.has_late_parts():
 			character.update_parts()
 			for sheet: SwiftClothRenderer in character.get_cloth_renderers():
-				if sheet.is_waiting():
+				if sheet.is_waiting() and has_library:
+					sheet.solve()
+					sheet.finish_update()
+				elif sheet.is_waiting():
 					# Another core starts right away, while this one goes on with the next fighter.
 					_sheets.append(sheet)
 					_tasks.append(WorkerThreadPool.add_task(sheet.solve, true))
