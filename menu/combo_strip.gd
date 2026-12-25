@@ -14,6 +14,8 @@ const ICON_AT: float = 32.0
 const ICON_SCALE: float = 0.56
 const ICON_LEFT: float = 0.26
 const BUTTON_LEFT: float = 0.59
+## Where the blade or swing is when there is no button beside it.
+const ICON_ALONE: float = 0.46
 const NEXT_LEFT: float = 0.955
 const BUTTON_SCALE: float = 0.8
 ## The most room that one blow takes.
@@ -59,7 +61,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Shows [param combos] with the buttons of a gamepad or a mouse.
+## Shows [param combos] with the buttons of a gamepad or a mouse. On a phone or a tablet the pictures are on the
+## buttons themselves.
 func show_combos(combos: Array[WeaponCombo], is_pad: bool) -> void:
 	_combos = combos
 	_is_pad = is_pad
@@ -109,14 +112,15 @@ func _draw_combo(combo: WeaponCombo, row: int) -> void:
 			HORIZONTAL_ALIGNMENT_CENTER,
 			8
 		)
+	var has_buttons: bool = _is_pad or not TouchScreen.is_main()
 	for index: int in combo.buttons.size():
 		var kind: int = combo.buttons[index]
 		var is_last: bool = index == combo.buttons.size() - 1
 		var grown: float = ICON_SCALE * (LAST_SCALE if is_last else 1.0)
-		_draw_blow(kind, _place_in(combo.buttons, row, index, ICON_LEFT), grown)
+		draw_blow(self, kind, _place_in(combo.buttons, row, index, ICON_LEFT if has_buttons else ICON_ALONE), grown)
 		if not is_last:
 			_draw_arrow(_place_in(combo.buttons, row, index, NEXT_LEFT))
-		if not _is_pad:
+		if has_buttons and not _is_pad:
 			_draw_mouse(kind, _place_in(combo.buttons, row, index, BUTTON_LEFT))
 
 
@@ -132,17 +136,18 @@ func _draw_band() -> void:
 	draw_polyline(band + PackedVector2Array([band[0]]), Ink.BLACK, 3.0, true)
 
 
-func _draw_blow(kind: int, place: Vector2, grown: float) -> void:
+## Draws the picture of the blow [param kind] on [param canvas], around [param place].
+static func draw_blow(canvas: CanvasItem, kind: int, place: Vector2, grown: float) -> void:
 	var is_up: bool = kind == AttackBook.Kind.OVERHEAD
 	if not AttackBook.is_heavy(kind):
-		_draw_inked(STAB, STAB_SHADE, STEEL, STEEL_SHADE, place, Vector2.ONE * grown)
+		_draw_inked(canvas, STAB, STAB_SHADE, STEEL, STEEL_SHADE, place, Vector2.ONE * grown)
 		return
 	var turned: Vector2 = Vector2(grown, grown if is_up else -grown)
-	_draw_inked(_swing(0.0), _swing(0.55), GARNET, GARNET_SHADE, place, turned)
+	_draw_inked(canvas, _swing(0.0), _swing(0.55), GARNET, GARNET_SHADE, place, turned)
 
 
 ## Returns a swing from above that ends in a point. [param inward] leaves out that share of its outer side.
-func _swing(inward: float) -> PackedVector2Array:
+static func _swing(inward: float) -> PackedVector2Array:
 	var outer: PackedVector2Array = []
 	var inner: PackedVector2Array = []
 	for step: int in SWING_STEPS + 1:
@@ -163,15 +168,15 @@ func _swing(inward: float) -> PackedVector2Array:
 	return outer + inner
 
 
-func _draw_inked(
-	shape: PackedVector2Array, shade: PackedVector2Array, light: Color, dark: Color, place: Vector2,
-	grown: Vector2
+static func _draw_inked(
+	canvas: CanvasItem, shape: PackedVector2Array, shade: PackedVector2Array, light: Color, dark: Color,
+	place: Vector2, grown: Vector2
 ) -> void:
 	var where: Transform2D = Transform2D(0.0, grown, 0.0, place)
 	var whole: PackedVector2Array = where * shape
-	draw_polyline(whole + PackedVector2Array([whole[0], whole[1]]), Ink.BLACK, INK, true)
-	draw_colored_polygon(whole, light)
-	draw_colored_polygon(where * shade, dark)
+	canvas.draw_polyline(whole + PackedVector2Array([whole[0], whole[1]]), Ink.BLACK, INK, true)
+	canvas.draw_colored_polygon(whole, light)
+	canvas.draw_colored_polygon(where * shade, dark)
 
 
 func _draw_arrow(place: Vector2) -> void:

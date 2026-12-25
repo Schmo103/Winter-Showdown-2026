@@ -1,3 +1,28 @@
+<style>
+/* A finger that rests on a button would otherwise select it or open a menu. */
+body {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	overscroll-behavior: none;
+}
+@media (pointer: coarse) and (orientation: portrait) {
+	body::after {
+		content: "Turn your device sideways to play";
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2em;
+		text-align: center;
+		font: 24px serif;
+		color: #f2e8d4;
+		background: #14151b;
+	}
+}
+</style>
 <script>
 // No sharper than 1080 lines on phones and tablets and 1440 on anything else. More of them can't be told
 // apart, but would cost a weak graphics chip most of its time.

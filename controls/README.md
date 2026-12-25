@@ -2,7 +2,7 @@
 
 A fighter reads its buttons and its aim from a `VirtualPad` and from nothing else. Whoever plays the fighter fills it in once per physics tick:
 
-- `PlayerDevice`, under the fighter, for someone at this computer. `kind` is mouse and keyboard, one gamepad, or any of them (the one used last), as in practice mode.
+- `PlayerDevice`, under the fighter, for someone at this computer. `kind` is mouse and keyboard, one gamepad, touch, or any of them (the one used last), as in practice mode.
 - `Dummy` for itself.
 - Later, for an online opponent, whatever came over the network. The pad holds only the strength of each action and one place to aim at.
 
@@ -15,6 +15,22 @@ In a fight the mouse is captured and moves a dot in the same zone as the right s
 A menu that shows while the game goes on belongs in the group `PlayerDevice.MENU_GROUP`, so that it gets the mouse.
 
 On the keyboard a quick tap of the run key (Shift) with a direction dashes, and holding it runs, see `PlayerDevice.DASH_TAP`.
+
+## Touch
+
+On a phone or a tablet (`TouchScreen.is_main()`: the browser says that a finger is its main pointer) the menus have buttons to tap, and a fighter with the kind `TOUCH` gets the buttons in `touch/`:
+
+| | |
+|---|---|
+| Stick, anywhere on the left | move, past its ring run, up climbs, down drops through a platform or crouches, or slides in a run |
+| Sword: head, body, legs | thrust there |
+| over, under | overhead, underhand |
+| Shield: high, mid, low | block there, slide the thumb to change |
+| kick, jump, roll, dash, throw, lock on | as they say |
+
+`TouchControls` puts them where the thumbs are, about as big on every screen, `TouchButton` and `TouchStick` draw them. `TouchAim` turns the fighter: toward the nearest opponent, or toward one on the side they steer to. They go away while a menu is open, or in practice while a controller or keyboard is used.
+
+To try it on a computer, open the browser version, press F12 and turn on the phone view, then load the page again.
 
 ## Gamepad
 

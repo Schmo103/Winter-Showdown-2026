@@ -3,7 +3,7 @@ extends Control
 ## Where up to four players sit down, each with their own device, and pick a character.
 ##
 ## A controller joins with A, mouse and keyboard with Space or Enter. Free seats can go to the
-## computer. Anyone can go and make a character, and comes back with it. The fight starts a moment
+## computer. On a phone or a tablet every seat has buttons, see [SeatButtons]. Anyone can go and make a character, and comes back with it. The fight starts a moment
 ## after everyone who sits here is ready, so that more can still join.
 ##
 ## Which fight that is, and how many it takes, is in [VersusSetup].
@@ -70,6 +70,8 @@ var _places: Array[Place] = [null, null, null, null]
 ## The axes of each controller that are pushed now, by controller and axis.
 var _pushed: Dictionary[Vector2i, bool] = {}
 var _start_in: float = START_WAIT
+## Those of each seat, on a phone or a tablet.
+var _buttons: Array[SeatButtons] = []
 
 @onready var _panels: Array[SeatPanel] = [
 	$Margin/List/Seats/Seat1,
@@ -81,6 +83,7 @@ var _start_in: float = START_WAIT
 @onready var _create: Button = $Margin/List/Bottom/Create
 @onready var _heading: Label = $Margin/List/Heading
 @onready var _found: Label = $Margin/List/Bottom/Found
+@onready var _back: PromptLine = $Margin/List/Bottom/Back
 
 
 func _ready() -> void:
@@ -90,9 +93,44 @@ func _ready() -> void:
 		_panels[index].set_title("Player %d" % (index + 1), VersusSetup.COLORS[index])
 	_sit_down_again()
 	_welcome_back()
-	_create.pressed.connect(_obey.bind(Command.CREATE, PlayerDevice.Kind.MOUSE_AND_KEYBOARD, 0))
+	var kind: PlayerDevice.Kind = PlayerDevice.Kind.MOUSE_AND_KEYBOARD
+	if TouchScreen.is_main():
+		kind = PlayerDevice.Kind.TOUCH
+		_prepare_for_fingers()
+	_create.pressed.connect(_obey.bind(Command.CREATE, kind, 0))
 	Input.joy_connection_changed.connect(_on_gamepad_changed)
 	_refresh()
+
+
+func _prepare_for_fingers() -> void:
+	for index: int in _panels.size():
+		_buttons.append(_panels[index].add_buttons())
+		_buttons[index].pressed.connect(_on_seat_pressed.bind(index))
+	_create.custom_minimum_size.y = SeatButtons.HIGH
+	var leave: Button = Button.new()
+	leave.text = "Main menu"
+	leave.focus_mode = Control.FOCUS_NONE
+	leave.custom_minimum_size = Vector2(200.0, SeatButtons.HIGH)
+	leave.pressed.connect(_leave_to.bind(VersusSetup.MENU))
+	_back.text = ""
+	_back.add_child(leave)
+	_back.custom_minimum_size.y = SeatButtons.HIGH
+
+
+## Someone tapped a button on the seat [param index].
+func _on_seat_pressed(command: Command, index: int) -> void:
+	var place: Place = _places[index]
+	if place != null and place.seat.is_computer:
+		if command == Command.COMPUTER:
+			_places[index] = null
+		else:
+			_browse(place, 1 if command == Command.NEXT else -1)
+	elif place == null and command == Command.COMPUTER:
+		_add_computer()
+	else:
+		_obey(command, PlayerDevice.Kind.TOUCH, 0)
+	if is_inside_tree():
+		_refresh()
 
 
 func _process(delta: float) -> void:
@@ -101,9 +139,9 @@ func _process(delta: float) -> void:
 		_status.text = _describe_status()
 		return
 	_start_in -= delta
-	_status.text = "Starts in %d. Others can still join. Press again to start now" % (
-		ceili(_start_in)
-	)
+	_status.text = "Starts in %d. Others can still join. %s to start now" % [
+		ceili(_start_in), "Tap Start" if TouchScreen.is_main() else "Press again"
+	]
 	if _find_free() < 0:
 		_status.text = "Everyone is ready"
 	if _start_in <= 0.0:
@@ -349,16 +387,46 @@ func _refresh() -> void:
 		_found.text += "    %d: %s" % [gamepad + 1, Input.get_joy_name(gamepad)]
 	for index: int in _panels.size():
 		var place: Place = _places[index]
+		if not _buttons.is_empty():
+			var can_browse: bool = place != null and (place.seat.is_computer or not place.is_ready)
+			_buttons[index].offer(_find_offers(place), can_browse and _is_for_fingers(place))
 		if place == null:
 			var hint: String = "Press (A)\nor [Space] to join"
 			if _has_player() and VersusSetup.allows_computer:
 				hint += "\n\n(X) or [C] to add\nthe computer"
+			if TouchScreen.is_main():
+				hint = "(A) to join\nwith a controller"
 			_panels[index].show_empty(hint)
 			continue
 		_panels[index].show_seat(
 			place.seat, _describe_name(place), _describe_choices(place), place.is_ready,
 			_shows_stats(place)
 		)
+
+
+## Returns what the buttons for fingers do at [param place], by what they say. Those who hold something else
+## have no use for them.
+func _find_offers(place: Place) -> Dictionary[Command, String]:
+	if place == null:
+		if _find_place(PlayerDevice.Kind.TOUCH, 0) == null:
+			return {Command.ACCEPT: "Tap to join"}
+		if VersusSetup.allows_computer:
+			return {Command.COMPUTER: "Add the computer"}
+		return {}
+	if place.seat.is_computer:
+		return {Command.COMPUTER: "Send away"}
+	if not _is_for_fingers(place):
+		return {}
+	var stats: String = "Hide" if place.has_stats else "Stats"
+	if not place.is_ready:
+		return {Command.BACK: "Leave", Command.STATS: stats, Command.ACCEPT: "Ready"}
+	if not _is_everyone_ready():
+		return {Command.BACK: "Not yet", Command.STATS: stats}
+	return {Command.BACK: "Not yet", Command.STATS: stats, Command.ACCEPT: "Start"}
+
+
+func _is_for_fingers(place: Place) -> bool:
+	return place.seat.is_computer or place.seat.kind == PlayerDevice.Kind.TOUCH
 
 
 ## The computer has no button for it, so its stats are open while those of any player are.
@@ -386,6 +454,8 @@ func _describe_name(place: Place) -> String:
 
 
 func _describe_choices(place: Place) -> String:
+	if not _buttons.is_empty() and _is_for_fingers(place):
+		return ""
 	if place.seat.is_computer:
 		var lines: PackedStringArray = []
 		if place == _find_computer():

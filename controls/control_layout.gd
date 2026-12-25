@@ -44,6 +44,11 @@ const KEYBOARD_HELP: String = (
 	+ "\n[Space] jump   [Q] roll   [Ctrl] or [C] crouch   [G] throw   [X] lock on or let go   [Esc] pause"
 )
 
+const TOUCH_HELP: String = (
+	"Push the stick past its ring to run, up to climb, down to crouch"
+	+ "\nTouch the sword high or low to aim there, and slide on the shield"
+)
+
 
 ## Adds every action that the Input Map does not have yet.
 static func add_to_input_map() -> void:

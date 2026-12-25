@@ -12,6 +12,7 @@ and open http://localhost:8000. To put it online, upload that folder to any site
 
 - `engine.zip` is Godot 4.7 built for the web by `engine/build.sh`. Godot's own web version is built to be small, this one to be fast, without 3D (`engine/options.py`). The math of `native/` is inside it, because browsers can't load libraries like Windows does.
 - `engine/faster.patch` changes Godot itself, only for builds without threads. Functions and properties that scripts use are remembered instead of looked up in several tables every time, and pictures go straight to the screen instead of through one more copy.
+- On phones and tablets there are buttons on the screen, see `controls/README.md`. Held upright, `head.html` asks to turn the device. The keyboard of the phone opens for the name of a character (`experimental_virtual_keyboard`).
 - `head.html` keeps the picture at 1080 lines on phones and tablets, and at 1440 on other screens.
 - Map pictures are sent as WebP, because compressed for the graphics card they would be 110 MB.
 

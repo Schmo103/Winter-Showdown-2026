@@ -4,11 +4,14 @@ extends Node
 ## this added.
 ##
 ## H puts the dummy back whole, J changes what it does, K gives it the next character's look, and L
-## gives it a shield or takes that away.
+## gives it a shield or takes that away. On a phone or a tablet there are buttons for that.
 
 ## How long a dead player lies there, in seconds.
 const DOWN_TIME: float = 3.0
 const LOG_LINES: int = 6
+const TOUCH_BUTTON: Vector2 = Vector2(120.0, 56.0)
+## Where the buttons for fingers start: beside the plates, and below the one that pauses.
+const TOUCH_BUTTONS_AT: Vector2 = Vector2(20.0, 106.0)
 const SHIELD: PartKit = preload(
 	"res://addons/character_designer/presets/kits/shield/hero_round_shield.tres"
 )
@@ -24,10 +27,14 @@ const NO_SHIELD: PartKit = preload(
 @export var dummy_plate: FighterPlate
 ## What the dummy can look like. Any saved character works.
 @export_dir var looks_folder: String = "res://characters"
+## What is about keys, and in the way of the buttons for fingers.
+@export var keyboard_parts: Array[CanvasItem] = []
 
 var _log: PackedStringArray = []
 var _looks: Array[CharacterDefinition] = []
 var _look: int = 0
+## The button that says what the dummy does, on a phone or a tablet.
+var _mode_button: Button
 
 @onready var _demo: Node = get_parent()
 @onready var _body: FighterBody = player.get_node("Body")
@@ -47,6 +54,28 @@ func _ready() -> void:
 	_body.died.connect(_on_player_died)
 	_body.restored.connect(_let_play.bind(true))
 	_show_log()
+	if TouchScreen.is_main():
+		_add_touch_buttons()
+
+
+func _add_touch_buttons() -> void:
+	for part: CanvasItem in keyboard_parts:
+		part.hide()
+	var row: HBoxContainer = HBoxContainer.new()
+	row.position = TOUCH_BUTTONS_AT
+	var actions: Dictionary[String, Callable] = {
+		"Heal": _put_back, "Next look": _change_look, "Shield": _toggle_shield, "": _change_mode
+	}
+	for text: String in actions:
+		var button: Button = Button.new()
+		button.custom_minimum_size = TOUCH_BUTTON
+		button.focus_mode = Control.FOCUS_NONE
+		button.text = text
+		button.pressed.connect(actions[text])
+		row.add_child(button)
+		_mode_button = button
+	_show_log()
+	player_plate.add_sibling(row)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -55,27 +84,39 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match key.keycode:
 		KEY_H:
-			dummy.get_up()
-			_clean_up()
+			_put_back()
 		KEY_J:
-			dummy.mode = (dummy.mode + 1) % Dummy.Mode.size() as Dummy.Mode
-			_show_log()
+			_change_mode()
 		KEY_K:
-			_look = (_look + 1) % _looks.size()
-			dummy.character.definition = _looks[_look]
-			_show_log()
+			_change_look()
 		KEY_L:
-			_change_shield()
-			_show_log()
+			_toggle_shield()
+
+
+func _put_back() -> void:
+	dummy.get_up()
+	_clean_up()
+
+
+func _change_mode() -> void:
+	dummy.mode = (dummy.mode + 1) % Dummy.Mode.size() as Dummy.Mode
+	_show_log()
+
+
+func _change_look() -> void:
+	_look = (_look + 1) % _looks.size()
+	dummy.character.definition = _looks[_look]
+	_show_log()
 
 
 ## Gives the dummy a shield, or takes away the one it has.
-func _change_shield() -> void:
+func _toggle_shield() -> void:
 	var has_one: bool = dummy.character.has_shield()
 	# A copy, so the saved character stays as it is.
 	var look: CharacterDefinition = _looks[_look].duplicate_deep()
 	(NO_SHIELD if has_one else SHIELD).put_on(look)
 	dummy.character.definition = look
+	_show_log()
 
 
 func _clean_up() -> void:
@@ -136,6 +177,8 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String
 
 
 func _show_log() -> void:
+	if _mode_button != null:
+		_mode_button.text = "Dummy: %s" % Dummy.MODE_NAMES[dummy.mode]
 	log_label.text = (
 		"\n".join(_log)
 		+ "\nThe dummy (now %s) %s.   [H] put it back whole   [J] stand, attack or defend   [K] next look   [L] shield"

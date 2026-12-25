@@ -33,6 +33,7 @@ func _ready() -> void:
 		var button: Button = Button.new()
 		button.text = NAMES.get(group, String(group).capitalize())
 		button.theme_type_variation = &"SmallButton"
+		TouchScreen.make_room(button)
 		button.toggle_mode = true
 		button.button_group = choice
 		button.button_pressed = group == _shown_group

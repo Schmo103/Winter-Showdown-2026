@@ -68,6 +68,8 @@ func _ready() -> void:
 		_looks.add_item("Plain fighter" if look == KitShelf.PLAIN_LOOK else look.capitalize())
 		_looks.set_item_metadata(-1, look)
 	_add_moves()
+	# Fingers can hardly put the caret where they want it.
+	_name.select_all_on_focus = TouchScreen.is_main()
 	_name.max_length = CharacterRecipe.LONGEST_NAME
 	_name.text_changed.connect(func(_text: String) -> void: _is_unsaved = true)
 	_name.text_submitted.connect(func(_text: String) -> void: _on_save_pressed())
@@ -139,6 +141,7 @@ func _add_moves() -> void:
 		var button: Button = Button.new()
 		button.text = CharacterPreview.NAMES[move]
 		button.theme_type_variation = &"SmallButton"
+		TouchScreen.make_room(button)
 		button.toggle_mode = true
 		button.button_group = choice
 		button.button_pressed = move == CharacterPreview.Move.STAND
@@ -148,6 +151,7 @@ func _add_moves() -> void:
 	_stats_button.text = "Stats"
 	_stats_button.tooltip_text = "Show or hide the stats and combos. X on a gamepad."
 	_stats_button.theme_type_variation = &"SmallButton"
+	TouchScreen.make_room(_stats_button)
 	_stats_button.toggle_mode = true
 	_stats_button.button_pressed = _has_stats
 	_stats_button.toggled.connect(_open_stats)

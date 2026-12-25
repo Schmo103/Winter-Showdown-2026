@@ -1,7 +1,7 @@
 class_name PlayerDevice
 extends Node
 ## Presses the [VirtualPad] of a fighter with what a player at this computer holds: mouse and
-## keyboard, one gamepad, or whichever was used last. Put it under a [FighterController].
+## keyboard, one gamepad, the buttons on a touch screen, or whichever was used last. Put it under a [FighterController].
 ##
 ## Which button does what is in [ControlLayout].
 
@@ -10,7 +10,7 @@ const MENU_GROUP: StringName = &"mouse_menus"
 ## Changes between the mouse that stays near the fighter and the free one.
 const FREE_MOUSE_KEY: Key = KEY_M
 
-enum Kind { ANY, MOUSE_AND_KEYBOARD, GAMEPAD }
+enum Kind { ANY, MOUSE_AND_KEYBOARD, GAMEPAD, TOUCH }
 
 ## Turning the wheel counts once. It counts again after it was still for this long, in seconds.
 const WHEEL_REST: float = 0.12
@@ -20,6 +20,9 @@ const STICK_IN_USE: float = 0.3
 
 ## The run key with a direction dashes if it is let go of within this time, in seconds.
 const DASH_TAP: float = 0.2
+## Down on the touch stick crouches after this time, in seconds. Before that it can still become a roll or a
+## drop through a platform.
+const CROUCHES_AFTER: float = 0.22
 
 @export var kind: Kind = Kind.ANY:
 	set(value):
@@ -32,6 +35,12 @@ const DASH_TAP: float = 0.2
 @export var buttons_enabled: bool = true
 
 var _uses_gamepad: bool = false
+var _uses_touch: bool = false
+## The buttons on the screen, if this player can use them.
+var _touch: TouchControls
+var _touch_aim: TouchAim = TouchAim.new()
+## For how long down has been held on the touch stick.
+var _down_for: float = 0.0
 ## The gamepad that was used last.
 var _last_gamepad: int = 0
 ## Where the mouse is in the window.
@@ -69,22 +78,48 @@ func _ready() -> void:
 	_pointer = get_viewport().get_mouse_position()
 	_uses_gamepad = kind == Kind.GAMEPAD
 	_last_gamepad = gamepad
+	if kind == Kind.TOUCH or kind == Kind.ANY and TouchScreen.is_main():
+		_uses_touch = true
+		_add_touch_controls()
+
+
+func _add_touch_controls() -> void:
+	_touch = TouchControls.new()
+	_touch.pressed.connect(func(action: StringName) -> void: _taps[action] = true)
+	_touch.aimed.connect(func(height: float) -> void: _touch_aim.height = height)
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = TouchControls.LAYER
+	layer.add_child(_touch)
+	add_child(layer)
 
 
 ## Returns whether the player aims with the mouse now, and not with a stick.
 func aims_with_mouse() -> bool:
-	return not _uses_gamepad
+	return not _uses_gamepad and not _uses_touch
+
+
+## Returns whether the player uses the buttons on the screen now.
+func is_touch() -> bool:
+	return _uses_touch
+
+
+## Returns what does what on this player's device, for a [PromptLine].
+func get_help() -> String:
+	if _uses_touch:
+		return ControlLayout.TOUCH_HELP
+	return ControlLayout.GAMEPAD_HELP if kind == Kind.GAMEPAD else ControlLayout.KEYBOARD_HELP
 
 
 ## Returns whether the player aims with a cursor that goes anywhere on the screen.
 func has_free_cursor() -> bool:
-	return not _uses_gamepad and not _keeps_mouse_near()
+	return aims_with_mouse() and not _keeps_mouse_near()
 
 
 ## Turns a fighter who does not aim with a free cursor to [param side], 1 for right and -1 for left.
 func face(side: float) -> void:
 	_stick_aim.face(side)
 	_mouse_aim.face(side)
+	_touch_aim.face(side)
 
 
 ## Ignores what is held now until it is let go, so that the button that closed a menu does not
@@ -109,7 +144,9 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if kind != Kind.GAMEPAD:
+	if _touch != null:
+		_touch.visible = _uses_touch and not _is_menu_open()
+	if kind != Kind.GAMEPAD and not _uses_touch:
 		_hold_mouse(_has_focus and _keeps_mouse_near() and not _is_menu_open())
 
 
@@ -133,17 +170,26 @@ func _hold_mouse(on: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and _touch != null:
+		_uses_touch = true
+		_uses_gamepad = false
+		_hold_mouse(false)
 	if not _is_mine(event):
 		return
 	if event is InputEventMouseMotion and _holds_mouse:
 		_mouse_aim.move((event as InputEventMouseMotion).screen_relative)
 		_uses_gamepad = false
+		_uses_touch = false
 		return
 	if event is InputEventMouse:
 		_pointer = (event as InputEventMouse).position
 		_uses_gamepad = false
+		_uses_touch = false
+	elif event is InputEventKey:
+		_uses_touch = false
 	elif event is InputEventJoypadButton or _is_stick_in_use(event):
 		_uses_gamepad = true
+		_uses_touch = false
 		_last_gamepad = event.device
 
 
@@ -171,7 +217,9 @@ func _physics_process(delta: float) -> void:
 	pad.next()
 	if buttons_enabled:
 		_press_buttons(pad)
-		if not _uses_gamepad:
+		if _uses_touch:
+			_read_crouch(pad, delta)
+		elif not _uses_gamepad:
 			_read_dash(pad, delta)
 	_taps.clear()
 	_aim(pad, delta)
@@ -214,8 +262,19 @@ func _read_dash(pad: VirtualPad, delta: float) -> void:
 	_run_held = -1.0
 
 
+## Down on the touch stick also crouches, or slides in a run, as there is no button for it.
+func _read_crouch(pad: VirtualPad, delta: float) -> void:
+	var is_down: bool = pad.is_pressed(ControlLayout.MOVE_DOWN) and _fighter.is_on_floor()
+	_down_for = _down_for + delta if is_down else 0.0
+	if _down_for >= CROUCHES_AFTER and not _fighter.is_climbing():
+		pad.press(ControlLayout.CROUCH)
+
+
 func _aim(pad: VirtualPad, delta: float) -> void:
 	pad.has_aim = true
+	if _uses_touch and body != null:
+		pad.aim = _touch_aim.step(_fighter, body)
+		return
 	if not _uses_gamepad and _keeps_mouse_near():
 		pad.aim = _mouse_aim.step(_fighter, body, delta)
 		return
@@ -231,6 +290,8 @@ func _aim(pad: VirtualPad, delta: float) -> void:
 
 ## Returns how far [param action] is pressed on this player's device, from 0 to 1.
 func _read(action: StringName) -> float:
+	if _uses_touch:
+		return _touch.get_strength(action)
 	if kind == Kind.ANY:
 		return Input.get_action_strength(action)
 	if not _events.has(action):
@@ -261,6 +322,11 @@ func _read_event(event: InputEvent, deadzone: float) -> float:
 
 
 func _is_mine(event: InputEvent) -> bool:
+	if kind == Kind.TOUCH or event is InputEventScreenTouch or event is InputEventScreenDrag:
+		return false
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		# A finger that Godot also reports as a mouse, for the menus.
+		return false
 	return kind == Kind.ANY or _is_of_kind(event) and (
 		kind == Kind.MOUSE_AND_KEYBOARD or event.device == gamepad
 	)

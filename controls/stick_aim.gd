@@ -98,5 +98,11 @@ func _find_opponent(body: FighterBody, side: float) -> FighterBody:
 	return best
 
 
+## Returns whether there is someone to fight on [param side].
+func has_opponent(body: FighterBody, side: float) -> bool:
+	var target: FighterBody = _find_opponent(body, side)
+	return target != null and _is_on_side(body, target, side)
+
+
 func _is_on_side(body: FighterBody, other: FighterBody, side: float) -> bool:
 	return (other.character.global_position.x - body.character.global_position.x) * side > 0.0

@@ -30,6 +30,8 @@ class Seat:
 			return "Computer"
 		if kind == PlayerDevice.Kind.MOUSE_AND_KEYBOARD:
 			return "Mouse and keyboard"
+		if kind == PlayerDevice.Kind.TOUCH:
+			return "Touch"
 		var pad_name: String = Input.get_joy_name(gamepad)
 		return "Controller %d%s" % [gamepad + 1, " (%s)" % pad_name if pad_name else ""]
 

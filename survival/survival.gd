@@ -92,6 +92,8 @@ func _ready() -> void:
 	_pause_menu.resumed.connect(_ignore_held)
 	Input.joy_connection_changed.connect(_on_gamepad_changed)
 	_help.text = _describe_controls()
+	if _devices.any(func(device: PlayerDevice) -> bool: return device != null and device.is_touch()):
+		TouchControls.fit_between(_help)
 	StillPicture.keep(_help)
 	var has_mouse: bool = _devices.any(
 		func(device: PlayerDevice) -> bool: return device.kind != PlayerDevice.Kind.GAMEPAD
@@ -361,8 +363,7 @@ func _on_gamepad_changed(gamepad: int, is_connected_now: bool) -> void:
 func _describe_controls() -> String:
 	var lines: PackedStringArray = []
 	for device: PlayerDevice in _devices:
-		var is_pad: bool = device.kind == PlayerDevice.Kind.GAMEPAD
-		var help: String = ControlLayout.GAMEPAD_HELP if is_pad else ControlLayout.KEYBOARD_HELP
+		var help: String = device.get_help()
 		if not help in lines:
 			lines.append(help)
 	return "\n".join(lines)

@@ -211,6 +211,8 @@ func _refresh() -> void:
 			choice.cards[index].show_state(index == choice.marked, choice.is_done)
 		var is_pad: bool = choice.seat.kind == PlayerDevice.Kind.GAMEPAD
 		choice.hint.text = "(LS) look   (A) pick" if is_pad else "[Click]   or [1] [2] [3] and [Space]"
+		if not is_pad and TouchScreen.is_main():
+			choice.hint.text = "Tap one to pick it"
 		if choice.is_done:
 			choice.hint.text = "Ready"
 		elif PATIENCE - _time < WARNS_FROM:

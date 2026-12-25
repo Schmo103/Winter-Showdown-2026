@@ -121,6 +121,7 @@ func _add_button(parent: Control, text: String, action: Callable) -> void:
 	var button: Button = Button.new()
 	button.text = text
 	button.theme_type_variation = &"SmallButton"
+	TouchScreen.make_room(button)
 	button.pressed.connect(action)
 	parent.add_child(button)
 

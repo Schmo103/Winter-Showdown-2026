@@ -109,7 +109,7 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	_is_moving = false
 	_is_jump_taken = false
-	_was_climbing = _is_climbing()
+	_was_climbing = is_climbing()
 	if movement is FighterMovement:
 		(movement as FighterMovement).is_coasting = false
 		(movement as FighterMovement).vigor = 1.0
@@ -135,7 +135,7 @@ func get_climb_rate() -> float:
 
 ## Returns whether the fighter stays up with its wings now, because jump is held in the air.
 func is_hovering() -> bool:
-	if is_on_floor() or _is_climbing() or character == null or not character.has_wings():
+	if is_on_floor() or is_climbing() or character == null or not character.has_wings():
 		return false
 	return velocity.y >= 0.0 and _pressed(jump_action) and not _pressed(move_down_action)
 
@@ -176,7 +176,7 @@ func _tire(delta: float) -> void:
 		return
 	var is_guarding: bool = character != null and StaminaRules.is_guard(character.get_action())
 	var drain: float = 0.0
-	if _is_climbing():
+	if is_climbing():
 		drain = stamina_rules.climb if climbing.is_climbing_up() else 0.0
 	elif is_hovering():
 		drain = stamina_rules.hover if not stamina.is_out_of_breath else 0.0
@@ -209,7 +209,7 @@ func _read_jump(delta: float) -> void:
 	_since_jump += delta
 	var is_asked: bool = _pressed(move_down_action) and _axis() != 0.0
 	if is_asked and _since_jump <= TOGETHER and velocity.y < 0.0 and _can_act():
-		_is_diving = not is_on_floor() and not _is_climbing()
+		_is_diving = not is_on_floor() and not is_climbing()
 	if _is_diving:
 		if is_on_floor():
 			_is_diving = false
@@ -217,7 +217,7 @@ func _read_jump(delta: float) -> void:
 		else:
 			velocity.y = movement.fast_fall_max_speed
 			_jump_held = false
-	if not _just_pressed(jump_action) or _is_climbing() or _was_climbing:
+	if not _just_pressed(jump_action) or is_climbing() or _was_climbing:
 		return
 	if is_on_floor():
 		_is_jump_taken = (
@@ -248,7 +248,7 @@ func _is_sprinting() -> bool:
 	return _axis() * velocity.x > 0.0 and absf(velocity.x) > movement.walk_speed
 
 
-func _is_climbing() -> bool:
+func is_climbing() -> bool:
 	return climbing != null and climbing.is_climbing()
 
 
@@ -355,7 +355,7 @@ func _dodge(rules: FighterMovement, delta: float, on_floor: bool) -> void:
 
 
 func _can_drop() -> bool:
-	return is_on_floor() and not _is_climbing() and _can_act()
+	return is_on_floor() and not is_climbing() and _can_act()
 
 
 ## Lets the body fall through the platforms it stands on. Solid ground stays.

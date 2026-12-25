@@ -82,7 +82,7 @@ func step(fighter: FighterController, body: FighterBody, delta: float) -> Vector
 	var runs: bool = (
 		fighter.pad.is_pressed(ControlLayout.RUN) and fighter.get_move_direction() != 0.0
 	)
-	if _held_for <= 0.0 and (runs or not _has_opponent(body, _held)):
+	if _held_for <= 0.0 and (runs or not has_opponent(body, _held)):
 		_held = 0.0
 	var pushed: float = 0.0
 	if _height != 0.0:
@@ -92,8 +92,3 @@ func step(fighter: FighterController, body: FighterBody, delta: float) -> Vector
 		# A flick changes to someone else once.
 		_held = 0.0
 	return place
-
-
-func _has_opponent(body: FighterBody, side: float) -> bool:
-	var target: FighterBody = _find_opponent(body, side)
-	return target != null and _is_on_side(body, target, side)

@@ -17,6 +17,8 @@ const LEDGE_WIDTH: float = 288.0
 const GROUND: Vector2 = Vector2(392.0, 262.0)
 const NAME_TOP: Vector2 = Vector2(434.0, 162.0)
 const HINT_TOP: Vector2 = Vector2(480.0, 515.0)
+## Where the buttons for fingers are while nobody sits here.
+const EMPTY_BUTTONS_TOP: float = 214.0
 const ICE_AT: Vector2 = Vector2(392.0, 164.0)
 const OPEN_TIME: float = 0.22
 ## How high the stats are when they are open.
@@ -39,6 +41,8 @@ var _has_stats: bool = false
 ## How far the stats are open, from 0 to 1.
 var _open: float = 0.0
 var _opening: Tween
+## Only there for fingers.
+var _buttons: SeatButtons
 
 @onready var _crystals: IceCrystals = $Crystals
 @onready var _preview: FighterCharacter = $Preview
@@ -65,6 +69,14 @@ func show_empty(hint: String) -> void:
 	_open_stats(false)
 	_empty_hint.text = hint
 	_show_parts()
+
+
+## Adds buttons for fingers and returns them. The one who asked says what they offer.
+func add_buttons() -> SeatButtons:
+	_buttons = SeatButtons.new()
+	add_child(_buttons)
+	_place()
+	return _buttons
 
 
 ## Shows [param seat] with a line that says what its player can do now, and its stats if
@@ -112,7 +124,7 @@ func _show_parts() -> void:
 	_hint.visible = _is_taken
 	if not _is_taken:
 		_preview.hide()
-	queue_redraw()
+	_place()
 
 
 func _place() -> void:
@@ -122,6 +134,8 @@ func _place() -> void:
 	_preview.scale = Vector2.ONE * _between(PREVIEW_SCALE)
 	_name.position.y = _between(NAME_TOP)
 	_hint.position.y = _between(HINT_TOP)
+	if _buttons != null:
+		_buttons.set_row_top(_between(HINT_TOP) if _is_taken else EMPTY_BUTTONS_TOP)
 	_stats.visible = _open > 0.0
 	_stats.offset_top = _name.position.y + _name.size.y - STATS_BEHIND
 	_stats.offset_bottom = _stats.offset_top + STATS_HIGH * _open

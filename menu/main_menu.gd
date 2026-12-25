@@ -48,6 +48,7 @@ func _ready() -> void:
 		setting.pressed.connect(_show_settings)
 	# A browser decides about this itself.
 	_sync.visible = not OS.has_feature("web")
+	_near_mouse.visible = not TouchScreen.is_main()
 	_back.pressed.connect(_close_settings)
 	get_viewport().size_changed.connect(_show_settings)
 	GameSettings.apply()
@@ -67,7 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open_settings() -> void:
 	_list.hide()
 	_settings_list.show()
-	_near_mouse.grab_focus()
+	(_fullscreen if TouchScreen.is_main() else _near_mouse).grab_focus()
 	_hang(_settings_list)
 
 
