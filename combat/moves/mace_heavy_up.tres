@@ -166,7 +166,7 @@ far_arm = Vector2(70.0, 88.3)
 weapon_angle = 241.2
 far_hand_on_weapon = 1.0
 far_grip = 17.3
-near_foot = Vector2(9.9, -23.0)
+near_foot = Vector2(9.9, -23.1)
 near_foot_pitch = 75.7
 far_foot = Vector2(46.7, -46.3)
 far_foot_pitch = -3.9
@@ -185,7 +185,7 @@ far_arm = Vector2(70.0, 89.6)
 weapon_angle = 248.2
 far_hand_on_weapon = 1.0
 far_grip = 17.0
-near_foot = Vector2(12.9, -18.1)
+near_foot = Vector2(12.9, -18.6)
 near_foot_pitch = 74.0
 far_foot = Vector2(50.9, -34.2)
 far_foot_pitch = -8.2
@@ -204,7 +204,7 @@ far_arm = Vector2(69.1, 89.0)
 weapon_angle = 247.0
 far_hand_on_weapon = 1.0
 far_grip = 14.8
-near_foot = Vector2(15.0, -13.1)
+near_foot = Vector2(15.0, -12.7)
 near_foot_pitch = 71.3
 far_foot = Vector2(53.6, -18.6)
 far_foot_pitch = -10.0
@@ -223,8 +223,8 @@ far_arm = Vector2(64.0, 84.0)
 weapon_angle = 241.1
 far_hand_on_weapon = 1.0
 far_grip = 13.4
-near_foot = Vector2(15.5, -11.5)
-near_foot_pitch = 69.7
+near_foot = Vector2(15.5, -9.7)
+near_foot_pitch = 69.5
 far_foot = Vector2(54.3, -11.7)
 far_foot_pitch = -10.0
 
@@ -242,8 +242,8 @@ far_arm = Vector2(55.9, 76.6)
 weapon_angle = 227.4
 far_hand_on_weapon = 1.0
 far_grip = 12.0
-near_foot = Vector2(15.9, -9.9)
-near_foot_pitch = 67.6
+near_foot = Vector2(16.0, -6.4)
+near_foot_pitch = 67.3
 far_foot = Vector2(54.8, -5.0)
 far_foot_pitch = -10.0
 
@@ -261,8 +261,8 @@ far_arm = Vector2(46.2, 68.7)
 weapon_angle = 204.4
 far_hand_on_weapon = 1.0
 far_grip = 10.7
-near_foot = Vector2(16.3, -8.4)
-near_foot_pitch = 65.5
+near_foot = Vector2(16.3, -3.2)
+near_foot_pitch = 65.1
 far_foot = Vector2(55.2, -0.7)
 far_foot_pitch = -10.0
 
@@ -280,8 +280,8 @@ far_arm = Vector2(36.3, 62.5)
 weapon_angle = 178.7
 far_hand_on_weapon = 1.0
 far_grip = 9.5
-near_foot = Vector2(16.6, -7.1)
-near_foot_pitch = 63.6
+near_foot = Vector2(16.6, -0.9)
+near_foot_pitch = 63.1
 far_foot = Vector2(55.4, 0.0)
 far_foot_pitch = -9.3
 
@@ -299,8 +299,8 @@ far_arm = Vector2(27.9, 60.0)
 weapon_angle = 152.3
 far_hand_on_weapon = 1.0
 far_grip = 8.6
-near_foot = Vector2(16.8, -6.2)
-near_foot_pitch = 62.2
+near_foot = Vector2(16.8, 0.0)
+near_foot_pitch = 62.0
 far_foot = Vector2(55.5, 0.0)
 far_foot_pitch = -4.9
 
@@ -318,8 +318,8 @@ far_arm = Vector2(20.4, 60.1)
 weapon_angle = 124.1
 far_hand_on_weapon = 1.0
 far_grip = 8.1
-near_foot = Vector2(16.9, -5.6)
-near_foot_pitch = 61.5
+near_foot = Vector2(16.9, 0.0)
+near_foot_pitch = 61.4
 far_foot = Vector2(55.6, 0.0)
 far_foot_pitch = -0.6
 
@@ -337,8 +337,8 @@ far_arm = Vector2(12.7, 60.3)
 weapon_angle = 97.8
 far_hand_on_weapon = 1.0
 far_grip = 8.0
-near_foot = Vector2(17.0, -5.1)
-near_foot_pitch = 61.0
+near_foot = Vector2(17.0, 0.0)
+near_foot_pitch = 60.9
 far_foot = Vector2(55.6, 0.0)
 
 [sub_resource type="Resource" id="Key_18"]
@@ -355,8 +355,8 @@ far_arm = Vector2(5.1, 60.6)
 weapon_angle = 74.7
 far_hand_on_weapon = 1.0
 far_grip = 8.0
-near_foot = Vector2(17.1, -4.7)
-near_foot_pitch = 60.5
+near_foot = Vector2(17.1, 0.0)
+near_foot_pitch = 60.4
 far_foot = Vector2(55.6, 0.0)
 
 [sub_resource type="Resource" id="Key_19"]
@@ -373,7 +373,7 @@ far_arm = Vector2(-2.1, 61.1)
 weapon_angle = 59.2
 far_hand_on_weapon = 1.0
 far_grip = 8.1
-near_foot = Vector2(17.1, -4.3)
+near_foot = Vector2(17.1, 0.0)
 near_foot_pitch = 60.1
 far_foot = Vector2(55.6, 0.0)
 
@@ -391,8 +391,8 @@ far_arm = Vector2(-8.7, 61.6)
 weapon_angle = 49.9
 far_hand_on_weapon = 1.0
 far_grip = 8.2
-near_foot = Vector2(17.2, -3.9)
-near_foot_pitch = 59.8
+near_foot = Vector2(17.2, 0.0)
+near_foot_pitch = 59.7
 far_foot = Vector2(55.7, 0.0)
 
 [sub_resource type="Resource" id="Key_21"]
@@ -409,7 +409,7 @@ far_arm = Vector2(-14.4, 62.5)
 weapon_angle = 44.8
 far_hand_on_weapon = 1.0
 far_grip = 8.3
-near_foot = Vector2(17.2, -3.6)
+near_foot = Vector2(17.2, 0.0)
 near_foot_pitch = 59.4
 far_foot = Vector2(55.6, 0.0)
 
@@ -427,7 +427,7 @@ far_arm = Vector2(-32.3, 74.8)
 weapon_angle = 38.1
 far_hand_on_weapon = 1.0
 far_grip = 8.8
-near_foot = Vector2(17.4, -3.0)
+near_foot = Vector2(17.4, 0.0)
 near_foot_pitch = 58.3
 far_foot = Vector2(55.6, 0.0)
 
@@ -445,7 +445,7 @@ far_arm = Vector2(-43.6, 87.3)
 weapon_angle = 39.0
 far_hand_on_weapon = 1.0
 far_grip = 9.5
-near_foot = Vector2(17.8, -3.0)
+near_foot = Vector2(17.8, 0.0)
 near_foot_pitch = 56.7
 far_foot = Vector2(55.6, 0.0)
 
@@ -463,7 +463,7 @@ far_arm = Vector2(-44.0, 88.5)
 weapon_angle = 39.8
 far_hand_on_weapon = 1.0
 far_grip = 10.3
-near_foot = Vector2(18.4, -3.1)
+near_foot = Vector2(18.4, 0.0)
 near_foot_pitch = 54.7
 far_foot = Vector2(55.7, 0.0)
 
@@ -481,7 +481,7 @@ far_arm = Vector2(-44.0, 89.0)
 weapon_angle = 40.6
 far_hand_on_weapon = 1.0
 far_grip = 11.1
-near_foot = Vector2(19.0, -3.2)
+near_foot = Vector2(19.0, 0.0)
 near_foot_pitch = 52.4
 far_foot = Vector2(55.6, 0.0)
 
@@ -499,7 +499,7 @@ far_arm = Vector2(-44.0, 89.3)
 weapon_angle = 41.5
 far_hand_on_weapon = 1.0
 far_grip = 11.9
-near_foot = Vector2(19.8, -3.3)
+near_foot = Vector2(19.8, 0.0)
 near_foot_pitch = 49.9
 far_foot = Vector2(55.6, 0.0)
 
@@ -517,7 +517,7 @@ far_arm = Vector2(-44.0, 89.6)
 weapon_angle = 43.1
 far_hand_on_weapon = 1.0
 far_grip = 12.8
-near_foot = Vector2(20.6, -3.5)
+near_foot = Vector2(20.6, 0.0)
 near_foot_pitch = 47.5
 far_foot = Vector2(55.6, 0.0)
 
@@ -535,7 +535,7 @@ far_arm = Vector2(-44.0, 90.0)
 weapon_angle = 49.8
 far_hand_on_weapon = 1.0
 far_grip = 14.0
-near_foot = Vector2(21.4, -3.6)
+near_foot = Vector2(21.3, 0.0)
 near_foot_pitch = 45.2
 far_foot = Vector2(55.6, 0.0)
 
@@ -553,7 +553,7 @@ far_arm = Vector2(-41.5, 90.5)
 weapon_angle = 59.7
 far_hand_on_weapon = 1.0
 far_grip = 15.2
-near_foot = Vector2(22.0, -3.8)
+near_foot = Vector2(22.0, 0.0)
 near_foot_pitch = 43.1
 far_foot = Vector2(55.6, 0.0)
 
@@ -571,7 +571,7 @@ far_arm = Vector2(-35.0, 91.2)
 weapon_angle = 70.1
 far_hand_on_weapon = 1.0
 far_grip = 15.9
-near_foot = Vector2(22.6, -3.9)
+near_foot = Vector2(22.6, 0.0)
 near_foot_pitch = 41.5
 far_foot = Vector2(55.6, 0.0)
 
@@ -589,7 +589,7 @@ far_arm = Vector2(-28.2, 91.7)
 weapon_angle = 78.5
 far_hand_on_weapon = 1.0
 far_grip = 16.0
-near_foot = Vector2(23.0, -4.0)
+near_foot = Vector2(23.0, 0.0)
 near_foot_pitch = 40.4
 far_foot = Vector2(55.6, 0.0)
 
@@ -607,7 +607,7 @@ far_arm = Vector2(-25.0, 92.0)
 weapon_angle = 82.0
 far_hand_on_weapon = 1.0
 far_grip = 16.0
-near_foot = Vector2(23.1, -4.0)
+near_foot = Vector2(23.1, 0.0)
 near_foot_pitch = 40.0
 far_foot = Vector2(55.6, 0.0)
 

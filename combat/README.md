@@ -39,7 +39,7 @@ The overhead and the underhand are heavy attacks. They wind up longer than a thr
 
 Every weapon, and bare hands, has its own drawing for every attack instead of a shared one that is bent to the target: three lights (head, torso and legs, picked by the mouse) and two heavies (up for the head, down for the legs). They are `DrawnBlow` resources in the weapon's `AttackSet`. They always play the same way and reach equally far (`DrawnBlow.reach`), so `AutoRange` and `AimLayer` leave them alone. In the air a fighter still uses the shared ones, because the drawn ones need the ground. The windup shows where the blow goes: low behind the body for the legs, beside the body for the torso, raised for the head.
 
-The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. The dot sits on the opponent where the blow will land (see `ReachCursor` below). A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
+The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. The feet step as much shorter as the body does and always come down where the leg reaches the ground (`FootingLayer`). The dot sits on the opponent where the blow will land (see `ReachCursor` below). A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
 
 An attack set can also have a `combo`, an order of lights and heavies (`Combo`):
 

@@ -799,7 +799,11 @@ func _rebuild() -> void:
 	stance_layer.rules = rules
 	stance_layer.definition = _own
 	_own_and_shared_layers.insert(_own_and_shared_layers.find(_action_layer), stance_layer)
+	var footing_layer: FootingLayer = FootingLayer.new()
+	footing_layer.near_foot = _action_layer.near_foot
+	footing_layer.far_foot = _action_layer.far_foot
 	var place: int = _own_and_shared_layers.find(_action_layer) + 1
+	_own_and_shared_layers.insert(place, footing_layer)
 	_own_and_shared_layers.insert(place, recoil_layer)
 	_own_and_shared_layers.insert(place, _create_guard_layer(false))
 	_own_and_shared_layers.insert(place, aim_layer)

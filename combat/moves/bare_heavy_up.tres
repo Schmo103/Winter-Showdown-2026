@@ -133,7 +133,7 @@ hips_turn = -0.43
 near_arm = Vector2(140.9, 76.0)
 far_arm = Vector2(76.0, 89.1)
 weapon_angle = 241.4
-near_foot = Vector2(29.8, -21.6)
+near_foot = Vector2(29.8, -21.9)
 near_foot_pitch = 75.2
 far_foot = Vector2(131.1, -42.8)
 far_foot_pitch = -5.3
@@ -149,7 +149,7 @@ hips_turn = -0.45
 near_arm = Vector2(142.0, 76.0)
 far_arm = Vector2(76.0, 90.0)
 weapon_angle = 242.5
-near_foot = Vector2(38.6, -15.2)
+near_foot = Vector2(38.6, -15.5)
 near_foot_pitch = 72.7
 far_foot = Vector2(142.7, -26.0)
 far_foot_pitch = -9.8
@@ -165,7 +165,7 @@ hips_turn = -0.45
 near_arm = Vector2(143.3, 80.2)
 far_arm = Vector2(74.4, 87.0)
 weapon_angle = 239.9
-near_foot = Vector2(40.4, -13.4)
+near_foot = Vector2(40.5, -13.2)
 near_foot_pitch = 71.6
 far_foot = Vector2(145.1, -19.9)
 far_foot_pitch = -10.0
@@ -182,8 +182,8 @@ hips_turn = -0.34
 near_arm = Vector2(143.7, 87.5)
 far_arm = Vector2(70.3, 79.8)
 weapon_angle = 232.6
-near_foot = Vector2(42.0, -11.6)
-near_foot_pitch = 69.7
+near_foot = Vector2(42.1, -9.8)
+near_foot_pitch = 69.6
 far_foot = Vector2(147.2, -11.9)
 far_foot_pitch = -10.0
 
@@ -199,8 +199,8 @@ hips_turn = -0.03
 near_arm = Vector2(136.7, 96.8)
 far_arm = Vector2(64.8, 70.7)
 weapon_angle = 211.1
-near_foot = Vector2(43.3, -9.7)
-near_foot_pitch = 67.3
+near_foot = Vector2(43.5, -5.9)
+near_foot_pitch = 67.0
 far_foot = Vector2(148.9, -4.2)
 far_foot_pitch = -10.0
 
@@ -216,8 +216,8 @@ hips_turn = 0.2
 near_arm = Vector2(126.4, 98.7)
 far_arm = Vector2(58.9, 62.2)
 weapon_angle = 195.6
-near_foot = Vector2(44.4, -7.9)
-near_foot_pitch = 64.8
+near_foot = Vector2(44.6, -2.3)
+near_foot_pitch = 64.4
 far_foot = Vector2(150.0, -0.1)
 far_foot_pitch = -10.0
 
@@ -233,8 +233,8 @@ hips_turn = 0.38
 near_arm = Vector2(113.5, 99.0)
 far_arm = Vector2(53.7, 56.8)
 weapon_angle = 181.6
-near_foot = Vector2(45.3, -6.6)
-near_foot_pitch = 62.8
+near_foot = Vector2(45.4, -0.2)
+near_foot_pitch = 62.4
 far_foot = Vector2(150.6, 0.0)
 far_foot_pitch = -7.4
 
@@ -250,8 +250,8 @@ hips_turn = 0.48
 near_arm = Vector2(99.9, 99.0)
 far_arm = Vector2(49.6, 55.6)
 weapon_angle = 168.0
-near_foot = Vector2(45.7, -5.8)
-near_foot_pitch = 61.7
+near_foot = Vector2(45.8, 0.0)
+near_foot_pitch = 61.6
 far_foot = Vector2(151.0, 0.0)
 far_foot_pitch = -1.7
 
@@ -267,8 +267,8 @@ hips_turn = 0.5
 near_arm = Vector2(86.8, 98.9)
 far_arm = Vector2(45.4, 55.0)
 weapon_angle = 155.2
-near_foot = Vector2(46.0, -5.2)
-near_foot_pitch = 61.1
+near_foot = Vector2(46.1, 0.0)
+near_foot_pitch = 60.9
 far_foot = Vector2(151.0, 0.0)
 
 [sub_resource type="Resource" id="Key_16"]
@@ -283,8 +283,8 @@ hips_turn = 0.51
 near_arm = Vector2(73.5, 98.1)
 far_arm = Vector2(41.4, 54.6)
 weapon_angle = 144.7
-near_foot = Vector2(46.3, -4.7)
-near_foot_pitch = 60.5
+near_foot = Vector2(46.3, 0.0)
+near_foot_pitch = 60.4
 far_foot = Vector2(151.0, 0.0)
 
 [sub_resource type="Resource" id="Key_17"]
@@ -299,8 +299,8 @@ hips_turn = 0.53
 near_arm = Vector2(64.0, 97.0)
 far_arm = Vector2(37.8, 54.2)
 weapon_angle = 138.1
-near_foot = Vector2(46.5, -4.2)
-near_foot_pitch = 60.1
+near_foot = Vector2(46.5, 0.0)
+near_foot_pitch = 60.0
 far_foot = Vector2(151.0, 0.0)
 
 [sub_resource type="Resource" id="Key_18"]
@@ -315,7 +315,7 @@ hips_turn = 0.54
 near_arm = Vector2(58.5, 95.9)
 far_arm = Vector2(35.2, 54.0)
 weapon_angle = 135.0
-near_foot = Vector2(46.7, -3.7)
+near_foot = Vector2(46.7, 0.0)
 near_foot_pitch = 59.6
 far_foot = Vector2(151.1, 0.0)
 
@@ -331,7 +331,7 @@ hips_turn = 0.54
 near_arm = Vector2(53.7, 94.6)
 far_arm = Vector2(33.8, 54.0)
 weapon_angle = 132.7
-near_foot = Vector2(46.8, -3.4)
+near_foot = Vector2(46.9, 0.0)
 near_foot_pitch = 59.2
 far_foot = Vector2(151.0, 0.0)
 
@@ -347,7 +347,7 @@ hips_turn = 0.54
 near_arm = Vector2(47.5, 91.4)
 far_arm = Vector2(31.7, 55.9)
 weapon_angle = 131.5
-near_foot = Vector2(47.6, -3.0)
+near_foot = Vector2(47.6, 0.0)
 near_foot_pitch = 57.8
 far_foot = Vector2(151.0, 0.0)
 
@@ -363,7 +363,7 @@ hips_turn = 0.53
 near_arm = Vector2(46.3, 89.4)
 far_arm = Vector2(30.3, 59.0)
 weapon_angle = 132.9
-near_foot = Vector2(49.1, -3.1)
+near_foot = Vector2(49.1, 0.0)
 near_foot_pitch = 55.6
 far_foot = Vector2(151.0, 0.0)
 
@@ -379,7 +379,7 @@ hips_turn = 0.53
 near_arm = Vector2(45.4, 87.7)
 far_arm = Vector2(30.1, 60.0)
 weapon_angle = 134.2
-near_foot = Vector2(51.2, -3.2)
+near_foot = Vector2(51.2, 0.0)
 near_foot_pitch = 53.0
 far_foot = Vector2(151.0, 0.0)
 
@@ -395,7 +395,7 @@ hips_turn = 0.52
 near_arm = Vector2(44.7, 85.8)
 far_arm = Vector2(32.6, 59.5)
 weapon_angle = 135.6
-near_foot = Vector2(53.6, -3.3)
+near_foot = Vector2(53.6, 0.0)
 near_foot_pitch = 50.1
 far_foot = Vector2(151.0, 0.0)
 
@@ -411,8 +411,8 @@ hips_turn = 0.5
 near_arm = Vector2(43.7, 83.1)
 far_arm = Vector2(37.5, 58.6)
 weapon_angle = 137.4
-near_foot = Vector2(56.1, -3.5)
-near_foot_pitch = 47.2
+near_foot = Vector2(56.1, 0.0)
+near_foot_pitch = 47.3
 far_foot = Vector2(151.0, 0.0)
 
 [sub_resource type="Resource" id="Key_25"]
@@ -427,7 +427,7 @@ hips_turn = 0.44
 near_arm = Vector2(42.3, 78.4)
 far_arm = Vector2(43.8, 57.4)
 weapon_angle = 140.7
-near_foot = Vector2(58.5, -3.7)
+near_foot = Vector2(58.5, 0.0)
 near_foot_pitch = 44.6
 far_foot = Vector2(151.0, 0.0)
 
@@ -443,7 +443,7 @@ hips_turn = 0.35
 near_arm = Vector2(40.8, 72.3)
 far_arm = Vector2(50.4, 56.2)
 weapon_angle = 144.5
-near_foot = Vector2(60.6, -3.8)
+near_foot = Vector2(60.5, 0.0)
 near_foot_pitch = 42.3
 far_foot = Vector2(151.0, 0.0)
 
@@ -459,7 +459,7 @@ hips_turn = 0.28
 near_arm = Vector2(39.4, 66.2)
 far_arm = Vector2(56.3, 55.1)
 weapon_angle = 147.9
-near_foot = Vector2(62.0, -3.9)
+near_foot = Vector2(62.0, 0.0)
 near_foot_pitch = 40.7
 far_foot = Vector2(151.0, 0.0)
 
@@ -475,7 +475,7 @@ hips_turn = 0.24
 near_arm = Vector2(38.4, 61.7)
 far_arm = Vector2(60.5, 54.3)
 weapon_angle = 150.3
-near_foot = Vector2(62.7, -4.0)
+near_foot = Vector2(62.7, 0.0)
 near_foot_pitch = 40.0
 far_foot = Vector2(151.0, 0.0)
 
@@ -491,7 +491,7 @@ hips_turn = 0.24
 near_arm = Vector2(38.0, 60.0)
 far_arm = Vector2(62.0, 54.0)
 weapon_angle = 151.1
-near_foot = Vector2(62.7, -4.0)
+near_foot = Vector2(62.7, 0.0)
 near_foot_pitch = 40.0
 far_foot = Vector2(151.0, 0.0)
 
