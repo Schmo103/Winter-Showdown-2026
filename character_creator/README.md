@@ -4,7 +4,7 @@ Open `character_creator.tscn` and press F6. Players make a character here and sa
 
 - **Surprise me** makes up a whole character. **Start from** takes one of the characters in `res://characters` as the start.
 - **Parts** swaps heads, clothes, armor, weapons and shields. **Colors** changes each material. **Build** changes the proportions, but only a little: long arms and short legs win fights.
-- Under the character is what counts in a fight: its weapon, shield and armor. Armor is read from what is drawn, see `combat/README.md`.
+- Under the character is what counts in a fight: its weapon with both combos, its body and its armor. It is the `StatsSlab` of the join screen, laid out wide, and follows every change. **Stats** beside the moves, or X on a gamepad, hides it. Armor is read from what is drawn, see `combat/README.md`.
 - On a gamepad, LB and RB turn the pages, A presses and B goes back. That needs A in `ui_accept` and B in `ui_cancel` in the Input Map, which Godot does not have by default.
 
 ## Saved characters

@@ -1,7 +1,10 @@
 class_name StatsSlab
 extends Control
-## A slab under a character on the join screen that says what their weapon and their body are like,
-## with the combo in the middle and the armor on a figure like in a fight.
+## A slab under a character that says what their weapon and their body are like, with the combos in
+## the middle and the armor on a figure like in a fight.
+##
+## On the join screen it is narrow, with the body below the weapon. In the character creator it
+## [member is_wide], with the body beside the weapon and the strength of the armor of each zone.
 ##
 ## The longer a blade, the better: a whole one is the best there is, and the shortest one the worst.
 
@@ -38,6 +41,27 @@ const GROOVE: Color = Color(0.13, 0.13, 0.17)
 const STEEL: Color = Color(0.62, 0.68, 0.76)
 const STEEL_SHADE: Color = Color(0.36, 0.4, 0.49)
 const CHANGE_TIME: float = 0.18
+## How high it is when it is wide, and how much of its width is for the weapon.
+const WIDE_HIGH: float = 217.0
+const WEAPON_SHARE: float = 0.53
+## Base lines of the first row of the body and of its first zone when it is wide.
+const WIDE_ROWS_AT: float = 50.0
+const ZONES_AT: float = 121.0
+const WIDE_LINE_AT: float = 99.0
+const WIDE_BLADE_LONG: float = 112.0
+const ZONE_HIGH: float = 17.0
+const ZONE_VALUE_AT: float = 128.0
+const WIDE_FIGURE_SCALE: float = 1.2
+const WIDE_FIGURE_TOP: float = 107.0
+## What is said about zones. Of a pair of limbs, the near one.
+const ZONES: Dictionary[String, BodyZone.Id] = {
+	"Head": BodyZone.Id.HEAD,
+	"Torso": BodyZone.Id.TORSO,
+	"Upper arms": BodyZone.Id.NEAR_UPPER_ARM,
+	"Forearms": BodyZone.Id.NEAR_FOREARM,
+	"Thighs": BodyZone.Id.NEAR_THIGH,
+	"Shins": BodyZone.Id.NEAR_SHIN,
+}
 ## What is at least this share of the way from the worst to the best is called medium, and high.
 const MEDIUM_FROM: float = 0.22
 const HIGH_FROM: float = 0.6
@@ -62,6 +86,9 @@ class Row:
 
 
 static var _all: Array[WeaponFacts] = []
+
+## Whether the body is beside the weapon instead of below it.
+@export var is_wide: bool = false
 
 var _weapon: WeaponFacts
 var _body: BodyFacts
@@ -90,8 +117,20 @@ func _ready() -> void:
 
 func _place() -> void:
 	_strip.position = COMBO.position
-	_strip.size = Vector2(size.x - COMBO.position.x * 2.0, COMBO.size.y)
-	_figure.position = Vector2(size.x - SIDE - BodyFigure.FIGURE_SIZE.x, FIGURE_TOP)
+	_strip.size = Vector2(_weapon_wide() - COMBO.position.x * 2.0, COMBO.size.y)
+	_figure.scale = Vector2.ONE * (WIDE_FIGURE_SCALE if is_wide else 1.0)
+	_figure.position = Vector2(
+		size.x - SIDE - BodyFigure.FIGURE_SIZE.x * _figure.scale.x,
+		WIDE_FIGURE_TOP if is_wide else FIGURE_TOP
+	)
+	if _weapon != null:
+		_strip.show_combos(_weapon.combos, _is_pad)
+	queue_redraw()
+
+
+## Returns the width of the part about the weapon.
+func _weapon_wide() -> float:
+	return roundf(size.x * WEAPON_SHARE) if is_wide else size.x
 
 
 ## Shows [param definition], and its combo with the buttons of a gamepad if [param is_pad] says so.
@@ -110,8 +149,6 @@ func show_character(definition: CharacterDefinition, is_pad: bool) -> void:
 	_body = _measure(definition)
 	_place()
 	_strip.visible = _weapon != null
-	if _weapon != null:
-		_strip.show_combos(_weapon.combos, is_pad)
 	_figure.show_whole(_body.zones, _body.has_shield)
 	_weapon_rows = _make_weapon_rows()
 	_body_rows = _make_body_rows()
@@ -216,38 +253,76 @@ func _share_of(index: int) -> float:
 func _draw() -> void:
 	if _body == null:
 		return
-	draw_style_box(get_theme_stylebox(&"panel", &"PanelContainer"), Rect2(EDGE, 0.0, size.x - EDGE * 2.0, SeatPanel.STATS_HIGH - EDGE))
-	var end: float = size.x - SIDE
+	var high: float = WIDE_HIGH if is_wide else SeatPanel.STATS_HIGH
+	draw_style_box(
+		get_theme_stylebox(&"panel", &"PanelContainer"),
+		Rect2(EDGE, 0.0, size.x - EDGE * 2.0, high - EDGE)
+	)
 	if _weapon != null:
-		_write_heading(WEAPON_AT, _weapon.name, end, _weapon.describe_types())
-		var base: float = _draw_rows(ROWS_AT, _weapon_rows, 0, BLADE_FROM, BLADE_LONG, end)
-		_write(SIDE, base, "Speed", Ink.FADED)
-		_write(SIDE + _width_of("Speed") + WORD_GAP, base, _describe_speed(), Ink.CREAM)
-		var push: String = _describe_knockback()
-		_write(end, base, push, Ink.CREAM, true)
-		_write(end - _width_of(push) - WORD_GAP, base, "Knockback", Ink.FADED, true)
-	_draw_line(LINE_AT)
+		_draw_weapon(_weapon_wide() - SIDE)
+	var end: float = size.x - SIDE
+	var first: int = _weapon_rows.size()
+	if is_wide:
+		var left: float = _weapon_wide() + SIDE * 0.5
+		_draw_scratch(Vector2(left - SIDE * 0.5, SIDE), Vector2(left - SIDE * 0.5, high - SIDE))
+		_write_heading(left, WEAPON_AT, "Body", end, _body.size_name)
+		_draw_rows(
+			Vector2(left, WIDE_ROWS_AT), _body_rows, first, BODY_BLADE_FROM - SIDE, WIDE_BLADE_LONG, end
+		)
+		_draw_scratch(Vector2(left, WIDE_LINE_AT), Vector2(end, WIDE_LINE_AT))
+		_draw_zones(Vector2(left, ZONES_AT))
+		return
+	_draw_scratch(Vector2(SIDE, LINE_AT), Vector2(end, LINE_AT))
 	end -= FIGURE_ROOM
-	_write_heading(BODY_AT, "Body", end, _body.size_name)
-	_draw_rows(BODY_ROWS_AT, _body_rows, _weapon_rows.size(), BODY_BLADE_FROM, BODY_BLADE_LONG, end)
+	_write_heading(SIDE, BODY_AT, "Body", end, _body.size_name)
+	_draw_rows(
+		Vector2(SIDE, BODY_ROWS_AT), _body_rows, first, BODY_BLADE_FROM - SIDE, BODY_BLADE_LONG, end
+	)
 
 
-## Draws [param rows] from [param base] down, up to [param end], with blades that start at [param from].
+func _draw_weapon(end: float) -> void:
+	_write_heading(SIDE, WEAPON_AT, _weapon.name, end, _weapon.describe_types())
+	var base: float = _draw_rows(
+		Vector2(SIDE, ROWS_AT), _weapon_rows, 0, BLADE_FROM - SIDE, BLADE_LONG, end
+	)
+	_write(SIDE, base, "Speed", Ink.FADED)
+	_write(SIDE + _width_of("Speed") + WORD_GAP, base, _describe_speed(), Ink.CREAM)
+	var push: String = _describe_knockback()
+	_write(end, base, push, Ink.CREAM, true)
+	_write(end - _width_of(push) - WORD_GAP, base, "Knockback", Ink.FADED, true)
+
+
+## Writes from [param place] down how much the armor of each zone takes.
+func _draw_zones(place: Vector2) -> void:
+	for title: String in ZONES:
+		var strength: float = _body.zones[ZONES[title]]
+		var is_bare: bool = strength <= 0.0
+		_write(place.x, place.y, title, Ink.FADED)
+		_write(
+			place.x + ZONE_VALUE_AT, place.y, "bare" if is_bare else str(roundi(strength)),
+			Ink.FADED if is_bare else Ink.CREAM, true
+		)
+		place.y += ZONE_HIGH
+
+
+## Draws [param rows] from the base line at [param place] down, up to [param end], with blades that start
+## [param from] further right.
 ## Returns the base line of what comes next.
 func _draw_rows(
-	base: float, rows: Array[Row], first: int, from: float, long: float, end: float
+	place: Vector2, rows: Array[Row], first: int, from: float, long: float, end: float
 ) -> float:
+	var base: float = place.y
 	for index: int in rows.size():
-		_write(SIDE, base, rows[index].title, Ink.FADED)
+		_write(place.x, base, rows[index].title, Ink.FADED)
 		_write(end, base, rows[index].value, Ink.CREAM, true)
 		var top: float = base - TEXT_SIZE * 0.3 - BLADE_HIGH * 0.5
-		_draw_blade(Vector2(from, top), long, _share_of(first + index))
+		_draw_blade(Vector2(place.x + from, top), long, _share_of(first + index))
 		base += ROW_HIGH
 	return base
 
 
-func _write_heading(base: float, text: String, end: float, note: String) -> void:
-	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(SIDE, base), text, TITLE_SIZE)
+func _write_heading(left: float, base: float, text: String, end: float, note: String) -> void:
+	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(left, base), text, TITLE_SIZE)
 	Ink.draw_text(
 		self, Ink.TITLE_FONT, Vector2(end, base), note, TITLE_SIZE, Ink.FROST, HORIZONTAL_ALIGNMENT_RIGHT
 	)
@@ -265,12 +340,10 @@ func _write(x: float, base: float, text: String, color: Color, up_to: bool = fal
 	)
 
 
-## Draws a scratch across the slab at [param y].
-func _draw_line(y: float) -> void:
-	var from: Vector2 = Vector2(SIDE, y)
-	var to: Vector2 = Vector2(size.x - SIDE, y)
+func _draw_scratch(from: Vector2, to: Vector2) -> void:
+	var aside: Vector2 = Vector2(1.5, 0.0) if from.x == to.x else Vector2(0.0, 1.5)
 	draw_line(from, to, Ink.BLACK, 2.0)
-	draw_line(from + Vector2(0.0, 1.5), to + Vector2(0.0, 1.5), STEEL_SHADE, 1.0)
+	draw_line(from + aside, to + aside, STEEL_SHADE, 1.0)
 
 
 ## Draws a blade that fills [param share] of a groove.

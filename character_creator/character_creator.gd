@@ -7,20 +7,16 @@ extends Control
 
 const MENU: String = "res://menu/main_menu.tscn"
 const NEW_NAME: String = "Fighter %d"
-## The zones whose armor is shown, by what they are called. Of a pair of limbs, the near one.
-const ARMOR_ZONES: Dictionary[String, BodyZone.Id] = {
-	"head": BodyZone.Id.HEAD,
-	"torso": BodyZone.Id.TORSO,
-	"upper arms": BodyZone.Id.NEAR_UPPER_ARM,
-	"forearms": BodyZone.Id.NEAR_FOREARM,
-	"thighs": BodyZone.Id.NEAR_THIGH,
-	"shins": BodyZone.Id.NEAR_SHIN,
-}
+const STATS_TIME: float = 0.2
+## Seconds between two readings of the stats while a slider moves. Each builds the fighter once more.
+const STATS_PAUSE: float = 0.15
 
 ## Where Back leads to, or "" for the main menu. It counts once.
 static var next_exit: String = ""
 ## The name of the character that was saved last since the screen was opened, or "".
 static var last_saved: String = ""
+## Whether the stats are open, also the next time.
+static var _has_stats: bool = true
 
 var _recipe: CharacterRecipe
 ## The name the shown character is saved under, or "" if it is new.
@@ -30,6 +26,13 @@ var _is_unsaved: bool = false
 var _has_own_work: bool = false
 ## Whether the character has to be built again.
 var _is_stale: bool = false
+## Whether the stats are of an older character, and seconds until they may be read again.
+var _are_stats_stale: bool = false
+var _stats_wait: float = 0.0
+var _opening: Tween
+var _stats_button: Button
+## Whether the player used a gamepad last.
+var _is_pad: bool = false
 ## What to do once the player has said yes.
 var _after_yes: Callable
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -42,7 +45,7 @@ var _exit: String = MENU
 @onready var _looks: OptionButton = %Looks
 @onready var _delete: Button = %Delete
 @onready var _message: Label = %Message
-@onready var _summary: Label = %Summary
+@onready var _stats: StatsSlab = %Stats
 @onready var _tabs: TabContainer = %Tabs
 @onready var _moves: HFlowContainer = %Moves
 @onready var _preview: CharacterPreview = %Preview
@@ -78,6 +81,9 @@ func _ready() -> void:
 	for page: Control in [_parts, _colors, _build]:
 		page.connect(&"changed", _on_changed)
 	_start_new()
+	if _has_stats:
+		_stats.custom_minimum_size.y = StatsSlab.WIDE_HIGH
+	_stats.visible = _has_stats
 	%Surprise.grab_focus()
 
 
@@ -86,10 +92,25 @@ func _exit_tree() -> void:
 
 
 ## Builds the character at most once per frame, however fast a slider moves.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _is_stale:
 		_is_stale = false
 		_show_recipe()
+	_stats_wait -= delta
+	if _are_stats_stale and _has_stats and _stats_wait <= 0.0:
+		_show_stats()
+
+
+## Watches what the player holds, so that the combos show its buttons.
+func _input(event: InputEvent) -> void:
+	var was_pad: bool = _is_pad
+	if event is InputEventJoypadButton:
+		_is_pad = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		_is_pad = false
+	if was_pad != _is_pad:
+		_are_stats_stale = true
+		_stats_button.text = "Stats (X)" if _is_pad else "Stats"
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -103,6 +124,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_turn_page(1)
 	elif button.button_index == JOY_BUTTON_LEFT_SHOULDER:
 		_turn_page(-1)
+	elif button.button_index == JOY_BUTTON_X:
+		_open_stats(not _has_stats)
 
 
 func _turn_page(step: int) -> void:
@@ -121,6 +144,14 @@ func _add_moves() -> void:
 		button.button_pressed = move == CharacterPreview.Move.STAND
 		button.pressed.connect(_preview.play.bind(move))
 		_moves.add_child(button)
+	_stats_button = Button.new()
+	_stats_button.text = "Stats"
+	_stats_button.tooltip_text = "Show or hide the stats and combos. X on a gamepad."
+	_stats_button.theme_type_variation = &"SmallButton"
+	_stats_button.toggle_mode = true
+	_stats_button.button_pressed = _has_stats
+	_stats_button.toggled.connect(_open_stats)
+	_moves.add_child(_stats_button)
 
 
 func _start_new() -> void:
@@ -167,24 +198,30 @@ func _show_recipe() -> void:
 	_colors.show_recipe(_recipe, definition)
 	_build.show_recipe(_recipe, definition)
 	_looks.select(KitShelf.get_looks().find(_recipe.look))
-	_summary.text = _summarize(definition)
+	_are_stats_stale = true
 
 
-## Returns what counts in a fight: the weapon, the shield and the armor.
-func _summarize(definition: CharacterDefinition) -> String:
-	var weapon: String = "bare hands"
-	if definition.weapon != null:
-		weapon = String(WeaponShape.name_of(definition)).replace("_", " ")
-	var armor: PackedStringArray = []
-	for zone_name: String in ARMOR_ZONES:
-		var strength: float = _preview.character.armor_strengths[ARMOR_ZONES[zone_name]]
-		if strength > 0.0:
-			armor.append("%s %d" % [zone_name, roundi(strength)])
-	return "Fights with: %s%s\nArmor: %s" % [
-		weapon,
-		" and a shield" if definition.shield != null else "",
-		", ".join(armor) if not armor.is_empty() else "none",
-	]
+## Opens or closes the stats, which leaves more room for the character.
+func _open_stats(is_open: bool) -> void:
+	_has_stats = is_open
+	_stats_button.set_pressed_no_signal(is_open)
+	if _opening != null:
+		_opening.kill()
+	_opening = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var high: float = StatsSlab.WIDE_HIGH if is_open else 0.0
+	_stats.show()
+	_opening.tween_property(_stats, ^"custom_minimum_size:y", high, STATS_TIME)
+	if is_open:
+		_show_stats()
+	else:
+		_opening.tween_callback(_stats.hide)
+
+
+## Shows what the character is worth in a fight, with the buttons of what the player holds.
+func _show_stats() -> void:
+	_stats_wait = STATS_PAUSE
+	_are_stats_stale = false
+	_stats.show_character(_preview.character.definition, _is_pad)
 
 
 func _list_saved() -> void:

@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://character_creator/colors_page.gd" id="6_colors"]
 [ext_resource type="Script" path="res://character_creator/build_page.gd" id="7_build"]
 [ext_resource type="Texture2D" path="res://ui/pictures/backdrop.jpg" id="8_backdrop"]
+[ext_resource type="Script" path="res://menu/stats_slab.gd" id="9_stats"]
 
 [node name="CharacterCreator" type="Control"]
 layout_mode = 3
@@ -149,12 +150,12 @@ script = ExtResource("2_preview")
 script = ExtResource("3_char")
 rules = ExtResource("4_rules")
 
-[node name="Summary" type="Label" parent="Columns/Middle"]
+[node name="Stats" type="Control" parent="Columns/Middle"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 74)
+clip_contents = true
 layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
+script = ExtResource("9_stats")
+is_wide = true
 
 [node name="Moves" type="HFlowContainer" parent="Columns/Middle"]
 unique_name_in_owner = true
