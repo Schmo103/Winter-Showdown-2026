@@ -2,7 +2,7 @@
 
 Two to four players on one computer, everyone against everyone. `menu/main_menu.tscn` picks the mode, `menu/join_screen.tscn` the players and characters, and `duel.tscn` is the fight. `VersusSetup` carries the choices from one to the next. Run by itself, `duel.tscn` is a fight against the computer.
 
-The join screen belongs to every mode. `VersusSetup` says which scene it starts (`arena`), how many players that takes and whether the computer can play; `choose_versus` and `choose_survival` set all of it. A `Seat` keeps its `number` when someone before it leaves, so take names and colors from there. "Create a character" opens the creator, and the player comes back to their seat with what they saved last.
+The join screen belongs to every mode. `VersusSetup` says which scene it starts (`arena`), how many players that takes and whether the computer can play; `choose_versus` and `choose_survival` set all of it. A `Seat` keeps its `number` when someone before it leaves, so take names and colors from there. "Create a character" opens the creator, and the player comes back to their seat with what they saved last. Under each character `WeaponSlab` says what their weapon is like. `WeaponFacts` in `combat/` works that out from `combat_rules.tres` and `attack_book.tres`, so nothing has to be copied there when they change.
 
 A round goes to the last one standing. Falling off the level counts as dying. If the last ones die in the same tick, nobody gets it. `MatchScore` counts: best of 5 goes to the first who has won 3. In endless mode it only keeps count. Between rounds everyone is whole again, with full stamina and armor.
 

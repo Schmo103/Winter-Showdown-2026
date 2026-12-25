@@ -1,9 +1,9 @@
 class_name SeatPanel
 extends Control
 ## One place on the join screen: a banner in the color of its player, the character they are looking
-## at, and ice that grows around them once they are ready.
+## at, ice that grows around them once they are ready, and what their weapon is like.
 
-const PREVIEW_SCALE: float = 2.25
+const PREVIEW_SCALE: float = 1.85
 const POLE: Texture2D = preload("res://ui/pictures/pole.png")
 const CLOTH: Texture2D = preload("res://ui/pictures/cloth.png")
 const LEDGE: Texture2D = preload("res://ui/pictures/ledge.png")
@@ -12,7 +12,7 @@ const CLOTH_WIDTH: float = 240.0
 const CLOTH_TOP: float = 14.0
 const LEDGE_WIDTH: float = 288.0
 ## Where the feet are, and how far above that the picture of the ledge starts.
-const GROUND: float = 392.0
+const GROUND: float = 282.0
 const SNOW_DEPTH: float = 12.0
 const NOBODY: Color = Color(0.27, 0.29, 0.35)
 const COLORS_DEEP: float = 0.52
@@ -28,6 +28,7 @@ var _is_ready: bool = false
 @onready var _crystals: IceCrystals = $Crystals
 @onready var _preview: FighterCharacter = $Preview
 @onready var _name: Label = $Name
+@onready var _weapon: WeaponSlab = $Weapon
 @onready var _hint: PromptLine = $Hint
 @onready var _empty_hint: PromptLine = $EmptyHint
 
@@ -62,8 +63,10 @@ func show_seat(seat: VersusSetup.Seat, name_line: String, hint: String, is_ready
 	_preview.visible = seat.character != null
 	if seat.character != null and seat.character != _shown:
 		_shown = seat.character
+		_weapon.show_weapon(seat.character)
 		_preview.definition = seat.character
 		_preview.reset_physics_interpolation()
+	_weapon.visible = seat.character != null and _weapon.has_facts()
 
 
 func _show_parts() -> void:
@@ -73,6 +76,7 @@ func _show_parts() -> void:
 	_hint.visible = _is_taken
 	if not _is_taken:
 		_preview.hide()
+		_weapon.hide()
 	queue_redraw()
 
 
@@ -94,9 +98,10 @@ func _draw() -> void:
 	Ink.draw_picture(self, LEDGE, Vector2(middle - LEDGE_WIDTH * 0.5, GROUND - SNOW_DEPTH))
 	var ink: Color = Color.WHITE if _is_taken else Ink.FADED
 	var center: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(middle, 70.0), _title, 34, ink, center, 9)
+	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(middle, 54.0), _title, 34, ink, center, 9)
 	if not _is_taken:
 		return
-	Ink.draw_text(self, Ink.TEXT_FONT, Vector2(middle, 93.0), _device, 17, Ink.CREAM, center)
 	if _is_ready:
-		Ink.draw_text(self, Ink.TITLE_FONT, Vector2(middle, 128.0), "Ready", 30, Ink.FROST, center, 9)
+		Ink.draw_text(self, Ink.TITLE_FONT, Vector2(middle, 82.0), "Ready", 28, Ink.FROST, center, 9)
+	else:
+		Ink.draw_text(self, Ink.TEXT_FONT, Vector2(middle, 75.0), _device, 17, Ink.CREAM, center)

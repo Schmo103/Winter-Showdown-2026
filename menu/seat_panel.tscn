@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://ui/prompt_line.gd" id="4_prompts"]
 [ext_resource type="Script" path="res://ui/slice_box.gd" id="5_box"]
 [ext_resource type="Texture2D" path="res://ui/pictures/plank.png" id="6_plank"]
+[ext_resource type="Script" path="res://menu/weapon_slab.gd" id="7_weapon"]
 
 [sub_resource type="StyleBox" id="StyleBox_plank"]
 content_margin_left = 14.0
@@ -39,9 +40,9 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 8.0
-offset_top = 434.0
+offset_top = 312.0
 offset_right = -8.0
-offset_bottom = 476.0
+offset_bottom = 350.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBox_plank")
@@ -49,14 +50,27 @@ horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
+[node name="Weapon" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 5.0
+offset_top = 351.0
+offset_right = -5.0
+offset_bottom = 512.0
+grow_horizontal = 2
+script = ExtResource("7_weapon")
+
 [node name="Hint" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 480.0
-offset_bottom = 540.0
+offset_top = 513.0
+offset_bottom = 561.0
 grow_horizontal = 2
 script = ExtResource("4_prompts")
+font_size = 16
 alignment = 1
 
 [node name="EmptyHint" type="Control" parent="."]
@@ -64,9 +78,9 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 30.0
-offset_top = 150.0
+offset_top = 110.0
 offset_right = -30.0
-offset_bottom = 300.0
+offset_bottom = 260.0
 grow_horizontal = 2
 script = ExtResource("4_prompts")
 alignment = 1
