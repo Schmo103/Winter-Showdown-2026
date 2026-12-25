@@ -460,7 +460,7 @@ SNOW = [(.22, .26, .44), (.31, .36, .55), (.42, .46, .65), (.58, .57, .73), (.80
 BLOOD, OLD_BLOOD = (0.60, 0.09, 0.16), (0.34, 0.035, 0.085)
 # Each weapon: x, z, length, lean to the right in degrees, which end is up, how much is in the snow.
 STUCK = {
-    "greatsword": (1.66, 5.0, 2.10, -8, "handle", 0.20),
+    "greatsword": (1.66, 5.0, 2.10, -8, "handle", 0.36),
     "spear": (3.30, 5.9, 2.75, 11, "head", 0.10),
     "bearded_axe": (0.66, 5.5, 1.35, -24, "handle", 0.20),
     "round_shield": (2.42, 5.0, 0.86, -16, "", 0.26),
