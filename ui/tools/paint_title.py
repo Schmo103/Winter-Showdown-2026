@@ -1,5 +1,5 @@
-"""Paints the name of the game: WINTER as cold steel with snow on it, SHOWDOWN as steel in the red of
-garnets with frost climbing up it, and the sword between them.
+"""Paints the name of the game in one word: BLOOD as steel in the red of garnets, which freezes over
+towards RIME, cold steel with snow on it. The sword lies under it.
 
     python ui/tools/paint_title.py
 
@@ -17,8 +17,13 @@ from forge import (
 
 FONT = PICTURES.parent / "fonts" / "grenze.ttf"
 WEIGHT = 900
-SIZE = (1320, 640)
+SIZE = (1320, 540)
 WIDTH = 1236
+TOP = 34
+HEIGHT = 372
+BEVEL = 26
+SNOW_FROM = 726
+SWORD = 474
 
 
 def set_word(text, top, height, spacing):
@@ -125,49 +130,58 @@ def sink(mask, across, down):
     return side
 
 
+def freeze(shape):
+    """Returns how cold each spot is. Above 0 it is frozen: a little at the feet of the B, all of it from the R on."""
+    rows, columns = np.arange(shape[0])[:, None] / FINER, np.arange(shape[1])[None] / FINER
+    height = np.clip((TOP + HEIGHT - rows) / HEIGHT, 0, 1)
+    # The edge of the frost climbs slowly under the first letters and steeply through the D.
+    reach = np.interp(columns, [40, 330, 500, 590, 735], [0.13, 0.2, 0.33, 0.5, 1.15])
+    ferns = make_noise(shape, 5 * FINER, 34 * FINER) * 0.09 + make_noise(shape, 34 * FINER) * 0.08
+    return reach - height + ferns
+
+
 def main():
     canvas = Canvas(*SIZE)
-    winter = wear(set_word("WINTER", 34, 268, 9))
-    showdown = wear(set_word("SHOWDOWN", 408, 196, 7))
-    winter_side, showdown_side = sink(winter, -7, 10), sink(showdown, -6, 9)
+    word = wear(set_word("BLOODRIME", TOP, HEIGHT, 12))
+    side = sink(word, -7, 10)
+    cold = freeze(word.shape)
+    frozen = cold > 0
 
-    everything = winter_side | showdown_side
-    canvas.put(INK, ndimage.gaussian_filter(outline(everything, 5.5).astype(float), 0.8 * FINER))
+    canvas.put(INK, ndimage.gaussian_filter(outline(side, 5.5).astype(float), 0.8 * FINER))
+    streaks = make_noise(word.shape, 60 * FINER, 2.0 * FINER, 58) > 0.35
+    for where, low, high in ((side & ~frozen, (20, 6, 14), GARNET[1]), (side & frozen, (30, 36, 56), (58, 70, 98))):
+        canvas.put(low, where)
+        canvas.put(high, where & streaks)
 
-    streaks = make_noise(winter.shape, 60 * FINER, 2.0 * FINER, 58) > 0.35
-    for side, low, high in ((winter_side, (30, 36, 56), (58, 70, 98)), (showdown_side, (20, 6, 14), GARNET[1])):
-        canvas.put(low, side)
-        canvas.put(high, side & streaks)
+    blotches = make_noise(word.shape, 40 * FINER)
+    canvas.put(INK, outline(word, 1.6))
+    red, _, _ = shade(word, BEVEL * FINER, GARNET, blotches)
+    steel, _, _ = shade(word, BEVEL * FINER, STEEL, blotches)
+    canvas.put(red, word)
+    canvas.put((214, 232, 246), word & (cold > -0.02))
+    canvas.put(steel, word & frozen)
+    cracks = draw_cracks(word, 26, 56)
+    edges = np.roll(cracks, (-FINER, FINER * 2), (0, 1)) & word
+    canvas.put(GARNET[-2], edges & ~frozen)
+    canvas.put(STEEL[-2], edges & frozen)
+    canvas.put(INK, cracks)
 
-    blotches = make_noise(winter.shape, 40 * FINER)
-    for mask, bevel, colors in ((winter, 30 * FINER, STEEL), (showdown, 24 * FINER, GARNET)):
-        canvas.put(INK, outline(mask, 1.6))
-        painted, tone, depth = shade(mask, bevel, colors, blotches)
-        canvas.put(painted, mask)
-        cracks = draw_cracks(mask, 17, 62 if mask is winter else 44)
-        canvas.put(colors[-2], np.roll(cracks, (-FINER, FINER * 2), (0, 1)) & mask)
-        canvas.put(INK, cracks)
-    # Frost climbs up the lower word, and turns it into the same steel.
-    frozen, _, _ = shade(showdown, 24 * FINER, STEEL, blotches)
-    rows = np.arange(showdown.shape[0])[:, None] / FINER
-    ferns = make_noise(showdown.shape, 5 * FINER, 34 * FINER) * 0.16 + make_noise(showdown.shape, 34 * FINER) * 0.14
-    cold = (rows - 408) / 196 + ferns
-    canvas.put((214, 232, 246), showdown & (cold > 0.8))
-    canvas.put(frozen, showdown & (cold > 0.83))
-
-    ice = hang_ice(winter_side, None, 9)
-    canvas.put(INK, outline(ice, 1.8) & ~winter)
+    ice = hang_ice(side, None, 14) & frozen
+    canvas.put(INK, outline(ice, 1.8) & ~word)
     canvas.put((206, 224, 242), ice)
     canvas.put((120, 146, 190), ice & np.roll(ice, 2 * FINER, 1) & ~np.roll(ice, -2 * FINER, 1))
-    snow = lay_snow(winter)
+    # Snow stays only on the letters that are cold up to their tops.
+    icy = word.copy()
+    icy[:, : SNOW_FROM * FINER] = False
+    snow = lay_snow(icy)
     canvas.put(INK, outline(snow, 2.0))
-    light, depth = find_facets(snow, 9 * FINER)
+    light, _ = find_facets(snow, 9 * FINER)
     tone = 0.62 + light * 0.42 + make_noise(snow.shape, 24 * FINER, 2 * FINER, 20) * 0.1
     canvas.put(pick(SNOW, np.clip(tone, 0, 0.999)), snow)
 
     sword = Image.open(PICTURES / "title_sword.png").convert("RGBA")
     page = Image.new("RGBA", SIZE)
-    page.paste(sword, ((SIZE[0] - sword.width) // 2, 356 - sword.height // 2))
+    page.paste(sword, ((SIZE[0] - sword.width) // 2, SWORD - sword.height // 2))
     page = np.asarray(page.resize((SIZE[0] * FINER, SIZE[1] * FINER), Image.LANCZOS)).astype(float)
     solid = page[..., 3] > 128
     canvas.put(INK, outline(solid, 2.5))
