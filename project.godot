@@ -33,8 +33,8 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-mouse_cursor/custom_image="res://ui/cursor_dot.png"
-mouse_cursor/custom_image_hotspot=Vector2(16, 16)
+mouse_cursor/custom_image="res://ui/pointer.png"
+mouse_cursor/custom_image_hotspot=Vector2(3, 2)
 
 [editor_plugins]
 

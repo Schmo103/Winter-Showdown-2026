@@ -14,6 +14,9 @@ extends Node2D
 const NEAR: Texture2D = preload("res://ui/cursor_dot.png")
 const FAR: Texture2D = preload("res://ui/cursor_far.png")
 const HOTSPOT: Vector2 = Vector2(16.0, 16.0)
+## The arrow of the menus, as in the project settings.
+const POINTER: Texture2D = preload("res://ui/pointer.png")
+const POINTER_HOTSPOT: Vector2 = Vector2(3.0, 2.0)
 ## In reach, out of reach and the claw, side by side.
 const MARKS: Texture2D = preload("res://combat/effects/aim.png")
 const FRAME: float = 192.0
@@ -134,5 +137,16 @@ func _draw_lock(target: FighterBody) -> void:
 
 
 func _exit_tree() -> void:
+	_show_pointer()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_show_pointer()
+
+
+## Gives the mouse back to the menus.
+func _show_pointer() -> void:
 	if _cursor != null:
-		Input.set_custom_mouse_cursor(NEAR, Input.CURSOR_ARROW, HOTSPOT)
+		_cursor = null
+		Input.set_custom_mouse_cursor(POINTER, Input.CURSOR_ARROW, POINTER_HOTSPOT)

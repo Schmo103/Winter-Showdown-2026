@@ -19,6 +19,12 @@ GOLD = ((255, 240, 190), (240, 200, 90), (170, 122, 48))
 GRAY = ((255, 255, 255), (214, 214, 214), (128, 128, 128))
 
 
+INK_BLACK = (8, 8, 13, 255)
+POINTER_GOLD = (244, 208, 74, 255)
+POINTER_LIGHT = (255, 250, 232, 255)
+POINTER_STEEL = (240, 243, 248, 255)
+POINTER_SHADE = (166, 178, 198, 255)
+
 def noise(rng, grain, stretch=1.0):
     """Clouds from -1 to 1, GRAIN pixels big, drawn out sideways STRETCH times."""
     rough = rng.standard_normal((FULL, FULL))
@@ -250,12 +256,40 @@ def paint_aim():
 
 
 def paint_cursors():
-    """What a free mouse looks like: a drop of gold when a blow would reach, only its rim when it would not."""
-    for name, thick in ("dot", 0), ("far", 20):
-        frame = Sheet(170)
-        shape = arc(46, thick, 0.4, 0.4 + np.pi * 2, False, steps=40) if thick else lump(frame.rng, 52, 14)
-        frame.lay([shape], GOLD, ink=16.0, rough=2.5, shade=0.3)
-        frame.done().crop((16, 16, 176, 176)).resize((32, 32), Image.LANCZOS).save("ui/cursor_%s.png" % name)
+    """What the mouse looks like: an arrow in the menus, and with a free mouse in a fight a dot when a blow would
+    reach and only a ring when it would not. They are 32 pixels wide, so they have clean edges instead of
+    painted ones, which would only look like a blob."""
+    much = 16
+
+    def save(name, draw):
+        big = Image.new("RGBA", (32 * much, 32 * much))
+        draw(ImageDraw.Draw(big))
+        big.resize((32, 32), Image.LANCZOS).save("ui/%s.png" % name)
+
+    def ball(pen, radius, color):
+        pen.ellipse([(16 - radius) * much, (16 - radius) * much, (16 + radius) * much, (16 + radius) * much], color)
+
+    def dot(pen):
+        for radius, color in (9.5, INK_BLACK), (7.2, POINTER_GOLD), (3.0, POINTER_LIGHT):
+            ball(pen, radius, color)
+
+    def ring(pen):
+        for radius, color in (11.5, INK_BLACK), (9.4, POINTER_GOLD), (6.6, INK_BLACK), (4.6, (0, 0, 0, 0)):
+            ball(pen, radius, color)
+
+    def arrow(pen):
+        shape = [(4, 3), (4, 25), (9.4, 20.2), (13, 28.4), (17.2, 26.5), (13.7, 18.6), (20.8, 18.2)]
+        shape = [(x * much, y * much) for x, y in shape]
+        pen.line(shape + shape[:2], INK_BLACK, 4 * much, "curve")
+        for x, y in shape:
+            pen.ellipse([x - 2 * much, y - 2 * much, x + 2 * much, y + 2 * much], INK_BLACK)
+        pen.polygon(shape, POINTER_STEEL)
+        # The side away from the light.
+        pen.polygon([shape[0], shape[6], shape[5], shape[4], (11.2 * much, 19.4 * much)], POINTER_SHADE)
+
+    save("cursor_dot", dot)
+    save("cursor_far", ring)
+    save("pointer", arrow)
 
 
 if __name__ == "__main__":
