@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://t8m63b742kv0"
-path="res://.godot/imported/wolf.png-7fe84a12a3a0ccfb5291b0366cae4c56.ctex"
+uid="uid://bdb6drsh47gyg"
+path="res://.godot/imported/wolf_hind.png-fdfa99fe77eb260511743bed8671ba1d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://combat/finishers/pictures/wolf.png"
-dest_files=["res://.godot/imported/wolf.png-7fe84a12a3a0ccfb5291b0366cae4c56.ctex"]
+source_file="res://combat/finishers/pictures/wolf_hind.png"
+dest_files=["res://.godot/imported/wolf_hind.png-fdfa99fe77eb260511743bed8671ba1d.ctex"]
 
 [params]
 

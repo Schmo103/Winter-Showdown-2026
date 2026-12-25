@@ -14,6 +14,7 @@ extends Node2D
 ## "a", "v"       the feet of the attacker and of the victim
 ## "a.hand", "a.far", "a.foot", "a.near_foot", "a.head", "a.neck", "a.mouth", "a.chest", "a.belly", "a.legs"
 ## "a.tip", "a.edge", "a.middle"  along the weapon, "a.haft" where its chain begins
+## "wolf.mouth", "wolf.back"  of the [SpiritWolf], if it was called
 ## "tag:name"     a thing that flies, by its tag
 ## [/codeblock]
 
@@ -30,6 +31,7 @@ const ACTS: Dictionary[StringName, StringName] = {
 	&"trail": &"_start_trail", &"stream": &"_start_stream", &"fly_to": &"_fly_to", &"remove": &"_remove",
 	&"shade": &"_shade_to", &"order": &"_order", &"tint": &"_tint_streak", &"color": &"_color",
 	&"weapon": &"_show_weapon", &"pause": &"_pause",
+	&"wolf": &"_call_wolf",
 }
 ## How much further the attacker slides than drawn to get to the opponent, in pixels per second.
 const SLIDES: float = 150.0
@@ -93,6 +95,7 @@ var _front: FinisherEffects = FinisherEffects.new()
 var _back: FinisherEffects = FinisherEffects.new()
 var _ghosts: FinisherGhosts = FinisherGhosts.new()
 var _shade: ColorRect = ColorRect.new()
+var _wolf: SpiritWolf
 
 
 ## Starts [param with], whose first clip [param by] plays already as [param opening]. [param at] is whom it is
@@ -155,8 +158,11 @@ func _physics_process(delta: float) -> void:
 	_time += delta * pace
 	if phase == Phase.WINDS_UP:
 		_follow_victim()
+	if _wolf != null:
+		_wolf.step(delta * pace, phase == Phase.HAS_THEM)
 	_run_cues()
 	_step_fighters(delta, pace)
+	_show_wolf()
 	_step_added()
 	_step_end(delta)
 
@@ -326,6 +332,8 @@ func _fade() -> void:
 	_shade_goal = 0.0
 	_front.fade()
 	_back.fade()
+	if _wolf != null:
+		_wolf.leave()
 	attacker.character.visible = true
 	attacker.character.show_weapon_again()
 
@@ -341,7 +349,7 @@ func _step_end(delta: float) -> void:
 	_step_landing(delta)
 	var is_over: bool = _next >= finisher.cues.size() and not attacker.is_led
 	is_over = is_over and (victim == null or not victim.is_led) and _streams.is_empty()
-	if is_over and _front.is_empty() and _back.is_empty() and _ghosts.is_empty():
+	if is_over and _wolf == null and _front.is_empty() and _back.is_empty() and _ghosts.is_empty():
 		if _shade.color.a <= 0.0:
 			queue_free()
 
@@ -751,6 +759,25 @@ func _fly_to(settings: Dictionary) -> void:
 			return from.lerp(find_place(settings.to) + shift, share)
 
 
+## Calls the [SpiritWolf], which knows by itself what to do and when.
+func _call_wolf(_settings: Dictionary) -> void:
+	_wolf = SpiritWolf.new()
+	_wolf.side = _side
+	_wolf.unit = _unit
+	_wolf.stepped.connect(_puff.bind(3))
+	add_child(_wolf)
+	_wolf.begin(_time, find_place)
+
+
+func _show_wolf() -> void:
+	if _wolf == null:
+		return
+	_wolf.show_pose()
+	if _wolf.is_over():
+		_wolf.queue_free()
+		_wolf = null
+
+
 func _remove(settings: Dictionary) -> void:
 	_front.remove(settings.tag)
 	_back.remove(settings.tag)
@@ -834,6 +861,10 @@ func find_place(place: Variant) -> Vector2:
 			if thing != null:
 				return thing.place
 		return _spot
+	if name.begins_with("wolf"):
+		if _wolf == null:
+			return _spot
+		return _wolf.get_mouth() if name == "wolf.mouth" else _wolf.get_back(randf())
 	var part: String = name.get_slice(".", 1) if name.contains(".") else ""
 	if name.begins_with("a"):
 		return _place_on(attacker, part)
