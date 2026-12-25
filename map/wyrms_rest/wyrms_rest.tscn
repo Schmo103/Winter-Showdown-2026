@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://map/cut_picture.gd" id="cut_picture"]
 [ext_resource type="Script" path="res://map/backdrop_layer.gd" id="1_yt84l"]
 [ext_resource type="Shader" path="res://map/bell_gate/sky.gdshader" id="2_k1p1p"]
 [ext_resource type="Texture2D" path="res://map/bell_gate/textures/sky_noise.png" id="3_8qks5"]
@@ -167,28 +168,40 @@ texture_filter = 4
 script = ExtResource("1_yt84l")
 distance = 0.95
 
-[node name="Air" type="Polygon2D" parent="Backdrop/Sky" unique_id=207586435]
+[node name="Air" type="Node2D" parent="Backdrop/Sky" unique_id=207586435]
 material = SubResource("ShaderMaterial_mubnk")
-polygon = PackedVector2Array(-1700, -1700, 1700, -1700, 1700, 20, -1700, 20)
+script = ExtResource("cut_picture")
+whole = Rect2(-1700, -1700, 3400, 1720)
+pieces = PackedInt32Array(-1172, -1004, 2352, 768, -1172, -236, 1800, 24, 652, -236, 528, 24, -1172, -212, 528, 24, -620, -212, 1128, 48, 676, -212, 504, 48, -1172, -188, 504, 24, -1172, -164, 48, 184, -1100, -164, 408, 24, -596, -164, 1080, 24, 796, -164, 384, 24, -1076, -140, 312, 24, -572, -140, 1008, 24, 1108, -140, 72, 24, -476, -116, 288, 48, -92, -116, 360, 24, 1132, -116, 48, 136, -68, -92, 288, 24)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
 [node name="Peaks" type="Node2D" parent="Backdrop" unique_id=1945222115]
 script = ExtResource("1_yt84l")
 distance = 0.85
 
-[node name="Picture" type="Sprite2D" parent="Backdrop/Peaks" unique_id=1302884351]
+[node name="Picture" type="Node2D" parent="Backdrop/Peaks" unique_id=1302884351]
 position = Vector2(-1260, -500)
 scale = Vector2(0.8333333, 0.8333333)
+script = ExtResource("cut_picture")
 texture = ExtResource("4_uc6nb")
-centered = false
+whole = Rect2(0, 0, 3024, 720)
+pieces = PackedInt32Array(2256, 0, 72, 672, 696, 48, 48, 624, 2232, 48, 24, 624, 2328, 48, 24, 624, 744, 72, 48, 600, 2208, 72, 24, 600, 2352, 72, 24, 600, 672, 96, 24, 576, 792, 96, 24, 576, 2184, 96, 24, 576, 2376, 96, 24, 576, 2160, 120, 24, 552, 2808, 120, 48, 600, 648, 144, 24, 528, 816, 144, 24, 528, 2136, 144, 24, 528, 2400, 144, 24, 528, 2784, 144, 24, 576, 2856, 144, 24, 576, 144, 168, 48, 552, 2112, 168, 24, 504, 2424, 168, 24, 504, 2760, 168, 24, 552, 2880, 168, 24, 552, 120, 192, 24, 528, 600, 192, 48, 480, 840, 192, 24, 480, 1968, 192, 96, 480, 2448, 192, 24, 480, 2736, 192, 24, 528, 96, 216, 24, 504, 192, 216, 24, 504, 864, 216, 24, 456, 2064, 216, 48, 456, 2712, 216, 24, 504, 2904, 216, 48, 504, 72, 240, 24, 480, 216, 240, 24, 480, 576, 240, 24, 432, 888, 240, 48, 432, 1200, 240, 72, 432, 1944, 240, 24, 432, 2472, 240, 24, 432, 2544, 240, 48, 480, 2688, 240, 24, 480, 48, 264, 24, 456, 240, 264, 48, 456, 552, 264, 24, 408, 936, 264, 24, 408, 1272, 264, 48, 408, 1752, 264, 72, 408, 2496, 264, 48, 408, 2592, 264, 24, 456, 2664, 264, 24, 456, 0, 288, 48, 432, 288, 288, 24, 432, 480, 288, 72, 384, 960, 288, 24, 384, 1176, 288, 24, 384, 1320, 288, 24, 384, 1728, 288, 24, 384, 1920, 288, 24, 384, 2616, 288, 48, 432, 2952, 288, 48, 432, 312, 312, 72, 408, 456, 312, 24, 408, 984, 312, 96, 360, 1152, 312, 24, 360, 1344, 312, 24, 360, 1440, 312, 96, 360, 1704, 312, 24, 360, 1824, 312, 24, 360, 1896, 312, 24, 360, 3000, 312, 24, 408, 384, 336, 72, 384, 1080, 336, 24, 336, 1128, 336, 24, 336, 1368, 336, 24, 336, 1416, 336, 24, 336, 1536, 336, 24, 336, 1680, 336, 24, 336, 1848, 336, 48, 336, 1104, 360, 24, 312, 1392, 360, 24, 312, 1560, 360, 24, 312, 1632, 360, 48, 312, 1584, 384, 48, 288, 480, 672, 24, 48, 2520, 672, 24, 48)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
 [node name="Woods" type="Node2D" parent="Backdrop" unique_id=100208175]
 script = ExtResource("1_yt84l")
 
-[node name="Picture" type="Sprite2D" parent="Backdrop/Woods" unique_id=167267293]
+[node name="Picture" type="Node2D" parent="Backdrop/Woods" unique_id=167267293]
 position = Vector2(-1260, -330)
 scale = Vector2(0.8333333, 0.8333333)
+script = ExtResource("cut_picture")
 texture = ExtResource("5_jbrv8")
-centered = false
+whole = Rect2(0, 0, 3024, 936)
+pieces = PackedInt32Array(2808, 0, 48, 936, 2880, 0, 72, 936, 48, 24, 48, 912, 2760, 24, 48, 912, 2856, 24, 24, 912, 24, 48, 24, 888, 96, 48, 120, 888, 2736, 48, 24, 888, 2952, 48, 72, 888, 216, 72, 72, 864, 2448, 72, 48, 864, 0, 96, 24, 840, 288, 96, 24, 840, 2496, 96, 24, 840, 2616, 96, 120, 840, 312, 120, 72, 816, 432, 120, 48, 816, 600, 120, 48, 816, 2376, 120, 72, 816, 2592, 120, 24, 816, 384, 144, 48, 792, 480, 144, 24, 792, 552, 144, 48, 792, 648, 144, 24, 792, 696, 144, 48, 792, 2520, 144, 72, 792, 504, 168, 48, 768, 672, 168, 24, 768, 792, 168, 192, 768, 1056, 168, 120, 768, 1200, 168, 48, 768, 1320, 168, 96, 768, 1536, 168, 48, 768, 1632, 168, 48, 768, 1752, 168, 24, 768, 1992, 168, 72, 768, 2112, 168, 72, 768, 2328, 168, 48, 768, 744, 192, 48, 744, 1008, 192, 48, 744, 1176, 192, 24, 744, 1248, 192, 72, 744, 1416, 192, 120, 744, 1584, 192, 48, 744, 1704, 192, 48, 744, 1776, 192, 216, 744, 2064, 192, 48, 744, 2184, 192, 144, 744, 984, 216, 24, 720, 1680, 216, 24, 720)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
 [node name="Grove" type="Node2D" parent="Backdrop" unique_id=818431020]
 script = ExtResource("1_yt84l")
@@ -320,17 +333,25 @@ texture = ExtResource("11_7bx1o")
 centered = false
 offset = Vector2(-224, -324)
 
-[node name="West" type="Sprite2D" parent="Cliffs" unique_id=1468453287]
+[node name="West" type="Node2D" parent="Cliffs" unique_id=1468453287]
 position = Vector2(-1640, -800)
 scale = Vector2(0.6666667, 0.6666667)
+script = ExtResource("cut_picture")
 texture = ExtResource("12_5xx3d")
-centered = false
+whole = Rect2(0, 0, 680, 1800)
+pieces = PackedInt32Array(0, 0, 72, 1800, 72, 48, 24, 1752, 96, 72, 24, 1728, 120, 168, 24, 1632, 144, 192, 24, 1608, 168, 288, 24, 1512, 192, 312, 24, 1488, 216, 360, 24, 1440, 240, 432, 24, 1368, 264, 528, 24, 1272, 288, 576, 24, 1224, 312, 624, 24, 1176, 336, 672, 24, 1128, 360, 696, 72, 1104, 432, 720, 24, 1080, 456, 792, 24, 1008, 480, 840, 24, 960, 504, 936, 24, 864, 528, 960, 152, 72, 528, 1032, 144, 768, 672, 1056, 8, 744)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
-[node name="East" type="Sprite2D" parent="Cliffs" unique_id=1640610501]
+[node name="East" type="Node2D" parent="Cliffs" unique_id=1640610501]
 position = Vector2(1188, -800)
 scale = Vector2(0.6666667, 0.6666667)
+script = ExtResource("cut_picture")
 texture = ExtResource("13_ch4x8")
-centered = false
+whole = Rect2(0, 0, 680, 1800)
+pieces = PackedInt32Array(528, 0, 152, 1800, 504, 48, 24, 1752, 480, 120, 24, 1680, 456, 144, 24, 1656, 432, 240, 24, 1560, 408, 288, 24, 1512, 384, 360, 24, 1440, 360, 384, 24, 1416, 336, 528, 24, 1272, 312, 552, 24, 1248, 288, 576, 24, 1224, 240, 600, 48, 1200, 216, 624, 24, 1176, 192, 672, 24, 1128, 168, 720, 24, 1080, 0, 840, 168, 960)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
 [node name="WestDoor" type="Sprite2D" parent="Cliffs" unique_id=330147465]
 position = Vector2(-1292, -147)
@@ -360,11 +381,14 @@ offset = Vector2(2360, -492)
 
 [node name="Scenery" type="Node2D" parent="." unique_id=1649072859]
 
-[node name="Ribs" type="Sprite2D" parent="Scenery" unique_id=989197554]
+[node name="Ribs" type="Node2D" parent="Scenery" unique_id=989197554]
 scale = Vector2(0.5, 0.5)
+script = ExtResource("cut_picture")
 texture = ExtResource("16_x2xtl")
-centered = false
-offset = Vector2(-140, -704)
+whole = Rect2(-140, -704, 1120, 884)
+pieces = PackedInt32Array(52, -704, 72, 48, 28, -680, 24, 96, -20, -656, 48, 96, 52, -656, 48, 24, 292, -656, 48, 72, -44, -632, 24, 168, 52, -632, 24, 24, 244, -632, 48, 72, -68, -608, 24, 264, 196, -608, 48, 96, 460, -608, 96, 48, 700, -608, 72, 48, 172, -584, 24, 144, 436, -584, 24, 96, 676, -584, 24, 96, -92, -560, 24, 504, -20, -560, 24, 48, 148, -560, 24, 192, 244, -560, 24, 24, 412, -560, 24, 96, 460, -560, 72, 24, 628, -560, 48, 96, 700, -560, 48, 24, 364, -536, 48, 120, 460, -536, 24, 24, 604, -536, 24, 168, 700, -536, 24, 24, 124, -512, 24, 672, 196, -512, 24, 24, 580, -512, 24, 552, -116, -488, 24, 432, 100, -488, 24, 624, 340, -488, 24, 624, 556, -464, 24, 504, 628, -464, 24, 24, 868, -464, 72, 48, 316, -440, 24, 552, 820, -440, 48, 72, 76, -416, 24, 456, 364, -416, 24, 96, 532, -416, 24, 360, 796, -416, 24, 168, 868, -416, 48, 24, -140, -392, 24, 336, 292, -392, 24, 408, 772, -392, 24, 408, 748, -368, 24, 360, 820, -368, 24, 48, 52, -320, 24, 264, 724, -296, 24, 192, 268, -272, 24, 192, 796, -200, 24, 216, -68, -176, 24, 336, 604, -176, 24, 216, 148, -104, 24, 264, 364, -104, 24, 240, 628, -104, 24, 144, 820, -104, 24, 120, -44, -56, 24, 236, 652, -32, 24, 72, 844, -32, 24, 48, 172, -8, 24, 168, 388, -8, 24, 120, -20, 40, 24, 140, 412, 40, 24, 72, 196, 64, 24, 96, 4, 112, 24, 48, 220, 136, 24, 24)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
 [node name="Neck" type="Sprite2D" parent="Scenery" unique_id=1210017882]
 position = Vector2(742, -50)
@@ -373,12 +397,15 @@ texture = ExtResource("17_x16bd")
 centered = false
 offset = Vector2(-304, -220)
 
-[node name="Skull" type="Sprite2D" parent="Scenery" unique_id=944489018]
+[node name="Skull" type="Node2D" parent="Scenery" unique_id=944489018]
 position = Vector2(945, -62)
 scale = Vector2(0.5, 0.5)
+script = ExtResource("cut_picture")
 texture = ExtResource("18_b04cw")
-centered = false
-offset = Vector2(-432, -428)
+whole = Rect2(-432, -428, 864, 492)
+pieces = PackedInt32Array(-264, -428, 120, 120, -312, -404, 48, 120, -144, -404, 72, 408, -72, -380, 24, 384, -336, -356, 24, 72, -48, -356, 24, 360, -384, -332, 48, 72, -24, -332, 24, 360, -240, -308, 96, 24, 0, -308, 48, 336, -168, -284, 24, 288, 48, -284, 72, 312, 120, -260, 24, 312, -192, -236, 24, 240, 144, -236, 24, 288, -216, -212, 24, 144, 168, -212, 24, 264, 192, -188, 96, 240, 288, -164, 72, 144, 360, -140, 24, 72, -240, -44, 48, 72, -264, -20, 24, 48, 288, -20, 48, 72, 336, 4, 24, 48, 360, 28, 24, 24)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
 [node name="DeadTree" type="Sprite2D" parent="Scenery" unique_id=875393639]
 material = SubResource("ShaderMaterial_1w5cb")
@@ -488,23 +515,35 @@ offset = Vector2(816, -224)
 
 [node name="Ground" type="Node2D" parent="." unique_id=362931595]
 
-[node name="RockWest" type="Sprite2D" parent="Ground" unique_id=172344175]
+[node name="RockWest" type="Node2D" parent="Ground" unique_id=172344175]
 position = Vector2(-1204, -96)
 scale = Vector2(0.6666667, 0.6666667)
+script = ExtResource("cut_picture")
 texture = ExtResource("35_6qshv")
-centered = false
+whole = Rect2(0, 0, 1796, 744)
+pieces = PackedInt32Array(0, 0, 48, 48, 744, 0, 432, 744, 1176, 24, 96, 720, 0, 48, 24, 696, 1272, 48, 524, 696, 360, 72, 360, 672, 264, 96, 96, 648, 720, 96, 24, 648, 24, 120, 240, 624)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
-[node name="RockMid" type="Sprite2D" parent="Ground" unique_id=1662898824]
+[node name="RockMid" type="Node2D" parent="Ground" unique_id=1662898824]
 position = Vector2(-22, -18)
 scale = Vector2(0.6666667, 0.6666667)
+script = ExtResource("cut_picture")
 texture = ExtResource("36_udva2")
-centered = false
+whole = Rect2(0, 0, 712, 628)
+pieces = PackedInt32Array(0, 0, 24, 628, 432, 0, 280, 628, 384, 24, 48, 604, 312, 48, 72, 580, 216, 72, 96, 556, 24, 96, 192, 532)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
-[node name="RockEast" type="Sprite2D" parent="Ground" unique_id=349070052]
+[node name="RockEast" type="Node2D" parent="Ground" unique_id=349070052]
 position = Vector2(528, -80)
 scale = Vector2(0.6666667, 0.6666667)
+script = ExtResource("cut_picture")
 texture = ExtResource("37_hpbet")
-centered = false
+whole = Rect2(0, 0, 1012, 720)
+pieces = PackedInt32Array(312, 0, 480, 720, 984, 0, 28, 720, 240, 24, 72, 696, 792, 24, 192, 696, 168, 48, 72, 672, 0, 72, 168, 648)
+seen_from = Rect2(-1100, -600, 2200, 680)
+most_view = Vector2(1100, 810)
 
 [node name="SnowHollow" type="Sprite2D" parent="Ground" unique_id=1359536634]
 scale = Vector2(0.5, 0.5)

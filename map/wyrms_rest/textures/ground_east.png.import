@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwgs5ut4cl5ju"
-path="res://.godot/imported/ground_east.png-b66f78cbc146899b0fc05c3d660fbcb8.ctex"
+path.bptc="res://.godot/imported/ground_east.png-b66f78cbc146899b0fc05c3d660fbcb8.bptc.ctex"
+path.astc="res://.godot/imported/ground_east.png-b66f78cbc146899b0fc05c3d660fbcb8.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://map/wyrms_rest/textures/ground_east.png"
-dest_files=["res://.godot/imported/ground_east.png-b66f78cbc146899b0fc05c3d660fbcb8.ctex"]
+dest_files=["res://.godot/imported/ground_east.png-b66f78cbc146899b0fc05c3d660fbcb8.bptc.ctex", "res://.godot/imported/ground_east.png-b66f78cbc146899b0fc05c3d660fbcb8.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

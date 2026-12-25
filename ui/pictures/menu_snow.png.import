@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddgunnasf4lxn"
-path="res://.godot/imported/menu_snow.png-4b5643447fb6f18768c353d50eabaa67.ctex"
+path.bptc="res://.godot/imported/menu_snow.png-4b5643447fb6f18768c353d50eabaa67.bptc.ctex"
+path.astc="res://.godot/imported/menu_snow.png-4b5643447fb6f18768c353d50eabaa67.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://ui/pictures/menu_snow.png"
-dest_files=["res://.godot/imported/menu_snow.png-4b5643447fb6f18768c353d50eabaa67.ctex"]
+dest_files=["res://.godot/imported/menu_snow.png-4b5643447fb6f18768c353d50eabaa67.bptc.ctex", "res://.godot/imported/menu_snow.png-4b5643447fb6f18768c353d50eabaa67.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

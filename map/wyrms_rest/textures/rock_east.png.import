@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkplu5mwyhajo"
-path="res://.godot/imported/rock_east.png-8174af80d6d3b36ddad587d579ba9b1f.ctex"
+path.bptc="res://.godot/imported/rock_east.png-8174af80d6d3b36ddad587d579ba9b1f.bptc.ctex"
+path.astc="res://.godot/imported/rock_east.png-8174af80d6d3b36ddad587d579ba9b1f.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://map/wyrms_rest/textures/rock_east.png"
-dest_files=["res://.godot/imported/rock_east.png-8174af80d6d3b36ddad587d579ba9b1f.ctex"]
+dest_files=["res://.godot/imported/rock_east.png-8174af80d6d3b36ddad587d579ba9b1f.bptc.ctex", "res://.godot/imported/rock_east.png-8174af80d6d3b36ddad587d579ba9b1f.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

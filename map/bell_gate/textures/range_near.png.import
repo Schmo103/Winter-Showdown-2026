@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c420gbovhylhv"
-path="res://.godot/imported/range_near.png-21745a00663a9df8373570c04542d3c0.ctex"
+path.bptc="res://.godot/imported/range_near.png-21745a00663a9df8373570c04542d3c0.bptc.ctex"
+path.astc="res://.godot/imported/range_near.png-21745a00663a9df8373570c04542d3c0.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://map/bell_gate/textures/range_near.png"
-dest_files=["res://.godot/imported/range_near.png-21745a00663a9df8373570c04542d3c0.ctex"]
+dest_files=["res://.godot/imported/range_near.png-21745a00663a9df8373570c04542d3c0.bptc.ctex", "res://.godot/imported/range_near.png-21745a00663a9df8373570c04542d3c0.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
