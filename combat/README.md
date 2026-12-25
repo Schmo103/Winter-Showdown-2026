@@ -60,7 +60,7 @@ A finisher is an attack for two that is drawn as a whole: teleports, grabs, spel
 - Only the last hit can kill, and whoever is still held then, such as on the swords of Graveyard, goes limp when they are let go.
 - With nobody near, the attacker does all of it alone, for practice.
 
-The pictures of the effects are in `finishers/pieces/` (drawn with the character shader and baked by `tools/bake_props.gd`) and `finishers/pictures/` (painted by `tools/paint_finishers.py`). `FinisherEffects` draws them, `FinisherGhosts` the ghosts of a fighter.
+The pictures of the effects are in `finishers/pieces/` (drawn with the character shader and baked by `tools/bake_props.gd`) and `finishers/pictures/` (painted by `tools/paint_finishers.py`). `FinisherEffects` draws them, `FinisherGhosts` the ghosts of a fighter. The wolf of "Spirit wolf" is a puppet of its own: `SpiritWolf` bends the six `wolf_*` pictures along their bones, and holds its poses, its run and where it drags the opponent. Its times have to match the cues in `finishers/spirit_wolf.tres`.
 
 | | First combo | Second combo |
 |---|---|---|
