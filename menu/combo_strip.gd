@@ -10,10 +10,11 @@ const ROW: float = 47.0
 const TITLE_AT: float = 14.0
 const ICON_AT: float = 32.0
 ## How big the blade or swing is drawn, how much of the room of a blow it takes from the left, and where the
-## button is.
+## button and the arrow to the next blow are.
 const ICON_SCALE: float = 0.56
-const ICON_LEFT: float = 0.3
-const BUTTON_LEFT: float = 0.65
+const ICON_LEFT: float = 0.26
+const BUTTON_LEFT: float = 0.59
+const NEXT_LEFT: float = 0.955
 const BUTTON_SCALE: float = 0.8
 ## The most room that one blow takes.
 const WIDEST: float = 86.0
@@ -114,7 +115,7 @@ func _draw_combo(combo: WeaponCombo, row: int) -> void:
 		var grown: float = ICON_SCALE * (LAST_SCALE if is_last else 1.0)
 		_draw_blow(kind, _place_in(combo.buttons, row, index, ICON_LEFT), grown)
 		if not is_last:
-			_draw_arrow(_place_in(combo.buttons, row, index, 1.0))
+			_draw_arrow(_place_in(combo.buttons, row, index, NEXT_LEFT))
 		if not _is_pad:
 			_draw_mouse(kind, _place_in(combo.buttons, row, index, BUTTON_LEFT))
 
