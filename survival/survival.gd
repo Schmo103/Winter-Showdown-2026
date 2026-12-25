@@ -92,6 +92,7 @@ func _ready() -> void:
 	_pause_menu.resumed.connect(_ignore_held)
 	Input.joy_connection_changed.connect(_on_gamepad_changed)
 	_help.text = _describe_controls()
+	StillPicture.keep(_help)
 	var has_mouse: bool = _devices.any(
 		func(device: PlayerDevice) -> bool: return device.kind != PlayerDevice.Kind.GAMEPAD
 	)

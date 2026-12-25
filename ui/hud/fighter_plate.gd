@@ -26,6 +26,7 @@ var _seen: int = 0
 
 func _ready() -> void:
 	resized.connect(_fit_title)
+	StillPicture.keep(_figure)
 
 
 ## Shows [param fighter], whose body is [param new_body].
