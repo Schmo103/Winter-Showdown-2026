@@ -59,11 +59,14 @@ var _is_striking: bool = false
 var _cursor: Texture2D = null
 ## Whom the mark goes along with, where it belongs seen from their feet, and how far off that it still is.
 var _under: DrawnPlace = DrawnPlace.new()
+var _on: Node2D
 var _spot: Vector2 = Vector2.ZERO
 var _off: Vector2 = Vector2.ZERO
 var _lock_mark: LockMark
 ## How far the band of a heavy blow still is from closed, from 1 to 0.
 var _open: float = 0.0
+## Whether there was a tick since the place was looked for.
+var _is_late: bool = true
 
 
 func _ready() -> void:
@@ -84,6 +87,10 @@ func get_place() -> Vector2:
 
 
 func _process(delta: float) -> void:
+	# It is only looked at, so one search is enough when several ticks pass between two pictures.
+	if _is_late:
+		_is_late = false
+		_find_place()
 	_off *= exp(-FOLLOWS * delta)
 	global_position = _under.find() + _spot + _off
 	_open *= exp(-BAND_CLOSES * delta)
@@ -91,7 +98,9 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	_find_place()
+	_is_late = true
+	if is_instance_valid(_on):
+		_under.follow(_on)
 	if _lock_mark != null:
 		var locked: FighterBody = body.lock.target
 		var is_locked: bool = is_instance_valid(locked) and not body.is_dead()
@@ -115,7 +124,9 @@ func _find_place() -> void:
 	_kind = landing.kind
 	_is_striking = landing.is_striking
 	var on: Node2D = landing.target.character if landing.target != null else body.character
-	_under.follow(on)
+	if on != _on:
+		_on = on
+		_under.follow(on)
 	_spot = landing.place - on.global_position
 	# It glides to a new place from where it was.
 	_off = global_position - _under.find() - _spot

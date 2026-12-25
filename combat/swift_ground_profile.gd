@@ -8,13 +8,20 @@ var top: float = NONE
 ## Whoever stands on the ground.
 var character: DamageableCharacter
 
+## Where it looked last and what else the answer depends on. The ground itself never moves.
+var _seen_from: Array = []
 var _query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.new()
 
 
 func look(context: MotionContext, mask: int) -> void:
 	if not character.sees_real_ground():
 		super(context, mask)
+		_seen_from.clear()
 	else:
+		var from: Array = [context.rig_to_world, context.leg_length, mask, context.input.on_floor]
+		if _is_found and from == _seen_from:
+			return
+		_seen_from = from
 		_look_directly(context, mask)
 	top = NONE
 	for spot: int in SPOTS:
