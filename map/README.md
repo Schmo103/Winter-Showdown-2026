@@ -60,3 +60,5 @@ Drawing layers over each other is what costs a weak graphics card the most, so t
 It knows how far the camera goes on each map (`MAPS` in the script). A camera that shows more than that gets the whole pictures.
 
 The script also adds empty rows and columns to make the sides of some pictures multiples of 4. The large pictures are compressed on the graphics card (Compress > Mode: VRAM Compressed, High Quality in the Import dock), which needs that. They look the same, take a third of the memory and load faster. The first import after a change takes about a minute.
+
+A sky without a picture stands still when the Graphics setting is not at its best. Snow, smoke, embers and firelight are in the group `extra_detail`, which is hidden at the lowest one.

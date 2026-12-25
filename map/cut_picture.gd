@@ -29,14 +29,55 @@ extends Node2D
 ## The most that the view may show to each side of its middle.
 @export var most_view: Vector2
 
+const STILL_PAINT: Shader = preload("res://map/still.gdshader")
+## How many pixels of a shader's picture that stands still are for one of the map.
+const STILL_SHARE: float = 0.5
+
 var _mesh: ArrayMesh
 var _is_cut: bool = false
+## What a shader draws, once it was drawn into a picture, see [Detail].
+var _still: SubViewport
+var _shader: Material
 
 
 func _ready() -> void:
 	set_process(not Engine.is_editor_hint())
 	# After the camera has moved.
 	process_priority = 1
+	if texture == null and not Engine.is_editor_hint():
+		_shader = material
+		add_to_group(Detail.GROUP)
+		follow_detail()
+		# Every map has one sky.
+		Detail.show_extras.call_deferred()
+
+
+## See [constant Detail.GROUP]. A shader that fills the screen costs a weak graphics chip more than all pictures
+## together, so below the best level it is drawn only once.
+func follow_detail() -> void:
+	if Detail.is_full() or DisplayServer.get_name() == "headless":
+		material = _shader
+	else:
+		if _still == null:
+			_make_still()
+		material = ShaderMaterial.new()
+		(material as ShaderMaterial).shader = STILL_PAINT
+	queue_redraw()
+
+
+func _make_still() -> void:
+	_still = SubViewport.new()
+	_still.disable_3d = true
+	_still.size = Vector2i(whole.size * STILL_SHARE)
+	_still.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var all: Polygon2D = Polygon2D.new()
+	all.polygon = [
+		whole.position, Vector2(whole.end.x, whole.position.y), whole.end, Vector2(whole.position.x, whole.end.y)
+	]
+	all.material = _shader
+	_still.add_child(all)
+	add_child(_still)
+	_still.canvas_transform = Transform2D(0.0, -whole.position).scaled(Vector2.ONE * STILL_SHARE)
 
 
 func _process(_delta: float) -> void:
@@ -68,7 +109,7 @@ func _forget() -> void:
 func _draw() -> void:
 	if _mesh == null:
 		_mesh = _build()
-	draw_mesh(_mesh, texture)
+	draw_mesh(_mesh, _still.get_texture() if material != _shader and _still != null else texture)
 
 
 func _build() -> ArrayMesh:

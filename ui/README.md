@@ -41,3 +41,5 @@ tool and not the theme.
 ## Keeping it quick
 
 `StillPicture.keep(control)` draws a control once into a picture and shows that picture until the control changes, instead of drawing all its parts in every frame. The figures on the plates and the help text use it. It is for things that seldom change; something that moves all the time gets slower by it.
+
+`Detail` is the Graphics setting of the main menu. Below "best", `SmallScreen` draws everything with fewer lines and stretches it, fighters get `quick_ink.gdshader`, and the sky is drawn once. At "fastest", whatever is in the group `extra_detail` is hidden too. "Show speed" puts up the `SpeedDisplay`, which tells what the time of a picture goes to.

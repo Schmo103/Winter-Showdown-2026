@@ -60,6 +60,7 @@ func _take() -> void:
 	_original.minimum_size_changed.connect(_follow)
 	resized.connect(_renew)
 	get_viewport().size_changed.connect(_renew)
+	add_to_group(Detail.GROUP)
 	set_notify_transform(true)
 	_follow()
 	_renew()
@@ -75,6 +76,12 @@ func _follow() -> void:
 	custom_minimum_size = _original.get_combined_minimum_size()
 
 
+## See [constant Detail.GROUP].
+func follow_detail() -> void:
+	# The screen changes at the end of this frame.
+	_renew.call_deferred()
+
+
 ## Asks for a new picture. Many things can change at once, but it is made once.
 func _renew() -> void:
 	if not _is_late:
@@ -87,7 +94,7 @@ func _make() -> void:
 	if not is_inside_tree():
 		return
 	_original.size = size
-	var to_screen: Transform2D = get_viewport().get_final_transform() * get_global_transform_with_canvas()
+	var to_screen: Transform2D = _to_screen()
 	var seen: Rect2 = to_screen * Rect2(Vector2.ZERO, size).grow(ROOM)
 	# The pixels of the picture lie exactly on those of the screen.
 	var corner: Vector2 = seen.position.floor()
@@ -97,8 +104,14 @@ func _make() -> void:
 	queue_redraw()
 
 
+## Returns where this is among the pixels that are drawn, see [SmallScreen].
+func _to_screen() -> Transform2D:
+	var screen: Transform2D = get_viewport().get_final_transform().scaled(Vector2.ONE * SmallScreen.share)
+	return screen * get_global_transform_with_canvas()
+
+
 func _draw() -> void:
-	var to_screen: Transform2D = get_viewport().get_final_transform() * get_global_transform_with_canvas()
+	var to_screen: Transform2D = _to_screen()
 	var pixels: Vector2 = -_view.canvas_transform.origin + to_screen.origin
 	var box: Rect2 = Rect2(pixels.round(), _view.size)
 	draw_texture_rect(_view.get_texture(), to_screen.affine_inverse() * box, false)

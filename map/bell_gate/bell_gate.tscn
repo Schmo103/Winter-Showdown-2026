@@ -466,7 +466,7 @@ texture = ExtResource("21_utl31")
 centered = false
 offset = Vector2(-68, -208)
 
-[node name="Smoke" type="Polygon2D" parent="Scenery" unique_id=1997071050]
+[node name="Smoke" type="Polygon2D" parent="Scenery" unique_id=1997071050 groups=["extra_detail"]]
 material = SubResource("ShaderMaterial_vy7l3")
 position = Vector2(384, -92)
 polygon = PackedVector2Array(-150, -250, 80, -250, 80, 2, -150, 2)
@@ -600,12 +600,12 @@ texture = ExtResource("39_ksmgj")
 centered = false
 offset = Vector2(-1432, -20)
 
-[node name="Firelight" type="Polygon2D" parent="." unique_id=1253885474]
+[node name="Firelight" type="Polygon2D" parent="." unique_id=1253885474 groups=["extra_detail"]]
 material = SubResource("ShaderMaterial_2ey6y")
 position = Vector2(384, -78)
 polygon = PackedVector2Array(-215, -215, 215, -215, 215, 215, -215, 215)
 
-[node name="Embers" type="CPUParticles2D" parent="." unique_id=898592692]
+[node name="Embers" type="CPUParticles2D" parent="." unique_id=898592692 groups=["extra_detail"]]
 position = Vector2(384, -72)
 amount = 12
 lifetime = 1.7
@@ -723,7 +723,7 @@ position = Vector2(-228, -80)
 [node name="Spawn4" type="Marker2D" parent="Spawns" unique_id=1193217247]
 position = Vector2(228, -80)
 
-[node name="Snowfall" type="CPUParticles2D" parent="." unique_id=2014674025]
+[node name="Snowfall" type="CPUParticles2D" parent="." unique_id=2014674025 groups=["extra_detail"]]
 position = Vector2(120, -620)
 amount = 90
 texture = SubResource("GradientTexture2D_nfqc6")
