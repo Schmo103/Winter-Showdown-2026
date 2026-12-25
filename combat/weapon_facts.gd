@@ -9,8 +9,6 @@ enum Type { SLASH, PIERCE, BLUNT }
 
 const TYPE_NAMES: PackedStringArray = ["Slash", "Pierce", "Blunt"]
 const BARE_HANDS: String = "Bare hands"
-## What the kinds of the blows in a combo are called, by [enum AttackBook.Kind].
-const KIND_NAMES: PackedStringArray = ["light", "heavy up", "heavy down"]
 ## A weapon has a second type if that does at least this share of what the first one does.
 const SECOND_TYPE: float = 0.75
 
@@ -57,14 +55,6 @@ func describe_types() -> String:
 	var names: PackedStringArray = []
 	for type: Type in types:
 		names.append(TYPE_NAMES[type] if names.is_empty() else TYPE_NAMES[type].to_lower())
-	return ", ".join(names)
-
-
-## Returns the combo in words, such as "light, light, heavy up".
-func describe_combo() -> String:
-	var names: PackedStringArray = []
-	for kind: int in combo:
-		names.append(KIND_NAMES[kind])
 	return ", ".join(names)
 
 

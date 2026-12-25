@@ -1,6 +1,7 @@
 class_name StatsSlab
 extends Control
-## A slab under a character on the join screen that says what their weapon and their body are like.
+## A slab under a character on the join screen that says what their weapon and their body are like,
+## with the combo in the middle and the armor on a figure like in a fight.
 ##
 ## The longer a blade, the better: a whole one is the best there is, and the shortest one the worst.
 
@@ -8,17 +9,25 @@ const RULES: CombatRules = preload("res://combat/combat_rules.tres")
 ## Room for what of the slab reaches over its edges, as the rest is cut off while it opens.
 const EDGE: float = 4.0
 const SIDE: float = 20.0
-const WEAPON_AT: float = 31.0
+const WEAPON_AT: float = 27.0
 const TITLE_SIZE: int = 25
 const TEXT_SIZE: int = 18
-const ROW_HIGH: float = 20.5
-## From the base line of a heading to that of its first row, and from the last row to the next heading.
-const AFTER_HEADING: float = 22.0
-const BEFORE_HEADING: float = 29.0
-const LINE_AFTER: float = 7.0
+const ROW_HIGH: float = 19.5
+const WORD_GAP: float = 7.0
+const COMBO: Rect2 = Rect2(13.0, 31.0, 0.0, 99.0)
+## Base lines of the first row of the weapon, of the heading of the body and of its first row.
+const ROWS_AT: float = 148.0
+const BODY_AT: float = 235.0
+const BODY_ROWS_AT: float = 256.0
+const LINE_AT: float = 213.0
+## The figure stands on the right of what is about the body.
+const FIGURE_ROOM: float = 58.0
+const FIGURE_TOP: float = 219.0
 ## Where the blades start, how long and high the longest is, and how long the shortest.
 const BLADE_FROM: float = 104.0
 const BLADE_LONG: float = 88.0
+const BODY_BLADE_FROM: float = 72.0
+const BODY_BLADE_LONG: float = 74.0
 const BLADE_HIGH: float = 10.0
 const SHORTEST: float = 0.16
 ## No blade at all is drawn for less than this.
@@ -63,17 +72,34 @@ var _from: PackedFloat32Array = []
 var _changed: float = 1.0
 var _change: Tween
 var _shown: CharacterDefinition
+var _is_pad: bool = false
+var _strip: ComboStrip = ComboStrip.new()
+var _figure: BodyFigure = BodyFigure.new()
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_strip)
+	add_child(_figure)
 
 
-## Shows [param definition].
-func show_character(definition: CharacterDefinition) -> void:
-	if definition == _shown:
+func _ready() -> void:
+	resized.connect(_place)
+	_place()
+
+
+func _place() -> void:
+	_strip.position = COMBO.position
+	_strip.size = Vector2(size.x - COMBO.position.x * 2.0, COMBO.size.y)
+	_figure.position = Vector2(size.x - SIDE - BodyFigure.FIGURE_SIZE.x, FIGURE_TOP)
+
+
+## Shows [param definition], and its combo with the buttons of a gamepad if [param is_pad] says so.
+func show_character(definition: CharacterDefinition, is_pad: bool) -> void:
+	if definition == _shown and is_pad == _is_pad:
 		return
 	_shown = definition
+	_is_pad = is_pad
 	if _all.is_empty():
 		_all = WeaponFacts.read_all(RULES)
 	var now: PackedFloat32Array = []
@@ -82,6 +108,11 @@ func show_character(definition: CharacterDefinition) -> void:
 	_from = now
 	_weapon = WeaponFacts.read(RULES, definition)
 	_body = _measure(definition)
+	_place()
+	_strip.visible = _weapon != null
+	if _weapon != null:
+		_strip.show_combo(_weapon.combo, is_pad)
+	_figure.show_whole(_body.zones, _body.has_shield)
 	_weapon_rows = _make_weapon_rows()
 	_body_rows = _make_body_rows()
 	if _change != null:
@@ -114,17 +145,6 @@ func _measure(definition: CharacterDefinition) -> BodyFacts:
 func _make_weapon_rows() -> Array[Row]:
 	if _weapon == null:
 		return []
-	var push: float = _rank(func(facts: WeaponFacts) -> float: return facts.knockback)
-	var push_word: String = "Low"
-	if push >= HIGH_FROM:
-		push_word = "High"
-	elif push >= MEDIUM_FROM:
-		push_word = "Medium"
-	var speed_word: String = "Medium"
-	if _weapon.light_time < FAST_BELOW:
-		speed_word = "Fast"
-	elif _weapon.light_time > SLOW_ABOVE:
-		speed_word = "Slow"
 	return [
 		Row.new(
 			"Reach", str(roundi(_weapon.reach)),
@@ -138,11 +158,20 @@ func _make_weapon_rows() -> Array[Row]:
 			"Heavy hit", _describe_span(_weapon.heavy_damage),
 			_rank(func(facts: WeaponFacts) -> float: return facts.heavy_damage.y)
 		),
-		Row.new(
-			"Speed", speed_word, _rank(func(facts: WeaponFacts) -> float: return -facts.light_time)
-		),
-		Row.new("Knockback", push_word, push),
 	]
+
+
+func _describe_knockback() -> String:
+	var push: float = _rank(func(facts: WeaponFacts) -> float: return facts.knockback)
+	if push >= HIGH_FROM:
+		return "High"
+	return "Medium" if push >= MEDIUM_FROM else "Low"
+
+
+func _describe_speed() -> String:
+	if _weapon.light_time < FAST_BELOW:
+		return "Fast"
+	return "Slow" if _weapon.light_time > SLOW_ABOVE else "Medium"
 
 
 func _make_body_rows() -> Array[Row]:
@@ -188,42 +217,51 @@ func _draw() -> void:
 	if _body == null:
 		return
 	draw_style_box(get_theme_stylebox(&"panel", &"PanelContainer"), Rect2(EDGE, 0.0, size.x - EDGE * 2.0, SeatPanel.STATS_HIGH - EDGE))
-	var base: float = WEAPON_AT
+	var end: float = size.x - SIDE
 	if _weapon != null:
-		_write_heading(base, _weapon.name, _weapon.describe_types())
-		base = _draw_rows(base + AFTER_HEADING, _weapon_rows, 0)
-		_write(base, "Combo", Ink.FADED)
-		_write(base, _weapon.describe_combo(), Ink.CREAM, true)
-		_draw_line(base + LINE_AFTER)
-		base += BEFORE_HEADING
-	_write_heading(base, "Body", _body.describe())
-	_draw_rows(base + AFTER_HEADING, _body_rows, _weapon_rows.size())
+		_write_heading(WEAPON_AT, _weapon.name, end, _weapon.describe_types())
+		var base: float = _draw_rows(ROWS_AT, _weapon_rows, 0, BLADE_FROM, BLADE_LONG, end)
+		_write(SIDE, base, "Speed", Ink.FADED)
+		_write(SIDE + _width_of("Speed") + WORD_GAP, base, _describe_speed(), Ink.CREAM)
+		var push: String = _describe_knockback()
+		_write(end, base, push, Ink.CREAM, true)
+		_write(end - _width_of(push) - WORD_GAP, base, "Knockback", Ink.FADED, true)
+	_draw_line(LINE_AT)
+	end -= FIGURE_ROOM
+	_write_heading(BODY_AT, "Body", end, _body.size_name)
+	_draw_rows(BODY_ROWS_AT, _body_rows, _weapon_rows.size(), BODY_BLADE_FROM, BODY_BLADE_LONG, end)
 
 
-## Draws [param rows] from [param base] down. Returns the base line of what comes next.
-func _draw_rows(base: float, rows: Array[Row], first: int) -> float:
+## Draws [param rows] from [param base] down, up to [param end], with blades that start at [param from].
+## Returns the base line of what comes next.
+func _draw_rows(
+	base: float, rows: Array[Row], first: int, from: float, long: float, end: float
+) -> float:
 	for index: int in rows.size():
-		_write(base, rows[index].title, Ink.FADED)
-		_write(base, rows[index].value, Ink.CREAM, true)
+		_write(SIDE, base, rows[index].title, Ink.FADED)
+		_write(end, base, rows[index].value, Ink.CREAM, true)
 		var top: float = base - TEXT_SIZE * 0.3 - BLADE_HIGH * 0.5
-		_draw_blade(Vector2(BLADE_FROM, top), _share_of(first + index))
+		_draw_blade(Vector2(from, top), long, _share_of(first + index))
 		base += ROW_HIGH
 	return base
 
 
-func _write_heading(base: float, text: String, note: String) -> void:
+func _write_heading(base: float, text: String, end: float, note: String) -> void:
 	Ink.draw_text(self, Ink.TITLE_FONT, Vector2(SIDE, base), text, TITLE_SIZE)
 	Ink.draw_text(
-		self, Ink.TITLE_FONT, Vector2(size.x - SIDE, base), note, TITLE_SIZE, Ink.FROST,
-		HORIZONTAL_ALIGNMENT_RIGHT
+		self, Ink.TITLE_FONT, Vector2(end, base), note, TITLE_SIZE, Ink.FROST, HORIZONTAL_ALIGNMENT_RIGHT
 	)
 
 
-## Writes on the left, or up to the right side.
-func _write(base: float, text: String, color: Color, on_right: bool = false) -> void:
+func _width_of(text: String) -> float:
+	return Ink.TEXT_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, TEXT_SIZE).x
+
+
+## Writes from [param x] on, or up to there.
+func _write(x: float, base: float, text: String, color: Color, up_to: bool = false) -> void:
 	Ink.draw_text(
-		self, Ink.TEXT_FONT, Vector2(size.x - SIDE if on_right else SIDE, base), text, TEXT_SIZE, color,
-		HORIZONTAL_ALIGNMENT_RIGHT if on_right else HORIZONTAL_ALIGNMENT_LEFT
+		self, Ink.TEXT_FONT, Vector2(x, base), text, TEXT_SIZE, color,
+		HORIZONTAL_ALIGNMENT_RIGHT if up_to else HORIZONTAL_ALIGNMENT_LEFT
 	)
 
 
@@ -235,11 +273,11 @@ func _draw_line(y: float) -> void:
 	draw_line(from + Vector2(0.0, 1.5), to + Vector2(0.0, 1.5), STEEL_SHADE, 1.0)
 
 
-## Draws a blade in a groove that is as long as the longest one.
-func _draw_blade(place: Vector2, share: float) -> void:
-	draw_colored_polygon(_shape(place, BLADE_LONG, INK), Ink.BLACK)
-	draw_colored_polygon(_shape(place, BLADE_LONG), GROOVE)
-	var long: float = BLADE_LONG * share
+## Draws a blade that fills [param share] of a groove.
+func _draw_blade(place: Vector2, groove: float, share: float) -> void:
+	draw_colored_polygon(_shape(place, groove, INK), Ink.BLACK)
+	draw_colored_polygon(_shape(place, groove), GROOVE)
+	var long: float = groove * share
 	if share < NOTHING:
 		return
 	draw_colored_polygon(_shape(place, long, INK * 0.5), Ink.BLACK)

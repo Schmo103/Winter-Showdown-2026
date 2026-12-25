@@ -120,7 +120,7 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 - **Running away**: a blow at someone takes along the speed with which its fighter comes at them, a little faster if it has to, and follows them until it lands (`FighterBody._chase`). One that misses slides on. It never carries anyone over an edge.
 - **In the back**: makes them stumble for `stun_time`, but not twice in a row (`steady_time`).
 - **Backing up**: whoever faces an opponent nearby only backs away at a walk.
-- **Size**: `BodySize` measures how big a character is drawn. Bigger ones have more health and are slower (`size_health`, `size_burden`), smaller ones the other way around. Enemies of the waves are left out, since their kind says how tough and fast they are.
+- **Size**: `BodySize` measures how big a character is drawn. Bigger ones have more health and are slower (`size_health`, `size_burden`), smaller ones the other way around. From `size_borders.z` on they are huge and lose another 10% of their speed (`huge_burden`). Enemies of the waves are left out, since their kind says how tough and fast they are.
 - **Armor**: a whole suit of steel takes 36% of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
 - **Tired**: without stamina a fighter can still block. The block then lets part of the damage through (`tired_block_damage`), though that never kills, and is shoved back further (`tired_block_push`).
 - **Gap**: opponents on the ground stop `fighting_gap` pixels apart. Only a roll, a dash or a jump gets past. Whoever strikes from that near takes a small step back in the wind-up, so that the arm can swing all the way out. A kick takes a step forward (`kick_step`).

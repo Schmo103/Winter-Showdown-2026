@@ -3,15 +3,15 @@ extends RefCounted
 ## How tough and how fast a character is before anything happens to it, worked out the same way as in a
 ## fight.
 
-## Sizes from here on down are small, and from the second one up large.
-const SMALL_BELOW: float = 0.94
-const LARGE_ABOVE: float = 1.06
-
 ## 1 for an average body, see [BodySize].
 var size: float = 1.0
+## What that is called.
+var size_name: String = ""
 var health: float = 0.0
 ## Its armor, as a share of a whole suit of steel.
 var armor: float = 0.0
+## How much the armor of each [BodyZone] takes, 0 where there is none.
+var zones: PackedFloat32Array = []
 ## How fast it moves, as a share of an average body without armor.
 var speed: float = 1.0
 var has_shield: bool = false
@@ -21,6 +21,8 @@ var has_shield: bool = false
 static func read(character: DamageableCharacter) -> BodyFacts:
 	var facts: BodyFacts = BodyFacts.new()
 	facts.size = character.body_size
+	facts.size_name = _name_size(facts.size, character.rules)
+	facts.zones = character.armor_strengths.duplicate()
 	for weight: float in character.armor_weights:
 		facts.armor += weight
 	facts.health = character.rules.health_for(facts.size)
@@ -29,11 +31,9 @@ static func read(character: DamageableCharacter) -> BodyFacts:
 	return facts
 
 
-## Returns its size in a word, and whether it has a shield.
-func describe() -> String:
-	var word: String = "Medium"
-	if size < SMALL_BELOW:
-		word = "Small"
-	elif size > LARGE_ABOVE:
-		word = "Large"
-	return word + (", shield" if has_shield else "")
+static func _name_size(of: float, rules: CombatRules) -> String:
+	if rules.is_huge(of):
+		return "Huge"
+	if of > rules.size_borders.y:
+		return "Large"
+	return "Small" if of < rules.size_borders.x else "Medium"

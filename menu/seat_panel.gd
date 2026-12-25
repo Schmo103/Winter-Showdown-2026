@@ -5,7 +5,7 @@ extends Control
 ##
 ## Open, it covers the lower half of the character.
 
-const PREVIEW_SCALE: Vector2 = Vector2(2.25, 1.85)
+const PREVIEW_SCALE: Vector2 = Vector2(2.25, 1.7)
 const POLE: Texture2D = preload("res://ui/pictures/pole.png")
 const CLOTH: Texture2D = preload("res://ui/pictures/cloth.png")
 const LEDGE: Texture2D = preload("res://ui/pictures/ledge.png")
@@ -14,13 +14,13 @@ const CLOTH_WIDTH: float = 240.0
 const CLOTH_TOP: float = 14.0
 const LEDGE_WIDTH: float = 288.0
 ## Where the feet are, first with the stats hidden and then with them open, as all of these pairs.
-const GROUND: Vector2 = Vector2(392.0, 282.0)
-const NAME_TOP: Vector2 = Vector2(434.0, 206.0)
+const GROUND: Vector2 = Vector2(392.0, 262.0)
+const NAME_TOP: Vector2 = Vector2(434.0, 162.0)
 const HINT_TOP: Vector2 = Vector2(480.0, 515.0)
-const ICE_AT: Vector2 = Vector2(392.0, 208.0)
+const ICE_AT: Vector2 = Vector2(392.0, 164.0)
 const OPEN_TIME: float = 0.22
 ## How high the stats are when they are open.
-const STATS_HIGH: float = 268.0
+const STATS_HIGH: float = 314.0
 ## How far their upper edge goes behind the plank with the name.
 const STATS_BEHIND: float = 6.0
 ## How far above the feet the picture of the ledge starts.
@@ -84,7 +84,9 @@ func show_seat(
 		_preview.definition = seat.character
 		_preview.reset_physics_interpolation()
 	if has_stats and seat.character != null:
-		_stats.show_character(seat.character)
+		_stats.show_character(
+			seat.character, seat.kind == PlayerDevice.Kind.GAMEPAD and not seat.is_computer
+		)
 	_open_stats(has_stats and seat.character != null)
 
 

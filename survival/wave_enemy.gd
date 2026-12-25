@@ -177,6 +177,7 @@ func _create_rules() -> CombatRules:
 	# Its kind already says how tough and how fast it is.
 	rules.size_health = 0.0
 	rules.size_burden = 0.0
+	rules.huge_burden = 0.0
 	rules.kind_damage *= kind.damage
 	var limbs: PackedFloat32Array = rules.limb_strengths.duplicate()
 	for zone: int in limbs.size():

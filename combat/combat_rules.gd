@@ -10,6 +10,11 @@ extends Resource
 ## its size ([BodySize]) is above the average. Smaller ones have less and are faster.
 @export_range(0.0, 2.0, 0.05) var size_health: float = 0.8
 @export_range(0.0, 2.0, 0.05) var size_burden: float = 0.6
+## Bodies are small below the first size, medium up to the second one, then large, and huge from the
+## third one on.
+@export var size_borders: Vector3 = Vector3(0.94, 1.06, 1.095)
+## Share of its speed that a huge fighter loses on top of that.
+@export_range(0.0, 1.0, 0.01) var huge_burden: float = 0.1
 
 @export_group("Blows")
 ## Speed of the weapon where it lands, in pixels per second, at which it does the damage listed.
@@ -261,4 +266,9 @@ func health_for(size: float) -> float:
 ## Returns the share of its speed that a fighter of [param size] loses when its armor weighs [param weight],
 ## where a whole suit of steel weighs 1. Below 0 for a small one without armor.
 func burden_for(size: float, weight: float) -> float:
-	return 1.0 - (1.0 - weight * armor_burden) * (1.0 - (size - 1.0) * size_burden)
+	var kept: float = (1.0 - weight * armor_burden) * (1.0 - (size - 1.0) * size_burden)
+	return 1.0 - (kept * (1.0 - huge_burden) if is_huge(size) else kept)
+
+
+func is_huge(size: float) -> bool:
+	return size >= size_borders.z

@@ -67,6 +67,17 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Shows a whole body that wears armor in each zone where [param armor] is more than 0. It stays like that
+## while there is no [member body].
+func show_whole(armor: PackedFloat32Array, has_shield: bool) -> void:
+	_drawn.clear()
+	for strength: float in armor:
+		_drawn.append(300 if strength > 0.0 else 0)
+	_drawn.append(10 if has_shield else 0)
+	_drawn.append(0)
+	queue_redraw()
+
+
 func _process(_delta: float) -> void:
 	# A few looks per second are enough for this.
 	_seen += 1
