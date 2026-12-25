@@ -4,7 +4,8 @@ extends Node
 ##
 ## They are only ever looked at, so they don't have to move in every tick of the physics. A computer
 ## that falls behind has several ticks for each picture, and moving them in all of these made it fall
-## behind further. Hanging cloth takes the longest, so its steps are shared among the cores.
+## behind further. Hanging cloth takes the longest, so without the library of [QuickMath] its steps are
+## shared among the cores.
 ##
 ## It also paints parts whose look has changed, a few in every frame.
 ##
@@ -49,7 +50,8 @@ func _init() -> void:
 func _process(_delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
 	_paint()
-	SwiftCloth.waits = true
+	# The compiled library is done before another core would even start.
+	SwiftCloth.waits = QuickMath.library == null
 	for character: DamageableCharacter in _members:
 		if character.has_late_parts():
 			character.update_parts()
