@@ -25,12 +25,14 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 @onready var _sync: MenuPlank = %Sync
 @onready var _gore: MenuPlank = %Gore
 @onready var _back: Button = %Back
+@onready var _version: Label = %Version
 
 
 func _ready() -> void:
 	if _is_started_for_online():
 		_go_to.call_deferred(ONLINE)
 		return
+	_version.text = "v" + ProjectSettings.get_setting("application/config/version")
 	_best_of_five.pressed.connect(_fight.bind(5))
 	_free.pressed.connect(_fight.bind(0))
 	_survival.pressed.connect(_survive)

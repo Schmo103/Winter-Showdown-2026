@@ -26,3 +26,6 @@ mono_crash.*.json
 
 # The version for browsers, made by web/build.sh
 web/game/
+
+# The version for Windows, made by windows/build.sh
+windows/game/
