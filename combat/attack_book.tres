@@ -113,11 +113,6 @@
 [ext_resource type="Resource" path="res://combat/moves/twinblade_light_high.tres" id="drawn_twinblade_high"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_heavy_up.tres" id="drawn_twinblade_up"]
 [ext_resource type="Resource" path="res://combat/moves/twinblade_heavy_down.tres" id="drawn_twinblade_down"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_low.tres" id="drawn_war_hammer_low"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_mid.tres" id="drawn_war_hammer_mid"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_high.tres" id="drawn_war_hammer_high"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_up.tres" id="drawn_war_hammer_up"]
-[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_down.tres" id="drawn_war_hammer_down"]
 [ext_resource type="Resource" path="res://combat/moves/spear_light_low.tres" id="drawn_spear_low"]
 [ext_resource type="Resource" path="res://combat/moves/spear_light_mid.tres" id="drawn_spear_mid"]
 [ext_resource type="Resource" path="res://combat/moves/spear_light_high.tres" id="drawn_spear_high"]
@@ -133,6 +128,11 @@
 [ext_resource type="Resource" path="res://combat/moves/cleaver_light_high.tres" id="drawn_cleaver_high"]
 [ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_up.tres" id="drawn_cleaver_up"]
 [ext_resource type="Resource" path="res://combat/moves/cleaver_heavy_down.tres" id="drawn_cleaver_down"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_low.tres" id="drawn_war_hammer_low"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_mid.tres" id="drawn_war_hammer_mid"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_light_high.tres" id="drawn_war_hammer_high"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_up.tres" id="drawn_war_hammer_up"]
+[ext_resource type="Resource" path="res://combat/moves/war_hammer_heavy_down.tres" id="drawn_war_hammer_down"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_light_low.tres" id="drawn_greatsword_low"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_light_mid.tres" id="drawn_greatsword_mid"]
 [ext_resource type="Resource" path="res://combat/moves/greatsword_light_high.tres" id="drawn_greatsword_high"]
@@ -582,8 +582,8 @@ clip = ExtResource("drawn_greatsword_low")
 lands_at = 0.65
 meets_at = 88
 follows_in = 0.74
-power = 1.526
-reach = 149
+power = 1.484
+reach = 148
 hits_at = 0.2
 
 [sub_resource type="Resource" id="Drawn_greatsword_mid"]
@@ -593,7 +593,7 @@ stabs = true
 lands_at = 0.63
 meets_at = 88
 follows_in = 0.74
-power = 1.05
+power = 1.023
 reach = 160
 hits_at = 0.94
 
@@ -603,8 +603,8 @@ clip = ExtResource("drawn_greatsword_high")
 lands_at = 0.65
 meets_at = 88
 follows_in = 0.74
-power = 0.658
-reach = 150
+power = 0.643
+reach = 153
 hits_at = 1.92
 
 [sub_resource type="Resource" id="Drawn_greatsword_up"]
@@ -613,7 +613,7 @@ clip = ExtResource("drawn_greatsword_up")
 lands_at = 0.8
 meets_at = 88
 follows_in = 0.85
-power = 0.725
+power = 0.713
 reach = 168
 hits_at = 1.9
 stamps_at = 0.7668
@@ -625,7 +625,7 @@ clip = ExtResource("drawn_greatsword_down")
 lands_at = 0.82
 meets_at = 88
 follows_in = 0.85
-power = 1.395
+power = 1.365
 reach = 160
 hits_at = 0.01
 stamps_at = 0.7344
@@ -655,7 +655,7 @@ clip = ExtResource("drawn_war_hammer_low")
 lands_at = 0.685
 meets_at = 78
 follows_in = 0.72
-power = 1.197
+power = 1.302
 reach = 114
 hits_at = 0.28
 
@@ -665,7 +665,7 @@ clip = ExtResource("drawn_war_hammer_mid")
 lands_at = 0.69
 meets_at = 78
 follows_in = 0.72
-power = 0.781
+power = 0.845
 reach = 128
 hits_at = 1.34
 
@@ -675,7 +675,7 @@ clip = ExtResource("drawn_war_hammer_high")
 lands_at = 0.68
 meets_at = 78
 follows_in = 0.72
-power = 0.534
+power = 0.571
 reach = 121
 hits_at = 1.9
 
@@ -685,7 +685,7 @@ clip = ExtResource("drawn_war_hammer_up")
 lands_at = 0.83
 meets_at = 78
 follows_in = 0.8
-power = 0.742
+power = 0.783
 reach = 143
 hits_at = 1.89
 stamps_at = 0.7974720000000001
@@ -697,7 +697,7 @@ clip = ExtResource("drawn_war_hammer_down")
 lands_at = 0.835
 meets_at = 78
 follows_in = 0.8
-power = 1.33
+power = 1.429
 reach = 134
 hits_at = 0.28
 stamps_at = 0.7616000000000002

@@ -57,14 +57,14 @@ Reach is from the middle of one fighter to the middle of the other, in pixels, t
 | | Combo | Reach | Type | Hits after (s), light / heavy | Damage: legs / torso / head / up / down | Knockback |
 |---|---|---|---|---|---|---|
 | Spear | light, down, light | 175 | stab | .59 / .72 | 22 / 24 / 28 / 46 / 32 | 0.80 |
-| Greatsword | up, light, down | 157 | cut | .63 / .80 | 36 / 39 / 44 / 60 / 47 | 1.10 |
+| Greatsword | up, light, down | 157 | cut | .63 / .80 | 35 / 38 / 43 / 59 / 46 | 1.10 |
 | Flail | light, up, down | 153 | blunt | .60 / .80 | 27 / 29 / 34 / 58 / 42 | 1.25 |
 | Sword | light, light, up | 143 | cut | .59 / .73 | 23 / 25 / 29 / 50 / 36 | 0.95 |
 | Scythe | down, light, up | 142 | cut | .67 / .74 | 29 / 31 / 36 / 62 / 46 | 1.00 |
 | Twinblade | light, down, up | 140 | cut | .57 / .70 | 21 / 23 / 27 / 46 / 33 | 0.95 |
 | Sabre | light, light, light, down | 138 | cut | .56 / .69 | 20 / 22 / 26 / 46 / 32 | 0.90 |
 | Cleaver | light, light, down | 133 | cut | .64 / .76 | 28 / 31 / 36 / 61 / 45 | 1.00 |
-| War hammer | down, up | 128 | blunt | .69 / .83 | 34 / 37 / 43 / 74 / 54 | 1.45 |
+| War hammer | down, up | 128 | blunt | .69 / .83 | 37 / 40 / 46 / 78 / 58 | 1.45 |
 | Axe | light, down, up | 126 | cut and blunt | .61 / .73 | 27 / 29 / 34 / 58 / 42 | 1.10 |
 | Mace | up, light, up | 115 | blunt | .60 / .72 | 26 / 28 / 33 / 56 / 40 | 1.25 |
 | Bare hands | light, light, down | 105 | blunt | .41 / .60 | 16 / 18 / 21 / 34 / 24 | 1.05 |
