@@ -136,6 +136,9 @@ var _is_new: Dictionary[FilledPart, bool] = {}
 ## Asks the physics where the ground is. Made once, as it is asked dozens of times a tick.
 var _ground_query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.new()
 var _streak: SwingStreak
+## Moves the bones in place of the scripts. Null without the compiled library.
+var _animator: QuickAnimator
+var _wants_animator: bool = false
 ## What is held but not shown, see [method hide_weapon].
 var _hidden: Array[BodyPart] = []
 
@@ -290,6 +293,8 @@ func restore() -> void:
 func _mend() -> void:
 	_context.action.stop()
 	_layer_states.clear()
+	if _animator != null:
+		_animator.forget(false)
 	hit_layer.reset()
 	recoil.reset()
 	open_for = 0.0
@@ -679,7 +684,16 @@ func animate(delta: float) -> void:
 	_is_animating = _has_crew
 	if delta > SHORT_STEP:
 		_parts_time += delta
-	super(delta)
+	if _rebuild_queued:
+		_rebuild()
+	if _animator == null and _wants_animator:
+		_wants_animator = false
+		_animator = QuickAnimator.create(self)
+	if _animator != null and _rig_root != null:
+		_keep_feet_under_body(delta)
+		_animate_quickly(delta)
+	else:
+		super(delta)
 	_is_animating = false
 	# It was the time for the parts.
 	_context.delta = delta
@@ -699,6 +713,48 @@ func animate(delta: float) -> void:
 		is_on = time >= clip.strike_from * from and time <= clip.strike_to + STREAK_AFTER
 		line = get_blade_lines()[0]
 	_streak.follow(line, is_on, delta)
+
+
+## Does what the addon does in [method animate], with the compiled library.
+func _animate_quickly(delta: float) -> void:
+	var rig_scale: float = absf(global_scale.x)
+	_context.ground_probe = _pick_ground_probe()
+	_context.update(definition.motion_set, delta, rig_scale, _rig_root.global_transform)
+	_rig_root.scale = Vector2(_context.facing, 1.0)
+	_context.rig_to_world = _rig_root.global_transform
+	_context.weapon = definition.get_weapon_style()
+	_context.shield = definition.shield
+	_context.action.advance(
+		delta,
+		_context.clip_step(),
+		_context.leg_length,
+		_context.input.on_floor,
+		_context.move_amount
+	)
+	_animator.move(_pose, _context)
+	_stack_arms()
+	_rig_root.scale = Vector2(_context.facing, 1.0) * _pose.body_scale
+	_sight_delay = maxi(_sight_delay - 1, 0)
+	if is_unseen():
+		_was_unseen = true
+		_draw_trail(delta)
+		return
+	_layers.follow_bones(_bones.values())
+	for part: PosedPartRenderer in _posed_parts:
+		if _was_unseen:
+			part.settle(_bones, _context)
+		part.update_pose(_bones, _context)
+	_was_unseen = false
+	if _context.is_turning():
+		_show_turn()
+	_draw_trail(delta)
+
+
+## Call this after putting the character somewhere else at once.
+func settle_chains() -> void:
+	super()
+	if _animator != null:
+		_animator.forget(true)
 
 
 ## The addon asks this once the bones are in place, and leaves out everything that follows them if
@@ -818,6 +874,8 @@ func get_parents_of(bone: StringName) -> Array[StringName]:
 
 
 func _rebuild() -> void:
+	_animator = null
+	_wants_animator = true
 	_is_measured = not _bones.is_empty()
 	_zone_nodes.clear()
 	_zone_lines.clear()

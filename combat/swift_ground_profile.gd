@@ -7,6 +7,8 @@ extends GroundProfile
 var top: float = NONE
 ## Whoever stands on the ground.
 var character: DamageableCharacter
+## How often it really looked, to tell when there is something new.
+var looks: int = 0
 
 ## Where it looked last and what else the answer depends on. The ground itself never moves.
 var _seen_from: Array = []
@@ -23,6 +25,7 @@ func look(context: MotionContext, mask: int) -> void:
 			return
 		_seen_from = from
 		_look_directly(context, mask)
+	looks += 1
 	top = NONE
 	for spot: int in SPOTS:
 		top = minf(top, _heights[spot])

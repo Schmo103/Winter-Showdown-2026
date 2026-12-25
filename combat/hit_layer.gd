@@ -63,8 +63,26 @@ func _turn(bone: StringName, kick: float) -> void:
 
 
 func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
-	var delta: float = context.delta if wait <= 0.0 else 0.0
-	wait = maxf(wait - context.delta, 0.0)
+	swing(context.delta)
+	for bone: StringName in _turns:
+		pose.add_rotation(bone, _turns[bone].x)
+	if _shift.length_squared() > 0.001:
+		pose.add_offset(&"spine", get_shift())
+
+
+## Returns how far the hips are knocked aside, and how far each bone is turned.
+func get_shift() -> Vector2:
+	return _shift.limit_length(6.0)
+
+
+func get_turns() -> Dictionary[StringName, Vector2]:
+	return _turns
+
+
+## Moves the springs on by [param step] seconds.
+func swing(step: float) -> void:
+	var delta: float = step if wait <= 0.0 else 0.0
+	wait = maxf(wait - step, 0.0)
 	for bone: StringName in _turns.keys():
 		var turn: Vector2 = _turns[bone]
 		turn.y += (-turn.x * STIFFNESS - turn.y * DAMPING) * delta
@@ -73,11 +91,13 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 			_turns.erase(bone)
 			continue
 		_turns[bone] = turn
-		pose.add_rotation(bone, turn.x)
 	_shift_speed += (-_shift * STIFFNESS - _shift_speed * DAMPING) * delta
 	_shift += _shift_speed * delta
-	if _shift.length_squared() > 0.001:
-		pose.add_offset(&"spine", _shift.limit_length(6.0))
+
+
+## Returns whether [method finish] has something to do.
+func hangs() -> bool:
+	return is_instance_valid(ragdoll) or not limp.is_empty()
 
 
 func finish(pose: Pose, context: MotionContext, _state: RefCounted) -> void:

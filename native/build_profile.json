@@ -1,7 +1,10 @@
 {
 	"enabled_classes": [
+		"Curve",
 		"Geometry2D",
+		"Node2D",
 		"OS",
+		"RandomNumberGenerator",
 		"RefCounted"
 	]
 }

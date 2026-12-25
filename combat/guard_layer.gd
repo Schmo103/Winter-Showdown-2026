@@ -32,11 +32,16 @@ var shield_bone: StringName
 var shield_size: Vector2 = Vector2.ZERO
 
 
-func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+## Returns whether there is a blow to go to.
+func is_needed(context: MotionContext) -> bool:
 	var clip: ActionClip = context.action.clip
 	if clip == null or clip.kind != ActionClip.Kind.DEFENSE or clip.moves_shield != with_shield:
-		return
-	if meeting == null or meeting.strength <= 0.0:
+		return false
+	return meeting != null and meeting.strength > 0.0
+
+
+func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+	if not is_needed(context):
 		return
 	var amount: float = smoothstep(0.0, 1.0, meeting.strength)
 	var place: Vector2 = context.rig_to_world.affine_inverse() * meeting.place

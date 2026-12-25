@@ -13,7 +13,7 @@ if [ ! -d godot ]; then
 fi
 rm -rf modules && mkdir modules
 cp -r "$here/quick_cloth" modules/
-cp "$here"/../../native/src/quick_cloth.* modules/quick_cloth/
+cp "$here"/../../native/src/quick_*.{cpp,h} modules/quick_cloth/
 cd godot
 options=$(sed -n 's/ = /=/;s/"//g;/^[a-z]/p' "$here/options.py")
 scons $options custom_modules=../modules -j"$(nproc)"

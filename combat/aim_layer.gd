@@ -88,14 +88,20 @@ func move_aim(goal: Vector2) -> void:
 	_has_passed = has_passed
 
 
-func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+## Returns whether a blow is playing that has to be aimed.
+func is_needed(context: MotionContext) -> bool:
 	var clip: ActionClip = context.action.clip
 	if clip == null or rules == null or context.action.time >= clip.lead_out():
-		return
-	if clip.strikes() and clip.strikes_with == ActionClip.Striker.WEAPON:
-		# A blow of that kind stays as it is drawn.
-		if rules.attacks.find_drawn(clip) == null:
-			_aim_blow(pose, context, clip)
+		return false
+	if not clip.strikes() or clip.strikes_with != ActionClip.Striker.WEAPON:
+		return false
+	# A drawn blow stays as it is drawn.
+	return rules.attacks.find_drawn(clip) == null
+
+
+func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+	if is_needed(context):
+		_aim_blow(pose, context, context.action.clip)
 
 
 func _aim_blow(pose: Pose, context: MotionContext, clip: ActionClip) -> void:
