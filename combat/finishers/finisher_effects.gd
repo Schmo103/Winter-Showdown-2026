@@ -100,7 +100,7 @@ class Chain:
 
 ## How often lightning changes per second, and how long a piece of it is, in pixels.
 const FLICKERS: float = 22.0
-const BOLT_PIECE: float = 30.0
+const BOLT_PIECE: float = 46.0
 const LINK_GAP: float = 5.4
 ## Where a stroke is in its life when its front has arrived and when its rear starts to follow.
 const STROKE_ARRIVES: float = 0.3

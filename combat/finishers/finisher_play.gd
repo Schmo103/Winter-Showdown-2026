@@ -25,7 +25,7 @@ enum Phase { WINDS_UP, HAS_THEM, ALONE, MISSED }
 ## What cues can do, by their act.
 const ACTS: Dictionary[StringName, StringName] = {
 	&"play": &"_play_clip", &"hit": &"_hit", &"appear": &"_appear", &"show": &"_show", &"grab": &"_grab",
-	&"drop": &"_drop", &"throw": &"_throw", &"freeze": &"_freeze", &"things": &"_add_things",
+	&"drop": &"_drop", &"throw": &"_drop", &"freeze": &"_freeze", &"things": &"_add_things",
 	&"stroke": &"_add_stroke", &"bolt": &"_add_bolts", &"chain": &"_add_chain", &"ghost": &"_leave_ghost",
 	&"trail": &"_start_trail", &"stream": &"_start_stream", &"fly_to": &"_fly_to", &"remove": &"_remove",
 	&"shade": &"_shade_to", &"order": &"_order", &"tint": &"_tint_streak", &"color": &"_color",
@@ -51,6 +51,7 @@ const BACK: int = -1
 const HEIGHTS: Dictionary[String, float] = {
 	"": 0.0, "head": -88.0, "neck": -78.0, "mouth": -84.0, "chest": -64.0, "belly": -50.0, "legs": -24.0,
 }
+const LETS_GO: Array[StringName] = [&"throw", &"drop"]
 const PLAIN_STREAK: Color = Color.WHITE
 
 var finisher: Finisher
@@ -78,6 +79,8 @@ var _is_too_far: bool = false
 var _missed_for: float = 0.0
 ## What holds the opponent, the settings of the act "grab".
 var _hold: Dictionary = {}
+## The blow that they will die of as soon as they are let go.
+var _fatal: Blow
 var _land_clip: ActionClip
 var _since_thrown: float = -1.0
 var _since_landed: float = -1.0
@@ -264,7 +267,7 @@ func _decide() -> void:
 	victim.stretch = 0.0
 	attacker.body.pass_through(victim.body)
 	victim.body.died.connect(_release_victim)
-	victim.body.restored.connect(_let_go_of_all)
+	victim.body.restored.connect(_on_victim_restored)
 
 
 func _can_get() -> bool:
@@ -384,6 +387,10 @@ func _release_victim() -> void:
 	if victim.is_led:
 		victim.give_back()
 	_hold = {}
+	if _fatal != null:
+		var blow: Blow = _fatal
+		_fatal = null
+		victim.body.perish(blow)
 
 
 func _let_go_of_all() -> void:
@@ -391,6 +398,11 @@ func _let_go_of_all() -> void:
 	attacker.give_back()
 	_release_victim()
 	victim = null
+
+
+func _on_victim_restored() -> void:
+	_fatal = null
+	_let_go_of_all()
 
 
 # ---- The cues
@@ -468,8 +480,21 @@ func _grab(settings: Dictionary) -> void:
 
 
 func _drop(settings: Dictionary) -> void:
-	_hold = {}
 	_throw(settings)
+	if settings.get("who", "v") == "a":
+		return
+	_hold = {}
+	if _fatal != null:
+		_release_victim()
+
+
+## Returns whether the opponent is still thrown or dropped later. Until then they do not fall over dead.
+func _will_let_go() -> bool:
+	for index: int in range(_next, finisher.cues.size()):
+		var cue: FinisherCue = finisher.cues[index]
+		if cue.act in LETS_GO and cue.settings.get("who", "v") == "v":
+			return true
+	return false
 
 
 ## who, speed, clip, land, back: throws the opponent, who shows "clip" in the air and "land" on the ground.
@@ -507,7 +532,10 @@ func _hit(settings: Dictionary) -> void:
 	if settings.has("speed"):
 		_hold = {}
 	var is_last: bool = settings.get("last", false)
-	victim.body.suffer(blow, is_last, finisher.title if is_last else "")
+	var goes_on: bool = _will_let_go()
+	var is_end: bool = victim.body.suffer(blow, finisher.title if is_last else "", is_last and not goes_on)
+	if is_last and is_end and goes_on:
+		_fatal = blow
 	if victim == null or victim.body.is_dead():
 		return
 	_throw(settings)

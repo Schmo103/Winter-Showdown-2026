@@ -1,21 +1,26 @@
 class_name ComboStrip
 extends Control
-## The combo of a weapon in pictures, first to last: a blade that stabs for a light blow, a red swing from
-## above or from below for a heavy one, and under each the button for it. The last one, which hits hardest,
-## is the biggest.
+## The combos of a weapon in pictures, one below the other: for each blow a blade that stabs for a light one, or
+## a red swing from above or from below for a heavy one, with the button for it beside it. The name of the
+## finisher that it ends in stands above.
 
-const TITLE: String = "Combo"
-const TITLE_AT: float = 15.0
-const TITLE_SIZE: int = 21
-const ICON_AT: float = 45.0
-const BUTTON_AT: float = 83.0
+const TITLE_SIZE: int = 17
+## How far apart the two combos are, and where things are in each, from its top.
+const ROW: float = 47.0
+const TITLE_AT: float = 14.0
+const ICON_AT: float = 32.0
+## How big the blade or swing is drawn, how much of the room of a blow it takes from the left, and where the
+## button is.
+const ICON_SCALE: float = 0.56
+const ICON_LEFT: float = 0.3
+const BUTTON_LEFT: float = 0.65
+const BUTTON_SCALE: float = 0.8
 ## The most room that one blow takes.
-const WIDEST: float = 74.0
-const LAST_SCALE: float = 1.2
-const FEW_SCALE: float = 1.1
+const WIDEST: float = 86.0
+const LAST_SCALE: float = 1.15
 const INK: float = 5.0
 const BAND: Color = Color(0.075, 0.07, 0.1)
-const BAND_TOP: float = 8.0
+const BAND_TOP: float = 0.0
 const BAND_CUT: float = 9.0
 const STEEL: Color = Color(0.72, 0.78, 0.86)
 const STEEL_SHADE: Color = Color(0.42, 0.47, 0.57)
@@ -44,7 +49,7 @@ const MOUSE: Vector2 = Vector2(17.0, 23.0)
 const MOUSE_COLOR: Color = Color(0.86, 0.82, 0.73)
 const MOUSE_DARK: Color = Color(0.42, 0.38, 0.36)
 
-var _combo: PackedInt32Array = []
+var _combos: Array[WeaponCombo] = []
 var _is_pad: bool = false
 var _buttons: Array[PromptLine] = []
 
@@ -53,49 +58,65 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Shows [param combo], the [enum AttackBook.Kind] of each blow, with the buttons of a gamepad or a mouse.
-func show_combo(combo: PackedInt32Array, is_pad: bool) -> void:
-	_combo = combo
+## Shows [param combos] with the buttons of a gamepad or a mouse.
+func show_combos(combos: Array[WeaponCombo], is_pad: bool) -> void:
+	_combos = combos
 	_is_pad = is_pad
 	for button: PromptLine in _buttons:
 		button.queue_free()
 	_buttons.clear()
-	for index: int in combo.size() if is_pad else 0:
-		var button: PromptLine = PromptLine.new()
-		button.font_size = BUTTON_SIZE
-		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.text = PAD_BUTTONS[combo[index]]
-		add_child(button)
-		button.size = Vector2(_step(), BUTTON_SIZE * 1.5)
-		button.position = Vector2(_middle_of(index), BUTTON_AT) - button.size * 0.5
-		_buttons.append(button)
+	for row: int in combos.size() if is_pad else 0:
+		var kinds: PackedInt32Array = combos[row].buttons
+		for index: int in kinds.size():
+			var button: PromptLine = PromptLine.new()
+			button.font_size = BUTTON_SIZE
+			button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			button.text = PAD_BUTTONS[kinds[index]]
+			add_child(button)
+			button.size = Vector2(_step(kinds), BUTTON_SIZE * 1.5)
+			button.position = _place_in(kinds, row, index, BUTTON_LEFT) - button.size * 0.5
+			_buttons.append(button)
 	queue_redraw()
 
 
-func _step() -> float:
-	return minf(size.x / maxf(_combo.size(), 1.0), WIDEST)
+func _step(kinds: PackedInt32Array) -> float:
+	return minf(size.x / maxf(kinds.size(), 1.0), WIDEST)
 
 
-func _middle_of(index: int) -> float:
-	return size.x * 0.5 + (index - (_combo.size() - 1) * 0.5) * _step()
+## Returns the place [param share] of the way through the room of a blow.
+func _place_in(kinds: PackedInt32Array, row: int, index: int, share: float) -> Vector2:
+	var step: float = _step(kinds)
+	var left: float = (size.x - step * kinds.size()) * 0.5
+	return Vector2(left + (index + share) * step, row * ROW + ICON_AT)
 
 
 func _draw() -> void:
 	_draw_band()
-	var middle: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER
-	Ink.draw_text(
-		self, Ink.TITLE_FONT, Vector2(size.x * 0.5, TITLE_AT), TITLE, TITLE_SIZE, Ink.CREAM, middle, 8
-	)
-	for index: int in _combo.size():
-		var x: float = _middle_of(index)
-		var is_last: bool = index == _combo.size() - 1
-		var grown: float = FEW_SCALE if _combo.size() < 4 else 0.9
-		grown *= LAST_SCALE if is_last else 1.0
-		_draw_blow(_combo[index], Vector2(x, ICON_AT), grown)
+	for row: int in _combos.size():
+		_draw_combo(_combos[row], row)
+
+
+func _draw_combo(combo: WeaponCombo, row: int) -> void:
+	if combo.finisher != null:
+		Ink.draw_text(
+			self,
+			Ink.TITLE_FONT,
+			Vector2(size.x * 0.5, row * ROW + TITLE_AT),
+			combo.finisher.title,
+			TITLE_SIZE,
+			Ink.CREAM,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			8
+		)
+	for index: int in combo.buttons.size():
+		var kind: int = combo.buttons[index]
+		var is_last: bool = index == combo.buttons.size() - 1
+		var grown: float = ICON_SCALE * (LAST_SCALE if is_last else 1.0)
+		_draw_blow(kind, _place_in(combo.buttons, row, index, ICON_LEFT), grown)
 		if not is_last:
-			_draw_arrow(Vector2(x + _step() * 0.5, BUTTON_AT))
+			_draw_arrow(_place_in(combo.buttons, row, index, 1.0))
 		if not _is_pad:
-			_draw_mouse(_combo[index], Vector2(x, BUTTON_AT))
+			_draw_mouse(kind, _place_in(combo.buttons, row, index, BUTTON_LEFT))
 
 
 func _draw_band() -> void:
@@ -167,7 +188,7 @@ func _draw_mouse(kind: int, place: Vector2) -> void:
 		Vector2(half.x, half.y - 6), Vector2(half.x - 5, half.y), Vector2(-half.x + 5, half.y),
 		Vector2(-half.x, half.y - 6), Vector2(-half.x, -half.y + 5),
 	]
-	var where: Transform2D = Transform2D(0.0, place)
+	var where: Transform2D = Transform2D(0.0, Vector2.ONE * BUTTON_SCALE, 0.0, place)
 	var edge: PackedVector2Array = where * body
 	var is_light: bool = not AttackBook.is_heavy(kind)
 	draw_polyline(edge + PackedVector2Array([edge[0], edge[1]]), Ink.BLACK, 4.0, true)

@@ -96,7 +96,7 @@ settings = {
 "from": Vector2(190.0, -50.0),
 "life": 0.3,
 "to": "a.hand",
-"width": 33.2,
+"width": 29.6,
 "wild": 9.0
 }
 

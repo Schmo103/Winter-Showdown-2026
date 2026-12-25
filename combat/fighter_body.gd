@@ -58,6 +58,10 @@ const SPURT_RATE: float = 2.6
 const SPARED: float = 10000.0
 ## How long a finisher that missed leaves open, compared to a heavy blow. It has swung on for a while already.
 const MISSED_FINISHER: float = 0.7
+## How far over the head of whom a finisher hits its name is.
+const TITLE_ABOVE: float = 10.0
+## How big the mark of a hit is.
+const WOUND_SIZE: float = 22.0
 const FACE_DOWN_RISE: ActionClip = preload("res://combat/finishers/clips/rise_face_down.tres")
 const HIT_FLASH: Color = Color(2.6, 1.9, 1.7)
 const ARMOR_FLASH: Color = Color(2.0, 2.2, 2.6)
@@ -224,7 +228,8 @@ func _physics_process(delta: float) -> void:
 	_get_up(delta)
 	_pass_through()
 	_step_recoil(delta)
-	if vitals.step(delta, rules):
+	# Nobody bleeds to death halfway through a finisher.
+	if finisher == null and vitals.step(delta, rules):
 		_die(Vector2.ZERO, BodyZone.Id.TORSO, get_zone_place(BodyZone.Id.TORSO))
 	character.open_for = maxf(character.open_for - delta, 0.0)
 	var is_stunned: bool = is_staggered() or is_down() and not character.can_act()
@@ -684,33 +689,51 @@ func pass_through(other: FighterBody) -> void:
 		_ignore(other._body, true)
 
 
-## Takes one of the hits of a finisher. Only the last one can kill. [param title] is what it says then.
-func suffer(blow: Blow, is_last: bool, title: String) -> void:
+## Takes one of the hits of a finisher. [param title] is what it says over the head, if it is the last one.
+## Without [param can_die] some health stays. Returns whether it was too much for them, dead or not.
+func suffer(blow: Blow, title: String, can_die: bool) -> bool:
 	if is_dead():
-		return
+		return true
+	var is_last: bool = not title.is_empty()
 	blow.defender = self
 	var on_armor: bool = (
 		vitals.armor[blow.zone] > 0.0 and character.is_on_armor(blow.zone, blow.point)
 	)
-	var spared: float = 0.0 if is_last else SPARED
+	var spared: float = 0.0 if can_die else SPARED
 	vitals.health += spared
 	var outcome: Vitals.Outcome = vitals.take(blow, on_armor, rules)
-	vitals.health = maxf(vitals.health - spared, 0.0 if is_last else 1.0)
+	vitals.health -= spared
+	var is_end: bool = vitals.health <= 0.0
+	if not can_die:
+		vitals.health = maxf(vitals.health, 1.0)
 	_show_blow(blow, outcome, on_armor)
 	character.flash(blow.zone, ARMOR_FLASH if on_armor and outcome.stopped > outcome.health_lost else HIT_FLASH)
-	_show_cue(
-		blow.point,
-		FightCues.HIT,
-		46.0 if is_last else 22.0,
-		title,
-		FightCues.Shape.FINISH if is_last else FightCues.Shape.BURST,
-		blow.direction
-	)
+	var cues: FightCues = FightCues.find(self)
+	if cues != null:
+		var tall: float = (rules.top_at * character.get_leg_length() + TITLE_ABOVE) * get_size()
+		cues.show_cue(
+			blow.point,
+			FightCues.HIT,
+			WOUND_SIZE * get_size(),
+			title,
+			FightCues.Shape.FINISH if is_last else FightCues.Shape.BURST,
+			blow.direction,
+			maxf(blow.point.y - character.global_position.y + tall, FightCues.WORD_LIFT)
+		)
 	if outcome.severed:
 		_lose_limb(blow)
 	if outcome.died:
 		_die(blow.direction * blow.push * 1.5, blow.zone, blow.point)
 	was_hit.emit(blow, outcome, false)
+	return is_end
+
+
+## Dies of [param blow] of a finisher, which held them until now, and goes limp.
+func perish(blow: Blow) -> void:
+	if is_dead():
+		return
+	vitals.health = 0.0
+	_die(Vector2.ZERO, blow.zone, get_zone_place(blow.zone))
 
 
 ## Gets up after a finisher, from the face or from the back.
@@ -1460,7 +1483,7 @@ func take(blow: Blow) -> void:
 	character.flash(blow.zone, ARMOR_FLASH if is_armor_hit else HIT_FLASH)
 	if is_finisher:
 		_show_cue(
-			blow.point, FightCues.HIT, 46.0, "Full combo", FightCues.Shape.FINISH, blow.direction
+			blow.point, FightCues.HIT, WOUND_SIZE, "Full combo", FightCues.Shape.FINISH, blow.direction
 		)
 	else:
 		var word: String = "Armor" if is_armor_hit else ""
@@ -1471,7 +1494,7 @@ func take(blow: Blow) -> void:
 		_show_cue(
 			blow.point,
 			FightCues.ARMOR if is_armor_hit else FightCues.HIT,
-			30.0 if is_counter else 16.0 if is_armor_hit else 22.0,
+			30.0 if is_counter else 16.0 if is_armor_hit else WOUND_SIZE,
 			word,
 			FightCues.Shape.RING if is_armor_hit and not is_counter else FightCues.Shape.BURST,
 			blow.direction

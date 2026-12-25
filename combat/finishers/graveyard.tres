@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://combat/finishers/finisher.gd" id="finisher"]
 [ext_resource type="Script" path="res://combat/finishers/finisher_cue.gd" id="cue"]
 [ext_resource type="Resource" path="res://combat/finishers/clips/impaled.tres" id="impaled"]
-[ext_resource type="Resource" path="res://combat/finishers/clips/thrown.tres" id="thrown"]
 [ext_resource type="Resource" path="res://combat/finishers/clips/lands_on_back.tres" id="lands_on_back"]
 [ext_resource type="Resource" path="res://combat/finishers/clips/graveyard.tres" id="graveyard"]
 
@@ -102,10 +101,10 @@ settings = {
 "at": Vector2(74.0, 3.0),
 "frame": 1,
 "grows": 0.12,
-"life": 0.66,
+"life": 1.02,
 "picture": "blade",
 "rises": true,
-"shrinks": 0.25
+"shrinks": 0.3
 }
 
 [sub_resource type="Resource" id="Cue_7"]
@@ -117,11 +116,11 @@ settings = {
 "behind": true,
 "frame": 2,
 "grows": 0.13,
-"life": 0.66,
+"life": 1.02,
 "picture": "blade",
 "rises": true,
 "shift": Vector2(0.0, 6.0),
-"shrinks": 0.2
+"shrinks": 0.3
 }
 
 [sub_resource type="Resource" id="Cue_8"]
@@ -133,11 +132,11 @@ settings = {
 "at": "v",
 "frame": 1,
 "grows": 0.13,
-"life": 0.66,
+"life": 1.02,
 "picture": "blade",
 "rises": true,
 "shift": Vector2(-16.0, 5.0),
-"shrinks": 0.2
+"shrinks": 0.3
 }
 
 [sub_resource type="Resource" id="Cue_9"]
@@ -149,11 +148,11 @@ settings = {
 "at": "v",
 "frame": 1,
 "grows": 0.13,
-"life": 0.66,
+"life": 1.02,
 "picture": "blade",
 "rises": true,
 "shift": Vector2(17.0, 5.0),
-"shrinks": 0.2
+"shrinks": 0.3
 }
 
 [sub_resource type="Resource" id="Cue_10"]
@@ -233,9 +232,8 @@ script = ExtResource("cue")
 time = 1.7
 act = &"drop"
 settings = {
-"clip": ExtResource("thrown"),
 "land": ExtResource("lands_on_back"),
-"speed": Vector2(20.0, -40.0)
+"speed": Vector2(0.0, 20.0)
 }
 
 [resource]

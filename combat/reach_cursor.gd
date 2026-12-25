@@ -104,7 +104,8 @@ func _find_place() -> void:
 	_is_shown = false
 	if computer != null and not computer.shows_aim():
 		return
-	if body.is_dead() or not body.character.motion.has_look_target:
+	# A finisher finds its own way, there is nothing to aim.
+	if body.finisher != null or body.is_dead() or not body.character.motion.has_look_target:
 		return
 	var landing: FighterBody.Landing = body.find_landing()
 	_is_shown = true

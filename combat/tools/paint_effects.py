@@ -198,25 +198,6 @@ def paint_parry():
     strip("parry", frames)
 
 
-def paint_finish():
-    """The last blow of a full combo: two torn strokes across each other and everything they throw up."""
-    frames = []
-    for index, (long, thick, hollow) in enumerate([(60, 19, 0), (80, 18, 0), (83, 13, 20), (85, 8, 42), (85, 4, 58)]):
-        frame = Sheet(100 + index)
-        rng = np.random.default_rng(31)
-        slant = lambda angle: 0.5 + 0.62 * abs(np.cos(2 * (angle - 0.62))) ** 2.5
-        back = spikes(rng, 15, long, long * 0.8, thick * 0.9, 0.0, lambda a: 0.86, hollow)
-        frame.lay(back, (INK, INK, INK), ink=6.0, rough=3.0)
-        front = spikes(rng, 16, long, long * 0.72, thick * 0.8, 0.62, slant, hollow)
-        if hollow == 0:
-            front.append(lump(rng, thick * 1.5))
-        frame.lay(front, GARNET, ink=5.0, rough=2.0, shade=0.26)
-        if index > 0:
-            frame.drops(GARNET, 8 + index * 2, 48 + index * 8, 66 + index * 7, 5.5)
-        frames.append(frame)
-    strip("finish", frames)
-
-
 def paint_ring():
     """A ring drawn with one dry stroke of a brush, thinner in every frame. Gray."""
     frames = []
@@ -294,6 +275,6 @@ def paint_cursors():
 
 if __name__ == "__main__":
     for paint in (
-        paint_hit, paint_block, paint_parry, paint_finish, paint_ring, paint_splinter, paint_bar, paint_aim, paint_cursors
+        paint_hit, paint_block, paint_parry, paint_ring, paint_splinter, paint_bar, paint_aim, paint_cursors
     ):
         paint()

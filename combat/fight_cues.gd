@@ -1,12 +1,13 @@
 class_name FightCues
 extends Node2D
 ## Says what became of a blow, where it landed: a red wound for a hit, a slab of brass for a block, a big star
-## of ice for a parry, a great red and black burst for a full combo, and a ring with a word for the rest. It
+## of ice for a parry, and a ring with a word for the rest. It
 ## also shows which stance each block is in, and for how long someone who was parried is open. Put one in the
 ## level. Only for show.
 ##
 ## The pictures are painted by combat/tools/paint_effects.py.
 
+## FINISH is the wound of any hit, with a louder word.
 enum Shape { RING, BURST, WALL, STAR, FINISH }
 
 class Cue:
@@ -18,6 +19,8 @@ class Cue:
 	var shape: Shape
 	## Where it points: the way of the blow for a hit, and the way the fighter looks for a block.
 	var way: Vector2
+	## How far above the place the word starts.
+	var lift: float = WORD_LIFT
 	var age: float = 0.0
 
 
@@ -28,7 +31,7 @@ const PICTURES: Array[Texture2D] = [
 	preload("res://combat/effects/hit.png"),
 	preload("res://combat/effects/block.png"),
 	preload("res://combat/effects/parry.png"),
-	preload("res://combat/effects/finish.png"),
+	preload("res://combat/effects/hit.png"),
 ]
 const SPLINTER: Texture2D = preload("res://combat/effects/splinter.png")
 const BAR: Texture2D = preload("res://combat/effects/bar.png")
@@ -36,10 +39,11 @@ const BAR: Texture2D = preload("res://combat/effects/bar.png")
 const FRAME: float = 192.0
 const FILLS: float = 0.85
 ## How long each [enum Shape] shows.
-const TIMES: Array[float] = [0.24, 0.24, 0.34, 0.45, 0.5]
+const TIMES: Array[float] = [0.24, 0.24, 0.34, 0.45, 0.24]
 ## How long the first frame stays, as a share of that. It is the one that says what happened.
 const FIRST: float = 0.3
 const WORD_TIME: float = 0.7
+const WORD_LIFT: float = 24.0
 const MOST: int = 12
 const BLOCK: Color = Color(0.88, 0.73, 0.44)
 const PARRY: Color = Ink.FROST
@@ -74,14 +78,15 @@ func _ready() -> void:
 
 
 ## Shows [param shape], [param size] wide, at [param place], with [param word] rising from it.
-## [param way] is where it points.
+## [param way] is where it points, and [param lift] how far above the place the word starts.
 func show_cue(
 	place: Vector2,
 	color: Color,
 	size: float,
 	word: String = "",
 	shape: Shape = Shape.RING,
-	way: Vector2 = Vector2.RIGHT
+	way: Vector2 = Vector2.RIGHT,
+	lift: float = WORD_LIFT
 ) -> void:
 	# One blow, one answer: a new one near an old one takes its place.
 	_cues = _cues.filter(
@@ -96,6 +101,7 @@ func show_cue(
 	cue.word = word
 	cue.shape = shape
 	cue.way = way
+	cue.lift = lift
 	_cues.append(cue)
 
 
@@ -180,7 +186,7 @@ func _draw_word(cue: Cue) -> void:
 		cue.word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE
 	).x
 	var fade: float = 1.0 - share * share
-	var top: Vector2 = cue.place + Vector2(-width * scale_now * 0.5, -24.0 - share * 12.0)
+	var top: Vector2 = cue.place + Vector2(-width * scale_now * 0.5, -cue.lift - share * 12.0)
 	draw_set_transform(top, 0.0, Vector2.ONE * scale_now)
 	draw_string_outline(
 		font,
