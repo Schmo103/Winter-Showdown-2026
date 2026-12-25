@@ -1,29 +1,35 @@
 class_name ReachCursor
 extends Node2D
-## Shows at the mouse whether a blow would reach: a full dot where it lands, a ring where it is too
-## far away. When the mouse itself is beside them, a small mark on the opponent shows where the blow
-## would land, see [AutoRange]. Put one beside the fighter. Only for show.
+## Shows where the next blow will land, right there on the opponent. Put one beside the fighter. Only for
+## show.
 ##
-## A player who aims with a stick, or keeps the mouse near the fighter, has no cursor on the screen, so
-## the dot or ring is drawn where they aim. So it is for a computer fighter, whose dot is only there
-## while it fights a player.
+## Before a blow it is where a light one would land, at the head, the torso or the legs, whichever the mouse
+## picks: a whole ring with a dot if that reaches, a broken ring if they are too far away. From the moment a
+## blow starts until it lands, it is where that one lands. A claw above or below shows a heavy one, which
+## comes from there. While a combo can go on, it shows the blow that comes next in the same way.
 ##
-## Once a heavy attack has started, the dot goes to where that will land.
+## A free mouse has a cursor of its own, which only aims. For a computer fighter this is only there while it
+## fights a player.
 
 const NEAR: Texture2D = preload("res://ui/cursor_dot.png")
 const FAR: Texture2D = preload("res://ui/cursor_far.png")
 const HOTSPOT: Vector2 = Vector2(16.0, 16.0)
-const MARK: Color = Color(1.0, 1.0, 1.0, 0.85)
-const MARK_EDGE: Color = Color(0.05, 0.05, 0.08, 0.7)
-const MARK_SIZE: float = 1.6
-## The mark is not shown this close to the mouse.
-const APART: float = 6.0
+## In reach, out of reach and the claw, side by side.
+const MARKS: Texture2D = preload("res://combat/effects/aim.png")
+const FRAME: float = 192.0
 
-## In pixels of the window, however far away the camera is.
-const DOT_SIZE: float = 6.5
-const RING_SIZE: float = 8.5
-const RING_WIDTH: float = 3.0
-const EDGE: float = 2.5
+enum Mark { NEAR, FAR, CLAW }
+
+## How wide the ring is, in pixels of the window, however far away the camera is: before a blow, and for one
+## that is on its way.
+const SIZE: float = 38.0
+const STRIKING_SIZE: float = 50.0
+## The claw, compared to the ring, and how far from its middle it is.
+const CLAW_SIZE: float = 0.62
+const CLAW_AWAY: float = 0.66
+## How fast the mark moves to a new place, as a share of the way in a second, and how near counts as there.
+const FOLLOWS: float = 34.0
+const JUMPS_FROM: float = 90.0
 ## The marks at the feet of whom a player is locked on to, in pixels of the level: how far they are from
 ## the middle, how long and how thick.
 const LOCK_WIDTH: float = 19.0
@@ -36,13 +42,16 @@ const DOT_EDGE: Color = Color(0.02, 0.02, 0.05, 0.95)
 @export var device: PlayerDevice
 ## The computer that aims, if it is no player.
 @export var computer: Dummy
-## The color of the dot and the ring that are drawn.
+## The color of the mark.
 @export var tint: Color = Color(1.0, 0.86, 0.25)
 
 var _is_near: bool = true
-var _has_mark: bool = false
-## True while the dot is drawn here, and is no cursor.
-var _has_dot: bool = false
+var _is_shown: bool = false
+## The kind of the blow that it is for.
+var _kind: AttackBook.Kind = AttackBook.Kind.THRUST
+var _is_striking: bool = false
+## Whether the mouse has a cursor that shows if it is near, and which one that is.
+var _cursor: Texture2D = null
 ## The tick that this was last worked out for. The aim and the bodies only move in ticks.
 var _tick: int = -1
 
@@ -52,67 +61,64 @@ func _ready() -> void:
 	z_index = 60
 
 
+## Returns where the mark is, in world space.
+func get_place() -> Vector2:
+	return global_position
+
+
 func _process(_delta: float) -> void:
 	if Engine.get_physics_frames() == _tick:
 		return
 	_tick = Engine.get_physics_frames()
-	_has_mark = false
-	_has_dot = false
+	var was_shown: bool = _is_shown
+	_is_shown = false
 	queue_redraw()
 	if computer != null and not computer.shows_aim():
 		return
 	if body.is_dead() or not body.character.motion.has_look_target:
 		return
-	var mouse: Vector2 = body.character.motion.look_target
-	var place: Vector2 = mouse
-	var is_near: bool = body.can_reach(mouse)
-	if body.rules.auto_range:
-		var target: FighterBody = AutoRange.find_target(body, mouse)
-		mouse = AutoRange.snap(body, target, mouse, AutoRange.pick_zone(body, target, mouse))
-		is_near = true
-		if target != null:
-			place = AutoRange.place_on(target, mouse, body.character.global_position.x, false)
-			is_near = body.can_reach(place)
-			_has_mark = is_near and place.distance_to(body.character.motion.look_target) > APART
-			global_position = place
-	if computer != null or device != null and not device.has_free_cursor():
-		_has_dot = true
-		_has_mark = false
-		_is_near = is_near
-		global_position = place
-		if _shows_blow():
-			_is_near = true
-			global_position = body.get_aim()
-		return
-	if _shows_blow():
-		# The cursor is where the mouse is, so the mark shows it.
-		_has_mark = true
-		global_position = body.get_aim()
-	if is_near == _is_near:
-		return
-	_is_near = is_near
-	Input.set_custom_mouse_cursor(NEAR if is_near else FAR, Input.CURSOR_ARROW, HOTSPOT)
+	var landing: FighterBody.Landing = body.find_landing()
+	_is_shown = true
+	_is_near = landing.is_near
+	_kind = landing.kind
+	_is_striking = landing.is_striking
+	var step: float = FOLLOWS * get_physics_process_delta_time()
+	var is_far: bool = global_position.distance_to(landing.place) > JUMPS_FROM
+	if not was_shown or is_far or _is_striking:
+		step = 1.0
+	global_position = global_position.lerp(landing.place, minf(step, 1.0))
+	if computer == null and (device == null or device.has_free_cursor()):
+		_show_cursor(NEAR if _is_near else FAR)
 
 
-## While a heavy attack goes to its target, that is what counts and not the mouse. For a computer
-## fighter this is so for every blow.
-func _shows_blow() -> bool:
-	var clip: ActionClip = body.character.get_action()
-	if clip == null or not clip.strikes() or body.character.aim_layer.aim_at == Vector2.INF:
-		return false
-	if computer == null and body.character.get_action_time() > clip.strike_to:
-		return false
-	return computer != null or AttackBook.is_heavy(body.rules.attacks.kind_of(clip))
+func _show_cursor(cursor: Texture2D) -> void:
+	if cursor != _cursor:
+		_cursor = cursor
+		Input.set_custom_mouse_cursor(cursor, Input.CURSOR_ARROW, HOTSPOT)
 
 
 func _draw() -> void:
 	if computer == null and is_instance_valid(body.lock.target) and not body.is_dead():
 		_draw_lock(body.lock.target)
-	if _has_dot:
-		_draw_dot(1.0 / get_canvas_transform().get_scale().x)
-	if _has_mark:
-		draw_circle(Vector2.ZERO, MARK_SIZE + 0.7, MARK_EDGE)
-		draw_circle(Vector2.ZERO, MARK_SIZE, MARK)
+	if not _is_shown:
+		return
+	var pixel: float = 1.0 / get_canvas_transform().get_scale().x
+	var size: float = (STRIKING_SIZE if _is_striking else SIZE) * pixel
+	_draw_mark(Mark.NEAR if _is_near else Mark.FAR, Vector2.ZERO, size)
+	if AttackBook.is_heavy(_kind):
+		var from: float = -1.0 if _kind == AttackBook.Kind.OVERHEAD else 1.0
+		_draw_mark(Mark.CLAW, Vector2(0.0, from * CLAW_AWAY * size), size * CLAW_SIZE, from > 0.0)
+
+
+func _draw_mark(mark: Mark, place: Vector2, size: float, is_turned: bool = false) -> void:
+	draw_set_transform(place, PI if is_turned else 0.0)
+	draw_texture_rect_region(
+		MARKS,
+		Rect2(-size * 0.5, -size * 0.5, size, size),
+		Rect2(mark * FRAME, 0.0, FRAME, FRAME),
+		tint
+	)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_lock(target: FighterBody) -> void:
@@ -127,18 +133,6 @@ func _draw_lock(target: FighterBody) -> void:
 		draw_polyline(line, tint, LOCK_THICKNESS)
 
 
-func _draw_dot(pixel: float) -> void:
-	if _is_near:
-		draw_circle(Vector2.ZERO, (DOT_SIZE + EDGE) * pixel, DOT_EDGE)
-		draw_circle(Vector2.ZERO, DOT_SIZE * pixel, tint)
-		draw_circle(Vector2.ZERO, DOT_SIZE * 0.4 * pixel, Color.WHITE)
-		return
-	var wide: float = (RING_WIDTH + EDGE * 2.0) * pixel
-	draw_circle(Vector2.ZERO, RING_SIZE * pixel, DOT_EDGE, false, wide)
-	draw_circle(Vector2.ZERO, RING_SIZE * pixel, tint, false, RING_WIDTH * pixel)
-
-
 func _exit_tree() -> void:
-	if computer != null or device != null and not device.has_free_cursor():
-		return
-	Input.set_custom_mouse_cursor(NEAR, Input.CURSOR_ARROW, HOTSPOT)
+	if _cursor != null:
+		Input.set_custom_mouse_cursor(NEAR, Input.CURSOR_ARROW, HOTSPOT)

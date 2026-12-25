@@ -44,11 +44,15 @@ extends Resource
 @export_group("Being hit")
 ## How long a fighter who is hit can do nothing. It breaks off the blow they were striking.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var flinch_time: float = 0.2
-## Speed that a blow gives whoever it hits at least, so that nobody can stay in their face.
+## Speed that a blow gives whoever it hits at least, so that nobody can stay in their face. Each weapon has
+## its own share of it, [member WeaponDamage.knockback].
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var hit_push: float = 300.0
 ## How long after a light and after a heavy blow that landed the attacker can do nothing. Whoever was
 ## hit gets to act before the next one can land.
 @export var landed_time: Vector2 = Vector2(0.42, 0.62)
+## What a stab and a heavy blow do to that.
+@export_range(0.1, 2.0, 0.05) var stab_knockback: float = 0.85
+@export_range(0.1, 2.0, 0.05) var heavy_knockback: float = 1.15
 @export_group("Combos")
 ## How long after a blow of a combo is over the button for the next one still counts.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var combo_patience: float = 0.2
@@ -56,7 +60,7 @@ extends Resource
 @export_range(0.0, 1.0, 0.01, "suffix:s") var combo_haste: float = 0.12
 ## The least and the most that a blow of a combo throws whoever it hits back, in pixels. In between it is as
 ## far as the next one needs, see [method Combo.find_next_spot].
-@export var combo_push: Vector2 = Vector2(20.0, 130.0)
+@export var combo_push: Vector2 = Vector2(5.0, 130.0)
 @export_group("Ways to strike")
 ## The mouse only says which way and how high a blow goes, and [AutoRange] finds how far. Off, a blow
 ## lands right where the mouse is.
@@ -92,11 +96,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.005, "suffix:s") var parry_window: float = 0.15
 ## A block raised sooner than this after the last one cannot parry.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parry_rest: float = 0.6
-## How long a fighter whose blow was parried reels and can do nothing, and how they do that.
+## How long a fighter whose blow was parried reels and can do nothing, and how they do that. If whoever
+## parried hits them meanwhile, they fall.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var parried_time: float = 1.5
 @export var parried_clip: ActionClip = preload("res://combat/moves/parried.tres")
-## How much harder whoever parried hits them meanwhile. That blow also knocks them down.
-@export_range(1.0, 5.0, 0.05) var riposte_damage: float = 1.6
 ## Stamina it costs to be parried.
 @export_range(0.0, 200.0, 1.0) var parried_cost: float = 36.0
 ## Stamina that it gives whoever parried.
@@ -123,9 +126,12 @@ extends Resource
 @export var missed_time: Vector2 = Vector2(0.83, 0.87)
 ## The same after a blow that was blocked, and how much of that the weapon flies back.
 @export var blocked_time: Vector2 = Vector2(1.2, 1.3)
+## How they stand meanwhile, once the weapon has flown back, so that it shows.
+@export var blocked_clip: ActionClip = preload("res://combat/moves/blocked.tres")
 @export_range(0.0, 1.0, 0.01, "suffix:s") var blocked_flight: float = 0.3
 @export_group("Knocking down")
-## How much harder the last blow of a full combo hits. It also knocks down.
+## How much harder the last blow of a full combo hits. It also knocks down. Nothing else makes a blow hit
+## harder.
 @export_range(1.0, 5.0, 0.05) var finisher_damage: float = 1.5
 ## Speed that it gives whoever is knocked down.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
@@ -150,18 +156,19 @@ extends Resource
 @export var materials: Dictionary[StringName, float] = {
 	&"steel": 24.0, &"brass": 22.0, &"iron": 20.0, &"bone": 17.0, &"wood": 17.0, &"leather": 9.0
 }
-## What a blow in the back does, compared to one from the front. It makes them stumble as well.
-@export_range(1.0, 3.0, 0.05) var back_damage: float = 1.3
 ## Share of its speed that a fighter loses who wears steel from head to foot. Less armor, and
 ## lighter one, slows down less, and what has broken off no longer does.
 @export_range(0.0, 1.0, 0.01) var armor_burden: float = 0.36
 ## Share of a cut, a stab and a blunt blow that whole armor stops.
-@export var stops: Vector3 = Vector3(0.92, 0.7, 0.5)
+@export var stops: Vector3 = Vector3(0.9, 0.45, 0.6)
+## How much a cut, a stab and a blunt blow wear down the armor or the shield that they land on.
+@export var wears: Vector3 = Vector3(0.75, 0.8, 1.6)
 @export_range(1.0, 500.0, 1.0) var shield_strength: float = 110.0
 
 @export_group("Bleeding")
-## Health lost per second for each point of cut or stab damage, right after the wound.
-@export_range(0.0, 1.0, 0.005) var bleeding: float = 0.05
+## Health lost per second for each point of cut and of stab damage, right after the wound. Blunt blows don't
+## bleed.
+@export var bleeding: Vector2 = Vector2(0.075, 0.035)
 ## Share of the bleeding that is left after a second.
 @export_range(0.0, 1.0, 0.01) var bleeding_kept: float = 0.62
 ## Added when a limb comes off.

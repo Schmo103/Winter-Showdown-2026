@@ -59,7 +59,8 @@ func take(blow: Blow, on_armor: bool, rules: CombatRules) -> Outcome:
 	var passed: Vector3 = Vector3(blow.cut, blow.stab, blow.blunt)
 	if on_armor and armor[zone] > 0.0:
 		var stopped: Vector3 = passed * rules.stops * rules.kind_stopped[blow.kind]
-		var wear: float = (stopped.x + stopped.y + blow.blunt) * rules.kind_wear[blow.kind]
+		var wear: float = Vector3(stopped.x, stopped.y, blow.blunt).dot(rules.wears)
+		wear *= rules.kind_wear[blow.kind]
 		# What breaks lets through whatever it had no strength left for.
 		stopped *= minf(armor[zone] / maxf(wear, 0.001), 1.0)
 		armor[zone] = maxf(armor[zone] - wear, 0.0)
@@ -70,7 +71,7 @@ func take(blow: Blow, on_armor: bool, rules: CombatRules) -> Outcome:
 		(passed.x + passed.y + passed.z) * rules.health_shares[zone], rules.strongest_blow
 	)
 	health = maxf(health - outcome.health_lost, 0.0)
-	bleeding += (passed.x + passed.y) * rules.bleeding
+	bleeding += Vector2(passed.x, passed.y).dot(rules.bleeding)
 	var strength: float = rules.limb_strengths[zone]
 	var is_deadly: bool = zone == BodyZone.Id.HEAD or BodyZone.is_leg(zone)
 	var cut: float = passed.x + passed.y * 0.4
@@ -106,7 +107,8 @@ func block(blow: Blow, rules: CombatRules) -> Outcome:
 	var outcome: Outcome = Outcome.new()
 	outcome.stopped = blow.total()
 	if shield > 0.0:
-		shield = maxf(shield - outcome.stopped * rules.kind_wear[blow.kind], 0.0)
+		var wear: float = Vector3(blow.cut, blow.stab, blow.blunt).dot(rules.wears)
+		shield = maxf(shield - wear * rules.kind_wear[blow.kind], 0.0)
 		outcome.armor_broke = shield <= 0.0
 	return outcome
 

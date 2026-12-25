@@ -89,7 +89,7 @@ static func find_target(body: FighterBody, mouse: Vector2) -> FighterBody:
 		side = body.character.get_facing()
 	var shoulder: Vector2 = body.get_shoulder()
 	var best: FighterBody = null
-	var nearest: float = body.get_reach() * NOTICES
+	var nearest: float = maxf(body.get_reach(), body.get_strike_reach()) * NOTICES
 	for node: Node in body.get_tree().get_nodes_in_group(FighterBody.GROUP):
 		var other: FighterBody = node as FighterBody
 		if not body.is_against(other) or other.is_dead():

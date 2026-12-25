@@ -30,6 +30,8 @@ const LEAP_FROM: Vector2 = Vector2(78.0, 125.0)
 const JUMPS: float = 0.75
 ## Ground it wants to have behind it, in pixels.
 const ROOM_BEHIND: float = 55.0
+## It strikes from this share of how far a blow reaches at the most, since they may step back.
+const SURE_REACH: float = 0.8
 ## It runs if it has this much further to go than its weapon reaches, in pixels.
 const RUN_FROM: float = 55.0
 ## Parts it aims at: the head, the chest, the thigh and the shin that is in front.
@@ -666,6 +668,9 @@ func _move_mouse(goal: Vector2, delta: float, hurry: float = 1.0) -> void:
 
 ## How far from the middle of a body the weapon of [param fighter] hits, about.
 func _reach_of(fighter: FighterBody) -> float:
+	var drawn: float = fighter.get_strike_reach()
+	if drawn > 0.0:
+		return drawn * SURE_REACH
 	var length: float = 0.0
 	if fighter.vitals.has(BodyZone.Id.NEAR_FOREARM):
 		length = fighter.character.aim_layer.length * fighter.get_size()

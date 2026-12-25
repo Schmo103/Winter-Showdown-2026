@@ -237,6 +237,20 @@ func can_act() -> bool:
 	return not recoil.is_stopped() and open_for <= 0.0 and super()
 
 
+## Plays [param clip] from the pose of the one before it, also in this tick and while it is held still. Without
+## that, the first pose of it would flash up.
+func play_action(clip: ActionClip, direction: float = 0.0) -> void:
+	super(clip, direction)
+	if clip == null or clip.keys.is_empty():
+		return
+	var action: ActionPlayer = _context.action
+	if not action._leftover.is_empty():
+		# The weapon goes there the short way, whatever turns it has made.
+		var turned: float = action._leftover[ActionFrame.WEAPON_ANGLE]
+		action._leftover[ActionFrame.WEAPON_ANGLE] = wrapf(turned, -180.0, 180.0)
+	action.advance(0.0, Vector2.ZERO, _context.leg_length)
+
+
 ## A blow steps in only as far as it needs to, and back from someone who is too near for it.
 func plan_action_velocity(delta: float) -> Vector2:
 	var velocity: Vector2 = super(delta)

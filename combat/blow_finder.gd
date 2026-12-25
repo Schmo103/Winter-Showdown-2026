@@ -513,7 +513,7 @@ func _measure(
 	var drawn: DrawnBlow = rules.attacks.find_drawn(clip)
 	# A drawn blow is as strong wherever in the swing it lands. Or an answer from up close is too weak.
 	var speed_share: float = rules.speed_share(blow.speed) if drawn == null else 1.0
-	if is_swipe:
+	if is_swipe and drawn == null:
 		# A wide swing gets faster than a stab can, but it is not meant to hit harder.
 		speed_share = minf(speed_share, 1.0)
 		speed_share *= rules.attacks.find_set(body.character.definition).swipe_power
@@ -527,6 +527,11 @@ func _measure(
 	var along: float = maxf(blow.direction.dot(axis), 0.0)
 	var is_stab: bool = along > 0.7 and share > 0.5 and not is_swipe
 	var across: float = SWIPE_CUT if is_swipe else absf(blow.direction.cross(axis))
+	if drawn != null:
+		# It does the same every time.
+		is_stab = drawn.stabs
+		along = 1.0
+		across = 1.0
 	blow.stab = weapon.stab * power * along if is_stab else 0.0
 	blow.cut = 0.0 if is_stab else weapon.cut * power * across
 	blow.blunt = weapon.blunt * power
@@ -534,6 +539,11 @@ func _measure(
 		blow.stab *= rules.haft_damage
 		blow.cut *= rules.haft_damage
 		blow.blunt *= rules.haft_damage
+	blow.knockback = weapon.knockback
+	if AttackBook.is_heavy(blow.kind):
+		blow.knockback *= rules.heavy_knockback
+	elif is_stab:
+		blow.knockback *= rules.stab_knockback
 	blow.push = minf(
 		rules.push * weapon.weight * rules.speed_share(blow.speed) * rules.kind_push[blow.kind],
 		rules.strongest_push

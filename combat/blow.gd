@@ -30,8 +30,8 @@ var stab: float
 var blunt: float
 ## Speed it gives the fighter it hits.
 var push: float
-
-
+## How far it throws them compared to others, see [member WeaponDamage.knockback].
+var knockback: float = 1.0
 ## How the weapon comes off what it hit: from 0, it stops, to 1, it comes back as fast as it
 ## came. Below 0 it goes on through. Whoever takes the blow fills this in.
 var bounce: float = -1.0

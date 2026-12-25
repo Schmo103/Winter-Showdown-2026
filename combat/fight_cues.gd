@@ -1,10 +1,13 @@
 class_name FightCues
 extends Node2D
-## Says what became of a blow, where it landed: a red burst for a hit, a golden wall for a block, a big
-## blue star for a parry, and a ring with a word for the rest. It also shows which stance each block is
-## in, and for how long someone who was parried is open. Put one in the level. Only for show.
+## Says what became of a blow, where it landed: a red wound for a hit, a slab of brass for a block, a big star
+## of ice for a parry, a great red and black burst for a full combo, and a ring with a word for the rest. It
+## also shows which stance each block is in, and for how long someone who was parried is open. Put one in the
+## level. Only for show.
+##
+## The pictures are painted by combat/tools/paint_effects.py.
 
-enum Shape { RING, BURST, WALL, STAR }
+enum Shape { RING, BURST, WALL, STAR, FINISH }
 
 class Cue:
 	extends RefCounted
@@ -13,32 +16,49 @@ class Cue:
 	var size: float
 	var word: String
 	var shape: Shape
-	## The way the fighter it is shown for looks, 1 for right and -1 for left.
-	var side: float
+	## Where it points: the way of the blow for a hit, and the way the fighter looks for a block.
+	var way: Vector2
 	var age: float = 0.0
 
 
 const GROUP: StringName = &"fight_cues"
+## The frames of each [enum Shape], side by side.
+const PICTURES: Array[Texture2D] = [
+	preload("res://combat/effects/ring.png"),
+	preload("res://combat/effects/hit.png"),
+	preload("res://combat/effects/block.png"),
+	preload("res://combat/effects/parry.png"),
+	preload("res://combat/effects/finish.png"),
+]
+const SPLINTER: Texture2D = preload("res://combat/effects/splinter.png")
+const BAR: Texture2D = preload("res://combat/effects/bar.png")
+## How wide a frame is, and how much of half of it a shape fills.
+const FRAME: float = 192.0
+const FILLS: float = 0.85
 ## How long each [enum Shape] shows.
-const TIMES: Array[float] = [0.22, 0.22, 0.3, 0.42]
+const TIMES: Array[float] = [0.24, 0.24, 0.34, 0.45, 0.5]
+## How long the first frame stays, as a share of that. It is the one that says what happened.
+const FIRST: float = 0.3
 const WORD_TIME: float = 0.7
 const MOST: int = 12
-const BLOCK: Color = Color(1.0, 0.8, 0.36)
-const PARRY: Color = Color(0.45, 0.92, 1.0)
-const HIT: Color = Color(1.0, 0.36, 0.26)
-const ARMOR: Color = Color(0.78, 0.84, 0.92)
-const MISS: Color = Color(0.72, 0.76, 0.8, 0.8)
-const BREAK: Color = Color(1.0, 0.42, 0.22)
-const INK: Color = Color(0.05, 0.06, 0.1, 0.9)
-const BAR_GAP: float = 2.0
+const BLOCK: Color = Color(0.88, 0.73, 0.44)
+const PARRY: Color = Ink.FROST
+const HIT: Color = Ink.BLOOD
+const ARMOR: Color = Color(0.72, 0.76, 0.82)
+const MISS: Color = Ink.FADED
+const BREAK: Color = Ink.BLOOD
+const BAR_GAP: float = 1.0
 const FONT_SIZE: int = 32
 ## The font is drawn this much smaller, so that it stays sharp up close.
 const FONT_SCALE: float = 0.3
-## The word of a [constant Shape.STAR] is this much bigger.
+## The words of a parry and of a full combo are this much bigger.
 const LOUD: float = 1.5
-## The ring over someone who is open: how far above the head, and how big, in character pixels.
-const OPEN_ABOVE: float = 14.0
-const OPEN_SIZE: float = 6.0
+## The splinters over someone who is open: how far above the head they hang, how far from their middle and how
+## long they are, in character pixels, and how many there are.
+const OPEN_ABOVE: float = 18.0
+const OPEN_SIZE: float = 7.0
+const SPLINTER_LENGTH: float = 11.0
+const SPLINTERS: int = 8
 
 var _cues: Array[Cue] = []
 
@@ -54,18 +74,18 @@ func _ready() -> void:
 
 
 ## Shows [param shape], [param size] wide, at [param place], with [param word] rising from it.
-## [param side] is the way the fighter it is shown for looks.
+## [param way] is where it points.
 func show_cue(
 	place: Vector2,
 	color: Color,
 	size: float,
 	word: String = "",
 	shape: Shape = Shape.RING,
-	side: float = 1.0
+	way: Vector2 = Vector2.RIGHT
 ) -> void:
 	# One blow, one answer: a new one near an old one takes its place.
 	_cues = _cues.filter(
-		func(old: Cue) -> bool: return old.place.distance_to(place) > size * 4.0 or old.shape == Shape.BURST
+		func(old: Cue) -> bool: return old.place.distance_to(place) > size * 4.0
 	)
 	if _cues.size() >= MOST:
 		_cues.pop_front()
@@ -75,7 +95,7 @@ func show_cue(
 	cue.size = size
 	cue.word = word
 	cue.shape = shape
-	cue.side = side
+	cue.way = way
 	_cues.append(cue)
 
 
@@ -95,102 +115,67 @@ func _draw() -> void:
 			_draw_opening(fighter)
 	for cue: Cue in _cues:
 		if cue.age < TIMES[cue.shape]:
-			match cue.shape:
-				Shape.RING:
-					_draw_ring(cue)
-				Shape.BURST:
-					_draw_burst(cue)
-				Shape.WALL:
-					_draw_wall(cue)
-				Shape.STAR:
-					_draw_star(cue)
+			_draw_shape(cue)
 		if not cue.word.is_empty():
 			_draw_word(cue)
 
 
-## Three bars in front of a fighter who blocks, for high, mid and low. The bright one is covered, the
+## Three strokes in front of a fighter who blocks, for high, mid and low. The bright one is covered, the
 ## others are open.
 func _draw_cover(fighter: FighterBody) -> void:
 	for stance: GuardStance.Id in GuardStance.ALL:
 		var line: PackedVector2Array = fighter.get_cover_line(stance)
 		var is_on: bool = stance == fighter.stance
-		var gap: Vector2 = (line[1] - line[0]).normalized() * BAR_GAP
-		var width: float = 2.4 if is_on else 0.8
 		var color: Color = PARRY if is_on and fighter.parry.window > 0.0 else BLOCK
-		draw_line(line[0] + gap, line[1] - gap, Color(INK, 0.6 if is_on else 0.25), width + 1.6)
-		draw_line(line[0] + gap, line[1] - gap, Color(color, 0.95 if is_on else 0.35), width)
+		var along: Vector2 = line[1] - line[0]
+		var half: Vector2 = Vector2(along.length() * 0.5 / FILLS - BAR_GAP, 13.0 if is_on else 6.0)
+		draw_set_transform((line[0] + line[1]) * 0.5, along.angle())
+		draw_texture_rect(BAR, Rect2(-half, half * 2.0), false, Color(color, 1.0 if is_on else 0.4))
+	draw_set_transform(Vector2.ZERO)
 
 
-func _draw_burst(cue: Cue) -> void:
+## Draws the frame that is due. It changes in steps, like something drawn by hand, and does not fade.
+func _draw_shape(cue: Cue) -> void:
+	var picture: Texture2D = PICTURES[cue.shape]
+	var frames: int = roundi(picture.get_width() / FRAME)
 	var share: float = cue.age / TIMES[cue.shape]
-	var outer: float = cue.size * (0.5 + 0.7 * sqrt(share))
-	var inner: float = outer * lerpf(0.15, 0.8, share)
-	for ray: int in 8:
-		var way: Vector2 = Vector2.from_angle(TAU * (ray + 0.5) / 8.0)
-		var far: float = outer * (1.0 if ray % 2 == 0 else 0.65)
-		draw_line(cue.place + way * inner, cue.place + way * far, Color(INK, 0.7 * (1.0 - share)), 2.6)
-		draw_line(cue.place + way * inner, cue.place + way * far, Color(cue.color, 1.0 - share), 1.3)
-
-
-func _draw_ring(cue: Cue) -> void:
-	var share: float = cue.age / TIMES[cue.shape]
-	var radius: float = cue.size * (1.0 - pow(1.0 - share, 3.0))
-	var width: float = maxf(cue.size * 0.22 * (1.0 - share), 0.5)
-	draw_circle(cue.place, radius, Color(INK, 0.6 * (1.0 - share)), false, width * 1.8, true)
-	draw_circle(cue.place, radius, Color(cue.color, 1.0 - share), false, width, true)
-
-
-## A thick arc in front of the fighter who blocks, bulging toward the blow.
-func _draw_wall(cue: Cue) -> void:
-	var share: float = cue.age / TIMES[Shape.WALL]
-	var radius: float = cue.size * (0.8 + 0.25 * sqrt(share))
-	var middle: Vector2 = cue.place - Vector2(cue.side * radius * 0.75, 0.0)
-	var from: float = -1.05 if cue.side > 0.0 else PI - 1.05
-	var width: float = maxf(cue.size * 0.24 * (1.0 - share * share), 0.6)
-	var fade: float = 1.0 - share * share
-	draw_arc(middle, radius, from, from + 2.1, 20, Color(INK, 0.7 * fade), width + 2.4, true)
-	draw_arc(middle, radius, from, from + 2.1, 20, Color(cue.color, fade), width, true)
-	draw_arc(
-		middle, radius, from + 0.3, from + 1.8, 14, Color(1.0, 1.0, 1.0, fade), width * 0.35, true
+	var frame: int = 0
+	if share > FIRST:
+		frame = 1 + floori((share - FIRST) / (1.0 - FIRST) * (frames - 1))
+	var half: float = cue.size / FILLS
+	var flips: bool = cue.way.x < 0.0
+	var angle: float = (cue.way * Vector2(-1.0 if flips else 1.0, 1.0)).angle()
+	draw_set_transform(cue.place, -angle if flips else angle, Vector2(-1.0 if flips else 1.0, 1.0))
+	draw_texture_rect_region(
+		picture,
+		Rect2(-half, -half, half * 2.0, half * 2.0),
+		Rect2(mini(frame, frames - 1) * FRAME, 0.0, FRAME, FRAME),
+		cue.color if cue.shape == Shape.RING else Color.WHITE
 	)
+	draw_set_transform(Vector2.ZERO)
 
 
-## A white core with long rays and a ring that runs outward.
-func _draw_star(cue: Cue) -> void:
-	var share: float = cue.age / TIMES[Shape.STAR]
-	var fade: float = 1.0 - share * share
-	var long: float = cue.size * (0.75 + 0.55 * sqrt(share))
-	for ray: int in 8:
-		var way: Vector2 = Vector2.from_angle(TAU * ray / 8.0 + 0.2)
-		var far: float = long * (1.0 if ray % 2 == 0 else 0.55)
-		var half: Vector2 = way.orthogonal() * cue.size * 0.11 * (1.0 - share)
-		var tip: Vector2 = cue.place + way * far
-		if half.length() > 0.05:
-			var ink: Vector2 = half * 1.7
-			draw_colored_polygon([cue.place + ink, tip + way * 2.0, cue.place - ink], Color(INK, 0.6 * fade))
-			draw_colored_polygon([cue.place + half, tip, cue.place - half], Color(cue.color, fade))
-	draw_circle(cue.place, cue.size * 0.3 * (1.0 - share), Color(1.0, 1.0, 1.0, fade))
-	draw_circle(cue.place, long * 1.1, Color(cue.color, 0.8 * (1.0 - share)), false, 1.8, true)
-
-
-## A ring over the head of someone who was parried. It runs down with the time they are open.
+## A ring of splinters over the head of someone who was parried. They go out one by one with the time that is
+## left.
 func _draw_opening(fighter: FighterBody) -> void:
 	var character: DamageableCharacter = fighter.character
 	var size: float = fighter.get_size()
 	var tall: float = fighter.rules.top_at * character.get_leg_length()
 	var place: Vector2 = character.global_position - Vector2(0.0, (tall + OPEN_ABOVE) * size)
 	var left: float = character.recoil.out_of_control / fighter.rules.parried_time
-	draw_circle(place, OPEN_SIZE * size, Color(INK, 0.6), false, 4.2, true)
-	draw_arc(
-		place, OPEN_SIZE * size, -PI * 0.5, -PI * 0.5 + TAU * clampf(left, 0.0, 1.0), 24, PARRY, 2.4, true
-	)
-	draw_circle(place, OPEN_SIZE * size * 0.35, PARRY)
+	var half: float = SPLINTER_LENGTH * 0.5 / FILLS * size
+	for index: int in ceili(clampf(left, 0.0, 1.0) * SPLINTERS):
+		# The last one that is left is the one at the top.
+		var angle: float = -TAU * index / SPLINTERS
+		draw_set_transform(place + Vector2.UP.rotated(angle) * OPEN_SIZE * size, angle)
+		draw_texture_rect(SPLINTER, Rect2(-half, -half, half * 2.0, half * 2.0), false)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_word(cue: Cue) -> void:
 	var share: float = cue.age / WORD_TIME
 	var font: Font = Ink.TITLE_FONT
-	var scale_now: float = FONT_SCALE * (LOUD if cue.shape == Shape.STAR else 1.0)
+	var scale_now: float = FONT_SCALE * (LOUD if cue.shape >= Shape.STAR else 1.0)
 	var width: float = font.get_string_size(
 		cue.word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE
 	).x
@@ -205,9 +190,9 @@ func _draw_word(cue: Cue) -> void:
 		-1.0,
 		FONT_SIZE,
 		12,
-		Color(INK, INK.a * fade)
+		Color(Ink.BLACK, fade)
 	)
 	draw_string(
-		font, Vector2.ZERO, cue.word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, Color(cue.color, fade)
+		font, Vector2.ZERO, cue.word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, Color(cue.color.lightened(0.15), fade)
 	)
 	draw_set_transform(Vector2.ZERO)

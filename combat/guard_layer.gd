@@ -61,22 +61,26 @@ func _bring_weapon(pose: Pose, context: MotionContext, place: Vector2, amount: f
 	var length: float = item.tip.length() * cos(pose.held.tilt)
 	var from: float = length * STOPS_FROM + pose.held.slide
 	var to: float = length * STOPS_TO + pose.held.slide
+	var left: Vector2 = place - arm.shoulder
+	var missing: float = minf(
+		left.length() - arm.length() - to, context.leg_length * FURTHEST_BEND
+	)
+	if missing > 0.0:
+		# A short weapon does not get there from where the body is, so that goes along.
+		var bend: Vector2 = left.normalized() * missing * amount
+		pose.offsets[&"hips"] = pose.get_offset(&"hips") + bend
+		arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)
 	var near: Vector2 = Geometry2D.get_closest_point_to_segment(
 		place, arm.hand + way * from, arm.hand + way * to
 	)
 	ArmSolver.reach(context, pose, arm, arm.hand + (place - near) * amount)
-	if amount < 1.0:
-		return
 	arm = ArmSolver.read(context, pose, near_forearm, item.rest_position)
-	var left: Vector2 = place - arm.hand
-	var missing: float = minf(left.length() - to, context.leg_length * FURTHEST_BEND)
-	if missing > 0.0:
-		# A short weapon does not get there from where the body is, so that goes along.
-		var bend: Vector2 = left.normalized() * missing
-		pose.offsets[&"hips"] = pose.get_offset(&"hips") + bend
-		left -= bend
+	left = place - arm.hand
 	if left.length() > 1.0:
-		pose.held.angle += angle_difference(pose.held.angle, atan2(left.x, left.y))
+		var off: float = angle_difference(pose.held.angle, atan2(left.x, left.y))
+		near = Geometry2D.get_closest_point_to_segment(place, arm.hand + way * from, arm.hand + way * to)
+		if near.distance_to(place) > 1.0:
+			pose.held.angle += off * amount
 
 
 ## Returns how far to turn a weapon at [param angle] so that it lies across one that points

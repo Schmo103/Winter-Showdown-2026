@@ -37,9 +37,9 @@ The overhead and the underhand are heavy attacks. They wind up longer than a thr
 
 ### Drawn attacks and combos
 
-Every weapon, and bare hands, has its own drawing for every attack instead of a shared one that is bent to the target: three lights (head, torso and legs, picked by the mouse) and two heavies (up for the head, down for the legs). They are `DrawnBlow` resources in the weapon's `AttackSet`. They always play the same way and reach equally far, so `AutoRange` and `AimLayer` leave them alone. In the air a fighter still uses the shared ones, because the drawn ones need the ground. The windup shows where the blow goes: low behind the body for the legs, beside the body for the torso, raised for the head.
+Every weapon, and bare hands, has its own drawing for every attack instead of a shared one that is bent to the target: three lights (head, torso and legs, picked by the mouse) and two heavies (up for the head, down for the legs). They are `DrawnBlow` resources in the weapon's `AttackSet`. They always play the same way and reach equally far (`DrawnBlow.reach`), so `AutoRange` and `AimLayer` leave them alone. In the air a fighter still uses the shared ones, because the drawn ones need the ground. The windup shows where the blow goes: low behind the body for the legs, beside the body for the torso, raised for the head.
 
-The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
+The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. The dot sits on the opponent where the blow will land (see `ReachCursor` below). A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
 
 An attack set can also have a `combo`, an order of lights and heavies (`Combo`):
 
@@ -48,26 +48,34 @@ An attack set can also have a `combo`, an order of lights and heavies (`Combo`):
 - A blow that follows starts sooner than usual (`DrawnBlow.follows_in`).
 - Each hit pushes the opponent to where the next one lands (`FighterBody._go_to_next_spot`, `combo_push`), and the attacker's own steps carry them there.
 - A block, a parry, a miss or being hit ends it. The opponent can block, roll or hit back between the blows.
-- If all of them hit, the last one does `finisher_damage` times as much and knocks the opponent down.
+- If all of them hit, the last one does `finisher_damage` times as much and knocks the opponent down. Nothing else in the game makes a drawn blow do more.
 
 Computer fighters use the drawn attacks but no combos yet.
 
-Damage is to a standing fighter in a test, with the middle of three distances:
+Reach is from the middle of one fighter to the middle of the other, in pixels, the mean of the five attacks. `tools/measure_blows.gd` measures it. The type is what most of the attacks do; a real stab with a sword is still a stab. Damage is on bare skin, before the opponent's size and armor count.
 
-| | Combo | Hits after (s), light / heavy | Damage: head / torso / legs / up / down |
-|---|---|---|---|
-| Sword | light, light, up | 0.58 / 0.72 | 36 / 25 / 17 / 52 / 32 |
-| Sabre | light, light, light, down | 0.56 / 0.69 | 31 / 13 / 17 / 43 / 27 |
-| Greatsword | up, light, down | 0.63 / 0.80 | 59 / 51 / 35 / 64 / 42 |
-| Twinblade | light, down, up | 0.57 / 0.70 | 30 / 24 / 14 / 45 / 33 |
-| Axe | light, down, up | 0.61 / 0.73 | 45 / 19 / 18 / 61 / 32 |
-| Cleaver | light, light, down | 0.64 / 0.76 | 38 / 20 / 23 / 61 / 42 |
-| Mace | up, light, up | 0.60 / 0.72 | 41 / 19 / 24 / 55 / 46 |
-| War hammer | down, up | 0.69 / 0.83 | 45 / 21 / 20 / 67 / 37 |
-| Spear | light, down, light | 0.59 / 0.72 | 44 / 36 / 18 / 46 / 37 |
-| Scythe | down, light, up | 0.67 / 0.74 | 45 / 23 / 21 / 69 / 24 |
-| Flail | light, up, down | 0.60 / 0.80 | 37 / 23 / 24 / 44 / 34 |
-| Bare hands | light, light, down | 0.41 / 0.60 | 22 / 10 / 10 / 28 / 11 |
+| | Combo | Reach | Type | Hits after (s), light / heavy | Damage: legs / torso / head / up / down | Knockback |
+|---|---|---|---|---|---|---|
+| Spear | light, down, light | 175 | stab | .59 / .72 | 22 / 24 / 28 / 46 / 32 | 0.80 |
+| Greatsword | up, light, down | 157 | cut | .63 / .80 | 36 / 39 / 44 / 60 / 47 | 1.10 |
+| Flail | light, up, down | 153 | blunt | .60 / .80 | 27 / 29 / 34 / 58 / 42 | 1.25 |
+| Sword | light, light, up | 143 | cut | .59 / .73 | 23 / 25 / 29 / 50 / 36 | 0.95 |
+| Scythe | down, light, up | 142 | cut | .67 / .74 | 29 / 31 / 36 / 62 / 46 | 1.00 |
+| Twinblade | light, down, up | 140 | cut | .57 / .70 | 21 / 23 / 27 / 46 / 33 | 0.95 |
+| Sabre | light, light, light, down | 138 | cut | .56 / .69 | 20 / 22 / 26 / 46 / 32 | 0.90 |
+| Cleaver | light, light, down | 133 | cut | .64 / .76 | 28 / 31 / 36 / 61 / 45 | 1.00 |
+| War hammer | down, up | 128 | blunt | .69 / .83 | 34 / 37 / 43 / 74 / 54 | 1.45 |
+| Axe | light, down, up | 126 | cut and blunt | .61 / .73 | 27 / 29 / 34 / 58 / 42 | 1.10 |
+| Mace | up, light, up | 115 | blunt | .60 / .72 | 26 / 28 / 33 / 56 / 40 | 1.25 |
+| Bare hands | light, light, down | 105 | blunt | .41 / .60 | 16 / 18 / 21 / 34 / 24 | 1.05 |
+
+The types trade one thing for another, none is a bonus:
+
+- **Cut**: the most bleeding and lost limbs (`bleeding`), but armor stops most of it (`stops`) and hardly wears down (`wears`).
+- **Stab**: about half gets through armor. The least knockback (`stab_knockback`).
+- **Blunt**: breaks armor and shields fastest and shoves the furthest, but barely bleeds.
+
+`knockback` of `WeaponDamage` scales the shove of a hit (`hit_push`), a little more for a heavy (`heavy_knockback`). Inside a combo the shove goes to the spot of the next blow instead. After changing a clip, measure again and put the numbers in `reach` and `hits_at` of its `DrawnBlow`.
 
 ### The weapons
 
@@ -103,14 +111,14 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 
 ## Blocks, parries and kicks
 
-- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. Only the stance for the part that a drawn blow is meant for stops it, whatever it touches on the way. In the air an arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. Whoever was blocked can do nothing for `blocked_time`, so the blocker can always strike first. It also costs them stamina (`blocked_cost`) and gives the blocker some back (`block_breath`), so throwing blows at a block tires the attacker. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
-- **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). Whoever was parried reels, wide open, for `parried_time`, with a ring over the head that runs down. If the one who parried hits them meanwhile, that does `riposte_damage` times as much and knocks them down. A parry also gives stamina back (`parry_breath`). Holding the block never parries, and raising it again within `parry_rest` doesn't either.
+- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. Only the stance for the part that a drawn blow is meant for stops it, whatever it touches on the way. In the air an arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. Whoever was blocked stands off balance (`blocked_clip`) and can do nothing for `blocked_time`, so the blocker can always strike first. It also costs them stamina (`blocked_cost`) and gives the blocker some back (`block_breath`), so throwing blows at a block tires the attacker. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
+- **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). Whoever was parried reels, wide open, for `parried_time`, with a ring of ice splinters over the head that go out one by one. If the one who parried hits them meanwhile, that knocks them down. It does the usual damage. A parry also gives stamina back (`parry_breath`). Holding the block never parries, and raising it again within `parry_rest` doesn't either.
 - **Hit**: shoves whoever was hit out of easy reach (`hit_push`), and the attacker can do nothing for `landed_time`. So the one who was hit gets to act before the next blow can land. With their back to a wall, it is the attacker who slides back. A blow at someone who was open, such as after they missed or were blocked, does neither: whoever earned that hit can go on.
 - **Kick**: opens any block for a moment. It always goes for the middle of the body, wherever the mouse is. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`. Every kick shoves them back, with a block or without (`broken_push`, `kick_push`).
 - **Knocked down**: they can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike.
 - **Miss**: a blow that touches nothing plays to its end and can't be cut short (`missed_time`), long enough for a quick answer.
 - **Running away**: a blow at someone takes along the speed with which its fighter comes at them, a little faster if it has to, and follows them until it lands (`FighterBody._chase`). One that misses slides on. It never carries anyone over an edge.
-- **In the back**: does more (`back_damage`) and makes them stumble for `stun_time`, but not twice in a row (`steady_time`).
+- **In the back**: makes them stumble for `stun_time`, but not twice in a row (`steady_time`).
 - **Backing up**: whoever faces an opponent nearby only backs away at a walk.
 - **Size**: `BodySize` measures how big a character is drawn. Bigger ones have more health and are slower (`size_health`, `size_burden`), smaller ones the other way around. Enemies of the waves are left out, since their kind says how tough and fast they are.
 - **Armor**: a whole suit of steel takes 36% of the speed (`armor_burden`), less armor less. What has broken off weighs nothing.
@@ -121,7 +129,9 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).
 
-`FightCues` shows one sign for each blow, where it landed: a red burst for a hit, a golden wall for a block, a big blue star for a parry, a ring with "Armor", "Guard broken" or "Stunned", and a small "Miss". The part that was hit lights up, and so does the weapon or shield that blocked.
+`FightCues` shows one sign for each blow, where it landed: a red splash for a hit, a wall of pale splinters for a block, a big blue star of ice for a parry, a larger red one for a full combo, a ring with "Armor", "Guard broken" or "Stunned", and a small "Miss". They are painted strips in `effects/`, made by `tools/paint_effects.py`: thick ink, few big shapes and flat tones. The part that was hit lights up, and so does the weapon or shield that blocked.
+
+`ReachCursor` is the dot. It shows where the blow that the mouse picks would land on the opponent nearby, for a combo the next one. The ring is whole when the blow reaches them from here and broken when it does not. A claw above or below it stands for a heavy.
 
 ## Seeing why
 

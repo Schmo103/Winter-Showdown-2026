@@ -12,6 +12,18 @@ signal died
 ## Emitted when the fighter is whole again.
 signal restored
 
+
+## Where a blow will land, see [method find_landing].
+class Landing:
+	extends RefCounted
+	var place: Vector2
+	var kind: AttackBook.Kind = AttackBook.Kind.THRUST
+	## Whether it gets as far as whoever it is meant for. False with nobody there.
+	var is_near: bool = false
+	## Whether it is on its way already.
+	var is_striking: bool = false
+
+
 const GROUP: StringName = &"fighter_bodies"
 const STAGGER: StringName = &"stagger"
 const DASH: StringName = &"dash"
@@ -46,12 +58,14 @@ const PARRY_FLASH: Color = Color(1.4, 2.6, 3.0)
 const GUARD_FRONT: float = 24.0
 ## A block starts to go to where a blow will come in this many seconds before it lands, and
 ## how long after the start of its strike a blow lands.
-const SEES_BLOW: float = 0.13
+const SEES_BLOW: float = 0.2
 const LANDS_AFTER: float = 0.05
 ## How far beside the place it is aimed at a blow may come in for the guard that covers that place,
 ## and how far for an arm that is in the way, in character pixels.
 const ZONE_ROOM: float = 12.0
 const ARM_ROOM: float = 45.0
+## How far the front of a body is from its middle, about, in character pixels.
+const BODY_FRONT: float = 14.0
 ## How far in front of the body it looks for that place, in character pixels.
 const MEETS_WITHIN: int = 36
 ## How far in front of the mouse a swing looks for the front of the body, and how deep it goes in,
@@ -436,6 +450,80 @@ func get_easy_reach() -> float:
 	return (character.aim_layer.length * PASSES_BY + arm) * get_size()
 
 
+## Returns how far away, from middle to middle, a light blow on the ground still hits someone who stands. 0
+## without drawn ones, see [member DrawnBlow.reach].
+func get_strike_reach() -> float:
+	var known: AttackSet = rules.attacks.find_set(character.definition)
+	if known == null or known.lights.is_empty() or not vitals.has(BodyZone.Id.NEAR_FOREARM):
+		return 0.0
+	return known.lights[GuardStance.Id.MID].reach * get_size()
+
+
+## Returns where the blow lands that is on its way, or that would come next: the one that a combo goes on
+## with, or a light one.
+func find_landing() -> Landing:
+	var landing: Landing = Landing.new()
+	var clip: ActionClip = character.get_action()
+	var time: float = character.get_action_time()
+	landing.is_striking = clip != null and clip.strikes() and time <= clip.strike_to
+	var next: int = combo.get_next()
+	if landing.is_striking:
+		landing.kind = rules.attacks.kind_of(clip)
+	elif next >= 0:
+		landing.kind = next as AttackBook.Kind
+	var mouse: Vector2 = _find_aim()
+	var target: FighterBody = AutoRange.find_target(self, mouse)
+	if target == null:
+		target = AutoRange.find_target(self, Vector2(mouse.x, get_shoulder().y))
+	var drawn: DrawnBlow = rules.attacks.find_drawn(clip) if landing.is_striking else null
+	if not landing.is_striking and _body.is_on_floor():
+		drawn = pick_drawn(landing.kind)
+	if drawn != null:
+		_find_drawn_landing(landing, drawn, target, clip, time)
+		return landing
+	if landing.is_striking:
+		landing.place = get_aim()
+		landing.is_near = true
+		return landing
+	var zone: GuardStance.Id = AutoRange.pick_zone(self, target, mouse)
+	landing.place = AutoRange.snap(self, target, mouse, zone)
+	if target != null:
+		landing.place = AutoRange.place_on(
+			target, landing.place, character.global_position.x, false
+		)
+		landing.is_near = can_reach(landing.place)
+	return landing
+
+
+## A drawn blow always lands at the same height, on the front of whoever is there.
+func _find_drawn_landing(
+	landing: Landing, drawn: DrawnBlow, target: FighterBody, clip: ActionClip, time: float
+) -> void:
+	var here: Vector2 = character.global_position
+	var unit: float = character.get_leg_length() * get_size()
+	var height: float = here.y - drawn.hits_at * unit
+	var reach: float = drawn.reach * get_size()
+	# The steps it has already taken, or those that are left of the blow before it.
+	if landing.is_striking:
+		reach -= DrawnBlow.travel(clip, 0.0, time) * unit / 100.0
+	elif combo.get_next() >= 0:
+		reach += DrawnBlow.travel(clip, time, clip.next_from) * unit / 100.0
+	if target == null:
+		var side: float = character.get_facing()
+		landing.place = Vector2(here.x + side * (reach - BODY_FRONT * get_size()), height)
+		return
+	var there: Vector2 = target.character.global_position
+	if landing.kind == AttackBook.Kind.OVERHEAD and not drawn.stabs:
+		# It comes down on top of the head, however tall they are.
+		height = minf(height, AutoRange.span_of(target).x)
+	# A flat swing comes around past the viewer and meets them in the middle, and a stab at the legs goes in
+	# between them.
+	var light: int = rules.attacks.find_set(character.definition).lights.find(drawn)
+	var goes_in: bool = light == (GuardStance.Id.LOW if drawn.stabs else GuardStance.Id.MID)
+	landing.place = AutoRange.place_on(target, Vector2(there.x, height), here.x, not goes_in)
+	landing.is_near = absf(there.x - here.x) <= reach
+
+
 ## Returns how much of a step a blow at [param goal] takes, from 0 to 1.
 func _find_step(goal: Vector2) -> float:
 	var arm: float = ARM * character.get_leg_length()
@@ -794,10 +882,11 @@ func _go_to_meet(delta: float) -> void:
 			var other: FighterBody = node as FighterBody
 			if not is_against(other) or not other.is_about_to_land() or not is_facing(other):
 				continue
-			var goal: Vector2 = other.get_aim()
+			var landing: Landing = other.find_landing()
+			var goal: Vector2 = landing.place
 			var zone: BodyZone = find_zone_at(goal, GUARD_FRONT * 0.5)
-			var kind: int = rules.attacks.kind_of(other.character.get_action())
-			if zone != null and covers(zone.id, goal, kind) and other.can_reach(goal):
+			var kind: int = landing.kind
+			if zone != null and covers(zone.id, goal, kind) and landing.is_near:
 				_expect_blow(goal, other, delta)
 	character.meeting.step(delta)
 
@@ -818,8 +907,12 @@ func _expect_blow(goal: Vector2, other: FighterBody, delta: float) -> void:
 	var from: Vector2 = other.character.global_position + Vector2(0.0, SHOULDER_AT * unit)
 	var way: Vector2 = from.direction_to(goal)
 	var place: Vector2 = goal
+	# A drawn swing comes in flat at the height where it lands, or down from above.
+	var back: Vector2 = way
+	if rules.attacks.find_drawn(other.character.get_action()) != null:
+		back = Vector2(signf(way.x), 0.0)
 	for step: int in range(0, MEETS_WITHIN, 3):
-		place = goal - way * step * get_size()
+		place = goal - back * step * get_size()
 		if find_zone_at(place, character.get_guard_gap(), false) == null:
 			break
 	character.meeting.expect(place, way, delta)
@@ -1128,6 +1221,9 @@ func _step_recoil(delta: float) -> void:
 	var is_pulled_in: bool = recoil.step(delta)
 	var is_fading: bool = is_pulled_in or (recoil.flight <= 0.0 and recoil.is_stopped())
 	if clip != null and clip == _broken_off and is_fading:
+		if is_pulled_in and recoil.out_of_control >= rules.blocked_clip.lead_out():
+			character.play_action(rules.blocked_clip)
+			return
 		if is_pulled_in:
 			character.stop_action()
 		# It fades from where it was stopped, instead of going on toward the opponent.
@@ -1169,21 +1265,17 @@ func take(blow: Blow) -> void:
 		return
 	var was_open: bool = is_open()
 	var is_in_back: bool = blow.attacker != null and not is_facing(blow.attacker) and not is_down()
-	if is_in_back:
-		blow.cut *= rules.back_damage
-		blow.stab *= rules.back_damage
-		blow.blunt *= rules.back_damage
-	var is_riposte: bool = (
+	# Whoever parried them, or got through a full combo, knocks them down.
+	var is_counter: bool = (
 		parried_by != null
 		and blow.attacker == parried_by
 		and blow.kind != AttackBook.Kind.KICK
 	)
 	var is_finisher: bool = blow.attacker != null and blow.attacker.combo.is_finisher(blow.clip)
-	if is_riposte or is_finisher:
-		var more: float = rules.riposte_damage if is_riposte else rules.finisher_damage
-		blow.cut *= more
-		blow.stab *= more
-		blow.blunt *= more
+	if is_finisher:
+		blow.cut *= rules.finisher_damage
+		blow.stab *= rules.finisher_damage
+		blow.blunt *= rules.finisher_damage
 	var on_armor: bool = (
 		vitals.armor[blow.zone] > 0.0 and character.is_on_armor(blow.zone, blow.point)
 	)
@@ -1200,17 +1292,23 @@ func take(blow: Blow) -> void:
 	_show_blow(blow, outcome, on_armor)
 	var is_armor_hit: bool = on_armor and outcome.stopped > outcome.health_lost
 	character.flash(blow.zone, ARMOR_FLASH if is_armor_hit else HIT_FLASH)
-	if is_riposte:
-		_show_cue(blow.point, FightCues.PARRY, 26.0, "Riposte", FightCues.Shape.BURST)
-	elif is_finisher:
-		_show_cue(blow.point, FightCues.BREAK, 26.0, "Full combo", FightCues.Shape.BURST)
+	if is_finisher:
+		_show_cue(
+			blow.point, FightCues.HIT, 46.0, "Full combo", FightCues.Shape.FINISH, blow.direction
+		)
 	else:
+		var word: String = "Armor" if is_armor_hit else ""
+		if is_counter:
+			word = "Knocked down"
+		elif is_in_back:
+			word = "In the back"
 		_show_cue(
 			blow.point,
 			FightCues.ARMOR if is_armor_hit else FightCues.HIT,
-			13.0,
-			"In the back" if is_in_back else "Armor" if is_armor_hit else "",
-			FightCues.Shape.RING if is_armor_hit else FightCues.Shape.BURST
+			30.0 if is_counter else 16.0 if is_armor_hit else 22.0,
+			word,
+			FightCues.Shape.RING if is_armor_hit and not is_counter else FightCues.Shape.BURST,
+			blow.direction
 		)
 	if outcome.severed:
 		_lose_limb(blow)
@@ -1224,7 +1322,7 @@ func take(blow: Blow) -> void:
 			_flinch()
 	elif is_down():
 		shove += blow.direction.x * blow.push * 0.5
-	elif is_riposte or is_finisher:
+	elif is_counter or is_finisher:
 		_push_back(blow)
 		combo.stop()
 		parried_by = null
@@ -1251,7 +1349,7 @@ func _make_space(blow: Blow) -> void:
 		return
 	var away: float = character.global_position.x - blow.attacker.character.global_position.x
 	var side: float = signf(away) if away != 0.0 else signf(blow.direction.x)
-	shove = side * maxf(shove * side, rules.hit_push)
+	shove = side * rules.hit_push * blow.knockback
 	_pusher = blow.attacker
 
 
@@ -1261,13 +1359,13 @@ func _go_to_next_spot(attacker: FighterBody) -> void:
 	var gap: float = character.global_position.x - attacker.character.global_position.x
 	var side: float = signf(gap) if gap != 0.0 else attacker.character.get_facing()
 	var way: float = attacker.combo.find_next_spot() - absf(gap)
+	way = clampf(way, rules.combo_push.x, rules.combo_push.y)
 	var clip: ActionClip = character.get_action()
 	if clip != null and character.get_facing() != side:
-		# A stagger already takes them some of the way.
+		# A stagger already takes them some of the way, or even too far.
 		var steps: float = DrawnBlow.travel(clip, character.get_action_time(), clip.length)
 		way += steps * character.get_leg_length() / 100.0 * get_size()
-	way = clampf(way, rules.combo_push.x, rules.combo_push.y)
-	shove = side * sqrt(2.0 * rules.push_friction * way)
+	shove = side * signf(way) * sqrt(2.0 * rules.push_friction * absf(way))
 	_pusher = attacker
 
 
@@ -1359,7 +1457,7 @@ func _parry(blow: Blow) -> void:
 	if _splatter != null:
 		_splatter.spark(blow.point, blow.normal * 380.0 + Vector2(0.0, -110.0), 40)
 	character.flash_guard(PARRY_FLASH, rules.parry_pause, blow.on == Blow.On.SHIELD)
-	_show_cue(blow.point, FightCues.PARRY, 34.0, "Parry!", FightCues.Shape.STAR)
+	_show_cue(blow.point, FightCues.PARRY, 44.0, "Parry!", FightCues.Shape.STAR)
 	was_hit.emit(blow, outcome, true)
 
 
@@ -1382,11 +1480,12 @@ func _show_cue(
 	color: Color,
 	size: float,
 	word: String = "",
-	shape: FightCues.Shape = FightCues.Shape.RING
+	shape: FightCues.Shape = FightCues.Shape.RING,
+	way: Vector2 = Vector2.RIGHT
 ) -> void:
 	var cues: FightCues = FightCues.find(self)
 	if cues != null:
-		cues.show_cue(place, color, size * get_size(), word, shape, character.get_facing())
+		cues.show_cue(place, color, size * get_size(), word, shape, way)
 
 
 ## Leaves the fighter open after a blow that touched nothing. It ends as it was drawn, but nothing
@@ -1442,7 +1541,8 @@ func _block(blow: Blow) -> void:
 	var word: String = "Tired block" if is_weak else "Blocked"
 	if is_guarding() and not is_weak and not outcome.armor_broke:
 		character.flash_guard(BLOCK_FLASH, rules.hit_pause, on_shield)
-		_show_cue(blow.point, FightCues.BLOCK, 20.0, word, FightCues.Shape.WALL)
+		var ahead: Vector2 = Vector2(character.get_facing(), 0.0)
+		_show_cue(blow.point, FightCues.BLOCK, 30.0, word, FightCues.Shape.WALL, ahead)
 	else:
 		var color: Color = FightCues.BREAK if is_weak or outcome.armor_broke else FightCues.BLOCK
 		_show_cue(blow.point, color, 15.0, "Shield broken" if outcome.armor_broke else word)

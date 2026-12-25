@@ -6,22 +6,22 @@
 [sub_resource type="Resource" id="Key_0"]
 script = ExtResource("1_key")
 time = 0.116
-travel = Vector2(0.2, 0.0)
+travel = Vector2(0.1, 0.0)
 hips = Vector2(0.0, 4.0)
 chest_turn = -0.4
 hips_turn = -0.24
 near_arm = Vector2(70.0, 72.0)
 far_arm = Vector2(16.0, 86.0)
 weapon_angle = 150.0
-near_foot = Vector2(18.0, -9.0)
+near_foot = Vector2(14.4, -9.0)
 near_foot_pitch = 8.0
-far_foot = Vector2(2.0, 0.0)
+far_foot = Vector2(1.6, 0.0)
 far_foot_pitch = 4.0
 
 [sub_resource type="Resource" id="Key_1"]
 script = ExtResource("1_key")
 time = 0.166
-travel = Vector2(1.8, 0.0)
+travel = Vector2(1.5, 0.0)
 hips = Vector2(0.6, 4.6)
 torso = 0.1
 chest_turn = -0.41
@@ -29,15 +29,15 @@ hips_turn = -0.25
 near_arm = Vector2(84.0, 72.0)
 far_arm = Vector2(19.0, 85.3)
 weapon_angle = 159.7
-near_foot = Vector2(20.6, -8.9)
+near_foot = Vector2(16.5, -8.9)
 near_foot_pitch = 6.9
-far_foot = Vector2(2.0, 0.0)
+far_foot = Vector2(1.6, 0.0)
 far_foot_pitch = 4.3
 
 [sub_resource type="Resource" id="Key_2"]
 script = ExtResource("1_key")
 time = 0.216
-travel = Vector2(5.0, 0.0)
+travel = Vector2(4.0, 0.0)
 hips = Vector2(2.0, 6.2)
 torso = 0.3
 chest_turn = -0.44
@@ -45,15 +45,15 @@ hips_turn = -0.27
 near_arm = Vector2(110.4, 72.0)
 far_arm = Vector2(26.5, 83.5)
 weapon_angle = 178.8
-near_foot = Vector2(33.4, -8.3)
+near_foot = Vector2(26.7, -8.3)
 near_foot_pitch = 2.0
-far_foot = Vector2(2.1, 0.0)
+far_foot = Vector2(1.7, 0.0)
 far_foot_pitch = 5.8
 
 [sub_resource type="Resource" id="Key_3"]
 script = ExtResource("1_key")
 time = 0.266
-travel = Vector2(8.9, 0.0)
+travel = Vector2(7.1, 0.0)
 hips = Vector2(3.8, 8.5)
 torso = 0.6
 chest_turn = -0.49
@@ -61,15 +61,15 @@ hips_turn = -0.29
 near_arm = Vector2(127.1, 72.0)
 far_arm = Vector2(36.3, 81.4)
 weapon_angle = 193.3
-near_foot = Vector2(51.8, -7.4)
+near_foot = Vector2(41.4, -7.4)
 near_foot_pitch = -4.0
-far_foot = Vector2(2.4, 0.0)
+far_foot = Vector2(1.9, 0.0)
 far_foot_pitch = 8.4
 
 [sub_resource type="Resource" id="Key_4"]
 script = ExtResource("1_key")
 time = 0.316
-travel = Vector2(13.2, 0.0)
+travel = Vector2(10.6, 0.0)
 hips = Vector2(5.8, 10.9)
 torso = 0.8
 chest_turn = -0.53
@@ -77,15 +77,15 @@ hips_turn = -0.32
 near_arm = Vector2(137.3, 72.0)
 far_arm = Vector2(46.2, 79.4)
 weapon_angle = 205.4
-near_foot = Vector2(69.9, -6.3)
+near_foot = Vector2(55.9, -6.3)
 near_foot_pitch = -7.8
-far_foot = Vector2(2.7, 0.0)
+far_foot = Vector2(2.1, 0.0)
 far_foot_pitch = 11.8
 
 [sub_resource type="Resource" id="Key_5"]
 script = ExtResource("1_key")
 time = 0.366
-travel = Vector2(17.5, 0.0)
+travel = Vector2(14.0, 0.0)
 hips = Vector2(7.5, 13.2)
 torso = 1.0
 chest_turn = -0.58
@@ -93,15 +93,15 @@ hips_turn = -0.35
 near_arm = Vector2(144.9, 72.0)
 far_arm = Vector2(53.9, 78.1)
 weapon_angle = 216.3
-near_foot = Vector2(86.3, -4.5)
+near_foot = Vector2(69.1, -4.5)
 near_foot_pitch = -7.6
-far_foot = Vector2(3.0, 0.0)
+far_foot = Vector2(2.4, 0.0)
 far_foot_pitch = 15.8
 
 [sub_resource type="Resource" id="Key_6"]
 script = ExtResource("1_key")
 time = 0.416
-travel = Vector2(23.0, 0.0)
+travel = Vector2(18.4, 0.0)
 hips = Vector2(8.5, 14.9)
 torso = 0.9
 chest_turn = -0.63
@@ -109,15 +109,15 @@ hips_turn = -0.38
 near_arm = Vector2(148.3, 72.0)
 far_arm = Vector2(58.1, 78.3)
 weapon_angle = 222.8
-near_foot = Vector2(103.9, -1.5)
+near_foot = Vector2(83.1, -1.5)
 near_foot_pitch = -6.6
-far_foot = Vector2(3.4, 0.0)
+far_foot = Vector2(2.7, 0.0)
 far_foot_pitch = 20.1
 
 [sub_resource type="Resource" id="Key_7"]
 script = ExtResource("1_key")
 time = 0.466
-travel = Vector2(29.3, 0.0)
+travel = Vector2(23.5, 0.0)
 hips = Vector2(9.1, 16.3)
 torso = 0.3
 chest_turn = -0.68
@@ -125,15 +125,15 @@ hips_turn = -0.41
 near_arm = Vector2(149.6, 72.0)
 far_arm = Vector2(61.1, 79.5)
 weapon_angle = 227.9
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(3.8, 0.0)
+far_foot = Vector2(3.1, 0.0)
 far_foot_pitch = 24.4
 
 [sub_resource type="Resource" id="Key_8"]
 script = ExtResource("1_key")
 time = 0.516
-travel = Vector2(35.6, 0.0)
+travel = Vector2(28.4, 0.0)
 hips = Vector2(11.2, 19.1)
 torso = 1.2
 head = 0.2
@@ -142,15 +142,15 @@ hips_turn = -0.39
 near_arm = Vector2(149.5, 72.7)
 far_arm = Vector2(60.2, 78.7)
 weapon_angle = 228.3
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(4.4, 0.0)
+far_foot = Vector2(3.5, 0.0)
 far_foot_pitch = 29.9
 
 [sub_resource type="Resource" id="Key_9"]
 script = ExtResource("1_key")
 time = 0.533
-travel = Vector2(37.4, 0.0)
+travel = Vector2(30.0, 0.0)
 hips = Vector2(14.8, 21.7)
 torso = 5.9
 head = 0.9
@@ -159,15 +159,15 @@ hips_turn = -0.27
 near_arm = Vector2(145.4, 78.1)
 far_arm = Vector2(53.2, 73.8)
 weapon_angle = 215.3
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(4.7, 0.0)
+far_foot = Vector2(3.8, 0.0)
 far_foot_pitch = 32.6
 
 [sub_resource type="Resource" id="Key_10"]
 script = ExtResource("1_key")
 time = 0.55
-travel = Vector2(39.2, 0.0)
+travel = Vector2(31.3, 0.0)
 hips = Vector2(19.3, 24.9)
 torso = 12.1
 head = 1.9
@@ -176,15 +176,15 @@ hips_turn = -0.1
 near_arm = Vector2(139.1, 84.8)
 far_arm = Vector2(43.1, 67.5)
 weapon_angle = 199.4
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(5.1, 0.0)
+far_foot = Vector2(4.1, 0.0)
 far_foot_pitch = 35.2
 
 [sub_resource type="Resource" id="Key_11"]
 script = ExtResource("1_key")
 time = 0.566
-travel = Vector2(40.7, 0.0)
+travel = Vector2(32.6, 0.0)
 hips = Vector2(23.6, 28.0)
 torso = 17.7
 head = 2.9
@@ -193,15 +193,15 @@ hips_turn = 0.05
 near_arm = Vector2(128.1, 93.0)
 far_arm = Vector2(32.3, 62.1)
 weapon_angle = 176.1
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(5.4, 0.0)
+far_foot = Vector2(4.3, 0.0)
 far_foot_pitch = 37.6
 
 [sub_resource type="Resource" id="Key_12"]
 script = ExtResource("1_key")
 time = 0.583
-travel = Vector2(42.1, 0.0)
+travel = Vector2(33.7, 0.0)
 hips = Vector2(26.1, 30.1)
 torso = 22.4
 head = 3.9
@@ -210,15 +210,15 @@ hips_turn = 0.19
 near_arm = Vector2(116.2, 97.5)
 far_arm = Vector2(23.5, 60.0)
 weapon_angle = 153.5
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(5.7, 0.0)
+far_foot = Vector2(4.6, 0.0)
 far_foot_pitch = 39.3
 
 [sub_resource type="Resource" id="Key_13"]
 script = ExtResource("1_key")
 time = 0.6
-travel = Vector2(43.3, 0.0)
+travel = Vector2(34.6, 0.0)
 hips = Vector2(27.4, 31.6)
 torso = 27.0
 head = 5.0
@@ -227,15 +227,15 @@ hips_turn = 0.34
 near_arm = Vector2(103.6, 99.0)
 far_arm = Vector2(16.3, 60.3)
 weapon_angle = 132.7
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(6.0, 0.0)
+far_foot = Vector2(4.8, 0.0)
 far_foot_pitch = 40.0
 
 [sub_resource type="Resource" id="Key_14"]
 script = ExtResource("1_key")
 time = 0.616
-travel = Vector2(44.5, 0.0)
+travel = Vector2(35.6, 0.0)
 hips = Vector2(28.5, 33.0)
 torso = 30.4
 head = 5.9
@@ -244,15 +244,15 @@ hips_turn = 0.44
 near_arm = Vector2(90.4, 99.0)
 far_arm = Vector2(9.1, 61.0)
 weapon_angle = 112.2
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(6.2, 0.0)
+far_foot = Vector2(5.0, 0.0)
 far_foot_pitch = 40.0
 
 [sub_resource type="Resource" id="Key_15"]
 script = ExtResource("1_key")
 time = 0.633
-travel = Vector2(45.7, 0.0)
+travel = Vector2(36.6, 0.0)
 hips = Vector2(29.4, 34.2)
 torso = 32.3
 head = 6.3
@@ -261,15 +261,15 @@ hips_turn = 0.47
 near_arm = Vector2(82.7, 98.7)
 far_arm = Vector2(2.1, 62.1)
 weapon_angle = 98.8
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(6.4, 0.0)
+far_foot = Vector2(5.1, 0.0)
 far_foot_pitch = 40.0
 
 [sub_resource type="Resource" id="Key_16"]
 script = ExtResource("1_key")
 time = 0.65
-travel = Vector2(46.8, 0.0)
+travel = Vector2(37.5, 0.0)
 hips = Vector2(29.9, 34.9)
 torso = 33.8
 head = 6.7
@@ -278,15 +278,15 @@ hips_turn = 0.49
 near_arm = Vector2(76.7, 97.6)
 far_arm = Vector2(-4.3, 63.4)
 weapon_angle = 89.2
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(6.6, 0.0)
+far_foot = Vector2(5.3, 0.0)
 far_foot_pitch = 39.9
 
 [sub_resource type="Resource" id="Key_17"]
 script = ExtResource("1_key")
 time = 0.666
-travel = Vector2(47.8, 0.0)
+travel = Vector2(38.3, 0.0)
 hips = Vector2(30.0, 35.0)
 torso = 34.7
 head = 6.9
@@ -295,15 +295,15 @@ hips_turn = 0.51
 near_arm = Vector2(72.5, 96.2)
 far_arm = Vector2(-10.1, 64.9)
 weapon_angle = 84.2
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(6.8, 0.0)
+far_foot = Vector2(5.4, 0.0)
 far_foot_pitch = 39.8
 
 [sub_resource type="Resource" id="Key_18"]
 script = ExtResource("1_key")
 time = 0.716
-travel = Vector2(49.8, 0.0)
+travel = Vector2(39.9, 0.0)
 hips = Vector2(29.7, 34.8)
 torso = 34.7
 head = 6.9
@@ -312,15 +312,15 @@ hips_turn = 0.51
 near_arm = Vector2(65.8, 92.1)
 far_arm = Vector2(-25.2, 72.4)
 weapon_angle = 84.9
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(7.3, 0.0)
+far_foot = Vector2(5.9, 0.0)
 far_foot_pitch = 39.5
 
 [sub_resource type="Resource" id="Key_19"]
 script = ExtResource("1_key")
 time = 0.766
-travel = Vector2(50.4, 0.0)
+travel = Vector2(40.3, 0.0)
 hips = Vector2(29.0, 34.5)
 torso = 33.7
 head = 6.6
@@ -329,15 +329,15 @@ hips_turn = 0.5
 near_arm = Vector2(60.9, 87.9)
 far_arm = Vector2(-37.5, 83.4)
 weapon_angle = 87.4
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(7.8, 0.0)
+far_foot = Vector2(6.3, 0.0)
 far_foot_pitch = 39.0
 
 [sub_resource type="Resource" id="Key_20"]
 script = ExtResource("1_key")
 time = 0.816
-travel = Vector2(50.9, 0.0)
+travel = Vector2(40.7, 0.0)
 hips = Vector2(28.3, 34.2)
 torso = 32.6
 head = 6.2
@@ -346,15 +346,15 @@ hips_turn = 0.49
 near_arm = Vector2(55.4, 84.9)
 far_arm = Vector2(-39.2, 86.0)
 weapon_angle = 88.9
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(8.3, 0.0)
+far_foot = Vector2(6.7, 0.0)
 far_foot_pitch = 38.4
 
 [sub_resource type="Resource" id="Key_21"]
 script = ExtResource("1_key")
 time = 0.866
-travel = Vector2(51.2, 0.0)
+travel = Vector2(41.0, 0.0)
 hips = Vector2(28.0, 34.0)
 torso = 32.0
 head = 6.0
@@ -363,15 +363,15 @@ hips_turn = 0.48
 near_arm = Vector2(48.3, 82.3)
 far_arm = Vector2(-32.8, 86.0)
 weapon_angle = 97.2
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(8.8, 0.0)
+far_foot = Vector2(7.1, 0.0)
 far_foot_pitch = 37.7
 
 [sub_resource type="Resource" id="Key_22"]
 script = ExtResource("1_key")
 time = 0.916
-travel = Vector2(51.6, 0.0)
+travel = Vector2(41.3, 0.0)
 hips = Vector2(28.0, 34.0)
 torso = 32.0
 head = 6.0
@@ -380,15 +380,15 @@ hips_turn = 0.48
 near_arm = Vector2(41.1, 80.0)
 far_arm = Vector2(-24.5, 86.0)
 weapon_angle = 109.5
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(9.4, 0.0)
+far_foot = Vector2(7.5, 0.0)
 far_foot_pitch = 36.9
 
 [sub_resource type="Resource" id="Key_23"]
 script = ExtResource("1_key")
 time = 0.966
-travel = Vector2(51.8, 0.0)
+travel = Vector2(41.4, 0.0)
 hips = Vector2(28.0, 34.0)
 torso = 32.0
 head = 6.0
@@ -397,15 +397,15 @@ hips_turn = 0.48
 near_arm = Vector2(35.7, 78.5)
 far_arm = Vector2(-20.0, 86.0)
 weapon_angle = 120.3
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(10.0, 0.0)
+far_foot = Vector2(8.0, 0.0)
 far_foot_pitch = 36.1
 
 [sub_resource type="Resource" id="Key_24"]
 script = ExtResource("1_key")
 time = 1.009
-travel = Vector2(51.9, 0.0)
+travel = Vector2(41.5, 0.0)
 hips = Vector2(28.0, 34.0)
 torso = 32.0
 head = 6.0
@@ -414,9 +414,9 @@ hips_turn = 0.48
 near_arm = Vector2(34.0, 78.0)
 far_arm = Vector2(-20.0, 86.0)
 weapon_angle = 124.0
-near_foot = Vector2(112.0, 0.0)
+near_foot = Vector2(89.6, 0.0)
 near_foot_pitch = -6.0
-far_foot = Vector2(10.6, 0.0)
+far_foot = Vector2(8.5, 0.0)
 far_foot_pitch = 35.0
 
 [resource]
