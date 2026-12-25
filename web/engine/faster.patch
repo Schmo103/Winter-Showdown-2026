@@ -1,0 +1,488 @@
+diff --git a/core/object/class_db.cpp b/core/object/class_db.cpp
+index d232fcd..69150a1 100644
+--- a/core/object/class_db.cpp
++++ b/core/object/class_db.cpp
+@@ -1129,14 +1129,50 @@ bool ClassDB::get_method_info(const StringName &p_class, const StringName &p_met
+ 	return false;
+ }
+ 
++#ifndef THREADS_ENABLED
++// The same for methods. See found_property_slot() below.
++struct FoundMethod {
++	const void *object_class = nullptr;
++	const void *name = nullptr;
++	MethodBind *found = nullptr;
++};
++static constexpr uint32_t FOUND_METHODS = 2048;
++static FoundMethod found_methods[FOUND_METHODS];
++static bool has_found_methods = false;
++
++static void forget_found_methods() {
++	if (has_found_methods) {
++		has_found_methods = false;
++		for (FoundMethod &found : found_methods) {
++			found = FoundMethod();
++		}
++	}
++}
++#endif
++
+ MethodBind *ClassDB::get_method(const StringName &p_class, const StringName &p_name) {
+ 	Locker::Lock lock(Locker::STATE_READ);
+ 
++#ifndef THREADS_ENABLED
++	const void *own_class = p_class.data_unique_pointer();
++	const void *own_name = p_name.data_unique_pointer();
++	const uint32_t mixed = (uint32_t(uintptr_t(own_class)) * 31u + uint32_t(uintptr_t(own_name))) * 2654435769u;
++	FoundMethod &slot = found_methods[mixed >> 21];
++	if (slot.found && slot.object_class == own_class && slot.name == own_name) {
++		return slot.found;
++	}
++#endif
+ 	ClassInfo *type = classes.getptr(p_class);
+ 
+ 	while (type) {
+ 		MethodBind **method = type->method_map.getptr(p_name);
+ 		if (method && *method) {
++#ifndef THREADS_ENABLED
++			has_found_methods = true;
++			slot.object_class = own_class;
++			slot.name = own_name;
++			slot.found = *method;
++#endif
+ 			return *method;
+ 		}
+ 		type = type->inherits_ptr;
+@@ -1566,14 +1602,50 @@ bool ClassDB::get_property_info(const StringName &p_class, const StringName &p_p
+ 	return false;
+ }
+ 
++// Scripts read and write properties of nodes all the time, and finding one takes a lookup in the table of all
++// classes and in that of every class up to the one that has it. This remembers the last ones that were found.
++#ifndef THREADS_ENABLED
++struct FoundProperty {
++	const void *object_class = nullptr;
++	const void *name = nullptr;
++	const ClassDB::PropertySetGet *found = nullptr;
++};
++static constexpr uint32_t FOUND_PROPERTIES = 2048;
++static FoundProperty found_properties[FOUND_PROPERTIES];
++
++static _FORCE_INLINE_ FoundProperty &found_property_slot(const void *p_class, const void *p_name) {
++	const uint32_t mixed = (uint32_t(uintptr_t(p_class)) * 31u + uint32_t(uintptr_t(p_name))) * 2654435769u;
++	return found_properties[mixed >> 21];
++}
++
++static void forget_found_properties() {
++	for (FoundProperty &found : found_properties) {
++		found = FoundProperty();
++	}
++}
++#endif
++
+ bool ClassDB::set_property(Object *p_object, const StringName &p_property, const Variant &p_value, bool *r_valid) {
+ 	ERR_FAIL_NULL_V(p_object, false);
+ 
+-	ClassInfo *type = classes.getptr(p_object->get_class_name());
+-	ClassInfo *check = type;
+-	while (check) {
+-		const PropertySetGet *psg = check->property_setget.getptr(p_property);
++#ifndef THREADS_ENABLED
++	const void *own_class = p_object->get_class_name().data_unique_pointer();
++	// Not the same slot as for reading, which also finds constants, methods and signals.
++	const void *own_name = static_cast<const char *>(p_property.data_unique_pointer()) + 1;
++	FoundProperty &slot = found_property_slot(own_class, own_name);
++	const PropertySetGet *known = slot.object_class == own_class && slot.name == own_name ? slot.found : nullptr;
++#else
++	const PropertySetGet *known = nullptr;
++#endif
++	ClassInfo *check = known ? nullptr : classes.getptr(p_object->get_class_name());
++	while (check || known) {
++		const PropertySetGet *psg = known ? known : check->property_setget.getptr(p_property);
+ 		if (psg) {
++#ifndef THREADS_ENABLED
++			slot.object_class = own_class;
++			slot.name = own_name;
++			slot.found = psg;
++#endif
+ 			if (!psg->setter) {
+ 				if (r_valid) {
+ 					*r_valid = false;
+@@ -1618,11 +1690,23 @@ bool ClassDB::set_property(Object *p_object, const StringName &p_property, const
+ bool ClassDB::get_property(Object *p_object, const StringName &p_property, Variant &r_value) {
+ 	ERR_FAIL_NULL_V(p_object, false);
+ 
+-	ClassInfo *type = classes.getptr(p_object->get_class_name());
+-	ClassInfo *check = type;
+-	while (check) {
+-		const PropertySetGet *psg = check->property_setget.getptr(p_property);
++#ifndef THREADS_ENABLED
++	const void *own_class = p_object->get_class_name().data_unique_pointer();
++	const void *own_name = p_property.data_unique_pointer();
++	FoundProperty &slot = found_property_slot(own_class, own_name);
++	const PropertySetGet *known = slot.object_class == own_class && slot.name == own_name ? slot.found : nullptr;
++#else
++	const PropertySetGet *known = nullptr;
++#endif
++	ClassInfo *check = known ? nullptr : classes.getptr(p_object->get_class_name());
++	while (check || known) {
++		const PropertySetGet *psg = known ? known : check->property_setget.getptr(p_property);
+ 		if (psg) {
++#ifndef THREADS_ENABLED
++			slot.object_class = own_class;
++			slot.name = own_name;
++			slot.found = psg;
++#endif
+ 			if (!psg->getter) {
+ 				return true; //return true but do nothing
+ 			}
+@@ -1855,6 +1939,9 @@ void ClassDB::_bind_method_custom(const StringName &p_class, MethodBind *p_metho
+ 	type->method_order.push_back(method_name);
+ #endif // DEBUG_ENABLED
+ 
++#ifndef THREADS_ENABLED
++	forget_found_methods();
++#endif
+ 	type->method_map[method_name] = p_method;
+ }
+ 
+@@ -1881,6 +1968,9 @@ MethodBind *ClassDB::_bind_vararg_method(MethodBind *p_bind, const StringName &p
+ 		// Overloading not supported
+ 		ERR_FAIL_V_MSG(nullptr, vformat("Method already bound: '%s::%s'.", instance_type, p_name));
+ 	}
++#ifndef THREADS_ENABLED
++	forget_found_methods();
++#endif
+ 	type->method_map[p_name] = bind;
+ #ifdef DEBUG_ENABLED
+ 	// FIXME: <reduz> set_return_type is no longer in MethodBind, so I guess it should be moved to vararg method bind
+@@ -1944,6 +2034,9 @@ MethodBind *ClassDB::bind_methodfi(uint32_t p_flags, MethodBind *p_bind, bool p_
+ 	if (p_compatibility) {
+ 		_bind_compatibility(type, p_bind);
+ 	} else {
++#ifndef THREADS_ENABLED
++	forget_found_methods();
++#endif
+ 		type->method_map[mdname] = p_bind;
+ 	}
+ 
+@@ -2299,6 +2392,10 @@ void ClassDB::unregister_extension_class(const StringName &p_class, bool p_free_
+ 			memdelete(F.value);
+ 		}
+ 	}
++#ifndef THREADS_ENABLED
++	forget_found_properties();
++	forget_found_methods();
++#endif
+ 	classes.erase(p_class);
+ 	default_values_cached.erase(p_class);
+ 	default_values.erase(p_class);
+@@ -2357,6 +2454,10 @@ void ClassDB::cleanup() {
+ 		}
+ 	}
+ 
++#ifndef THREADS_ENABLED
++	forget_found_properties();
++	forget_found_methods();
++#endif
+ 	classes.clear();
+ 	resource_base_extensions.clear();
+ 	compat_classes.clear();
+diff --git a/core/templates/hashfuncs.h b/core/templates/hashfuncs.h
+index d9c9c09..fdcbe5d 100644
+--- a/core/templates/hashfuncs.h
++++ b/core/templates/hashfuncs.h
+@@ -413,8 +413,13 @@ static _FORCE_INLINE_ uint32_t fastmod(const uint32_t n, const uint64_t c, const
+ #ifdef __SIZEOF_INT128__
+ 	// Prevent compiler warning, because we know what we are doing.
+ 	uint64_t lowbits = c * n;
++#ifdef __wasm__
++	// The same without a product of 128 bits, which is a call to a slow function there.
++	return uint32_t((((lowbits & 0xffffffffu) * d >> 32) + (lowbits >> 32) * d) >> 32);
++#else
+ 	__extension__ typedef unsigned __int128 uint128;
+ 	return static_cast<uint64_t>(((uint128)lowbits * d) >> 64);
++#endif // __wasm__
+ #else
+ 	// Fallback to the slower method if no 128-bit unsigned integer type is available.
+ 	return n % d;
+diff --git a/modules/gdscript/gdscript.cpp b/modules/gdscript/gdscript.cpp
+index f9f9567..67d3b11 100644
+--- a/modules/gdscript/gdscript.cpp
++++ b/modules/gdscript/gdscript.cpp
+@@ -925,14 +925,73 @@ const Variant GDScript::get_rpc_config() const {
+ 	return rpc_config;
+ }
+ 
++// A call to a method of another object takes a lookup in its script and in every script that extends, and a
++// property of a node with a script takes six in each before it is looked for in the node. This remembers the
++// last functions that were found, and the last names that no script of an object knew.
++#ifndef THREADS_ENABLED
++struct FoundInScript {
++	const GDScript *script = nullptr;
++	// Holds on to the name, so that no other can take its place.
++	StringName name;
++	GDScriptFunction *function = nullptr;
++	// Where a member without a getter is.
++	int member = 0;
++};
++static constexpr uint32_t FOUND_IN_SCRIPTS = 2048;
++static FoundInScript found_functions[FOUND_IN_SCRIPTS];
++static FoundInScript found_members[FOUND_IN_SCRIPTS];
++static FoundInScript unknown_to_get[FOUND_IN_SCRIPTS];
++static FoundInScript unknown_to_set[FOUND_IN_SCRIPTS];
++static bool has_found = false;
++
++static _FORCE_INLINE_ FoundInScript &found_slot(FoundInScript *p_table, const GDScript *p_script, const StringName &p_name) {
++	const uint32_t mixed = (uint32_t(uintptr_t(p_script)) * 31u + uint32_t(uintptr_t(p_name.data_unique_pointer()))) * 2654435769u;
++	return p_table[mixed >> 21];
++}
++
++static _FORCE_INLINE_ bool is_in_slot(const FoundInScript &p_slot, const GDScript *p_script, const StringName &p_name) {
++	return p_slot.script == p_script && p_slot.name == p_name;
++}
++
++static void put_in_slot(FoundInScript &p_slot, const GDScript *p_script, const StringName &p_name, GDScriptFunction *p_function) {
++	has_found = true;
++	p_slot.script = p_script;
++	p_slot.name = p_name;
++	p_slot.function = p_function;
++}
++#endif
++
++void GDScript::forget_found() {
++#ifndef THREADS_ENABLED
++	if (!has_found) {
++		return;
++	}
++	has_found = false;
++	for (uint32_t i = 0; i < FOUND_IN_SCRIPTS; i++) {
++		found_functions[i] = FoundInScript();
++		found_members[i] = FoundInScript();
++		unknown_to_get[i] = FoundInScript();
++		unknown_to_set[i] = FoundInScript();
++	}
++#endif
++}
++
+ Variant GDScript::callp(const StringName &p_method, const Variant **p_args, int p_argcount, Callable::CallError &r_error) {
++#ifndef THREADS_ENABLED
++	FoundInScript &slot = found_slot(found_functions, this, p_method);
++	if (is_in_slot(slot, this, p_method) && slot.function->is_static()) {
++		return slot.function->call(nullptr, p_args, p_argcount, r_error);
++	}
++#endif
+ 	GDScript *top = this;
+ 	while (top) {
+ 		if (likely(top->valid)) {
+ 			HashMap<StringName, GDScriptFunction *>::Iterator E = top->member_functions.find(p_method);
+ 			if (E) {
+ 				ERR_FAIL_COND_V_MSG(!E->value->is_static(), Variant(), "Can't call non-static function '" + String(p_method) + "' in script.");
+-
++#ifndef THREADS_ENABLED
++				put_in_slot(slot, this, p_method, E->value);
++#endif
+ 				return E->value->call(nullptr, p_args, p_argcount, r_error);
+ 			}
+ 		}
+@@ -1430,6 +1489,7 @@ void GDScript::clear() {
+ 		return;
+ 	}
+ 	clearing = true;
++	forget_found();
+ 
+ 	RBSet<GDScriptFunction *> functions_to_clear;
+ 
+@@ -1510,6 +1570,7 @@ GDScript::~GDScript() {
+ 		return;
+ 	}
+ 	destructing = true;
++	forget_found();
+ 
+ 	if (is_print_verbose_enabled()) {
+ 		MutexLock lock(func_ptrs_to_update_mutex);
+@@ -1559,8 +1620,18 @@ bool GDScriptInstance::set(const StringName &p_name, const Variant &p_value) {
+ 		}
+ 	}
+ 
++#ifndef THREADS_ENABLED
++	FoundInScript &slot = found_slot(unknown_to_set, script.ptr(), p_name);
++	if (is_in_slot(slot, script.ptr(), p_name)) {
++		return false;
++	}
++	bool is_never_known = true;
++#endif
+ 	GDScript *sptr = script.ptr();
+ 	while (sptr) {
++#ifndef THREADS_ENABLED
++		is_never_known = is_never_known && sptr->valid;
++#endif
+ 		{
+ 			HashMap<StringName, GDScript::MemberInfo>::ConstIterator E = sptr->static_variables_indices.find(p_name);
+ 			if (E) {
+@@ -1589,6 +1660,9 @@ bool GDScriptInstance::set(const StringName &p_name, const Variant &p_value) {
+ 		if (likely(sptr->valid)) {
+ 			HashMap<StringName, GDScriptFunction *>::Iterator E = sptr->member_functions.find(GDScriptLanguage::get_singleton()->strings._set);
+ 			if (E) {
++#ifndef THREADS_ENABLED
++				is_never_known = false;
++#endif
+ 				Variant name = p_name;
+ 				const Variant *args[2] = { &name, &p_value };
+ 
+@@ -1603,10 +1677,22 @@ bool GDScriptInstance::set(const StringName &p_name, const Variant &p_value) {
+ 		sptr = sptr->base.ptr();
+ 	}
+ 
++#ifndef THREADS_ENABLED
++	if (is_never_known) {
++		put_in_slot(slot, script.ptr(), p_name, nullptr);
++	}
++#endif
+ 	return false;
+ }
+ 
+ bool GDScriptInstance::get(const StringName &p_name, Variant &r_ret) const {
++#ifndef THREADS_ENABLED
++	FoundInScript &member_slot = found_slot(found_members, script.ptr(), p_name);
++	if (is_in_slot(member_slot, script.ptr(), p_name)) {
++		r_ret = members[member_slot.member];
++		return true;
++	}
++#endif
+ 	{
+ 		HashMap<StringName, GDScript::MemberInfo>::ConstIterator E = script->member_indices.find(p_name);
+ 		if (E) {
+@@ -1616,13 +1702,29 @@ bool GDScriptInstance::get(const StringName &p_name, Variant &r_ret) const {
+ 				r_ret = (err.error == Callable::CallError::CALL_OK) ? ret : Variant();
+ 				return true;
+ 			}
++#ifndef THREADS_ENABLED
++			if (script->valid && !E->value.getter) {
++				put_in_slot(member_slot, script.ptr(), p_name, nullptr);
++				member_slot.member = E->value.index;
++			}
++#endif
+ 			r_ret = members[E->value.index];
+ 			return true;
+ 		}
+ 	}
+ 
++#ifndef THREADS_ENABLED
++	FoundInScript &slot = found_slot(unknown_to_get, script.ptr(), p_name);
++	if (is_in_slot(slot, script.ptr(), p_name)) {
++		return false;
++	}
++	bool is_never_known = true;
++#endif
+ 	const GDScript *sptr = script.ptr();
+ 	while (sptr) {
++#ifndef THREADS_ENABLED
++		is_never_known = is_never_known && sptr->valid;
++#endif
+ 		{
+ 			HashMap<StringName, Variant>::ConstIterator E = sptr->constants.find(p_name);
+ 			if (E) {
+@@ -1676,6 +1778,9 @@ bool GDScriptInstance::get(const StringName &p_name, Variant &r_ret) const {
+ 		if (likely(sptr->valid)) {
+ 			HashMap<StringName, GDScriptFunction *>::ConstIterator E = sptr->member_functions.find(GDScriptLanguage::get_singleton()->strings._get);
+ 			if (E) {
++#ifndef THREADS_ENABLED
++				is_never_known = false;
++#endif
+ 				Variant name = p_name;
+ 				const Variant *args[1] = { &name };
+ 
+@@ -1690,6 +1795,11 @@ bool GDScriptInstance::get(const StringName &p_name, Variant &r_ret) const {
+ 		sptr = sptr->base.ptr();
+ 	}
+ 
++#ifndef THREADS_ENABLED
++	if (is_never_known) {
++		put_in_slot(slot, script.ptr(), p_name, nullptr);
++	}
++#endif
+ 	return false;
+ }
+ 
+@@ -1951,10 +2061,19 @@ Variant GDScriptInstance::callp(const StringName &p_method, const Variant **p_ar
+ 		// Call implicit ready first, including for the super classes recursively.
+ 		_call_implicit_ready_recursively(sptr);
+ 	}
++#ifndef THREADS_ENABLED
++	FoundInScript &slot = found_slot(found_functions, sptr, p_method);
++	if (is_in_slot(slot, sptr, p_method)) {
++		return slot.function->call(this, p_args, p_argcount, r_error);
++	}
++#endif
+ 	while (sptr) {
+ 		if (likely(sptr->valid)) {
+ 			HashMap<StringName, GDScriptFunction *>::Iterator E = sptr->member_functions.find(p_method);
+ 			if (E) {
++#ifndef THREADS_ENABLED
++				put_in_slot(slot, script.ptr(), p_method, E->value);
++#endif
+ 				return E->value->call(this, p_args, p_argcount, r_error);
+ 			}
+ 		}
+diff --git a/modules/gdscript/gdscript.h b/modules/gdscript/gdscript.h
+index b88596b..112c840 100644
+--- a/modules/gdscript/gdscript.h
++++ b/modules/gdscript/gdscript.h
+@@ -62,6 +62,11 @@ class GDScript : public Script {
+ 	bool reloading = false;
+ 	bool _is_abstract = false;
+ 
++public:
++	// For when functions or members of any script come or go. See FoundInScript.
++	static void forget_found();
++
++private:
+ 	struct MemberInfo {
+ 		int index = 0;
+ 		StringName setter;
+diff --git a/modules/gdscript/gdscript_compiler.cpp b/modules/gdscript/gdscript_compiler.cpp
+index 563d1ac..e39c8cf 100644
+--- a/modules/gdscript/gdscript_compiler.cpp
++++ b/modules/gdscript/gdscript_compiler.cpp
+@@ -2697,6 +2697,7 @@ Error GDScriptCompiler::_prepare_compilation(GDScript *p_script, const GDScriptP
+ 
+ 	p_script->clearing = true;
+ 
++	GDScript::forget_found();
+ 	p_script->cancel_pending_functions(true);
+ 
+ 	p_script->native = Ref<GDScriptNativeClass>();
+@@ -3095,6 +3096,7 @@ Error GDScriptCompiler::_compile_class(GDScript *p_script, const GDScriptParser:
+ 	p_script->_static_default_init();
+ 
+ 	p_script->valid = true;
++	GDScript::forget_found();
+ 	return OK;
+ }
+ 
+diff --git a/modules/gdscript/gdscript_function.cpp b/modules/gdscript/gdscript_function.cpp
+index 2925e2d..98ef493 100644
+--- a/modules/gdscript/gdscript_function.cpp
++++ b/modules/gdscript/gdscript_function.cpp
+@@ -234,6 +234,7 @@ GDScriptFunction::GDScriptFunction() {
+ }
+ 
+ GDScriptFunction::~GDScriptFunction() {
++	GDScript::forget_found();
+ 	get_script()->member_functions.erase(name);
+ 
+ 	for (int i = 0; i < lambdas.size(); i++) {
+diff --git a/platform/web/display_server_web.cpp b/platform/web/display_server_web.cpp
+index 496bf89..da6f1e4 100644
+--- a/platform/web/display_server_web.cpp
++++ b/platform/web/display_server_web.cpp
+@@ -1139,7 +1139,7 @@ DisplayServerWeb::DisplayServerWeb(const String &p_rendering_driver, DisplayServ
+ 		attributes.alpha = OS::get_singleton()->is_layered_allowed();
+ 		attributes.antialias = false;
+ 		attributes.majorVersion = 2;
+-		attributes.explicitSwapControl = true;
++		attributes.explicitSwapControl = false;
+ 
+ 		webgl_ctx = emscripten_webgl_create_context(canvas_id, &attributes);
+ 		webgl2_inited = webgl_ctx && emscripten_webgl_make_context_current(webgl_ctx) == EMSCRIPTEN_RESULT_SUCCESS;

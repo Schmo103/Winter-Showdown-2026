@@ -7,3 +7,5 @@ After changing anything in `src/`, on a Linux computer (or WSL) with scons, g++ 
     native/build.sh
 
 That makes the files in `bin/` for Windows and Linux again. Then run `godot --headless --path . -s res://combat/tools/swift_cloth_test.gd`, which compares the library with the scripts and the addon. When a method gets other parameters or results, raise `version()` in `src/quick_cloth.cpp` and `VERSION` in `combat/quick_math.gd` together, so that an old library is left alone instead of misused.
+
+For browsers the same code is part of the engine in `web/`, see its README.

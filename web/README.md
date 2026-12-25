@@ -1,0 +1,20 @@
+# Playing in a browser
+
+    web/build.sh
+
+makes the browser version in `web/game` (Linux or a Mac, with Godot 4.7 as `godot`). To play it on the same computer:
+
+    python3 -m http.server -d web/game 8000
+
+and open http://localhost:8000. To put it online, upload that folder to any site that serves files, such as GitHub Pages, or zip it for itch.io. It needs no special headers. The first visit downloads about 33 MB.
+
+## What makes it quick
+
+- `engine.zip` is Godot 4.7 built for the web by `engine/build.sh`. Godot's own web version is built to be small, this one to be fast, without 3D (`engine/options.py`). The math of `native/` is inside it, because browsers can't load libraries like Windows does.
+- `engine/faster.patch` changes Godot itself, only for builds without threads. Functions and properties that scripts use are remembered instead of looked up in several tables every time, and pictures go straight to the screen instead of through one more copy.
+- `head.html` keeps the picture at 1080 lines on phones and tablets, and at 1440 on other screens.
+- Map pictures are sent as WebP, because compressed for the graphics card they would be 110 MB.
+
+After changing `native/src`, run `web/engine/build.sh` too, or raise the version number so that the scripts do the work until then.
+
+The page of `web/build.sh` is made from `preset.cfg`. Exporting from the editor works too, but uses Godot's own slower version.

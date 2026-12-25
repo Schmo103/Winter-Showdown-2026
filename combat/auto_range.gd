@@ -23,6 +23,9 @@ const STEP: float = 2.0
 ## The mouse this close to the middle of the fighter does not turn them, in character pixels.
 const OWN_WIDTH: float = 6.0
 
+## See [method _zones_without_arms].
+static var _armless: Array[BodyZone] = []
+
 
 ## Returns where a blow of [param body] lands for a mouse at [param mouse], both in world space. If it
 ## [param is_chasing] someone who runs, only the height of the mouse counts. One that [param snaps] may
@@ -152,11 +155,18 @@ static func place_on(
 ## Arms swing about too much to be what a blow is meant for, unless the mouse is on them.
 static func _parts_of(target: FighterBody) -> Array[BodyZone]:
 	var parts: Array[BodyZone] = []
-	for zone: BodyZone in BodyZone.all():
-		var is_arm: bool = zone.id in BodyZone.WEAPON_ARM or zone.id in BodyZone.SHIELD_ARM
-		if not is_arm and not target.get_zone_line(zone).is_empty():
+	for zone: BodyZone in _zones_without_arms():
+		if not target.get_zone_line(zone).is_empty():
 			parts.append(zone)
 	return parts
+
+
+static func _zones_without_arms() -> Array[BodyZone]:
+	if _armless.is_empty():
+		for zone: BodyZone in BodyZone.all():
+			if zone.id not in BodyZone.WEAPON_ARM and zone.id not in BodyZone.SHIELD_ARM:
+				_armless.append(zone)
+	return _armless
 
 
 ## Returns whether [param point] is no further from one of [param lines] than its reach.
@@ -174,8 +184,9 @@ static func _is_on(
 ## Returns the top and the bottom of [param target] in world space.
 static func span_of(target: FighterBody) -> Vector2:
 	var span: Vector2 = Vector2(INF, -INF)
-	for zone: BodyZone in _parts_of(target):
-		var radius: float = zone.radius * target.get_size()
+	var size: float = target.get_size()
+	for zone: BodyZone in _zones_without_arms():
+		var radius: float = zone.radius * size
 		for point: Vector2 in target.get_zone_line(zone):
 			span = Vector2(minf(span.x, point.y - radius), maxf(span.y, point.y + radius))
 	return span
