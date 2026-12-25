@@ -109,49 +109,54 @@ settings = {
 
 [sub_resource type="Resource" id="Cue_7"]
 script = ExtResource("cue")
-time = 1.1
+time = 1.12
 act = &"things"
 settings = {
 "at": "v",
 "behind": true,
-"frame": 2,
-"grows": 0.13,
+"clean": "skewer_clean",
+"frame": 0,
+"grows": 0.11,
 "life": 1.02,
-"picture": "blade",
+"picture": "skewer",
 "rises": true,
-"shift": Vector2(0.0, 6.0),
+"shift": Vector2(2.0, 6.0),
 "shrinks": 0.3
 }
 
 [sub_resource type="Resource" id="Cue_8"]
 script = ExtResource("cue")
-time = 1.1
+time = 1.13
 act = &"things"
 settings = {
-"angle": 0.2,
+"angle": 0.13,
 "at": "v",
+"behind": true,
+"clean": "skewer_clean",
 "frame": 1,
-"grows": 0.13,
+"grows": 0.11,
 "life": 1.02,
-"picture": "blade",
+"picture": "skewer",
 "rises": true,
-"shift": Vector2(-16.0, 5.0),
+"shift": Vector2(-24.0, 5.0),
 "shrinks": 0.3
 }
 
 [sub_resource type="Resource" id="Cue_9"]
 script = ExtResource("cue")
-time = 1.12
+time = 1.14
 act = &"things"
 settings = {
-"angle": -0.18,
+"angle": -0.12,
 "at": "v",
-"frame": 1,
-"grows": 0.13,
+"behind": true,
+"clean": "skewer_clean",
+"frame": 2,
+"grows": 0.11,
 "life": 1.02,
-"picture": "blade",
+"picture": "skewer",
 "rises": true,
-"shift": Vector2(17.0, 5.0),
+"shift": Vector2(27.0, 5.0),
 "shrinks": 0.3
 }
 
@@ -164,20 +169,20 @@ settings = {
 "last": true,
 "share": 1.0,
 "speed": Vector2(0.0, -10.0),
-"stop": 0.14,
+"stop": 0.0,
 "type": "stab",
-"way": Vector2(1.0, -1.0),
+"way": Vector2(0.15, -1.0),
 "zone": 1
 }
 
 [sub_resource type="Resource" id="Cue_11"]
 script = ExtResource("cue")
-time = 1.16
+time = 1.151
 act = &"grab"
 settings = {
-"by": Vector2(122.0, -84.0),
+"by": Vector2(122.0, -88.0),
 "clip": ExtResource("impaled"),
-"firmly": 0.35,
+"firmly": 0.42,
 "lifts": true,
 "part": "v.belly"
 }
@@ -187,7 +192,7 @@ script = ExtResource("cue")
 time = 1.2
 act = &"things"
 settings = {
-"at": "v",
+"at": Vector2(122.0, 0.0),
 "count": 8,
 "every": 0.03,
 "floor": 0.0,
@@ -203,13 +208,21 @@ settings = {
 
 [sub_resource type="Resource" id="Cue_13"]
 script = ExtResource("cue")
+time = 1.25
+act = &"pause"
+settings = {
+"time": 0.12
+}
+
+[sub_resource type="Resource" id="Cue_14"]
+script = ExtResource("cue")
 time = 1.65
 act = &"shade"
 settings = {
 "strength": 0.0
 }
 
-[sub_resource type="Resource" id="Cue_14"]
+[sub_resource type="Resource" id="Cue_15"]
 script = ExtResource("cue")
 time = 1.67
 act = &"things"
@@ -227,7 +240,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_15"]
+[sub_resource type="Resource" id="Cue_16"]
 script = ExtResource("cue")
 time = 1.7
 act = &"drop"
@@ -250,4 +263,4 @@ finds_them = true
 zone = 1
 from_behind = false
 stabs = false
-cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15")])
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15"), SubResource("Cue_16")])

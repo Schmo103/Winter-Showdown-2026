@@ -41,33 +41,60 @@ Every weapon, and bare hands, has its own drawing for every attack instead of a 
 
 The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. `FootingLayer` does the footwork: a foot that is on the ground stays exactly there, and when the body goes too far for it, it lifts and steps to where it will be needed. That goes for the steps drawn in a clip, for a run-in before it and for stepping back into the stance. The dot sits on the opponent where the blow will land (see `ReachCursor` below). A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
 
-An attack set can also have a `combo`, an order of lights and heavies (`Combo`):
+An attack set has two `combos` (`WeaponCombo`), each three lights and heavies in an order. The last press is a finisher, see below. `Combo` keeps track of them, and the first presses decide which one it is:
 
 - Press the next attack as the last one ends (`combo_haste`, `combo_patience`). Too late gives the usual attack. Pressing the wrong one or far too early ends the combo, so that hammering buttons doesn't get through it.
 - A light in a combo goes where the mouse is, so all of them can be blocked.
 - A blow that follows starts sooner than usual (`DrawnBlow.follows_in`). `ComboLink` draws how one goes over into the next: the weapon swings on, the arm folds past the body and is wound up in the same sweep, and the rear foot steps through. Nobody goes back to the stance in between.
 - Each hit pushes the opponent to where the next one lands (`FighterBody._go_to_next_spot`, `combo_push`), and the attacker's own steps carry them there.
 - A block, a parry, a miss or being hit ends it. The opponent can block, roll or hit back between the blows.
-- If all of them hit, the last one does `finisher_damage` times as much and knocks the opponent down. Nothing else in the game makes a drawn blow do more.
+- If the first two hit, the third press starts the finisher, which does `finisher_damage` times what a heavy does and knocks the opponent down. Nothing else in the game does more.
+- Someone with a lost arm, or with a body that is not human, ends the combo with the ordinary blow for that button instead, which then does `finisher_damage` times as much.
+
+### Finishers
+
+A finisher is an attack for two that is drawn as a whole: teleports, grabs, spells, thrown things. Each is a `Finisher` resource in `finishers/`: the attacker's clip, when it catches the opponent (`catches_at`), how far it reaches, and a list of `FinisherCue`s, which are a time, an act and its settings. `FinisherPlay` plays it, and its constant `ACTS` lists all acts: `hit`, `grab`, `drop`, `throw`, `appear`, `things`, `bolt` and so on.
+
+- Until `catches_at` the opponent is free. They can roll away, step out of reach, hit the attacker, or block and parry with the stance for the last button. Then the attacker pays like for any other blow.
+- From then on both are led (`LedFighter`) and nobody else can hit them. Places in the cues are fitted to where the opponent really is, so it lands from any distance within reach.
+- Only the last hit can kill, and whoever is still held then, such as on the swords of Graveyard, goes limp when they are let go.
+- With nobody near, the attacker does all of it alone, for practice.
+
+The pictures of the effects are in `finishers/pieces/` (drawn with the character shader and baked by `tools/bake_props.gd`) and `finishers/pictures/` (painted by `tools/paint_finishers.py`). `FinisherEffects` draws them, `FinisherGhosts` the ghosts of a fighter.
+
+| | First combo | Second combo |
+|---|---|---|
+| Sword | light, light, up: Falling star | down, light, light: Flash step |
+| Sabre | up, light, light: Powder and steel | light, light, down: Blade of three ghosts |
+| Greatsword | up, light, down: Graveyard | light, down, light: Out of the grave |
+| Twinblade | light, down, up: Lightning step | up, down, light: Storm wheel |
+| Axe | light, down, up: Spirit wolf | down, light, light: Hook, haul and boot |
+| Cleaver | light, light, down: Boulder batter | down, light, up: Choke slam |
+| Mace | up, light, up: Wisp storm | light, down, light: Lantern's breath |
+| War hammer | down, light, up: King's judgement | light, up, down: Mountain breaker |
+| Spear | light, down, light: Vault kick | down, light, up: Pinned |
+| Scythe | down, light, up: Death at your back | light, up, light: Reaper's pull |
+| Flail | light, up, down: Leg snare | up, light, up: Death knell |
+| Bare hands | light, light, light: Hundred fists | up, light, down: Frost palm |
 
 Computer fighters use the drawn attacks but no combos yet.
 
 Reach is from the middle of one fighter to the middle of the other, in pixels, the mean of the five attacks. `tools/measure_blows.gd` measures it. The type is what most of the attacks do; a real stab with a sword is still a stab. Damage is on bare skin, before the opponent's size and armor count.
 
-| | Combo | Reach | Type | Hits after (s), light / heavy | Damage: legs / torso / head / up / down | Knockback |
-|---|---|---|---|---|---|---|
-| Spear | light, down, light | 176 | stab | .59 / .72 | 22 / 24 / 28 / 46 / 32 | 0.80 |
-| Greatsword | up, light, down | 157 | cut | .63 / .80 | 35 / 38 / 43 / 59 / 46 | 1.10 |
-| Flail | light, up, down | 153 | blunt | .60 / .80 | 27 / 29 / 34 / 58 / 42 | 1.25 |
-| Sword | light, light, up | 144 | cut | .59 / .73 | 23 / 25 / 29 / 50 / 36 | 0.95 |
-| Scythe | down, light, up | 148 | cut | .67 / .74 | 29 / 31 / 36 / 62 / 46 | 1.00 |
-| Twinblade | light, down, up | 141 | cut | .57 / .70 | 21 / 23 / 27 / 46 / 33 | 0.95 |
-| Sabre | light, light, light, down | 139 | cut | .56 / .69 | 20 / 22 / 26 / 46 / 32 | 0.90 |
-| Cleaver | light, light, down | 132 | cut | .64 / .76 | 28 / 31 / 36 / 61 / 45 | 1.00 |
-| War hammer | down, up | 131 | blunt | .69 / .83 | 37 / 40 / 46 / 78 / 58 | 1.45 |
-| Axe | light, down, up | 131 | cut and blunt | .61 / .73 | 27 / 29 / 34 / 58 / 42 | 1.10 |
-| Mace | up, light, up | 115 | blunt | .60 / .72 | 26 / 28 / 33 / 56 / 40 | 1.25 |
-| Bare hands | light, light, down | 105 | blunt | .41 / .60 | 16 / 18 / 21 / 34 / 24 | 1.05 |
+| | Reach | Type | Hits after (s), light / heavy | Damage: legs / torso / head / up / down | Knockback |
+|---|---|---|---|---|---|
+| Spear | 176 | stab | .59 / .72 | 22 / 24 / 28 / 46 / 32 | 0.80 |
+| Greatsword | 157 | cut | .63 / .80 | 35 / 38 / 43 / 59 / 46 | 1.10 |
+| Flail | 153 | blunt | .60 / .80 | 27 / 29 / 34 / 58 / 42 | 1.25 |
+| Sword | 144 | cut | .59 / .73 | 23 / 25 / 29 / 50 / 36 | 0.95 |
+| Scythe | 148 | cut | .67 / .74 | 29 / 31 / 36 / 62 / 46 | 1.00 |
+| Twinblade | 141 | cut | .57 / .70 | 21 / 23 / 27 / 46 / 33 | 0.95 |
+| Sabre | 139 | cut | .56 / .69 | 20 / 22 / 26 / 46 / 32 | 0.90 |
+| Cleaver | 132 | cut | .64 / .76 | 28 / 31 / 36 / 61 / 45 | 1.00 |
+| War hammer | 131 | blunt | .69 / .83 | 37 / 40 / 46 / 78 / 58 | 1.45 |
+| Axe | 131 | cut and blunt | .61 / .73 | 27 / 29 / 34 / 58 / 42 | 1.10 |
+| Mace | 115 | blunt | .60 / .72 | 26 / 28 / 33 / 56 / 40 | 1.25 |
+| Bare hands | 105 | blunt | .41 / .60 | 16 / 18 / 21 / 34 / 24 | 1.05 |
 
 The types trade one thing for another, none is a bonus:
 
@@ -131,7 +158,7 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 
 Whoever is hit loses the blow they were striking and can do nothing for a moment (`flinch_time`).
 
-`FightCues` shows one sign for each blow, where it landed: a red splash for a hit, a wall of pale splinters for a block, a big blue star of ice for a parry, a larger red one for a full combo, a ring with "Armor", "Guard broken" or "Stunned", and a small "Miss". They are painted strips in `effects/`, made by `tools/paint_effects.py`: thick ink, few big shapes and flat tones. The part that was hit lights up, and so does the weapon or shield that blocked.
+`FightCues` shows one sign for each blow, where it landed: a red splash for a hit, a wall of pale splinters for a block, a big blue star of ice for a parry, a ring with "Armor", "Guard broken" or "Stunned", and a small "Miss". They are painted strips in `effects/`, made by `tools/paint_effects.py`: thick ink, few big shapes and flat tones. The part that was hit lights up, and so does the weapon or shield that blocked.
 
 `ReachCursor` is the dot. It shows where the blow that the mouse picks would land on the opponent nearby, for a combo the next one. The ring is whole when the blow reaches them from here and broken when it does not. A claw above or below it stands for a heavy. From the first moment of a heavy a dark red band closes in around the ring, for every fighter whose dot is shown. `LockMark` is the bracket at the feet of the opponent they are locked on to.
 

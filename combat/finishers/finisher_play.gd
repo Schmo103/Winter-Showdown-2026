@@ -634,6 +634,8 @@ func _place_thing(
 	var shift: Vector2 = _turn(settings.get("shift", Vector2.ZERO))
 	var beside: Vector2 = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * spread
 	thing.picture = settings.picture
+	if not Gore.has_blood():
+		thing.picture = settings.get("clean", settings.picture)
 	thing.tag = settings.get("tag", "")
 	thing.place = find_place(settings.at) + (shift + beside) * _unit
 	thing.place.x += float(settings.get("row", 0.0)) * index * _side * _unit * _find_stretch()

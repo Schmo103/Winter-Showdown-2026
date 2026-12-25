@@ -17,6 +17,8 @@ const THINGS: Dictionary[String, Rect2] = {
 	"chip": Rect2(-10, -9, 20, 18),
 	"stone": Rect2(-42, -90, 84, 100),
 	"blade": Rect2(-22, -110, 44, 118),
+	"skewer": Rect2(-22, -146, 44, 154),
+	"skewer_clean": Rect2(-22, -146, 44, 154),
 	"pistol": Rect2(-14, -12, 36, 27),
 	"ice_back": Rect2(-54, -124, 108, 134),
 	"ice_front": Rect2(-40, -54, 80, 66),
@@ -30,7 +32,7 @@ const THINGS: Dictionary[String, Rect2] = {
 	"link": Rect2(-6, -4, 12, 8),
 }
 const DRAWINGS: Dictionary[String, int] = {
-	"chip": 3, "stone": 5, "blade": 3, "ice_spike": 2, "shard": 3, "wolf": 5, "link": 2,
+	"chip": 3, "stone": 5, "blade": 3, "skewer": 3, "skewer_clean": 3, "ice_spike": 2, "shard": 3, "wolf": 5, "link": 2,
 }
 ## How many frames each painted picture has. They are square, side by side.
 const PAINTED: Dictionary[String, int] = {
