@@ -19,6 +19,8 @@ const STAYS_WITH: float = 0.6
 const LONGEST_LUNGE: float = 90.0
 ## How much the ground can rise over a step for it to walk on, in pixels.
 const SLOPE_ROOM: float = 14.0
+## It keeps facing the way it turned to for this many ticks.
+const TURNS_BACK_AFTER: int = 12
 
 @export var mode: Mode = Mode.STAND:
 	set(value):
@@ -39,6 +41,8 @@ const SLOPE_ROOM: float = 14.0
 var footwork: FighterFootwork
 
 var _down_time: float = 0.0
+## The tick in which it last turned around.
+var _turned_at: int = 0
 ## True while the blow that is playing was not held back yet.
 var _is_telling: bool = false
 ## The blow that goes on with the combo, until it can start.
@@ -144,14 +148,24 @@ func _face() -> void:
 	var is_on_its_way: bool = footwork.move == FighterFootwork.Move.TRAVEL and footwork.side != 0.0
 	character.motion.has_look_target = true
 	if is_on_its_way:
-		character.aim = footwork.side
+		_turn_to(footwork.side)
 		character.motion.look_target = global_position + Vector2(footwork.side * 80.0, -70.0)
 		return
 	if absf(gap) > 8.0 and character.can_act():
-		character.aim = gap
+		_turn_to(gap)
 	character.motion.look_target = opponent.global_position - Vector2(0.0, 60.0)
 	if mode != Mode.STAND and brain.mouse != Vector2.ZERO:
 		character.motion.look_target = brain.mouse
+
+
+## Turns to [param side], but not back and forth, as where the ground ends.
+func _turn_to(side: float) -> void:
+	if side * character.aim < 0.0:
+		var now: int = Engine.get_physics_frames()
+		if now - _turned_at < TURNS_BACK_AFTER:
+			return
+		_turned_at = now
+	character.aim = side
 
 
 ## Does what the brain wants, as far as it can.

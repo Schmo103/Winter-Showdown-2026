@@ -227,6 +227,7 @@ func _meet_early(first: Touch, target: FighterBody) -> void:
 		target.character.go_back(-tick)
 	target.character.go_back((target.character.get_action_time() - best_time) / clip.speed)
 	_meet(place, target)
+	target.character.catch_up()
 
 
 func _meet(place: Vector2, target: FighterBody) -> void:

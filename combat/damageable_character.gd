@@ -51,6 +51,11 @@ const STREAK_AFTER: float = 0.01
 ## How far in front of the body a guard stops a weapon, in character pixels.
 const GUARD_GAP: float = 12.0
 const BARE_GUARD_GAP: float = 5.0
+## Nobody gets this far in one tick on their own feet, in pixels.
+const LEAPS: float = 45.0
+
+## Turn this off to compare.
+static var is_smooth: bool = true
 
 @export var rules: CombatRules
 
@@ -140,6 +145,8 @@ var _streak: SwingStreak
 ## Moves the bones in place of the scripts. Null without the compiled library.
 var _animator: QuickAnimator
 var _wants_animator: bool = false
+var _smoother: PoseSmoother
+var _was_at: Vector2
 ## What is held but not shown, see [method hide_weapon].
 var _hidden: Array[BodyPart] = []
 
@@ -301,6 +308,8 @@ func _mend() -> void:
 	_layer_states.clear()
 	if _animator != null:
 		_animator.forget(false)
+	if _smoother != null:
+		_smoother.forget()
 	hit_layer.reset()
 	recoil.reset()
 	open_for = 0.0
@@ -598,6 +607,8 @@ func appear_at_once() -> void:
 	_context.action.stop()
 	_context.action.clip = null
 	motion.set_state(Vector2.ZERO, true, Vector2.UP)
+	if _smoother != null:
+		_smoother.forget()
 	force_update_transform()
 	animate(SHORT_STEP)
 	settle_chains()
@@ -641,6 +652,12 @@ func go_back(seconds: float) -> void:
 	hold_action_back(seconds * get_action().speed)
 	_context.action.advance(0.0, Vector2.ZERO, _context.leg_length)
 	refresh()
+
+
+## Lets the pose that the clip was moved on to come up in a moment instead of at once.
+func catch_up() -> void:
+	if _smoother != null and is_smooth:
+		_smoother.catch_up()
 
 
 ## Lights up what is drawn of [param zone] for a moment.
@@ -738,6 +755,7 @@ func _animate_quickly(delta: float) -> void:
 		_context.move_amount
 	)
 	_animator.move(_pose, _context)
+	_smooth(delta)
 	_stack_arms()
 	_rig_root.scale = Vector2(_context.facing, 1.0) * _pose.body_scale
 	_sight_delay = maxi(_sight_delay - 1, 0)
@@ -754,6 +772,26 @@ func _animate_quickly(delta: float) -> void:
 	if _context.is_turning():
 		_show_turn()
 	_draw_trail(delta)
+
+
+## Takes the jerks out of what the layers made of the bones.
+func _smooth(delta: float) -> void:
+	if not is_smooth:
+		return
+	if _smoother == null:
+		_smoother = PoseSmoother.new(_context.bones_parent_first, _bones)
+	var steps: float = delta if delta > SHORT_STEP else 0.0
+	if global_position.distance_squared_to(_was_at) > LEAPS * LEAPS:
+		# They were put somewhere else, as in a finisher.
+		_smoother.forget()
+	_was_at = global_position
+	_smoother.smooth(_context.action, _context.facing, recoil.out_of_control > 0.0, steps)
+
+
+func _move_bones() -> void:
+	super()
+	if _is_animating:
+		_smooth(_context.delta)
 
 
 ## Call this after putting the character somewhere else at once.
@@ -881,6 +919,7 @@ func get_parents_of(bone: StringName) -> Array[StringName]:
 
 func _rebuild() -> void:
 	_animator = null
+	_smoother = null
 	_wants_animator = true
 	_is_measured = not _bones.is_empty()
 	_zone_nodes.clear()
