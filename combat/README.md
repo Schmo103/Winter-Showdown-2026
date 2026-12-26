@@ -50,7 +50,8 @@ An attack set has two `combos` (`WeaponCombo`): a quick one of two steps, and on
 - A blow that follows starts sooner than usual (`DrawnBlow.follows_in`). `ComboLink` draws how one goes over into the next: the weapon swings on, the arm folds past the body and is wound up in the same sweep, and the rear foot steps through. Nobody goes back to the stance in between.
 - Each hit pushes the opponent to where the next one lands (`FighterBody._go_to_next_spot`, `combo_push`), and the attacker's own steps carry them there.
 - A block, a parry, a miss or being hit ends it. The opponent can block, roll or hit back between the blows.
-- If all steps before it worked, the last press starts the finisher, which does `finisher_damage` times what a heavy does, times its own `power`, and knocks the opponent down. The `power` is higher at the end of three steps than of two. Nothing else in the game does more.
+- If all steps before it hit, the last press starts the finisher, which does `finisher_damage` times what a heavy does, times its own `power`, and knocks the opponent down. The `power` is higher at the end of three steps than of two. Nothing else in the game does more. If a step touched nobody, or nobody is in reach, the last press strikes the ordinary blow for that button.
+- Finishers that are thrown, shot or called (`Finisher.comes_freely`) also come if the steps before them touched nobody, but then they do only `free_finisher_damage` of their damage: Powder and steel, Graveyard, Spirit wolf, Boulder batter, Wisp storm, Lantern's breath, Mountain breaker, King's judgement, Pinned and Death knell. A block ends those combos like all others.
 - Someone with a lost arm, or with a body that is not human, ends the combo with the ordinary blow for that button instead, which also knocks down and at the end of three steps does `finisher_damage` times as much.
 
 ### Finishers
@@ -60,7 +61,7 @@ A finisher is an attack for two that is drawn as a whole: teleports, grabs, spel
 - Until `catches_at` the opponent is free. They can roll away, step out of reach, hit the attacker, or block and parry with the stance for the last button. Then the attacker pays like for any other blow.
 - From then on both are led (`LedFighter`) and nobody else can hit them. Places in the cues are fitted to where the opponent really is, so it lands from any distance within reach.
 - Only the last hit can kill, and whoever is still held then, such as on the swords of Graveyard, goes limp when they are let go.
-- With nobody near, the attacker does all of it alone, for practice.
+- With nobody near, those that come freely play all the same.
 
 The pictures of the effects are in `finishers/pieces/` (drawn with the character shader and baked by `tools/bake_props.gd`) and `finishers/pictures/` (painted by `tools/paint_finishers.py`). `FinisherEffects` draws them, `FinisherGhosts` the ghosts of a fighter. The wolf of "Spirit wolf" is a puppet of its own: `SpiritWolf` bends the six `wolf_*` pictures along their bones, and holds its poses, its run and where it drags the opponent. Its times have to match the cues in `finishers/spirit_wolf.tres`.
 

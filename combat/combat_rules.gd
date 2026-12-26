@@ -145,6 +145,8 @@ extends Resource
 ## How much harder the last blow of a full combo hits. It also knocks down. Nothing else makes a blow hit
 ## harder.
 @export_range(1.0, 5.0, 0.05) var finisher_damage: float = 1.5
+## The share of its damage that a finisher does which came although the steps before it hit nobody.
+@export_range(0.1, 1.0, 0.05) var free_finisher_damage: float = 0.6
 ## Speed that it gives whoever is knocked down.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
 ## How long they lie there, and how many times faster than drawn they get up.

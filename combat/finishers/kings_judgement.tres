@@ -7,14 +7,6 @@
 
 [sub_resource type="Resource" id="Cue_0"]
 script = ExtResource("cue")
-time = 0.25
-act = &"shade"
-settings = {
-"strength": 0.36
-}
-
-[sub_resource type="Resource" id="Cue_1"]
-script = ExtResource("cue")
 time = 0.5
 act = &"things"
 settings = {
@@ -25,7 +17,7 @@ settings = {
 "sizes": Vector2(18.8, 141.0)
 }
 
-[sub_resource type="Resource" id="Cue_2"]
+[sub_resource type="Resource" id="Cue_1"]
 script = ExtResource("cue")
 time = 0.5
 act = &"things"
@@ -39,7 +31,7 @@ settings = {
 "spread": Vector2(16.0, 16.0)
 }
 
-[sub_resource type="Resource" id="Cue_3"]
+[sub_resource type="Resource" id="Cue_2"]
 script = ExtResource("cue")
 time = 0.66
 act = &"things"
@@ -51,7 +43,7 @@ settings = {
 "sizes": Vector2(18.8, 188.0)
 }
 
-[sub_resource type="Resource" id="Cue_4"]
+[sub_resource type="Resource" id="Cue_3"]
 script = ExtResource("cue")
 time = 0.86
 act = &"things"
@@ -63,7 +55,7 @@ settings = {
 "tag": "kh"
 }
 
-[sub_resource type="Resource" id="Cue_5"]
+[sub_resource type="Resource" id="Cue_4"]
 script = ExtResource("cue")
 time = 1.06
 act = &"things"
@@ -76,7 +68,7 @@ settings = {
 "tag": "kh2"
 }
 
-[sub_resource type="Resource" id="Cue_6"]
+[sub_resource type="Resource" id="Cue_5"]
 script = ExtResource("cue")
 time = 1.145
 act = &"fly_to"
@@ -87,7 +79,7 @@ settings = {
 "to": Vector2(126.0, 0.0)
 }
 
-[sub_resource type="Resource" id="Cue_7"]
+[sub_resource type="Resource" id="Cue_6"]
 script = ExtResource("cue")
 time = 1.146
 act = &"hit"
@@ -107,7 +99,7 @@ settings = {
 "zone": 0
 }
 
-[sub_resource type="Resource" id="Cue_8"]
+[sub_resource type="Resource" id="Cue_7"]
 script = ExtResource("cue")
 time = 1.15
 act = &"things"
@@ -125,7 +117,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_9"]
+[sub_resource type="Resource" id="Cue_8"]
 script = ExtResource("cue")
 time = 1.15
 act = &"things"
@@ -144,7 +136,7 @@ settings = {
 "vary": 0.15
 }
 
-[sub_resource type="Resource" id="Cue_10"]
+[sub_resource type="Resource" id="Cue_9"]
 script = ExtResource("cue")
 time = 1.15
 act = &"things"
@@ -156,7 +148,7 @@ settings = {
 "sizes": Vector2(18.8, 352.5)
 }
 
-[sub_resource type="Resource" id="Cue_11"]
+[sub_resource type="Resource" id="Cue_10"]
 script = ExtResource("cue")
 time = 1.2
 act = &"things"
@@ -168,15 +160,7 @@ settings = {
 "sizes": Vector2(18.8, 258.5)
 }
 
-[sub_resource type="Resource" id="Cue_12"]
-script = ExtResource("cue")
-time = 1.7
-act = &"shade"
-settings = {
-"strength": 0.0
-}
-
-[sub_resource type="Resource" id="Cue_13"]
+[sub_resource type="Resource" id="Cue_11"]
 script = ExtResource("cue")
 time = 1.75
 act = &"things"
@@ -201,8 +185,9 @@ ends_at = 1.62
 starts_at = 126.0
 reach = 196.0
 finds_them = true
+comes_freely = true
 zone = 0
 from_behind = false
 stabs = false
 power = 1.035
-cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13")])
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11")])

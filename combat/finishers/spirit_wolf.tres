@@ -8,21 +8,13 @@
 
 [sub_resource type="Resource" id="Cue_0"]
 script = ExtResource("cue")
-time = 0.25
-act = &"shade"
-settings = {
-"strength": 0.3
-}
-
-[sub_resource type="Resource" id="Cue_1"]
-script = ExtResource("cue")
 time = 0.34
 act = &"wolf"
 settings = {
 
 }
 
-[sub_resource type="Resource" id="Cue_2"]
+[sub_resource type="Resource" id="Cue_1"]
 script = ExtResource("cue")
 time = 0.36
 act = &"things"
@@ -42,7 +34,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_3"]
+[sub_resource type="Resource" id="Cue_2"]
 script = ExtResource("cue")
 time = 0.36
 act = &"stream"
@@ -63,7 +55,7 @@ settings = {
 "time": 0.3
 }
 
-[sub_resource type="Resource" id="Cue_4"]
+[sub_resource type="Resource" id="Cue_3"]
 script = ExtResource("cue")
 time = 0.5
 act = &"things"
@@ -75,7 +67,7 @@ settings = {
 "sizes": Vector2(18.8, 122.2)
 }
 
-[sub_resource type="Resource" id="Cue_5"]
+[sub_resource type="Resource" id="Cue_4"]
 script = ExtResource("cue")
 time = 0.62
 act = &"things"
@@ -87,7 +79,7 @@ settings = {
 "sizes": Vector2(18.8, 136.3)
 }
 
-[sub_resource type="Resource" id="Cue_6"]
+[sub_resource type="Resource" id="Cue_5"]
 script = ExtResource("cue")
 time = 0.97
 act = &"things"
@@ -105,7 +97,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_7"]
+[sub_resource type="Resource" id="Cue_6"]
 script = ExtResource("cue")
 time = 0.98
 act = &"stream"
@@ -124,7 +116,7 @@ settings = {
 "time": 0.55
 }
 
-[sub_resource type="Resource" id="Cue_8"]
+[sub_resource type="Resource" id="Cue_7"]
 script = ExtResource("cue")
 time = 1.55
 act = &"hit"
@@ -138,7 +130,7 @@ settings = {
 "zone": 0
 }
 
-[sub_resource type="Resource" id="Cue_9"]
+[sub_resource type="Resource" id="Cue_8"]
 script = ExtResource("cue")
 time = 1.56
 act = &"grab"
@@ -149,7 +141,7 @@ settings = {
 "part": "v.neck"
 }
 
-[sub_resource type="Resource" id="Cue_10"]
+[sub_resource type="Resource" id="Cue_9"]
 script = ExtResource("cue")
 time = 1.89
 act = &"grab"
@@ -159,7 +151,7 @@ settings = {
 "part": "v.neck"
 }
 
-[sub_resource type="Resource" id="Cue_11"]
+[sub_resource type="Resource" id="Cue_10"]
 script = ExtResource("cue")
 time = 1.92
 act = &"things"
@@ -177,7 +169,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_12"]
+[sub_resource type="Resource" id="Cue_11"]
 script = ExtResource("cue")
 time = 1.92
 act = &"pause"
@@ -185,7 +177,7 @@ settings = {
 "time": 0.05
 }
 
-[sub_resource type="Resource" id="Cue_13"]
+[sub_resource type="Resource" id="Cue_12"]
 script = ExtResource("cue")
 time = 2.07
 act = &"hit"
@@ -199,7 +191,7 @@ settings = {
 "zone": 0
 }
 
-[sub_resource type="Resource" id="Cue_14"]
+[sub_resource type="Resource" id="Cue_13"]
 script = ExtResource("cue")
 time = 2.25
 act = &"hit"
@@ -213,7 +205,7 @@ settings = {
 "zone": 0
 }
 
-[sub_resource type="Resource" id="Cue_15"]
+[sub_resource type="Resource" id="Cue_14"]
 script = ExtResource("cue")
 time = 2.44
 act = &"grab"
@@ -225,7 +217,7 @@ settings = {
 "part": "v.neck"
 }
 
-[sub_resource type="Resource" id="Cue_16"]
+[sub_resource type="Resource" id="Cue_15"]
 script = ExtResource("cue")
 time = 2.6
 act = &"hit"
@@ -243,15 +235,7 @@ settings = {
 "zone": 0
 }
 
-[sub_resource type="Resource" id="Cue_17"]
-script = ExtResource("cue")
-time = 2.7
-act = &"shade"
-settings = {
-"strength": 0.0
-}
-
-[sub_resource type="Resource" id="Cue_18"]
+[sub_resource type="Resource" id="Cue_16"]
 script = ExtResource("cue")
 time = 2.88
 act = &"stream"
@@ -280,8 +264,9 @@ ends_at = 2.1
 starts_at = 168.0
 reach = 238.0
 finds_them = true
+comes_freely = true
 zone = 0
 from_behind = false
 stabs = false
 power = 1.15
-cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15"), SubResource("Cue_16"), SubResource("Cue_17"), SubResource("Cue_18")])
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15"), SubResource("Cue_16")])
