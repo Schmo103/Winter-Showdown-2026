@@ -15,6 +15,8 @@ const CharacterMixer: GDScript = preload(
 	"res://addons/character_designer/editor/tools/character_mixer.gd"
 )
 const FORMAT: int = 1
+## Where a character that was made up remembers which look it started from.
+const LOOK: StringName = &"look"
 const LONGEST_NAME: int = 24
 ## How far each proportion goes, from least to most. Narrower than in the addon's editor, because
 ## long arms and short legs win fights.
@@ -42,6 +44,7 @@ func build() -> CharacterDefinition:
 	definition.rig = source.rig.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
 	definition.palette = source.palette.duplicate()
 	definition.references = []
+	definition.set_meta(LOOK, source.display_name)
 	if display_name != "":
 		definition.display_name = display_name
 	var fit: Dictionary[StringName, float] = _find_fit(source.rig)

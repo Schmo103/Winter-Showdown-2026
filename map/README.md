@@ -21,7 +21,7 @@ Its pieces are made with `map/tools/bake_wyrms_rest.gd` and its land with `map/t
 
 ## The night of the red moon
 
-Some finishers turn day into night, see the act `shade` in `combat/finishers`. `red_moon/red_moon.gd` (`RedMoon`) does it on both maps: the moon burns through the sky, the night bursts out of it over the whole screen, and it is sucked back in when the finisher ends or is stopped. Whoever wants it calls `come` and later `go`; it is night while anyone does.
+Sudden death turns day into night, see `sudden_death`. `red_moon/red_moon.gd` (`RedMoon`) can do it on both maps: the moon burns through the sky, the night bursts out of it over the whole screen, and it is sucked back in when it is over. Whoever wants it calls `come` and later `go`; it is night while anyone does.
 
 - It takes the place of the node set as `backdrop`, so by day it costs nothing. A new map needs one `RedMoon` right after its backdrop, set up like in the other two.
 - The night is one shader over four pictures: sky, moon, clouds and land. It keeps its size on the screen however close the camera is. `python map/tools/paint_red_moon.py` paints them, with the valley of the main menu.

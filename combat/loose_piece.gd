@@ -8,6 +8,8 @@ const GROUP: StringName = &"loose_pieces"
 const MOST: int = 12
 const GROUND_MASK: int = 1
 const THINNEST: float = 2.0
+const METALS: Array[StringName] = [&"steel", &"brass", &"iron"]
+const HELD: Array[StringName] = [&"weapon", &"shield", &"held_item"]
 
 
 ## Draws parts like a fighter does, with what is painted already.
@@ -53,6 +55,21 @@ static func create(
 	for index: int in others.size() - MOST:
 		others[index].queue_free()
 	return piece
+
+
+## Returns whether it is a part of a body, and not only armor or something they held.
+func is_limb() -> bool:
+	return _drawing.definition.parts.any(func(part: BodyPart) -> bool:
+		return not is_held(part) and part is FilledPart and not (part as FilledPart).color_slot in METALS)
+
+
+func is_metal() -> bool:
+	return _drawing.definition.parts.any(func(part: BodyPart) -> bool:
+		return part is FilledPart and (part as FilledPart).color_slot in METALS)
+
+
+static func is_held(part: BodyPart) -> bool:
+	return part.group in HELD
 
 
 ## Puts a capsule around the parts, as long and as thick as they are.

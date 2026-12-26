@@ -27,6 +27,7 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 @onready var _sync: MenuPlank = %Sync
 @onready var _detail: MenuPlank = %Detail
 @onready var _speed: MenuPlank = %Speed
+@onready var _sound: MenuPlank = %Sound
 @onready var _gore: MenuPlank = %Gore
 @onready var _difficulty: MenuPlank = %Difficulty
 @onready var _back: Button = %Back
@@ -53,9 +54,10 @@ func _ready() -> void:
 	_detail.pressed.connect(Detail.choose_next)
 	_speed.pressed.connect(func() -> void: SpeedDisplay.set_shown(not SpeedDisplay.is_shown()))
 	_gore.pressed.connect(Gore.choose_next)
+	_sound.pressed.connect(Sounds.choose_next)
 	_difficulty.pressed.connect(Difficulty.choose_next)
 	for setting: MenuPlank in [
-		_difficulty, _near_mouse, _fullscreen, _sync, _detail, _speed, _gore
+		_difficulty, _near_mouse, _fullscreen, _sync, _detail, _speed, _gore, _sound
 	]:
 		setting.pressed.connect(_show_settings)
 	# A browser decides about this itself.
@@ -110,6 +112,7 @@ func _show_settings() -> void:
 	_detail.note = Detail.get_label()
 	_speed.note = "on" if SpeedDisplay.is_shown() else "off"
 	_gore.note = Gore.get_label()
+	_sound.note = Sounds.get_label()
 	_difficulty.note = Difficulty.get_label()
 
 

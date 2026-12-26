@@ -98,6 +98,9 @@ const SLOWEST_TOPPLE: float = 0.7
 ## How far an ankle bends up and down.
 const ANKLE: Vector2 = Vector2(-0.45, 0.8)
 
+## Whether they wore much metal, for how they are heard falling.
+var is_armored: bool = false
+
 var _limbs: Dictionary[StringName, Limb] = {}
 var _facing: float = 1.0
 var _size: float = 1.0
@@ -128,6 +131,15 @@ static func create(
 		pass_through(limb.body, character.global_position, ragdoll._size)
 	ragdoll._throw(character.global_position, bone, push, point)
 	return ragdoll
+
+
+## Returns the piece of the body that [param bone] is, or null if it is missing.
+func get_limb(bone: StringName) -> RigidBody2D:
+	return _limbs[bone].body if _limbs.has(bone) else null
+
+
+func get_size() -> float:
+	return _size
 
 
 ## Lets [param body] fall through fighters, also the one it belongs to, and the one-way platforms

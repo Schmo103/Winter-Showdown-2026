@@ -11,6 +11,10 @@ signal was_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool)
 signal died
 ## Emitted when the fighter is whole again.
 signal restored
+## Emitted for both when their weapons throw each other off.
+signal clashed(place: Vector2)
+## Emitted when what the fighter strikes with hits a wall or the ground.
+signal hit_stone(blow: Blow)
 
 
 ## Where a blow will land, see [method find_landing].
@@ -127,6 +131,8 @@ const CRACKS_BELOW: float = 0.5
 @export var rules: CombatRules
 ## Fighters of the same team can't hurt each other. Those of team 0 are on their own.
 @export var team: int = 0
+## Bones have no blood in them. Where they are hit, they chip.
+@export var bleeds: bool = true
 
 var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
@@ -1314,6 +1320,8 @@ func clash(other: FighterBody, place: Vector2) -> void:
 		_splatter.spark(place, Vector2(-150.0, -130.0), 12)
 		_splatter.spark(place, Vector2(150.0, -130.0), 12)
 	_show_cue(place, FightCues.PARRY, 22.0, "Clash")
+	clashed.emit(place)
+	other.clashed.emit(place)
 
 
 func _bounce_off(other: FighterBody) -> void:
@@ -1431,6 +1439,7 @@ func show_stone_hit(blow: Blow) -> void:
 	_pause_self(rules.hit_pause)
 	if _splatter != null:
 		_splatter.spark(blow.point, blow.normal * 230.0 + Vector2(0.0, -40.0), 10)
+	hit_stone.emit(blow)
 
 
 func _pause_self(seconds: float) -> void:
@@ -1868,6 +1877,10 @@ func _show_blow(blow: Blow, outcome: Vitals.Outcome, on_armor: bool) -> void:
 	if wounds < (6.0 if on_armor else 1.0):
 		return
 	_open_zone = zone
+	if not bleeds:
+		if _splatter != null:
+			_splatter.chip(blow.point, blow.direction * 170.0 + Vector2(0.0, -70.0), clampi(roundi(wounds * 0.4), 4, 14))
+		return
 	if not Gore.has_blood():
 		if _splatter != null:
 			var count: int = clampi(roundi(wounds * 0.4), 4, 14)
@@ -1905,7 +1918,7 @@ func _lose_limb(blow: Blow) -> void:
 	else:
 		_drop_held(zone.id, blow, spin)
 		character.let_limb_hang(zone.id)
-	if _splatter != null:
+	if _splatter != null and bleeds:
 		_splatter.bleed(blow.point, blow.direction * 330.0 + Vector2(0.0, -120.0), 36, 1.3, 1.6)
 	var definition: CharacterDefinition = character.definition
 	if BodyZone.WEAPON_ARM.has(zone.id):
@@ -1982,6 +1995,8 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 	character.hit_layer.ragdoll = _ragdoll
 	if _ragdoll == null:
 		character.play_action_by_id(COLLAPSE)
+	else:
+		_ragdoll.is_armored = get_burden() > SoundLevels.HEAVY_ARMOR
 	shove = 0.0
 	_body.collision_layer = 0
 	died.emit()
@@ -2012,7 +2027,7 @@ func _start_over() -> void:
 
 ## Blood that keeps coming: spurts from stumps and drips from wounds.
 func _show_bleeding(delta: float) -> void:
-	if _splatter == null:
+	if _splatter == null or not bleeds:
 		return
 	_spurt_time += delta
 	for zone: int in _spurts.keys():
