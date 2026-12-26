@@ -235,7 +235,9 @@ func _add_buses() -> void:
 
 
 func _add_bus(bus: StringName, into: StringName) -> void:
-	AudioServer.add_bus()
+	# Not add_bus(): in a browser Godot 4.7 then puts the new bus before the master bus, the two
+	# feed each other, and the whole game is silent.
+	AudioServer.bus_count += 1
 	AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	AudioServer.set_bus_send(AudioServer.bus_count - 1, into)
 
