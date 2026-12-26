@@ -14,6 +14,7 @@ and open http://localhost:8000. To put it online, upload that folder to any site
 - `engine/faster.patch` changes Godot itself, only for builds without threads. Functions and properties that scripts use are remembered instead of looked up in several tables every time, and pictures go straight to the screen instead of through one more copy.
 - On phones and tablets there are buttons on the screen, see `controls/README.md`. Held upright, `head.html` asks to turn the device. The keyboard of the phone opens for the name of a character (`experimental_virtual_keyboard`).
 - The bar of the browser: on phones and tablets with Android the first touch makes the game fullscreen, until the player turns that off in the settings. iPhones have no fullscreen for pages, only an icon on the Home Screen opens them without the bar, so there the main menu has a plank that explains it (`TouchScreen.needs_home_screen`). On iPads fullscreen is a setting, because a finger that moves down ends it. On itch.io the icon should be made from the page of the game: the address of the game itself changes with every upload.
+- `loading.html` is how the page looks while it downloads the game: the logo, and the sword of the health bar as the progress. `ui/pictures/splash.png` follows it, also on Windows, and looks the same with a full sword.
 - `head.html` keeps the picture at 1080 lines on phones and tablets, and at 1440 on other screens.
 - Map pictures are sent as WebP, because compressed for the graphics card they would be 110 MB.
 

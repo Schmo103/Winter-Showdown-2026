@@ -1,0 +1,64 @@
+<!-- What shows while the game is downloaded: the logo over the sword of the health bar, which fills up. The places are
+those of the picture that comes after it, see ui/tools/paint_splash.py. -->
+<style>
+#status {
+	/* A pixel of a screen of 1920 by 1080, on one that this picture covers whole. */
+	--dot: max(100vw / 1920, 100vh / 1080);
+	--sword-top: calc(50vh + 190 * var(--dot));
+	height: 100vh;
+	background: #08080a url(loading/background.webp) center / cover;
+}
+@supports (height: 100dvh) {
+	#status {
+		--dot: max(100vw / 1920, 100dvh / 1080);
+		--sword-top: calc(50dvh + 190 * var(--dot));
+		height: 100dvh;
+	}
+}
+#status #status-splash {
+	inset: calc(var(--sword-top) - 525 * var(--dot)) auto auto calc(50vw - 320 * var(--dot));
+	width: calc(640 * var(--dot));
+	height: calc(456 * var(--dot));
+	max-width: none;
+	max-height: none;
+	margin: 0;
+}
+#status #status-progress {
+	--long: calc(526.8 * var(--dot));
+	--high: calc(69.7 * var(--dot));
+	inset: calc(var(--sword-top) + 13 * var(--dot)) auto auto calc(50vw - 206.8 * var(--dot));
+	width: var(--long);
+	height: var(--high);
+	margin: 0;
+	border: 0;
+	appearance: none;
+	-webkit-appearance: none;
+	background: url(loading/blade_cold.png) left / var(--long) var(--high) no-repeat;
+}
+#status-progress::-webkit-progress-bar {
+	background: none;
+}
+#status-progress::-webkit-progress-value {
+	background: url(loading/blade_blood.png) left / var(--long) var(--high) no-repeat;
+}
+#status-progress::-moz-progress-bar {
+	background: url(loading/blade_blood.png) left / var(--long) var(--high) no-repeat;
+}
+#status-progress:indeterminate::-moz-progress-bar {
+	background: none;
+}
+#status::after {
+	content: "";
+	position: absolute;
+	inset: var(--sword-top) auto auto calc(50vw - 320 * var(--dot));
+	width: calc(139.3 * var(--dot));
+	height: calc(95.8 * var(--dot));
+	background: url(loading/hilt.png) center / 100% 100% no-repeat;
+}
+#status #status-notice {
+	background: #14151b;
+	border: 2px solid #a62439;
+	color: #f2e8d4;
+	font-family: serif;
+}
+</style>

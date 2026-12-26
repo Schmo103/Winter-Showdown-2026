@@ -13,12 +13,12 @@ tar cf - --exclude=.git --exclude=./.godot --exclude=./web/game . | tar xf - -C 
 sed -i.old 's/^compress\/mode=2/compress\/mode=1/; s/^compress\/lossy_quality=.*/compress\/lossy_quality=0.95/' \
 	$(grep -l '^compress/mode=2' -r "$copy" --include='*.import')
 
-# The page. head.html goes into it.
+# The page. head.html and loading.html go into it.
 python3 - "$copy" <<'PY'
 import json, sys
 copy = sys.argv[1]
 preset = open(copy + "/web/preset.cfg").read()
-preset = preset.replace("$ENGINE", copy + "/web/engine.zip").replace('"$HEAD"', json.dumps(open(copy + "/web/head.html").read()))
+preset = preset.replace("$ENGINE", copy + "/web/engine.zip").replace('"$HEAD"', json.dumps(open(copy + "/web/head.html").read() + open(copy + "/web/loading.html").read()))
 open(copy + "/export_presets.cfg", "w").write(preset)
 PY
 
@@ -27,5 +27,9 @@ rm -rf "$out" && mkdir -p "$out"
 "$godot" --headless --path "$copy" --export-release Web "$out/index.html" > "$out/log.txt" 2>&1 || true
 [ -s "$out/index.pck" ] && [ -s "$out/index.wasm" ] || { cat "$out/log.txt"; exit 1; }
 rm "$out/log.txt"
+mkdir "$out/loading"
+cp web/loading/background.webp ui/pictures/blade_cold.png ui/pictures/blade_blood.png ui/pictures/hilt.png "$out/loading"
+# The page shows this picture while it loads. Alone, because the sword under it is still filling up.
+cp web/loading/logo.webp "$out/index.png"
 du -sh "$out"
 echo "To play it here: python3 -m http.server -d web/game 8000, then open http://localhost:8000"

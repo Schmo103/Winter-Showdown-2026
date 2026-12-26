@@ -26,7 +26,8 @@ The colors are frozen steel, garnet red, wood, stone and bone. No fire and no br
 godot --path . -s res://ui/tools/bake_ui.gd -- plank tile     baked from pieces/, needs a window
 python ui/tools/paint_title.py                                the title
 python ui/tools/paint_button.py                               the round buttons on phones, then paint_ui.py
-python ui/tools/paint_icon.py                                 icon.png, after the title and the main menu
+python ui/tools/paint_logo.py                                 the icons of the game, after the main menu
+python ui/tools/paint_splash.py                               what shows while the game starts
 python ui/tools/paint_hud.py                                  the ice of the stamina, steel and skin
 python ui/tools/paint_ice.py                                  the ice around who is ready, and how it grows
 python ui/tools/paint_planks.py                               the planks of the main menu and the ice on them
