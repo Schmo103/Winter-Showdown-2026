@@ -2,14 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dlyue3u0c8h4f"
+path.bptc="res://.godot/imported/clouds.png-ebb4027cb7866de34b8d6784f7cc6fbb.bptc.ctex"
+path.astc="res://.godot/imported/clouds.png-ebb4027cb7866de34b8d6784f7cc6fbb.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
-source_file="res://map/red_moon/textures/clouds.png"
 
+source_file="res://map/red_moon/textures/clouds.png"
+dest_files=["res://.godot/imported/clouds.png-ebb4027cb7866de34b8d6784f7cc6fbb.bptc.ctex", "res://.godot/imported/clouds.png-ebb4027cb7866de34b8d6784f7cc6fbb.astc.ctex"]
 
 [params]
 

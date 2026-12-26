@@ -2,14 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://s8m08ev6f1dy"
+path.bptc="res://.godot/imported/land.png-b1633fc8f406323f55e3c9a9cde698f9.bptc.ctex"
+path.astc="res://.godot/imported/land.png-b1633fc8f406323f55e3c9a9cde698f9.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
-source_file="res://map/red_moon/textures/land.png"
 
+source_file="res://map/red_moon/textures/land.png"
+dest_files=["res://.godot/imported/land.png-b1633fc8f406323f55e3c9a9cde698f9.bptc.ctex", "res://.godot/imported/land.png-b1633fc8f406323f55e3c9a9cde698f9.astc.ctex"]
 
 [params]
 

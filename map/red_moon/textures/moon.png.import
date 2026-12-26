@@ -2,14 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dp7k0p404gdyp"
+path.bptc="res://.godot/imported/moon.png-b1fff7bac2d98e9993fd440e12ce38bf.bptc.ctex"
+path.astc="res://.godot/imported/moon.png-b1fff7bac2d98e9993fd440e12ce38bf.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
-source_file="res://map/red_moon/textures/moon.png"
 
+source_file="res://map/red_moon/textures/moon.png"
+dest_files=["res://.godot/imported/moon.png-b1fff7bac2d98e9993fd440e12ce38bf.bptc.ctex", "res://.godot/imported/moon.png-b1fff7bac2d98e9993fd440e12ce38bf.astc.ctex"]
 
 [params]
 
