@@ -91,8 +91,10 @@ func fill(count: int) -> void:
 		enemy.leave()
 
 
-## Gets ready for [param plan]. Its enemies dress one after the other, a frame apart.
+## Gets ready for [param plan]. Its enemies dress one after the other, a frame apart. None of them
+## comes in before [method start], so the players have all the time they need to pick a buff.
 func prepare(plan: WavePlan) -> void:
+	_is_fighting = false
 	_plan = plan
 	_waiting = plan.enemies.duplicate()
 	_to_dress.clear()
