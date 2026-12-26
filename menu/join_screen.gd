@@ -10,7 +10,7 @@ extends Control
 
 enum Command {
 	NONE, ACCEPT, BACK, PREVIOUS, NEXT, CREATE, STATS, COMPUTER, COMPUTER_PREVIOUS,
-	COMPUTER_NEXT
+	COMPUTER_NEXT, DIFFICULTY
 }
 
 const KEYS: Dictionary[Key, Command] = {
@@ -25,6 +25,7 @@ const KEYS: Dictionary[Key, Command] = {
 	KEY_E: Command.CREATE,
 	KEY_TAB: Command.STATS,
 	KEY_C: Command.COMPUTER,
+	KEY_F: Command.DIFFICULTY,
 	KEY_W: Command.COMPUTER_PREVIOUS,
 	KEY_UP: Command.COMPUTER_PREVIOUS,
 	KEY_S: Command.COMPUTER_NEXT,
@@ -39,6 +40,7 @@ const BUTTONS: Dictionary[JoyButton, Command] = {
 	JOY_BUTTON_Y: Command.CREATE,
 	JOY_BUTTON_RIGHT_SHOULDER: Command.STATS,
 	JOY_BUTTON_X: Command.COMPUTER,
+	JOY_BUTTON_LEFT_SHOULDER: Command.DIFFICULTY,
 	JOY_BUTTON_DPAD_UP: Command.COMPUTER_PREVIOUS,
 	JOY_BUTTON_DPAD_DOWN: Command.COMPUTER_NEXT,
 }
@@ -81,6 +83,7 @@ var _buttons: Array[SeatButtons] = []
 ]
 @onready var _status: Label = $Margin/List/Status
 @onready var _create: Button = $Margin/List/Bottom/Create
+@onready var _difficulty: Button = $Margin/List/Bottom/Difficulty
 @onready var _heading: Label = $Margin/List/Heading
 @onready var _found: Label = $Margin/List/Bottom/Found
 @onready var _back: PromptLine = $Margin/List/Bottom/Back
@@ -98,6 +101,7 @@ func _ready() -> void:
 		kind = PlayerDevice.Kind.TOUCH
 		_prepare_for_fingers()
 	_create.pressed.connect(_obey.bind(Command.CREATE, kind, 0))
+	_difficulty.pressed.connect(_change_difficulty)
 	Input.joy_connection_changed.connect(_on_gamepad_changed)
 	_refresh()
 
@@ -107,6 +111,7 @@ func _prepare_for_fingers() -> void:
 		_buttons.append(_panels[index].add_buttons())
 		_buttons[index].pressed.connect(_on_seat_pressed.bind(index))
 	_create.custom_minimum_size.y = SeatButtons.HIGH
+	_difficulty.custom_minimum_size.y = SeatButtons.HIGH
 	var leave: Button = Button.new()
 	leave.text = "Main menu"
 	leave.focus_mode = Control.FOCUS_NONE
@@ -209,7 +214,15 @@ func _read(event: InputEvent) -> Command:
 	return Command.COMPUTER_NEXT if stick.axis_value > 0.0 else Command.COMPUTER_PREVIOUS
 
 
+func _change_difficulty() -> void:
+	Difficulty.choose_next()
+	_refresh()
+
+
 func _obey(command: Command, kind: PlayerDevice.Kind, gamepad: int) -> void:
+	if command == Command.DIFFICULTY:
+		Difficulty.choose_next()
+		return
 	var own: Place = _find_place(kind, gamepad)
 	var computer: Place = _find_computer()
 	if own == null:
@@ -385,6 +398,9 @@ func _refresh() -> void:
 	_found.text = "Controllers found: %d" % gamepads.size()
 	for gamepad: int in gamepads:
 		_found.text += "    %d: %s" % [gamepad + 1, Input.get_joy_name(gamepad)]
+	_difficulty.text = "%s: %s" % [
+		"Computer" if VersusSetup.allows_computer else "Enemies", Difficulty.get_label()
+	]
 	for index: int in _panels.size():
 		var place: Place = _places[index]
 		if not _buttons.is_empty():
@@ -460,6 +476,7 @@ func _describe_choices(place: Place) -> String:
 		var lines: PackedStringArray = []
 		if place == _find_computer():
 			lines.append("[W] [S] or (D-pad) change it")
+			lines.append("[F] or (LB) easy, normal or hard")
 		if _find_free() < 0:
 			lines.append("[C] or (X) send computers away")
 		return "\n".join(lines)

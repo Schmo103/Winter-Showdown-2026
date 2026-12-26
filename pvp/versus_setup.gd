@@ -73,3 +73,8 @@ static func choose_survival() -> void:
 	fewest_players = 1
 	allows_computer = false
 	mode_name = "Survive the waves together"
+
+
+## Returns whether the computer plays anyone in the next fight. The waves are all its own.
+static func has_computers() -> bool:
+	return arena == SURVIVAL or seats.any(func(seat: Seat) -> bool: return seat.is_computer)

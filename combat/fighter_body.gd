@@ -679,7 +679,9 @@ func be_led(play: FinisherPlay) -> void:
 	end_chase()
 	character.aim_layer.aim_at = Vector2.INF
 	_last_x = _body.global_position.x
-	_pass_overlapping()
+	# A finisher also ends when the whole fight is left.
+	if is_inside_tree():
+		_pass_overlapping()
 
 
 ## Lets this fighter and [param other] through each other until they are apart again.

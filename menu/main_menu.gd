@@ -28,6 +28,7 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 @onready var _detail: MenuPlank = %Detail
 @onready var _speed: MenuPlank = %Speed
 @onready var _gore: MenuPlank = %Gore
+@onready var _difficulty: MenuPlank = %Difficulty
 @onready var _back: Button = %Back
 @onready var _version: Label = %Version
 
@@ -52,7 +53,10 @@ func _ready() -> void:
 	_detail.pressed.connect(Detail.choose_next)
 	_speed.pressed.connect(func() -> void: SpeedDisplay.set_shown(not SpeedDisplay.is_shown()))
 	_gore.pressed.connect(Gore.choose_next)
-	for setting: MenuPlank in [_near_mouse, _fullscreen, _sync, _detail, _speed, _gore]:
+	_difficulty.pressed.connect(Difficulty.choose_next)
+	for setting: MenuPlank in [
+		_difficulty, _near_mouse, _fullscreen, _sync, _detail, _speed, _gore
+	]:
 		setting.pressed.connect(_show_settings)
 	# A browser decides about this itself.
 	_sync.visible = not OS.has_feature("web")
@@ -82,7 +86,7 @@ func _open_settings() -> void:
 	_list.hide()
 	_home_screen.hide()
 	_settings_list.show()
-	(_detail if TouchScreen.is_main() else _near_mouse).grab_focus()
+	_difficulty.grab_focus()
 	_hang(_settings_list)
 
 
@@ -106,6 +110,7 @@ func _show_settings() -> void:
 	_detail.note = Detail.get_label()
 	_speed.note = "on" if SpeedDisplay.is_shown() else "off"
 	_gore.note = Gore.get_label()
+	_difficulty.note = Difficulty.get_label()
 
 
 func _fight(best_of: int) -> void:
