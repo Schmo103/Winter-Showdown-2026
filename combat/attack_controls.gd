@@ -58,7 +58,7 @@ func _go_on_with_combo() -> void:
 		return
 	if body.combo.is_ready():
 		if _has_footing(_waiting):
-			play(_waiting)
+			play(body.combo.settle(_waiting))
 			var action: StringName = _after_next
 			if not action.is_empty():
 				_after_next = &""

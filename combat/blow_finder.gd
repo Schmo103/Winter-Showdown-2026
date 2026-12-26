@@ -123,11 +123,11 @@ func _is_live(clip: ActionClip, time: float, tip: Vector2, speed: float) -> bool
 	return _was_live and speed >= maxf(_top_speed * STILL_FAST, FAST)
 
 
-## Shows that a blow which is over touched nothing.
-func _finish() -> void:
+## Shows that a blow which is over touched nothing. With [param goes_on] the next one has begun already.
+func _finish(goes_on: bool = false) -> void:
 	# One that was broken off did not miss.
 	if _was_live and not _touched_something and not body.character.recoil.is_stopped():
-		body.miss(_nearest)
+		body.miss(_nearest, goes_on)
 	_was_live = false
 
 
@@ -144,7 +144,7 @@ func _get_lines(clip: ActionClip) -> Array[PackedVector2Array]:
 
 
 func _start_over() -> void:
-	_finish()
+	_finish(true)
 	_touched_something = false
 	_hit.clear()
 	_last_lines.clear()

@@ -240,6 +240,7 @@ ends_at = 1.4
 starts_at = 176.0
 reach = 246.0
 finds_them = true
+comes_freely = true
 zone = 6
 from_behind = false
 stabs = false

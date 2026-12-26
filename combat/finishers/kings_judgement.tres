@@ -201,6 +201,7 @@ ends_at = 1.62
 starts_at = 126.0
 reach = 196.0
 finds_them = true
+comes_freely = true
 zone = 0
 from_behind = false
 stabs = false

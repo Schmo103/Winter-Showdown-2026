@@ -218,7 +218,7 @@ func _go_on_with_combo() -> void:
 		if _book.follows(clip):
 			_follow_up = clip
 	if _follow_up != null and body.combo.is_ready() and _has_breath() and is_on_floor():
-		var next: ActionClip = _follow_up
+		var next: ActionClip = body.combo.settle(_follow_up)
 		_follow_up = null
 		character.play_action(next)
 

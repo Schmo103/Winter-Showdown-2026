@@ -61,6 +61,8 @@ var victim: LedFighter
 
 var _kind: AttackBook.Kind = AttackBook.Kind.THRUST
 var _opening: ActionClip
+## The share of its damage that it does.
+var _share: float = 1.0
 var _time: float = 0.0
 ## How much later the clip that is playing began than the finisher, in its time.
 var _starts: float = 0.0
@@ -96,13 +98,14 @@ var _wolf: SpiritWolf
 
 
 ## Starts [param with], whose first clip [param by] plays already as [param opening]. [param at] is whom it is
-## for, or null.
+## for, or null. It does less if it was not [param is_earned] by the steps before it.
 static func start(
-	with: Finisher, opening: ActionClip, by: FighterBody, at: FighterBody
+	with: Finisher, opening: ActionClip, by: FighterBody, at: FighterBody, is_earned: bool = true
 ) -> FinisherPlay:
 	var play: FinisherPlay = FinisherPlay.new()
 	play.finisher = with
 	play._opening = opening
+	play._share = 1.0 if is_earned else by.rules.free_finisher_damage
 	play._kind = by.rules.attacks.kind_of(opening)
 	play.attacker = LedFighter.new(by)
 	if at != null:
@@ -553,7 +556,7 @@ func _make_blow(settings: Dictionary) -> Blow:
 	var known: AttackSet = body.rules.attacks.find_set(body.character.definition)
 	var weapon: WeaponDamage = _find_weapon()
 	var power: float = body.rules.kind_damage[AttackBook.Kind.OVERHEAD] * body.rules.finisher_damage
-	power *= known.power * finisher.power * float(settings.share)
+	power *= known.power * finisher.power * _share * float(settings.share)
 	# It takes as much wherever it lands.
 	power /= body.rules.health_shares[int(settings.zone)]
 	var damage: float = (maxf(weapon.cut, weapon.stab) + weapon.blunt) * power
@@ -646,7 +649,7 @@ func _place_thing(
 	var shift: Vector2 = _turn(settings.get("shift", Vector2.ZERO))
 	var beside: Vector2 = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * spread
 	thing.picture = settings.picture
-	if not Gore.has_blood():
+	if not Gore.has_blood() or phase == Phase.ALONE:
 		thing.picture = settings.get("clean", settings.picture)
 	thing.tag = settings.get("tag", "")
 	thing.place = find_place(settings.at) + (shift + beside) * _unit

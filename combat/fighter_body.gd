@@ -652,6 +652,11 @@ func _find_victim(signature: Finisher) -> FighterBody:
 	return AutoRange.find_target(self, _find_aim(), signature.reach * unit)
 
 
+## Returns whether there is someone near enough for [param signature].
+func has_victim(signature: Finisher) -> bool:
+	return _find_victim(signature) != null
+
+
 func _start_finisher(signature: Finisher, clip: ActionClip) -> void:
 	_target = _find_victim(signature)
 	if _target != null:
@@ -660,7 +665,7 @@ func _start_finisher(signature: Finisher, clip: ActionClip) -> void:
 	combo.stop()
 	_steps_to = null
 	character.aim_layer.aim_at = Vector2.INF
-	FinisherPlay.start(signature, clip, self, _target)
+	FinisherPlay.start(signature, clip, self, _target, combo.is_earned())
 
 
 ## Leaves the fighter to [param play], or to themselves again if that is null.
@@ -1455,6 +1460,8 @@ func take(blow: Blow) -> void:
 		# Both were striking.
 		_block(blow)
 		return
+	if blow.attacker != null:
+		blow.attacker.combo.land(blow.clip)
 	var was_open: bool = is_open()
 	var is_in_back: bool = blow.attacker != null and not is_facing(blow.attacker) and not is_down()
 	var goes_on: bool = blow.attacker != null and blow.attacker.combo.get_next() >= 0
@@ -1690,6 +1697,7 @@ func _parry(blow: Blow) -> void:
 ## A kick opens the guard, whatever its height.
 func _break_guard(blow: Blow) -> void:
 	blow.result = Blow.Result.BROKE_GUARD
+	blow.attacker.combo.land(blow.clip)
 	parry.reset()
 	_push_shield(blow)
 	blow.attacker.character.pause_action(rules.hit_pause)
@@ -1718,9 +1726,11 @@ func _show_cue(
 
 
 ## Leaves the fighter open after a blow that touched nothing. It ends as it was drawn, but nothing
-## can cut it short, so whoever is ready can strike back.
-func miss(place: Vector2) -> void:
+## can cut it short, so whoever is ready can strike back. With [param goes_on] the next blow of a combo plays by now.
+func miss(place: Vector2, goes_on: bool = false) -> void:
 	_show_cue(place, FightCues.MISS, 5.0, "Miss")
+	if goes_on:
+		return
 	var clip: ActionClip = character.get_action()
 	if clip == null or not clip.strikes():
 		return

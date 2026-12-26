@@ -27,6 +27,9 @@ extends Resource
 ## It flies to them or appears beside them. Otherwise the attacker's own steps have to bring it there, and they
 ## get longer or shorter for that.
 @export var finds_them: bool = false
+## It is thrown, shot or called, so it also comes if the steps before it touched nothing. Then it does less, see
+## [member CombatRules.free_finisher_damage]. All others need the hits and someone to get hold of.
+@export var comes_freely: bool = false
 ## Which part of the body it goes for first, see [enum BodyZone.Id].
 @export var zone: int = 1
 ## The attacker is behind them when it gets them.
