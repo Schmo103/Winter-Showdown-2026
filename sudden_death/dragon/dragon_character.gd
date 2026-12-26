@@ -13,6 +13,10 @@ const LINES: Dictionary[int, Array] = {
 }
 
 
+## How it holds itself. The way it turns around is shown with it.
+var posture: DragonPosture
+
+
 func has_zone(zone: int) -> bool:
 	return LINES.has(zone)
 
@@ -26,6 +30,12 @@ func get_zone_line(zone: int) -> PackedVector2Array:
 		return []
 	var line: Array = LINES[zone]
 	return [get_bone(line[0]).to_global(line[1]), get_bone(line[2]).to_global(line[3])]
+
+
+func _move_bones() -> void:
+	super()
+	if posture != null and posture.turn > 0.0 and posture.turn < 1.0:
+		DragonTurn.show(_context.bones_parent_first, _bones, posture.turn)
 
 
 func has_human_body() -> bool:

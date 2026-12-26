@@ -23,7 +23,7 @@ const FLIES: float = 330.0
 const STEERS: float = 3.2
 ## Seconds between two attacks, for the clumsiest and for the cleverest.
 const PAUSE: Vector2 = Vector2(1.7, 0.7)
-const ROARS_FOR: float = 1.0
+const ROARS_FOR: float = 1.25
 const KINDLES_FOR: Vector2 = Vector2(0.85, 0.5)
 const BREATHES_FOR: float = 1.35
 ## The fire lands this far in front of them at first and goes on this fast, in pixels.
@@ -45,6 +45,8 @@ const BREATH: Vector2 = Vector2(2.0, 4.0)
 const RESTS_FOR: Vector2 = Vector2(3.6, 2.2)
 ## How long it lies there after somebody parried its claws.
 const STUNNED_FOR: float = 3.4
+## How far from where it lands it starts to brake.
+const BRAKES_AT: float = 130.0
 const RESTS_BESIDE: float = 85.0
 const ROOM_TO_LAND: float = 60.0
 ## Losing this share of its health while it rests is enough to make it fly up again.
@@ -58,8 +60,22 @@ const BITE_DAMAGE: float = 20.0
 const NOTICES_AT: Vector2 = Vector2(135.0, 80.0)
 const GRAVITY: float = 700.0
 const LIES_FOR: float = 4.0
+const BOUNCES_FROM: float = 200.0
+const BOUNCE: float = 0.3
 const FADES_FOR: float = 0.7
-const POSES: float = 7.0
+## How stiffly it goes from one pose to the next, and below 1 how much it swings past that.
+const POSES: float = 9.0
+const POSES_QUICKLY: float = 17.0
+const SWINGS: float = 0.72
+## Seconds it takes to turn around, and how long somebody has to be behind it for that.
+const TURNS_FOR: float = 0.62
+const TURNS_FAST: float = 0.44
+const NOTICES_AFTER: float = 0.1
+const IS_BEHIND: float = 30.0
+## How long it bends its legs before it takes off, and how fast it leaps up then.
+const CROUCHES_FOR: float = 0.3
+const LEAPS_WITH: float = 430.0
+const LEAPS_FOR: float = 0.75
 
 @export var look: CharacterDefinition
 
@@ -97,6 +113,10 @@ var _posture: DragonPosture = DragonPosture.new()
 var _pose: DragonPosture = DragonPosture.new()
 ## What its blows are done with. They have no clip of their own.
 var _weapon: ActionClip = ActionClip.new()
+## The side it faces or is turning to, and how long it has wanted to face the other one.
+var _faces: float = 1.0
+var _wants: float = 1.0
+var _behind_for: float = 0.0
 
 @onready var character: DragonCharacter = $Character
 @onready var body: DragonBody = $Body
@@ -108,12 +128,15 @@ func _enter_tree() -> void:
 	var layer: DragonFlightLayer = DragonFlightLayer.new()
 	layer.posture = _posture
 	own.own_layers = [layer] as Array[MotionLayer]
-	($Character as DragonCharacter).definition = own
+	var drawing: DragonCharacter = $Character
+	drawing.definition = own
+	drawing.posture = _posture
 
 
 func _ready() -> void:
 	_weapon.id = &"dragon"
 	body.died.connect(_on_died)
+	body.was_hit.connect(_on_hit)
 	leave()
 
 
@@ -161,7 +184,10 @@ func come() -> void:
 	_side = 1.0 if randf() < 0.5 else -1.0
 	global_position = _target.character.global_position + COMES_FROM * Vector2(_side, 1.0)
 	velocity = Vector2.ZERO
-	_posture.limp = 0.0
+	_faces = -_side
+	character.aim = _faces
+	_pose.copy(DragonPosture.new())
+	_posture.copy(_pose)
 	_breath = _pick_breath()
 	_go(State.COMES)
 	reset_physics_interpolation()
@@ -194,6 +220,7 @@ func _physics_process(delta: float) -> void:
 		if _target == null:
 			fly_away()
 	call(_STEPS[state], delta)
+	_step_turn(delta)
 	_strike_pose(delta)
 
 
@@ -238,6 +265,8 @@ func _start_circling() -> void:
 func _step_circling(delta: float) -> void:
 	_fly_to(_find_place(), FLIES, delta)
 	_look_at_target()
+	if is_turning():
+		return
 	if _age < _wait or global_position.distance_to(_find_place()) > 120.0 and _age < _wait + 1.6:
 		return
 	if _breath <= 0:
@@ -257,7 +286,7 @@ func _step_kindling(delta: float) -> void:
 	_look_at_target()
 	if _age > 0.2 and Engine.get_physics_frames() % 4 == 0:
 		fire.kindle(_get_mouth(), _get_way_of_head())
-	if _age < lerpf(KINDLES_FOR.x, KINDLES_FOR.y, wits):
+	if _age < lerpf(KINDLES_FOR.x, KINDLES_FOR.y, wits) or is_turning():
 		return
 	var there: Vector2 = _target.character.global_position
 	# It starts between the two of them and sweeps on over them.
@@ -293,7 +322,7 @@ func _step_aiming(delta: float) -> void:
 	var up: Vector2 = Vector2(-_get_side_of(_target.character.global_position.x) * 40.0, -26.0)
 	_fly_to(global_position + up, 70.0, delta)
 	_look_at_target()
-	if _age < lerpf(AIMS_FOR.x, AIMS_FOR.y, wits):
+	if _age < lerpf(AIMS_FOR.x, AIMS_FOR.y, wits) or is_turning():
 		return
 	var there: Vector2 = _target.character.global_position
 	# A clever one goes to where they will be.
@@ -334,8 +363,15 @@ func _step_swoop(delta: float) -> void:
 
 
 func _step_rising(delta: float) -> void:
-	_fly_to(_find_place(), FLIES, delta)
-	if _age > 0.6:
+	if _age < CROUCHES_FOR:
+		_stand()
+		return
+	if _age - delta < CROUCHES_FOR:
+		velocity = Vector2(0.0, -LEAPS_WITH)
+		_raise_dust(3)
+	velocity.y = lerpf(velocity.y, -90.0, 1.0 - exp(-3.0 * delta))
+	move_and_slide()
+	if _age > LEAPS_FOR:
 		_start_circling()
 
 
@@ -373,7 +409,8 @@ func _step_landing(delta: float) -> void:
 		global_position = _goal
 		velocity = Vector2.ZERO
 		_health_before = body.vitals.health
-		_raise_dust(3)
+		_raise_dust(4)
+		_posture.push(&"crouch", 13.0)
 		_go(State.RESTS)
 
 
@@ -383,7 +420,6 @@ func _step_rest(delta: float) -> void:
 	var lost: float = _health_before - body.vitals.health
 	if _rest <= 0.0 or lost > body.get_most_health() * HAS_ENOUGH:
 		_breath = _pick_breath()
-		_raise_dust(2)
 		_go(State.RISES)
 	elif wits >= SNAPS_FROM and _age > 0.7 and _find_near() != null:
 		_target = _find_near()
@@ -394,7 +430,7 @@ func _step_rest(delta: float) -> void:
 func _step_snap(delta: float) -> void:
 	_rest -= delta
 	_stand()
-	if _age >= SNAPS_FOR:
+	if _age >= SNAPS_FOR and not is_turning():
 		_go(State.BITES)
 
 
@@ -419,11 +455,14 @@ func _stand() -> void:
 
 func _step_death(delta: float) -> void:
 	var was_flying: bool = not is_on_floor()
+	var fell_with: float = velocity.y
 	velocity.x = move_toward(velocity.x, 0.0, 260.0 * delta)
 	velocity.y += GRAVITY * delta
 	move_and_slide()
 	if is_on_floor() and was_flying:
 		_raise_dust(5)
+		if fell_with > BOUNCES_FROM:
+			velocity.y = -fell_with * BOUNCE
 	modulate.a = clampf((LIES_FOR - _age) / FADES_FOR, 0.0, 1.0)
 	if _age >= LIES_FOR:
 		leave()
@@ -500,16 +539,49 @@ func _get_side_of(x: float) -> float:
 	return 1.0 if x >= global_position.x else -1.0
 
 
+## Wants to face [param x]. It only turns around for something that stays behind it.
 func _turn_to(x: float) -> void:
-	character.aim = _get_side_of(x)
+	_wants = _get_side_of(x) if absf(x - global_position.x) > IS_BEHIND else _faces
+
+
+func is_turning() -> bool:
+	return _posture.turn > 0.0
+
+
+func _step_turn(delta: float) -> void:
+	if is_turning():
+		var time: float = TURNS_FAST if state in [State.AIMS, State.SNAPS, State.BREATHES] else TURNS_FOR
+		_posture.turn += delta / time
+		if DragonTurn.is_past_middle(_posture.turn):
+			character.aim = _faces
+		if _posture.turn >= 1.0:
+			_posture.turn = 0.0
+	elif state != State.DIES and _wants != _faces:
+		_behind_for += delta
+		if _behind_for >= NOTICES_AFTER:
+			_behind_for = 0.0
+			_faces = _wants
+			_posture.turn = 0.001
+	else:
+		_behind_for = 0.0
+
+
+## It winces, and more on the ground, where it has nothing else to do.
+func _on_hit(blow: Blow, _outcome: Vitals.Outcome, _is_blocked: bool) -> void:
+	var side: float = signf(blow.direction.x) * _faces
+	_posture.push(&"coil", 9.0)
+	_posture.push(&"stretch", -7.0)
+	_posture.push(&"pitch", -1.6 if side < 0.0 else 1.2)
+	_posture.push(&"lunge", 5.0 * side)
+	_posture.push(&"jaw", 14.0)
+	_posture.push(&"perch", -5.0)
 
 
 func _look_at_target() -> void:
 	if _target == null:
 		return
 	var there: Vector2 = _target.character.global_position + Vector2(0.0, -50.0)
-	if absf(there.x - global_position.x) > 25.0:
-		_turn_to(there.x)
+	_turn_to(there.x)
 	_pose.look = clampf(_angle_to(there), -0.3, 0.9)
 
 
@@ -549,79 +621,169 @@ func _raise_dust(count: int) -> void:
 
 ## Bends the body toward what it is doing now.
 func _strike_pose(delta: float) -> void:
-	var fast: float = clampf(absf(velocity.x) / FLIES, 0.0, 1.3)
-	var climb: float = clampf(-velocity.y / FLIES, -1.0, 1.0)
-	_pose.beat = clampf(0.65 + climb * 0.5, 0.25, 1.0)
-	_pose.pace = 1.25 + maxf(climb, 0.0) * 0.8
-	_pose.fold = 0.0
-	_pose.perch = 0.0
-	_pose.jaw = 0.0
-	_pose.stretch = 0.25 * fast
-	_pose.coil = 0.0
-	_pose.reach = 0.0
-	_pose.limp = 0.0
-	_pose.pitch = clampf(-climb * 0.25 + 0.05 * fast, -0.4, 0.4)
+	var fast: float = clampf(velocity.x * _faces / FLIES, -0.6, 1.4)
+	var climb: float = clampf(-velocity.y / FLIES, -1.0, 1.3)
+	var look: float = _pose.look
+	_pose.copy(DragonPosture.new())
+	_pose.look = look
+	# The harder it has to work, the harder it beats its wings. On the way down it glides.
+	_pose.beat = clampf(0.72 + climb * 0.9 - maxf(fast - 0.5, 0.0) * 0.5, 0.0, 1.0)
+	_pose.pace = 1.25 + maxf(climb, 0.0) * 0.55
+	_pose.stretch = 0.35 * maxf(fast, 0.0)
+	_pose.pitch = clampf(0.16 * fast - climb * 0.3, -0.5, 0.45)
+	var is_quick: bool = false
 	match state:
+		State.COMES:
+			_pose.flare = 0.3
+			_pose.jaw = 0.25
 		State.ROARS:
-			var share: float = _age / ROARS_FOR
-			_pose.jaw = 1.0 if share > 0.2 and share < 0.85 else 0.2
-			_pose.stretch = 0.75 if share > 0.2 else 0.0
-			_pose.coil = 0.8 if share <= 0.2 else 0.0
-			_pose.look = -0.35
-			_pose.beat = 1.0
-			_pose.pace = 1.7
+			is_quick = _pose_roar(_age / ROARS_FOR)
 		State.KINDLES:
-			_pose.coil = 1.0
-			_pose.jaw = 0.35
-			_pose.pitch = -0.2
+			var share: float = smoothstep(0.0, 0.5, _age / lerpf(KINDLES_FOR.x, KINDLES_FOR.y, wits))
+			_pose.coil = 1.15 * share
+			_pose.pitch = -0.38 * share
+			_pose.jaw = 0.3 * share
+			_pose.tremble = 0.35 * share
+			_pose.flare = 0.6
+			_pose.beat = 0.75
 			_pose.pace = 1.6
 		State.BREATHES:
-			_pose.stretch = 0.8
+			is_quick = _age < 0.25
+			_pose.stretch = 1.05
 			_pose.jaw = 1.0
-			_pose.pitch = 0.1
-			_pose.pace = 1.6
+			_pose.pitch = 0.12
+			_pose.tremble = 0.4
+			_pose.beat = 1.0
+			_pose.pace = 1.9
 		State.AIMS:
-			_pose.coil = 0.7
-			_pose.reach = 0.35
-			_pose.jaw = 0.7
-			_pose.pitch = -0.3
-			_pose.pace = 2.0
-		State.SWOOPS:
-			var share: float = _age / _swoop_time
-			_pose.fold = 0.8 if share < 0.42 else 0.0
-			_pose.beat = 0.2 if share < 0.42 else 1.0
-			_pose.reach = 1.0
+			# It hangs in the air with its wings up before it drops.
+			_pose.coil = 0.9
 			_pose.jaw = 0.8
-			_pose.look = 0.2
-			_pose.pitch = clampf(velocity.y / maxf(absf(velocity.x), 1.0), -0.7, 0.7) * 0.6 - 0.15
+			_pose.tremble = 0.3
+			_pose.pitch = -0.5
+			_pose.flare = 1.1
+			_pose.beat = clampf(0.9 - _age * 3.0, 0.0, 1.0)
+			_pose.reach = 0.3
+		State.SWOOPS:
+			is_quick = true
+			_pose_swoop(_age / _swoop_time)
 		State.LANDS:
-			_pose.reach = 0.35
-			_pose.beat = 0.9
-			_pose.pace = 1.7
-			_pose.pitch = -0.2
+			var near: float = 1.0 - clampf(global_position.distance_to(_goal) / BRAKES_AT, 0.0, 1.0)
+			_pose.reach = 0.45 * near
+			_pose.pitch = lerpf(_pose.pitch, -0.55, near)
+			_pose.flare = near
+			_pose.beat = lerpf(_pose.beat, 0.8, near)
+			_pose.pace = lerpf(_pose.pace, 1.9, near)
+			_pose.coil = 0.4 * near
 		State.RESTS:
-			_pose.perch = 1.0
-			_pose.stretch = 0.55
-			_pose.jaw = 0.3 + 0.25 * sin(_age * 7.0)
+			_pose_on_ground()
+			_pose.stretch = 0.5
+			_pose.jaw = 0.32 + 0.28 * sin(_age * 7.5)
 			_pose.look = 0.35
-			_pose.pitch = 0.0
-			_pose.pace = 0.5
+			_pose.crouch = 0.22
 		State.SNAPS:
-			_pose.coil = 1.0
-			_pose.perch = 0.8
-			_pose.jaw = 0.9
+			_pose_on_ground()
+			_pose.perch = 0.75
+			_pose.coil = 1.1
+			_pose.lunge = -0.7
+			_pose.crouch = 0.45
+			_pose.jaw = 0.75
 			_pose.look = 0.1
+			_pose.tremble = 0.25
 		State.BITES:
-			_pose.stretch = 1.3
-			_pose.perch = 0.8
-			_pose.jaw = 0.9 if _age < BITES_FOR * 0.5 else 0.0
+			is_quick = true
+			_pose_on_ground()
+			_pose.perch = 0.6
+			_pose.stretch = 1.35
+			_pose.lunge = 1.0
+			_pose.pitch = 0.1
+			_pose.jaw = 0.95 if _age < BITES_FOR * 0.5 else 0.0
 			_pose.look = 0.25
+		State.RISES:
+			if _age < CROUCHES_FOR:
+				_pose_on_ground()
+				_pose.perch = 0.0
+				_pose.flare = 1.1
+				_pose.crouch = 1.0
+				_pose.coil = 0.5
+				_pose.look = -0.2
+			else:
+				is_quick = true
+				_pose.beat = 1.0
+				_pose.pace = 2.1
+				_pose.pitch = -0.4
+				_pose.stretch = 0.6
 		State.DIES:
-			_pose.limp = 1.0
-			_pose.jaw = 0.4
-	var hurry: float = 3.0 if state in [State.BITES, State.SWOOPS] else 1.0
-	var share: float = 1.0 - exp(-POSES * hurry * delta)
-	for part: StringName in [
-		&"beat", &"pace", &"fold", &"perch", &"jaw", &"stretch", &"coil", &"look", &"reach", &"pitch", &"limp"
-	]:
-		_posture.set(part, lerpf(_posture.get(part), _pose.get(part), share))
+			_pose_death()
+	_posture.follow(_pose, delta, POSES_QUICKLY if is_quick else POSES, SWINGS)
+
+
+func _pose_on_ground() -> void:
+	_pose.beat = 0.0
+	_pose.perch = 1.0
+	_pose.pitch = 0.0
+	_pose.planted = 1.0
+	_pose.pace = 0.6
+
+
+## It draws back, throws its head and wings up, and shakes with the roar. Returns whether that goes quickly.
+func _pose_roar(share: float) -> bool:
+	_pose.flare = 1.0
+	_pose.beat = 0.35
+	_pose.pace = 1.2
+	if share < 0.28:
+		_pose.coil = 1.1
+		_pose.pitch = 0.18
+		_pose.look = 0.45
+		_pose.beat = 0.9
+		return false
+	if share < 0.86:
+		_pose.stretch = 0.55
+		_pose.coil = -0.35
+		_pose.pitch = -0.5
+		_pose.look = -0.5
+		_pose.jaw = 1.0
+		_pose.tremble = 1.0
+		return share < 0.5
+	_pose.jaw = 0.25
+	return false
+
+
+## It falls with its wings drawn in, opens them over its prey with its claws first, and beats its way up again.
+func _pose_swoop(share: float) -> void:
+	var along: float = atan2(velocity.y, maxf(absf(velocity.x), 1.0))
+	_pose.look = 0.25
+	if share < 0.34:
+		_pose.fold = 0.95
+		_pose.beat = 0.0
+		_pose.stretch = 1.1
+		_pose.pitch = clampf(along * 0.8, 0.0, 0.8)
+		_pose.jaw = 0.3
+	elif share < 0.62:
+		_pose.flare = 1.1
+		_pose.beat = 0.0
+		_pose.reach = 1.0
+		_pose.pitch = -0.32
+		_pose.coil = 0.35
+		_pose.jaw = 1.0
+	else:
+		_pose.beat = 1.0
+		_pose.pace = 2.0
+		_pose.reach = 0.25
+		_pose.stretch = 0.6
+		_pose.pitch = clampf(along * 0.7, -0.6, 0.0)
+
+
+## The air tears its wings up as it falls. On the ground everything goes limp.
+func _pose_death() -> void:
+	_pose.beat = 0.0
+	_pose.jaw = 0.5
+	if is_on_floor():
+		_pose.limp = 1.0
+		_pose.pitch = 0.0
+	else:
+		_pose.flare = 1.15
+		_pose.pitch = clampf(_age * 1.1, 0.0, 0.75)
+		_pose.coil = -0.5
+		_pose.stretch = -0.3
+		_pose.look = 0.6

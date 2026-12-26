@@ -14,9 +14,9 @@ const DRAGONS: Array[String] = ["dragon_ash", "dragon_blood"]
 const STAGE_TIME: float = 14.0
 ## When the first skeletons get up, so that everybody has seen what is going on, and when the dragon comes.
 const FIRST_COME: float = 1.6
-const DRAGON_COMES: float = 11.0
+const DRAGON_COMES: float = 32.0
 ## How long it takes from the end of one dragon to the next one.
-const NEXT_DRAGON: float = 16.0
+const NEXT_DRAGON: float = 25.0
 ## Seconds between two skeletons in the first stage, and what every stage takes off that.
 const PAUSE: float = 3.2
 const PAUSE_PER_STAGE: float = 0.35

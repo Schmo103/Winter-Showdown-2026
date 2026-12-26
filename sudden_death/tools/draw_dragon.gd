@@ -409,7 +409,8 @@ func _finish(id: String) -> void:
 	_look.rig.body = &"dragon"
 	_look.rig.bones = _bones.duplicate()
 	_look.motion_set = MotionSet.new()
-	_look.motion_set.turn_time = 0.28
+	# It turns around in its own way, see DragonTurn.
+	_look.motion_set.turn_time = 0.0
 	_look.own_layers = [DragonFlightLayer.new()] as Array[MotionLayer]
 	_look.parts = _parts.duplicate()
 	for part: BodyPart in _look.parts:
