@@ -2,8 +2,8 @@ class_name AttackBook
 extends Resource
 ## Which clips are the blows and the guards of every weapon.
 
-## The button alone decides which of these a blow is.
-enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK }
+## The button alone decides which of these a blow is. A block is none, but combos can begin with one.
+enum Kind { THRUST, OVERHEAD, UNDERHAND, KICK, BLOCK }
 
 const KICK: StringName = &"kick"
 ## Written into [member CharacterDefinition.disabled_actions] of a fighter who has lost the arm that holds
@@ -25,6 +25,12 @@ const COILS_CHEST: float = 1.15
 ## A thrust gets drawn back at most this much slower than it is drawn. Any time that is left goes to
 ## the slow end of its wind-up, so that others see it early and the thrust itself stays quick.
 const DRAWS_BACK_SLOWER: float = 1.3
+## How far away a kick meets someone and how far it reaches with its step, in character pixels, how high it
+## lands, in leg lengths, and how much sooner it comes in a combo, as in [DrawnBlow].
+const KICK_MEETS_AT: float = 92.0
+const KICK_REACH: float = 130.0
+const KICK_HITS_AT: float = 1.0
+const KICK_FOLLOWS_IN: float = 0.5
 
 ## By the names that [method WeaponShape.name_of] gives.
 @export var weapons: Dictionary[StringName, AttackSet] = {}
@@ -50,6 +56,7 @@ var _drawn: Dictionary[StringName, DrawnBlow] = {}
 ## For each blow the ones that go on from it in a combo, by [DrawnBlow].
 var _follow_ups: Dictionary[ActionClip, Dictionary] = {}
 var _linked: Dictionary[ActionClip, bool] = {}
+var _kicks: Dictionary[ActionClip, DrawnBlow] = {}
 ## By the id of their first clip, which links into them keep.
 var _finishers: Dictionary[StringName, Finisher] = {}
 ## The clips as they are played, for the drawn ones that need changing.
@@ -112,6 +119,8 @@ func pick_drawn(
 	var known: AttackSet = find_set(definition) if definition != null else null
 	if known == null or known.lights.is_empty():
 		return null
+	if kind == Kind.KICK:
+		return _find_kick(definition)
 	if has_no_arms(definition):
 		# Only the kicks are left.
 		zone = GuardStance.Id.LOW
@@ -128,7 +137,23 @@ func pick_drawn(
 	return _with_off_arm(blow) if uses_off_arm(definition) else blow
 
 
-## Returns the combo of [param definition] that begins with a blow of [param kind], or null.
+## Returns the kick of [param definition] with the numbers of a drawn blow, or null if it can't kick.
+func _find_kick(definition: CharacterDefinition) -> DrawnBlow:
+	var clip: ActionClip = find_attack(definition, Kind.KICK)
+	if clip != null and not _kicks.has(clip):
+		var blow: DrawnBlow = DrawnBlow.new()
+		blow.clip = clip
+		blow.stabs = true
+		blow.lands_at = clip.strike_from
+		blow.meets_at = KICK_MEETS_AT
+		blow.reach = KICK_REACH
+		blow.hits_at = KICK_HITS_AT
+		blow.follows_in = KICK_FOLLOWS_IN
+		_kicks[clip] = blow
+	return _kicks.get(clip)
+
+
+## Returns the combo of [param definition] that begins with [param kind], or null.
 func find_combo(definition: CharacterDefinition, kind: Kind) -> WeaponCombo:
 	var known: AttackSet = find_set(definition) if definition != null else null
 	if known == null or known.lights.is_empty():

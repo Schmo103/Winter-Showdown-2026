@@ -9,9 +9,14 @@ extends CombatControls
 ## Added to the time that a pressed button is remembered for, and the longest that can be.
 const SPARE_TIME: float = 0.2
 const LONGEST_MEMORY: float = 0.8
+## No blow of a combo takes longer than this until the next one follows.
+const LINK_MEMORY: float = 3.0
 
 @export var body: FighterBody
 @export var underhand_action: StringName = &"underhand"
+
+## A button that was pressed while the next blow of a combo still waited for its moment.
+var _after_next: StringName = &""
 
 @onready var _fighter: FighterController = get_parent() as FighterController
 
@@ -49,13 +54,22 @@ func _read_buttons() -> void:
 ## The next blow of a combo does not wait until the fighter could do something else. If the combo has ended,
 ## it never comes.
 func _go_on_with_combo() -> void:
-	if _waiting == null or not body.rules.attacks.follows(_waiting):
+	if not _goes_on():
 		return
 	if body.combo.is_ready():
 		if _has_footing(_waiting):
 			play(_waiting)
+			var action: StringName = _after_next
+			if not action.is_empty():
+				_after_next = &""
+				_press(action)
 	elif body.combo.get_next() < 0:
 		_waiting = null
+
+
+## Returns whether the next blow of a combo waits for its moment.
+func _goes_on() -> bool:
+	return _waiting != null and body.rules.attacks.follows(_waiting)
 
 
 func _is_held(action: StringName) -> bool:
@@ -64,7 +78,17 @@ func _is_held(action: StringName) -> bool:
 
 ## A button pressed during a blow counts as soon as that is over, however early it came.
 func _press(action: StringName) -> void:
+	if _goes_on() and action in [attack_action, heavy_attack_action, underhand_action, ControlLayout.KICK]:
+		# The next blow of the combo waits already, so this is for the one after it.
+		if _after_next.is_empty():
+			_after_next = action
+		return
+	_after_next = &""
 	super(action)
+	if _goes_on():
+		# However early it came, it waits until it can follow.
+		_waiting_time = LINK_MEMORY
+		return
 	var playing: ActionClip = character.get_action()
 	if _waiting == null or playing == null or not playing.strikes():
 		return
@@ -84,6 +108,10 @@ func _clip_for(action: StringName) -> ActionClip:
 			return body.pick_blow(AttackBook.Kind.UNDERHAND)
 		guard_action:
 			return book.find_guard(character.definition)
+		ControlLayout.KICK:
+			var next: ActionClip = body.combo.press(AttackBook.Kind.KICK)
+			if next != null:
+				return next
 	var clip: ActionClip = super(action)
 	var is_blow: bool = clip != null and clip.kind == ActionClip.Kind.ATTACK
 	return book.prepare(clip) if is_blow else clip

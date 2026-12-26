@@ -59,10 +59,11 @@ extends Resource
 @export_range(0.1, 2.0, 0.05) var stab_knockback: float = 0.85
 @export_range(0.1, 2.0, 0.05) var heavy_knockback: float = 1.15
 @export_group("Combos")
-## How long after a blow of a combo is over the button for the next one still counts.
-@export_range(0.0, 1.0, 0.01, "suffix:s") var combo_patience: float = 0.2
-## How long before the strike of a blow it already counts. Pressed sooner, it ends the combo.
-@export_range(0.0, 1.0, 0.01, "suffix:s") var combo_haste: float = 0.12
+## How long after a blow of a combo is over the button for the next one still counts. It counts from the start
+## of that blow.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var combo_patience: float = 0.3
+## How long after a block the next step of a combo that begins with one can follow.
+@export_range(0.0, 2.0, 0.01, "suffix:s") var combo_answer_time: float = 0.8
 ## The least and the most that a blow of a combo throws whoever it hits back, in pixels. In between it is as
 ## far as the next one needs, see [method Combo.find_next_spot].
 @export var combo_push: Vector2 = Vector2(5.0, 130.0)

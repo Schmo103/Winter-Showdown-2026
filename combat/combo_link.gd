@@ -29,6 +29,8 @@ const STANCE: float = 38.0
 ## How long the step into the next blow is, in seconds, and how high.
 const STEPS_FOR: float = 0.25
 const STEP_HEIGHT: float = 17.0
+## How many times faster than drawn a kick in a combo plays.
+const KICKS_FASTER: float = 1.5
 ## The numbers that go on at their speed, and those that only change over.
 const SWEPT: Array[int] = [
 	ActionFrame.HIPS_X, ActionFrame.HIPS_Y, ActionFrame.HIPS_TURN, ActionFrame.TORSO,
@@ -43,6 +45,8 @@ const CHANGED: Array[int] = [
 
 ## Returns when in [param clip] the next blow of a combo takes over.
 static func leaves_at(clip: ActionClip) -> float:
+	if clip.kind == ActionClip.Kind.DEFENSE:
+		return clip.loop_from
 	return minf(clip.strike_to + LEAVES_AFTER, clip.next_from)
 
 
@@ -60,11 +64,14 @@ static func draw(before: ActionClip, blow: DrawnBlow) -> ActionClip:
 	var wound_up: ActionKey = _find_wound_up(blow.clip)
 	var to: PackedFloat32Array = ActionFrame.read_key(wound_up)
 	var length: float = wound_up.time - sooner
+	var is_kick: bool = blow.clip.id == AttackBook.KICK
 	var keys: Array[ActionKey] = []
 	var count: int = maxi(roundi(length / STEP), 2)
 	for index: int in count:
 		var key: ActionKey = _sweep(from, speed, to, float(index) / count, length)
 		key.time = maxf(length * index / count, 0.0)
+		if is_kick:
+			_join_feet(key, from, to, float(index) / count)
 		keys.append(key)
 	for key: ActionKey in blow.clip.keys:
 		if key.time >= wound_up.time:
@@ -76,7 +83,10 @@ static func draw(before: ActionClip, blow: DrawnBlow) -> ActionClip:
 	clip.next_from -= sooner
 	clip.strike_from -= sooner
 	clip.strike_to -= sooner
-	_step_through(clip, blow, from, sooner)
+	if is_kick:
+		clip.speed = KICKS_FASTER
+	else:
+		_step_through(clip, blow, from, sooner)
 	return clip
 
 

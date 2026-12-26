@@ -216,6 +216,7 @@ func _physics_process(delta: float) -> void:
 		_show_bleeding(delta)
 		return
 	parry.step(delta)
+	combo.step(delta)
 	if parried_by != null and not is_staggered():
 		parried_by = null
 	_move_guard(delta)
@@ -533,7 +534,7 @@ func _find_drawn_landing(
 	# The steps it has already taken, or those that are left of the blow before it.
 	if landing.is_striking:
 		reach -= DrawnBlow.travel(clip, 0.0, time) * unit / 100.0
-	elif combo.get_next() >= 0:
+	elif clip != null and combo.get_next() >= 0:
 		reach += maxf(DrawnBlow.travel(clip, time, combo.get_leave_time()), 0.0) * unit / 100.0
 	if target == null:
 		var side: float = character.get_facing()
@@ -1454,11 +1455,13 @@ func take(blow: Blow) -> void:
 		return
 	var was_open: bool = is_open()
 	var is_in_back: bool = blow.attacker != null and not is_facing(blow.attacker) and not is_down()
+	var goes_on: bool = blow.attacker != null and blow.attacker.combo.get_next() >= 0
 	# Whoever parried them, or got through a full combo, knocks them down.
 	var is_counter: bool = (
 		parried_by != null
 		and blow.attacker == parried_by
 		and blow.kind != AttackBook.Kind.KICK
+		and not (goes_on and blow.attacker.combo.began_with_block())
 	)
 	var is_finisher: bool = blow.attacker != null and blow.attacker.combo.is_finisher(blow.clip)
 	if is_finisher:
@@ -1474,7 +1477,7 @@ func take(blow: Blow) -> void:
 			blow.bounce = rules.armor_bounce
 	if blow.bounce < 0.0 and _is_ram(blow):
 		blow.bounce = rules.body_bounce
-	if rules.attacks.find_drawn(blow.clip) != null:
+	if goes_on or rules.attacks.find_drawn(blow.clip) != null:
 		# It plays to its end, so that the next blow of a combo can follow.
 		blow.bounce = -1.0
 	_pause(blow, rules.hit_pause)
@@ -1509,6 +1512,8 @@ func take(blow: Blow) -> void:
 			_be_stunned(blow)
 		else:
 			_flinch()
+		if goes_on:
+			_go_to_next_spot(blow.attacker)
 	elif is_down():
 		shove += blow.direction.x * blow.push * 0.5
 	elif is_counter or is_finisher:
@@ -1518,7 +1523,6 @@ func take(blow: Blow) -> void:
 		_fall_down(signf(blow.direction.x), rules.hit_pause)
 	else:
 		_push_back(blow)
-		var goes_on: bool = blow.attacker != null and blow.attacker.combo.get_next() >= 0
 		if not goes_on and not is_in_back and not was_open:
 			_make_space(blow)
 		if is_in_back and steady <= 0.0:
@@ -1673,6 +1677,7 @@ func _parry(blow: Blow) -> void:
 	outcome.stopped = blow.total()
 	_pause(blow, rules.parry_pause)
 	_regain(rules.parry_breath)
+	combo.start_with_block()
 	if _splatter != null:
 		_splatter.spark(blow.point, blow.normal * 380.0 + Vector2(0.0, -110.0), 40)
 	character.flash_guard(PARRY_FLASH, rules.parry_pause, blow.on == Blow.On.SHIELD)
@@ -1690,6 +1695,8 @@ func _break_guard(blow: Blow) -> void:
 	steady = rules.broken_time + rules.steady_time
 	_pay(rules.broken_cost)
 	shove = signf(blow.direction.x) * rules.broken_push
+	if blow.attacker.combo.get_next() >= 0:
+		_go_to_next_spot(blow.attacker)
 	_show_cue(blow.point, FightCues.BREAK, 20.0, "Guard broken")
 	_let_kick_back(blow)
 	was_hit.emit(blow, Vitals.Outcome.new(), true)
@@ -1752,6 +1759,7 @@ func _block(blow: Blow) -> void:
 		character.stop_action()
 	if is_guarding() and blow.attacker != null:
 		_regain(rules.block_breath)
+		combo.start_with_block()
 		blow.attacker.tire(rules.blocked_cost)
 	if is_guarding() or outcome.armor_broke:
 		_pay(outcome.stopped * rules.guard_cost)

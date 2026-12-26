@@ -139,44 +139,44 @@
 [ext_resource type="Resource" path="res://combat/moves/scythe_heavy_up.tres" id="drawn_scythe_up"]
 [ext_resource type="Resource" path="res://combat/moves/scythe_heavy_down.tres" id="drawn_scythe_down"]
 [ext_resource type="Script" path="res://combat/finishers/weapon_combo.gd" id="weapon_combo"]
-[ext_resource type="Resource" path="res://combat/finishers/falling_star.tres" id="falling_star"]
 [ext_resource type="Resource" path="res://combat/finishers/flash_step.tres" id="flash_step"]
+[ext_resource type="Resource" path="res://combat/finishers/falling_star.tres" id="falling_star"]
 [ext_resource type="Resource" path="res://combat/finishers/powder_and_steel.tres" id="powder_and_steel"]
 [ext_resource type="Resource" path="res://combat/finishers/blade_of_three_ghosts.tres" id="blade_of_three_ghosts"]
-[ext_resource type="Resource" path="res://combat/finishers/graveyard.tres" id="graveyard"]
 [ext_resource type="Resource" path="res://combat/finishers/out_of_the_grave.tres" id="out_of_the_grave"]
+[ext_resource type="Resource" path="res://combat/finishers/graveyard.tres" id="graveyard"]
 [ext_resource type="Resource" path="res://combat/finishers/lightning_step.tres" id="lightning_step"]
 [ext_resource type="Resource" path="res://combat/finishers/storm_wheel.tres" id="storm_wheel"]
-[ext_resource type="Resource" path="res://combat/finishers/spirit_wolf.tres" id="spirit_wolf"]
 [ext_resource type="Resource" path="res://combat/finishers/hook_haul_and_boot.tres" id="hook_haul_and_boot"]
+[ext_resource type="Resource" path="res://combat/finishers/spirit_wolf.tres" id="spirit_wolf"]
 [ext_resource type="Resource" path="res://combat/finishers/boulder_batter.tres" id="boulder_batter"]
 [ext_resource type="Resource" path="res://combat/finishers/choke_slam.tres" id="choke_slam"]
 [ext_resource type="Resource" path="res://combat/finishers/wisp_storm.tres" id="wisp_storm"]
 [ext_resource type="Resource" path="res://combat/finishers/lanterns_breath.tres" id="lanterns_breath"]
-[ext_resource type="Resource" path="res://combat/finishers/kings_judgement.tres" id="kings_judgement"]
 [ext_resource type="Resource" path="res://combat/finishers/mountain_breaker.tres" id="mountain_breaker"]
+[ext_resource type="Resource" path="res://combat/finishers/kings_judgement.tres" id="kings_judgement"]
 [ext_resource type="Resource" path="res://combat/finishers/vault_kick.tres" id="vault_kick"]
 [ext_resource type="Resource" path="res://combat/finishers/pinned.tres" id="pinned"]
-[ext_resource type="Resource" path="res://combat/finishers/death_at_your_back.tres" id="death_at_your_back"]
 [ext_resource type="Resource" path="res://combat/finishers/reapers_pull.tres" id="reapers_pull"]
+[ext_resource type="Resource" path="res://combat/finishers/death_at_your_back.tres" id="death_at_your_back"]
 [ext_resource type="Resource" path="res://combat/finishers/leg_snare.tres" id="leg_snare"]
 [ext_resource type="Resource" path="res://combat/finishers/death_knell.tres" id="death_knell"]
-[ext_resource type="Resource" path="res://combat/finishers/hundred_fists.tres" id="hundred_fists"]
 [ext_resource type="Resource" path="res://combat/finishers/frost_palm.tres" id="frost_palm"]
+[ext_resource type="Resource" path="res://combat/finishers/hundred_fists.tres" id="hundred_fists"]
+
+[sub_resource type="Resource" id="combo_flash_step"]
+script = ExtResource("weapon_combo")
+buttons = PackedInt32Array(4, 0)
+finisher = ExtResource("flash_step")
 
 [sub_resource type="Resource" id="combo_falling_star"]
 script = ExtResource("weapon_combo")
 buttons = PackedInt32Array(0, 0, 1)
 finisher = ExtResource("falling_star")
 
-[sub_resource type="Resource" id="combo_flash_step"]
-script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(2, 0, 0)
-finisher = ExtResource("flash_step")
-
 [sub_resource type="Resource" id="combo_powder_and_steel"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(1, 0, 0)
+buttons = PackedInt32Array(3, 0)
 finisher = ExtResource("powder_and_steel")
 
 [sub_resource type="Resource" id="combo_blade_of_three_ghosts"]
@@ -184,19 +184,19 @@ script = ExtResource("weapon_combo")
 buttons = PackedInt32Array(0, 0, 2)
 finisher = ExtResource("blade_of_three_ghosts")
 
-[sub_resource type="Resource" id="combo_graveyard"]
-script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(1, 0, 2)
-finisher = ExtResource("graveyard")
-
 [sub_resource type="Resource" id="combo_out_of_the_grave"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 2, 0)
+buttons = PackedInt32Array(4, 2)
 finisher = ExtResource("out_of_the_grave")
+
+[sub_resource type="Resource" id="combo_graveyard"]
+script = ExtResource("weapon_combo")
+buttons = PackedInt32Array(0, 3, 2)
+finisher = ExtResource("graveyard")
 
 [sub_resource type="Resource" id="combo_lightning_step"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 2, 1)
+buttons = PackedInt32Array(0, 1)
 finisher = ExtResource("lightning_step")
 
 [sub_resource type="Resource" id="combo_storm_wheel"]
@@ -204,49 +204,49 @@ script = ExtResource("weapon_combo")
 buttons = PackedInt32Array(1, 2, 0)
 finisher = ExtResource("storm_wheel")
 
-[sub_resource type="Resource" id="combo_spirit_wolf"]
-script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 2, 1)
-finisher = ExtResource("spirit_wolf")
-
 [sub_resource type="Resource" id="combo_hook_haul_and_boot"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(2, 0, 0)
+buttons = PackedInt32Array(2, 0)
 finisher = ExtResource("hook_haul_and_boot")
+
+[sub_resource type="Resource" id="combo_spirit_wolf"]
+script = ExtResource("weapon_combo")
+buttons = PackedInt32Array(0, 3, 1)
+finisher = ExtResource("spirit_wolf")
 
 [sub_resource type="Resource" id="combo_boulder_batter"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 0, 2)
+buttons = PackedInt32Array(3, 2)
 finisher = ExtResource("boulder_batter")
 
 [sub_resource type="Resource" id="combo_choke_slam"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(2, 0, 1)
+buttons = PackedInt32Array(0, 0, 1)
 finisher = ExtResource("choke_slam")
 
 [sub_resource type="Resource" id="combo_wisp_storm"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(1, 0, 1)
+buttons = PackedInt32Array(4, 0)
 finisher = ExtResource("wisp_storm")
 
 [sub_resource type="Resource" id="combo_lanterns_breath"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 2, 0)
+buttons = PackedInt32Array(0, 0, 1)
 finisher = ExtResource("lanterns_breath")
-
-[sub_resource type="Resource" id="combo_kings_judgement"]
-script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(2, 0, 1)
-finisher = ExtResource("kings_judgement")
 
 [sub_resource type="Resource" id="combo_mountain_breaker"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 1, 2)
+buttons = PackedInt32Array(0, 2)
 finisher = ExtResource("mountain_breaker")
+
+[sub_resource type="Resource" id="combo_kings_judgement"]
+script = ExtResource("weapon_combo")
+buttons = PackedInt32Array(3, 0, 1)
+finisher = ExtResource("kings_judgement")
 
 [sub_resource type="Resource" id="combo_vault_kick"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 2, 0)
+buttons = PackedInt32Array(3, 0)
 finisher = ExtResource("vault_kick")
 
 [sub_resource type="Resource" id="combo_pinned"]
@@ -254,35 +254,35 @@ script = ExtResource("weapon_combo")
 buttons = PackedInt32Array(2, 0, 1)
 finisher = ExtResource("pinned")
 
-[sub_resource type="Resource" id="combo_death_at_your_back"]
-script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(2, 0, 1)
-finisher = ExtResource("death_at_your_back")
-
 [sub_resource type="Resource" id="combo_reapers_pull"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 1, 0)
+buttons = PackedInt32Array(0, 2)
 finisher = ExtResource("reapers_pull")
+
+[sub_resource type="Resource" id="combo_death_at_your_back"]
+script = ExtResource("weapon_combo")
+buttons = PackedInt32Array(4, 0, 1)
+finisher = ExtResource("death_at_your_back")
 
 [sub_resource type="Resource" id="combo_leg_snare"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 1, 2)
+buttons = PackedInt32Array(0, 2)
 finisher = ExtResource("leg_snare")
 
 [sub_resource type="Resource" id="combo_death_knell"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(1, 0, 1)
+buttons = PackedInt32Array(1, 3, 1)
 finisher = ExtResource("death_knell")
-
-[sub_resource type="Resource" id="combo_hundred_fists"]
-script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 0, 0)
-finisher = ExtResource("hundred_fists")
 
 [sub_resource type="Resource" id="combo_frost_palm"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(1, 0, 2)
+buttons = PackedInt32Array(4, 2)
 finisher = ExtResource("frost_palm")
+
+[sub_resource type="Resource" id="combo_hundred_fists"]
+script = ExtResource("weapon_combo")
+buttons = PackedInt32Array(0, 3, 0)
+finisher = ExtResource("hundred_fists")
 
 [sub_resource type="Resource" id="Drawn_bare_low"]
 script = ExtResource("drawn_blow")
@@ -358,7 +358,7 @@ sharp_from = 0.0
 lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_bare_low"), SubResource("Drawn_bare_mid"), SubResource("Drawn_bare_high")])
 heavy_up = SubResource("Drawn_bare_up")
 heavy_down = SubResource("Drawn_bare_down")
-combos = Array[ExtResource("weapon_combo")]([SubResource("combo_hundred_fists"), SubResource("combo_frost_palm")])
+combos = Array[ExtResource("weapon_combo")]([SubResource("combo_frost_palm"), SubResource("combo_hundred_fists")])
 
 [sub_resource type="Resource" id="Drawn_sword_low"]
 script = ExtResource("drawn_blow")
@@ -430,7 +430,7 @@ power = 0.96
 lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_sword_low"), SubResource("Drawn_sword_mid"), SubResource("Drawn_sword_high")])
 heavy_up = SubResource("Drawn_sword_up")
 heavy_down = SubResource("Drawn_sword_down")
-combos = Array[ExtResource("weapon_combo")]([SubResource("combo_falling_star"), SubResource("combo_flash_step")])
+combos = Array[ExtResource("weapon_combo")]([SubResource("combo_flash_step"), SubResource("combo_falling_star")])
 
 [sub_resource type="Resource" id="Drawn_sabre_low"]
 script = ExtResource("drawn_blow")
@@ -575,7 +575,7 @@ power = 1.02
 lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_axe_low"), SubResource("Drawn_axe_mid"), SubResource("Drawn_axe_high")])
 heavy_up = SubResource("Drawn_axe_up")
 heavy_down = SubResource("Drawn_axe_down")
-combos = Array[ExtResource("weapon_combo")]([SubResource("combo_spirit_wolf"), SubResource("combo_hook_haul_and_boot")])
+combos = Array[ExtResource("weapon_combo")]([SubResource("combo_hook_haul_and_boot"), SubResource("combo_spirit_wolf")])
 
 [sub_resource type="Resource" id="Drawn_mace_low"]
 script = ExtResource("drawn_blow")
@@ -792,7 +792,7 @@ power = 1.04
 lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_greatsword_low"), SubResource("Drawn_greatsword_mid"), SubResource("Drawn_greatsword_high")])
 heavy_up = SubResource("Drawn_greatsword_up")
 heavy_down = SubResource("Drawn_greatsword_down")
-combos = Array[ExtResource("weapon_combo")]([SubResource("combo_graveyard"), SubResource("combo_out_of_the_grave")])
+combos = Array[ExtResource("weapon_combo")]([SubResource("combo_out_of_the_grave"), SubResource("combo_graveyard")])
 
 [sub_resource type="Resource" id="Drawn_war_hammer_low"]
 script = ExtResource("drawn_blow")
@@ -866,7 +866,7 @@ power = 1.1
 lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_war_hammer_low"), SubResource("Drawn_war_hammer_mid"), SubResource("Drawn_war_hammer_high")])
 heavy_up = SubResource("Drawn_war_hammer_up")
 heavy_down = SubResource("Drawn_war_hammer_down")
-combos = Array[ExtResource("weapon_combo")]([SubResource("combo_kings_judgement"), SubResource("combo_mountain_breaker")])
+combos = Array[ExtResource("weapon_combo")]([SubResource("combo_mountain_breaker"), SubResource("combo_kings_judgement")])
 
 [sub_resource type="Resource" id="Drawn_scythe_low"]
 script = ExtResource("drawn_blow")
@@ -939,7 +939,7 @@ power = 1.06
 lights = Array[ExtResource("drawn_blow")]([SubResource("Drawn_scythe_low"), SubResource("Drawn_scythe_mid"), SubResource("Drawn_scythe_high")])
 heavy_up = SubResource("Drawn_scythe_up")
 heavy_down = SubResource("Drawn_scythe_down")
-combos = Array[ExtResource("weapon_combo")]([SubResource("combo_death_at_your_back"), SubResource("combo_reapers_pull")])
+combos = Array[ExtResource("weapon_combo")]([SubResource("combo_reapers_pull"), SubResource("combo_death_at_your_back")])
 
 [sub_resource type="Resource" id="Drawn_spear_low"]
 script = ExtResource("drawn_blow")

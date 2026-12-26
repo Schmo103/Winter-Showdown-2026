@@ -1,7 +1,8 @@
 class_name ComboStrip
 extends Control
-## The combos of a weapon in pictures, one below the other: for each blow a blade that stabs for a light one, or
-## a red swing from above or from below for a heavy one, with the button for it beside it. The name of the
+## The combos of a weapon in pictures, one below the other: for each step a blade that stabs for a light blow, a
+## red swing from above or from below for a heavy one, a boot for a kick or a shield for a block, with the button
+## for it beside it. The name of the
 ## finisher that it ends in stands above.
 
 const TITLE_SIZE: int = 17
@@ -46,7 +47,8 @@ const SWING_TIP: float = deg_to_rad(36.0)
 const SWING_BARB: float = 6.0
 const SWING_STEPS: int = 12
 ## By [enum AttackBook.Kind].
-const PAD_BUTTONS: PackedStringArray = ["(RT)", "(RB)", "(LB)"]
+const PAD_BUTTONS: PackedStringArray = ["(RT)", "(RB)", "(LB)", "(X)", "(LT)"]
+const KICK_KEY: String = "[F]"
 const BUTTON_SIZE: int = 15
 const MOUSE: Vector2 = Vector2(17.0, 23.0)
 const MOUSE_COLOR: Color = Color(0.86, 0.82, 0.73)
@@ -69,13 +71,16 @@ func show_combos(combos: Array[WeaponCombo], is_pad: bool) -> void:
 	for button: PromptLine in _buttons:
 		button.queue_free()
 	_buttons.clear()
-	for row: int in combos.size() if is_pad else 0:
+	var has_keys: bool = not is_pad and not TouchScreen.is_main()
+	for row: int in combos.size():
 		var kinds: PackedInt32Array = combos[row].buttons
 		for index: int in kinds.size():
+			if not is_pad and not (has_keys and kinds[index] == AttackBook.Kind.KICK):
+				continue
 			var button: PromptLine = PromptLine.new()
 			button.font_size = BUTTON_SIZE
 			button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-			button.text = PAD_BUTTONS[kinds[index]]
+			button.text = PAD_BUTTONS[kinds[index]] if is_pad else KICK_KEY
 			add_child(button)
 			button.size = Vector2(_step(kinds), BUTTON_SIZE * 1.5)
 			button.position = _place_in(kinds, row, index, BUTTON_LEFT) - button.size * 0.5
@@ -120,7 +125,7 @@ func _draw_combo(combo: WeaponCombo, row: int) -> void:
 		draw_blow(self, kind, _place_in(combo.buttons, row, index, ICON_LEFT if has_buttons else ICON_ALONE), grown)
 		if not is_last:
 			_draw_arrow(_place_in(combo.buttons, row, index, NEXT_LEFT))
-		if has_buttons and not _is_pad:
+		if has_buttons and not _is_pad and kind != AttackBook.Kind.KICK:
 			_draw_mouse(kind, _place_in(combo.buttons, row, index, BUTTON_LEFT))
 
 
@@ -138,6 +143,10 @@ func _draw_band() -> void:
 
 ## Draws the picture of the blow [param kind] on [param canvas], around [param place].
 static func draw_blow(canvas: CanvasItem, kind: int, place: Vector2, grown: float) -> void:
+	if kind == AttackBook.Kind.KICK or kind == AttackBook.Kind.BLOCK:
+		var is_kick: bool = kind == AttackBook.Kind.KICK
+		TouchIcons.draw(canvas, TouchIcons.Icon.KICK if is_kick else TouchIcons.Icon.BLOCK, place, grown)
+		return
 	var is_up: bool = kind == AttackBook.Kind.OVERHEAD
 	if not AttackBook.is_heavy(kind):
 		_draw_inked(canvas, STAB, STAB_SHADE, STEEL, STEEL_SHADE, place, Vector2.ONE * grown)
@@ -186,7 +195,8 @@ func _draw_arrow(place: Vector2) -> void:
 	draw_polyline(line, Ink.FADED, 2.5, true)
 
 
-## Draws a mouse with what [param kind] takes lit up: its left button, or the wheel up or down.
+## Draws a mouse with what [param kind] takes lit up: its left button, its right one for a block, or
+## the wheel up or down.
 func _draw_mouse(kind: int, place: Vector2) -> void:
 	var half: Vector2 = MOUSE * 0.5
 	var body: PackedVector2Array = [
@@ -196,18 +206,19 @@ func _draw_mouse(kind: int, place: Vector2) -> void:
 	]
 	var where: Transform2D = Transform2D(0.0, Vector2.ONE * BUTTON_SCALE, 0.0, place)
 	var edge: PackedVector2Array = where * body
-	var is_light: bool = not AttackBook.is_heavy(kind)
+	var is_button: bool = not AttackBook.is_heavy(kind)
 	draw_polyline(edge + PackedVector2Array([edge[0], edge[1]]), Ink.BLACK, 4.0, true)
-	draw_colored_polygon(edge, MOUSE_COLOR if is_light else MOUSE_COLOR.darkened(0.12))
-	if is_light:
+	draw_colored_polygon(edge, MOUSE_COLOR if is_button else MOUSE_COLOR.darkened(0.12))
+	if is_button:
+		var side_of: float = -1.0 if kind == AttackBook.Kind.BLOCK else 1.0
 		var button: PackedVector2Array = [
-			Vector2(-half.x + 4, -half.y), Vector2(0, -half.y), Vector2(0, -1), Vector2(-half.x, -1),
-			Vector2(-half.x, -half.y + 5),
+			Vector2((-half.x + 4) * side_of, -half.y), Vector2(0, -half.y), Vector2(0, -1),
+			Vector2(-half.x * side_of, -1), Vector2(-half.x * side_of, -half.y + 5),
 		]
 		draw_colored_polygon(where * button, GARNET)
 	draw_line(place + Vector2(-half.x, -1), place + Vector2(half.x, -1), Ink.BLACK, 1.5)
 	draw_line(place + Vector2(0, -half.y), place + Vector2(0, -1), Ink.BLACK, 1.5)
-	if is_light:
+	if is_button:
 		return
 	draw_line(place + Vector2(0, -8), place + Vector2(0, -3), Ink.BLACK, 6.0)
 	draw_line(place + Vector2(0, -7.5), place + Vector2(0, -3.5), GARNET, 3.0)

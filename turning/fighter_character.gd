@@ -11,6 +11,9 @@ extends ProceduralCharacter2D
 ## How many times faster than drawn a move plays, by the id of its clip. Its hit comes sooner too.
 @export var action_rates: Dictionary[StringName, float] = {&"kick": 1.7}
 
+## The faster copies of all characters, by the clip that they were made from.
+static var _faster: Dictionary[ActionClip, ActionClip] = {}
+
 
 func play_action(clip: ActionClip, direction: float = 0.0) -> void:
 	super(_at_own_rate(_own_roll(clip)), direction)
@@ -32,9 +35,13 @@ func _own_roll(clip: ActionClip) -> ActionClip:
 func _at_own_rate(clip: ActionClip) -> ActionClip:
 	if clip == null or not action_rates.has(clip.id):
 		return clip
-	# A copy, because every character shares the saved clip.
-	var faster: ActionClip = clip.duplicate() as ActionClip
-	faster.speed *= action_rates[clip.id]
+	var speed: float = clip.speed * action_rates[clip.id]
+	var faster: ActionClip = _faster.get(clip)
+	if faster == null or not is_equal_approx(faster.speed, speed):
+		# A copy, because every character shares the saved clip.
+		faster = clip.duplicate() as ActionClip
+		faster.speed = speed
+		_faster[clip] = faster
 	return faster
 
 

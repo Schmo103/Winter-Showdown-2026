@@ -265,6 +265,11 @@ func play_action(clip: ActionClip, direction: float = 0.0) -> void:
 	action.advance(0.0, Vector2.ZERO, _context.leg_length)
 
 
+## A kick in a combo is drawn at the speed it has there.
+func _at_own_rate(clip: ActionClip) -> ActionClip:
+	return clip if rules != null and rules.attacks.follows(clip) else super(clip)
+
+
 ## A blow steps in only as far as it needs to, and back from someone who is too near for it.
 func plan_action_velocity(delta: float) -> Vector2:
 	var velocity: Vector2 = super(delta)

@@ -68,4 +68,5 @@ finds_them = false
 zone = 1
 from_behind = false
 stabs = false
+power = 1.0
 cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2")])
