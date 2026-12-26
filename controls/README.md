@@ -23,10 +23,13 @@ On a phone or a tablet (`TouchScreen.is_main()`: the browser says that a finger 
 | | |
 |---|---|
 | Stick, anywhere on the left | move, past its ring run, up climbs, down drops through a platform or crouches, or slides in a run |
-| Sword: head, body, legs | thrust there |
-| over, under | overhead, underhand |
-| Shield: high, mid, low | block there, slide the thumb to change |
-| kick, jump, roll, dash, throw, lock on | as they say |
+| Sword | tap stabs the body, a flick up the head, down the legs |
+| Heavy | upper half or a flick up is the overhead, lower half or down the underhand |
+| Shield | hold it to block, slide up for high, down for low |
+| Kick, jump, roll, dash, lock | as they say |
+| Pause, upper right | the bars of the fighters leave room for it |
+
+A blow waits up to 0.13 seconds for the thumb to slide (`TouchControls.PATIENCE`), or until it lifts.
 
 `TouchControls` puts them where the thumbs are, about as big on every screen, `TouchButton` and `TouchStick` draw them. `TouchAim` turns the fighter: toward the nearest opponent, or toward one on the side they steer to. They go away while a menu is open, or in practice while a controller or keyboard is used.
 

@@ -19,6 +19,7 @@ FREEZING = [
     ("plank", "plank_iced", 15.0),
     ("tile", "tile_iced", 12.0),
     ("rune", "rune_iced", 18.0),
+    ("button", "button_iced", 13.0),
 ]
 # From the edge inward: how much of the reach, and the color.
 RIME = [(1.0, (44, 84, 124)), (0.74, (92, 154, 198)), (0.5, (164, 214, 240)), (0.24, (244, 252, 255))]

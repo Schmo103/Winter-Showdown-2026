@@ -29,3 +29,6 @@ web/game/
 
 # The version for Windows, made by windows/build.sh
 windows/game/
+
+# Python
+__pycache__/
