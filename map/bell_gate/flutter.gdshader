@@ -3,6 +3,7 @@ render_mode unshaded;
 // Moves cloth or branches in the wind by bending the picture sideways.
 
 #include "res://map/bell_gate/wind.gdshaderinc"
+#include "res://map/red_moon/night.gdshaderinc"
 
 // How far up the picture it is held still, and where it moves freely, from 0 (top) to 1.
 uniform float held_at = 0.1;
@@ -33,5 +34,6 @@ void fragment() {
 	shift += sin(turn) * ripple * loose * (0.35 + strength);
 	vec4 paint = texture(TEXTURE, UV - vec2(shift / width, 0.0));
 	paint.rgb *= 1.0 + cos(turn) * sheen * min(loose * 2.0, 1.0) * (0.35 + strength);
+	paint.rgb = at_night(paint.rgb, SCREEN_UV, SCREEN_PIXEL_SIZE);
 	COLOR = paint;
 }

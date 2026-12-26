@@ -44,9 +44,6 @@ const MISSES_FOR: float = 0.3
 ## How long the opponent lies on the ground, and how long they can fall at the most.
 const LIES_FOR: float = 0.3
 const FALLS_FOR: float = 2.5
-const SHADE: Color = Color(0.02, 0.02, 0.05)
-const SHADE_SPEED: float = 4.0
-const SHADE_SIZE: Vector2 = Vector2(6000.0, 4000.0)
 const FRONT: int = 14
 const BACK: int = -1
 ## Heights of the parts of someone who is not there, in pixels.
@@ -90,11 +87,11 @@ var _since_landed: float = -1.0
 var _trails: Array[Dictionary] = []
 var _streams: Array[Dictionary] = []
 var _ticks: int = 0
-var _shade_goal: float = 0.0
 var _front: FinisherEffects = FinisherEffects.new()
 var _back: FinisherEffects = FinisherEffects.new()
 var _ghosts: FinisherGhosts = FinisherGhosts.new()
-var _shade: ColorRect = ColorRect.new()
+## The night of the map, if it has one.
+var _night: RedMoon
 var _wolf: SpiritWolf
 
 
@@ -130,11 +127,7 @@ func _ready() -> void:
 	_front.z_index = FRONT
 	_back.z_index = BACK
 	add_child(_ghosts)
-	_shade.color = Color(SHADE, 0.0)
-	_shade.size = SHADE_SIZE
-	_shade.z_index = BACK - 1
-	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_shade)
+	_night = RedMoon.find(get_tree())
 	attacker.body.restored.connect(_let_go_of_all)
 	attacker.body.died.connect(_let_go_of_all)
 	attacker.take(self)
@@ -329,7 +322,7 @@ func _fade() -> void:
 	_next = finisher.cues.size()
 	_trails.clear()
 	_streams.clear()
-	_shade_goal = 0.0
+	_shade_to({"strength": 0.0})
 	_front.fade()
 	_back.fade()
 	if _wolf != null:
@@ -350,8 +343,7 @@ func _step_end(delta: float) -> void:
 	var is_over: bool = _next >= finisher.cues.size() and not attacker.is_led
 	is_over = is_over and (victim == null or not victim.is_led) and _streams.is_empty()
 	if is_over and _wolf == null and _front.is_empty() and _back.is_empty() and _ghosts.is_empty():
-		if _shade.color.a <= 0.0:
-			queue_free()
+		queue_free()
 
 
 ## Whoever was thrown lies on the ground for a moment and gets up again.
@@ -623,8 +615,14 @@ func _show_weapon(settings: Dictionary) -> void:
 		attacker.character.hide_weapon(settings.get("chain", false))
 
 
+## strength: brings the night of the [RedMoon], and takes it back at 0.
 func _shade_to(settings: Dictionary) -> void:
-	_shade_goal = settings.strength
+	if _night == null:
+		return
+	if float(settings.strength) > 0.0:
+		_night.come(self)
+	else:
+		_night.go(self)
 
 
 # ---- Things and magic
@@ -827,8 +825,6 @@ func _step_effects(delta: float) -> void:
 	_front.step(delta)
 	_back.step(delta)
 	_ghosts.step(delta)
-	_shade.color.a = move_toward(_shade.color.a, _shade_goal, SHADE_SPEED * delta * 0.5)
-	_shade.position = (_from + _spot) * 0.5 - SHADE_SIZE * 0.5
 
 
 # ---- Places

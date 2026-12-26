@@ -133,6 +133,9 @@ VALLEY_SCALE = 1.5
 SUN = (0.80, 0.42, -0.42)
 SHADED_SNOW = [(.30, .35, .52), (.38, .43, .60), (.50, .53, .68), (.72, .66, .75), (.93, .80, .82), (1, .92, .90)]
 ROCK = [(.13, .14, .23), (.18, .19, .29), (.26, .26, .36), (.40, .35, .43), (.60, .48, .52), (.78, .64, .65)]
+# The air in front of what is far away, high up and near the ground, and the mist between the pines.
+AIR = [(.56, .56, .70), (.80, .70, .78)]
+MIST = (150, 146, 182)
 
 
 def raise_mountains():
@@ -228,7 +231,7 @@ def paint_mountains(land):
     far, low = np.clip((land.pz - 3) / 9, 0, 1), np.exp(-np.maximum(land.ph, 0) / 0.55)
     wisps = fbm(shape, (26, 150), rng, 4) - 0.5
     air = np.clip(0.50 * far**1.2 + low * far * 0.75 + wisps * 0.70 * far * low, 0, 0.96)
-    return color + (ramp(low, [0, 1], [(.56, .56, .70), (.80, .70, .78)]) - color) * air[..., None]
+    return color + (ramp(low, [0, 1], AIR) - color) * air[..., None]
 
 
 def paint_sky(rng):
@@ -364,7 +367,7 @@ def plant_forest(picture, land, rng):
         # The mist around their feet, and the air in front of all of them.
         feet = np.linspace(0, 0.35, tree.height)[:, None, None] * np.clip(far * 2, 0.15, 1)
         data = np.asarray(tree).astype(np.float32)
-        data[..., :3] += (np.array((150, 146, 182)) - data[..., :3]) * np.clip(far * 0.85 + feet * 0.5, 0, 0.9)
+        data[..., :3] += (np.array(MIST) - data[..., :3]) * np.clip(far * 0.85 + feet * 0.5, 0, 0.9)
         tree = Image.fromarray(data.astype(np.uint8), "RGBA")
         canvas.paste(tree, (int(across - tree.width / 2), int(down - tree.height + 2)), tree)
     return np.asarray(canvas).astype(np.float32) / 255

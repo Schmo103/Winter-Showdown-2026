@@ -43,6 +43,12 @@
 [ext_resource type="Texture2D" path="res://map/wyrms_rest/textures/snow_hill.png" id="40_x4hah"]
 [ext_resource type="Texture2D" path="res://map/wyrms_rest/textures/snow_east.png" id="41_ghrvr"]
 [ext_resource type="Shader" path="res://map/bell_gate/glow.gdshader" id="42_7raht"]
+[ext_resource type="Script" path="res://map/red_moon/red_moon.gd" id="red_moon"]
+[ext_resource type="Shader" path="res://map/red_moon/red_moon.gdshader" id="red_moon_shader"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/sky.png" id="red_moon_sky"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/moon.png" id="red_moon_moon"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/clouds.png" id="red_moon_clouds"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/land.png" id="red_moon_land"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mubnk"]
 shader = ExtResource("2_k1p1p")
@@ -158,6 +164,13 @@ height = 8
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_red_moon"]
+shader = ExtResource("red_moon_shader")
+shader_parameter/sky = ExtResource("red_moon_sky")
+shader_parameter/moon = ExtResource("red_moon_moon")
+shader_parameter/clouds = ExtResource("red_moon_clouds")
+shader_parameter/land = ExtResource("red_moon_land")
 
 [node name="WyrmsRest" type="Node2D" unique_id=702431621]
 texture_filter = 4
@@ -316,6 +329,11 @@ scale = Vector2(0.5, 0.5)
 texture = ExtResource("7_am0cf")
 centered = false
 offset = Vector2(-156, -672)
+
+[node name="RedMoon" type="Node2D" parent="." node_paths=PackedStringArray("backdrop")]
+material = SubResource("ShaderMaterial_red_moon")
+script = ExtResource("red_moon")
+backdrop = NodePath("../Backdrop")
 
 [node name="Cliffs" type="Node2D" parent="." unique_id=1332133076]
 

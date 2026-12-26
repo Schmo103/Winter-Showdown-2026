@@ -2,6 +2,7 @@ shader_type canvas_item;
 // Swings a hanging sprite, such as a bell, around the point it hangs from.
 
 #include "res://map/bell_gate/wind.gdshaderinc"
+#include "res://map/red_moon/night.gdshaderinc"
 
 // Where it hangs, in map pixels from the sprite's own position.
 uniform vec2 hangs_from = vec2(0.0, -220.0);
@@ -20,4 +21,8 @@ void vertex() {
 	vec2 pivot = hangs_from / sprite_scale;
 	vec2 arm = VERTEX - pivot;
 	VERTEX = pivot + vec2(arm.x * cos(angle) - arm.y * sin(angle), arm.x * sin(angle) + arm.y * cos(angle));
+}
+
+void fragment() {
+	COLOR.rgb = at_night(COLOR.rgb, SCREEN_UV, SCREEN_PIXEL_SIZE);
 }
