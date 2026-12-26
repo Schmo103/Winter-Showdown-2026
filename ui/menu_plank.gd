@@ -18,15 +18,15 @@ const SIDE: float = 46.0
 ## The right end of the note, before the iron.
 const NOTE_END: float = 414.0
 ## How much bigger the chosen one is.
-const NEAR: float = 1.03
+const NEAR: float = 1.02
 const FREEZE_TIME: float = 0.65
 const THAW_TIME: float = 0.25
 ## The last ice has to lose its white too.
 const FROZEN: float = 1.2
 ## How long a push sets it swinging, how far, and how fast.
 const SWING_TIME: float = 0.9
-const SWING: float = 0.02
-const SWING_SPEED: float = 11.0
+const SWING: float = 0.008
+const SWING_SPEED: float = 7.0
 
 ## Which of the pictures it is.
 @export_range(1, 7) var piece: int = 1:

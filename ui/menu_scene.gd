@@ -25,8 +25,11 @@ func follow_gore() -> void:
 
 
 func _fill_window() -> void:
-	var window: Vector2 = get_viewport_rect().size
+	transform = get_place(get_viewport_rect().size)
+
+
+## Where the valley is in a window of the size [param window].
+static func get_place(window: Vector2) -> Transform2D:
 	var zoom: float = maxf(window.x / SIZE.x, window.y / SIZE.y)
-	scale = Vector2.ONE * zoom
 	# The weapons stand low on the right, so rather the sky is cut off.
-	position = (window - SIZE * zoom) * Vector2(0.5, 0.7)
+	return Transform2D(0.0, Vector2.ONE * zoom, 0.0, (window - SIZE * zoom) * Vector2(0.5, 0.7))

@@ -1,6 +1,7 @@
-"""Paints ice: what grows around a player who is ready, and the painter for all other ice.
+"""Paints ice: what grows around a player who is ready, what closes in on the screen while the game is
+paused, and the painter for all other ice.
 
-    python ui/tools/paint_ice.py
+    python ui/tools/paint_ice.py [ready] [pause]
 
 Ice is water that ran and froze, so it is see-through, deep blue where it is thick and pale at its
 edges, with cracks, cloudy patches and hard gleams in it. All of that is painted in flat tones with
@@ -8,6 +9,8 @@ thick ink, like the fighters. ice.png is how it looks when all of it has grown. 
 when each spot freezes, from black (at once) to white (last), and ice.gdshader plays that.
 Needs numpy, scipy and pillow.
 """
+import sys
+
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
@@ -179,5 +182,62 @@ def paint_ready():
     ice.save("ice")
 
 
+# ---- Around the paused game
+
+SCREEN = (1280, 720)
+
+
+def paint_pause():
+    """Thick ice that closes in from the corners and leaves gaps along the edges. It has few big shapes,
+    so that the fight stays readable. The bars and the help text lie on top of it."""
+    ice = Ice(SCREEN, 47)
+    wide, high = SCREEN
+    x, y = ice.x, ice.y
+    across, down = np.minimum(x, wide - x), np.minimum(y, high - y)
+    side = np.minimum(across, down)
+
+    def broad(size):
+        """Noise with big blobs, which is made small and then enlarged."""
+        small = make_noise((high // 8 + 1, wide // 8 + 1), size / 8)
+        return ndimage.map_coordinates(small, [y / 8, x / 8], order=1)
+
+    # How far the ice reaches in: a different amount in each corner, along both of its edges, and a few
+    # lumps between them.
+    def reach(corners, lumps):
+        far = np.full(ice.shape, -14.0, np.float32)
+        for (cx, cy), (deep, long, tall) in zip(((0, 0), (wide, 0), (0, high), (wide, high)), corners):
+            far = np.maximum(far, deep * np.exp(-((x - cx) / long) ** 2 - ((y - cy) / tall) ** 2) - 6)
+        for lx, ly, deep, long in lumps:
+            far = np.maximum(far, deep * np.exp(-(np.hypot(x - lx, y - ly) / long) ** 2) - 6)
+        return far
+
+    def rounded(mask, soft):
+        return ndimage.gaussian_filter(mask.astype(np.float32), soft * SCALE) > 0.5
+
+    dents, chips = broad(90), broad(34)
+    behind = reach(
+        [(128, 330, 250), (112, 250, 330), (104, 250, 210), (142, 390, 270)],
+        [(520, 0, 34, 150), (0, 420, 44, 120), (640, high, 40, 170), (wide, 350, 40, 130)],
+    )
+    front = reach(
+        [(74, 270, 170), (88, 190, 210), (82, 170, 230), (84, 270, 160)],
+        [(760, 0, 26, 120), (wide, 420, 28, 90), (470, high, 24, 110)],
+    )
+    # It comes from the corners along the edges, and inwards last.
+    corner = np.hypot(across, down)
+    born = np.clip(corner / 640, 0, 1) * 0.42 + np.clip(side / 130, 0, 1) * 0.40 + dents * 0.03 + 0.03
+    ice.freeze(rounded(side < behind + dents * 13 + chips * 5, 1.6), born + 0.12, 20, 0.34, clouds=0.10)
+    icicles = [(70, 46, 20), (128, 78, 24), (170, 38, 16), (286, 30, 16), (736, 44, 18), (772, 26, 13),
+               (1034, 30, 15), (1112, 50, 19), (1160, 88, 25), (1206, 42, 17)]
+    hung = (y < 9 + hang(x[0], icicles)) & (hang(x[0], icicles) > 1)
+    crust = rounded((side < front + dents * 9 + chips * 5) | hung, 1.2)
+    cracks = [(26, 150, 1.2, 80), (1244, 560, -1.9, 90), (1190, 34, 2.7, 80), (110, 694, -0.3, 80)]
+    ice.freeze(crust, born, 15, 0.70, cracks, clouds=0.2, line=2.2)
+    ice.save("frost")
+
+
 if __name__ == "__main__":
-    paint_ready()
+    if len(sys.argv) == 1 or "ready" in sys.argv:
+        paint_ready()
+    if len(sys.argv) == 1 or "pause" in sys.argv:
+        paint_pause()

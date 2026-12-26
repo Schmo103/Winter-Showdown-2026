@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" path="res://pvp/pause_menu.gd" id="1_pause"]
 [ext_resource type="Texture2D" path="res://ui/pictures/frost.png" id="2_frost"]
+[ext_resource type="Texture2D" path="res://ui/pictures/frost_growth.png" id="3_growth"]
+[ext_resource type="Shader" path="res://ui/ice.gdshader" id="4_ice"]
+
+[sub_resource type="ShaderMaterial" id="ice"]
+resource_local_to_scene = true
+shader = ExtResource("4_ice")
+shader_parameter/growth = ExtResource("3_growth")
+shader_parameter/grown = 1.2
 
 [node name="PauseMenu" type="PanelContainer" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "gore_button", "difficulty_button", "menu_button", "frost")]
 anchors_preset = 8
@@ -27,7 +35,9 @@ frost = NodePath("Frost")
 
 [node name="Frost" type="TextureRect" parent="."]
 top_level = true
-show_behind_parent = true
+z_index = -1
+z_as_relative = false
+material = SubResource("ice")
 layout_mode = 2
 anchors_preset = 15
 anchor_right = 1.0

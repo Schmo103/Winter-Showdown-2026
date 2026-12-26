@@ -15,6 +15,7 @@ The colors are frozen steel, garnet red, wood, stone and bone. No fire and no br
 | `prompt_line.gd` | Text with keys and controller buttons in it: `[Space] jump   (A) jump`. |
 | `menu_plank.gd`, `hung_slab.gd`, `hung_chains.gd`, `ice_crystals.gd` | Parts of the menus. Each plank of the main menu has its own picture, chosen with `piece`. Ice and frost grow by a second picture that says when each spot freezes. |
 | `menu_scene.tscn` | The valley behind the main menu, in layers: sky, clouds, mountains and lake, mist, and the snow with the weapons, which has a second picture without blood (see `Gore`). |
+| `planted_rib.gd` | The bones that hold up the main menu. They stand in the snow of the valley, further down in a high window. |
 | `hud/` | Parts of the fight display. They are only drawn again when something changed. |
 | `pictures/` | All pictures. They are twice as big as they are shown, to stay sharp on big screens. |
 | `pieces/` | What most pictures are baked from, drawn like the parts of a character. |
@@ -29,11 +30,11 @@ python ui/tools/paint_button.py                               the round buttons 
 python ui/tools/paint_logo.py                                 the icons of the game, after the main menu
 python ui/tools/paint_splash.py                               what shows while the game starts
 python ui/tools/paint_hud.py                                  the ice of the stamina, steel and skin
-python ui/tools/paint_ice.py                                  the ice around who is ready, and how it grows
+python ui/tools/paint_ice.py                                  the ice around who is ready and on the paused screen, and how it grows
 python ui/tools/paint_planks.py                               the planks of the main menu and the ice on them
-python ui/tools/paint_menu_scene.py                           the valley behind the main menu (a minute)
+python ui/tools/paint_menu_scene.py                           the valley behind the main menu, and the snow at the ribs (a minute)
 godot --path . -s res://ui/tools/bake_weapons.gd              the weapons in its snow, needs a window
-python ui/tools/paint_ui.py                                   what is frozen over, and the frost
+python ui/tools/paint_ui.py                                   what is frozen over
 godot --path . -s res://ui/tools/shoot_backdrop.gd            the mountains behind the menus
 godot --headless --path . -s res://ui/tools/make_theme.gd     theme.tres and the fonts
 ```

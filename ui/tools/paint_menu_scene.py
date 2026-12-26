@@ -1,9 +1,10 @@
 """Paints the valley behind the main menu: mountains around a frozen lake, and in front of it the
 snow where a fight was lost long ago.
 
-    python ui/tools/paint_menu_scene.py [valley] [snow] [clean]
+    python ui/tools/paint_menu_scene.py [valley] [snow] [clean] [heaps]
 
-`clean` is the snow again without any blood, for players who turned that off.
+`clean` is the snow again without any blood, for players who turned that off. `heaps` are the snow
+around the feet of the two ribs beside the menu, which ui/planted_rib.gd draws.
 
 The land is a real height map. Peaks are set by hand, then thousands of drops of water run down and
 carve their gullies. It is looked at from the shore and lit by a low sun on the right, and the light
@@ -673,6 +674,78 @@ def weather(thing, seed, has_blood):
     return full
 
 
+def light_snow(land, thrown, rng):
+    """Returns the color of the snow, and how much light falls on it."""
+    light, _ = land.facing(LOW_SUN, 1.8)
+    light = light * (1 - land.shadow(LOW_SUN[1] / LOW_SUN[0], 0.05) * 0.75) * (1 - thrown * 0.62)
+    shape = land.shown.shape
+    grain = value_noise(shape, (2.2, 13), rng) * 0.5 + value_noise(shape, (5, 34), rng) * 0.5 - 0.5
+    light = ndimage.median_filter(light + grain * 0.06, 5)
+    color = np.array(SNOW)[np.digitize(light, [0.05, 0.14, 0.25, 0.36, 0.47, 0.62])] * 0.38
+    color = color + ramp(light, [0, 0.1, 0.2, 0.3, 0.42, 0.55, 0.75], SNOW) * 0.62
+    near = np.clip((5.2 - land.pz) / 2.6, 0, 1)
+    return color * (1 - near * 0.42)[..., None] + near[..., None] * np.array((0.02, 0.03, 0.07)), light
+
+
+# On the screen: where the ribs of the menu go into the ground, left and right, and how high they stand.
+RIB_FEET = {"left": (24, 652), "right": (566, 652)}
+RIB_TOP = 252
+# How far a heap's picture reaches from the foot: left, up, right and down.
+HEAP_REACH = (118, 44, 92, 68)
+
+
+def paint_heaps():
+    """The snow that piled up around the ribs, with their shadows. It is painted on the same ground as
+    everything else and cut out with a soft edge, so it also fits where a window shows more of the snow."""
+    land = lay_ground()
+    land.look(SNOW_SCALE, 1.0, 1500)
+    flat = land.height
+    spots = {}
+    for side, (x, y) in RIB_FEET.items():
+        row, column = int(y * SNOW_SCALE), int(x * SNOW_SCALE)
+        spots[side] = land.px[row, column], land.pz[row, column]
+    heap = np.zeros_like(flat)
+    lumps = 1 + (land.noise((0.09, 0.09), 6, 3) - 0.5) * 1.3
+    for x, z in spots.values():
+        heap += np.exp(-(((land.x - x - 0.02) / 0.17) ** 2 + ((land.z - z + 0.07) / 0.12) ** 2)) * 0.105 * lumps
+        heap += np.exp(-(((land.x - x - 0.17) / 0.10) ** 2 + ((land.z - z + 0.12) / 0.08) ** 2)) * 0.045 * lumps
+    land.height = (flat + heap).astype(np.float32)
+    land.look(SNOW_SCALE, 1.0, 1500)
+    sun = np.array(BACK_SUN) / np.linalg.norm(BACK_SUN)
+    thrown = np.zeros(land.shown.shape)
+    rib = np.asarray(Image.open(PICTURES / "rib.png"))[..., 3].astype(np.float32) / 255
+    for side, (x, z) in spots.items():
+        far = (z - land.pz) / sun[2]
+        across, y = land.on_screen(land.px + sun[0] * far, land.ph + sun[1] * far, z)
+        left = (2 if side == "left" else 398) * SNOW_SCALE
+        shape = rib if side == "left" else rib[:, ::-1]
+        covered = ndimage.map_coordinates(shape, [y - RIB_TOP * SNOW_SCALE, across - left], order=1)
+        thrown = np.maximum(thrown, np.where(far > -0.02, covered, 0) * np.exp(-np.maximum(far, 0) * 0.35))
+    thrown = ndimage.gaussian_filter(thrown, (1.4, 2.4))
+    color, _ = light_snow(land, thrown, dice(21))
+    piled = land.at(heap.astype(np.float32), land.px, land.pz)
+    ragged = value_noise(piled.shape, (5, 34), dice(9)) - 0.5
+    for side, (x, y) in RIB_FEET.items():
+        z = spots[side][1]
+        solid = np.maximum(ease(0.010, 0.022, piled + ragged * 0.012), ease(0.1, 0.5, thrown))
+        # What lies behind the rib can't be in front of it.
+        bank = value_noise((1, piled.shape[1]), (1, 24), dice(4)) - 0.5
+        solid = solid * (land.pz < z + bank * 0.05)
+        solid = ndimage.gaussian_filter(solid, 0.7)
+        left, up, right, down = (int(reach * SNOW_SCALE) for reach in HEAP_REACH)
+        row, column = int(y * SNOW_SCALE), int(x * SNOW_SCALE)
+        page = np.zeros((up + down, left + right, 4))
+        first = max(column - left, 0)
+        area = np.s_[row - up : row + down, first : column + right]
+        page[:, first - column + left :, :3] = color[area]
+        page[:, first - column + left :, 3] = solid[area]
+        rows, columns = np.mgrid[0 : up + down, 0 : left + right]
+        page[..., 3] *= ease(0, 30, up + down - rows) * ease(0, 40, columns) * ease(0, 40, left + right - columns)
+        picture = Image.fromarray((np.clip(page, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+        picture.save(PICTURES / f"menu_heap_{side}.png")
+        print("menu_heap_" + side, picture.size)
+
+
 def paint_snow(name, has_blood):
     land = lay_ground()
     land.look(SNOW_SCALE, 1.0, 1500)
@@ -687,14 +760,7 @@ def paint_snow(name, has_blood):
         covered = ndimage.map_coordinates(thing.colors[..., 3], [y - thing.top, x - thing.left], order=1)
         thrown = np.maximum(thrown, np.where(far > -0.02, covered, 0) * np.exp(-np.maximum(far, 0) * 0.35))
     thrown = ndimage.gaussian_filter(thrown, (1.4, 2.4))
-    light, _ = land.facing(LOW_SUN, 1.8)
-    light = light * (1 - land.shadow(LOW_SUN[1] / LOW_SUN[0], 0.05) * 0.75) * (1 - thrown * 0.62)
-    grain = value_noise(shape, (2.2, 13), rng) * 0.5 + value_noise(shape, (5, 34), rng) * 0.5 - 0.5
-    light = ndimage.median_filter(light + grain * 0.06, 5)
-    color = np.array(SNOW)[np.digitize(light, [0.05, 0.14, 0.25, 0.36, 0.47, 0.62])] * 0.38
-    color = color + ramp(light, [0, 0.1, 0.2, 0.3, 0.42, 0.55, 0.75], SNOW) * 0.62
-    near = np.clip((5.2 - land.pz) / 2.6, 0, 1)
-    color = color * (1 - near * 0.42)[..., None] + near[..., None] * np.array((0.02, 0.03, 0.07))
+    color, light = light_snow(land, thrown, rng)
     if has_blood:
         color = spill_blood(land, color, light)
     alpha = land.shown.astype(np.float32)
@@ -724,3 +790,5 @@ if __name__ == "__main__":
         paint_snow("menu_snow", True)
     if len(sys.argv) == 1 or "clean" in sys.argv:
         paint_snow("menu_snow_clean", False)
+    if len(sys.argv) == 1 or "heaps" in sys.argv:
+        paint_heaps()
