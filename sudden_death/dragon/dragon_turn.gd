@@ -2,18 +2,22 @@ class_name DragonTurn
 extends RefCounted
 ## Turns a dragon around like a body with depth, though it is drawn flat.
 ##
-## Every piece of it goes around by itself: the head first, then the neck, the body, and the tail last. A piece
-## that points at the viewer gets shorter but not thinner. In the middle the dragon is seen from the front, with
-## one wing on each side. The drawing is mirrored once the body is halfway, see [method is_past_middle].
+## Every piece of it goes around by itself: the head first, then the neck and the body. The tail disappears
+## behind the body and comes out on the other side, piece after piece. A piece that points at the viewer gets
+## shorter but not thinner. In the middle the dragon is seen from the front, with one wing on each side. The
+## drawing is mirrored once the body is halfway, see [method is_past_middle].
 
 ## When each piece starts to turn, as a share of the whole turn, and how long it takes.
 const STARTS: Dictionary[StringName, float] = {
-	&"head": 0.0, &"jaw": 0.0, &"neck_3": 0.05, &"neck_2": 0.1, &"neck_1": 0.14, &"body": 0.17, &"hips": 0.22,
-	&"tail_1": 0.27, &"tail_2": 0.32, &"tail_3": 0.37, &"tail_4": 0.42, &"tail_5": 0.46,
+	&"head": 0.0, &"jaw": 0.0, &"neck_3": 0.05, &"neck_2": 0.1, &"neck_1": 0.14, &"body": 0.17, &"hips": 0.17,
 }
 const TAKES: float = 0.54
+## How much later each piece of the tail comes out than the one before it, and how long each takes.
+const TAIL_LATE: float = 0.06
+const TAIL_TAKES: float = 0.28
 ## The shortest a piece gets, as a share of its length. It is as thick as before then.
 const SHORTEST: float = 0.38
+const SHORTEST_TAIL: float = 0.1
 ## The thinnest a wing gets as it swings over to the other side.
 const THINNEST: float = 0.1
 ## How far the legs are apart, seen from the front, in character pixels.
@@ -47,10 +51,13 @@ static func show(bones: Array[BoneDefinition], nodes: Dictionary[StringName, Nod
 			seen[id] = seen_parent * own
 			if id.ends_with("_1"):
 				_swing_wing(seen, posed, id, turn)
+		elif id.begins_with("tail"):
+			seen[id] = _shorten(posed[id], bone.tip, _show_tail(id, turn), SHORTEST_TAIL, true)
+			seen[id].origin = seen_parent * own.origin
 		else:
 			var root: StringName = _root_of(id)
 			var angle: float = angle_of(root, turn)
-			seen[id] = _shorten(posed[id], bone.tip, cos(angle) * side, not id.begins_with("neck"))
+			seen[id] = _shorten(posed[id], bone.tip, cos(angle) * side, SHORTEST, not id.begins_with("neck"))
 			seen[id].origin = seen_parent * own.origin
 			if id.begins_with("thigh") or id.begins_with("arm"):
 				seen[id].origin.x += sin(angle) * LEGS_APART * (1.0 if id.ends_with("far") else -1.0)
@@ -67,10 +74,22 @@ static func _root_of(bone: StringName) -> StringName:
 	return &"body"
 
 
+## Returns how much of the width of [param piece] of the tail is left.
+static func _show_tail(piece: StringName, turn: float) -> float:
+	if not is_past_middle(turn):
+		return cos(angle_of(&"body", turn))
+	var late: float = (piece.right(1).to_int() - 1) * TAIL_LATE
+	var share: float = (turn - STARTS[&"body"] - TAKES * 0.5 - late) / TAIL_TAKES
+	return sin(clampf(share, 0.0, 1.0) * PI * 0.5)
+
+
 ## The far wing swings over to the other side in the first half. In the second half that wing is the near one,
 ## and the other wing swings over behind the body.
 static func _swing_wing(
-	seen: Dictionary[StringName, Transform2D], posed: Dictionary[StringName, Transform2D], id: StringName, turn: float
+	seen: Dictionary[StringName, Transform2D],
+	posed: Dictionary[StringName, Transform2D],
+	id: StringName,
+	turn: float
 ) -> void:
 	var angle: float = angle_of(&"body", turn)
 	var is_far: bool = id.contains("far")
@@ -83,13 +102,13 @@ static func _swing_wing(
 	seen[id].origin = place
 
 
-## Returns [param bone] made shorter along the way to its [param tip], where [param wide] is how much of the width
-## of the picture is left, below 0 when it points the other way. It is mirrored then if it [param has_top]. The neck stands up, so it has none,
-## and would tear where one half of it is mirrored.
-static func _shorten(bone: Transform2D, tip: Vector2, wide: float, has_top: bool) -> Transform2D:
+## Returns [param bone] made shorter along the way to its [param tip], but no shorter than [param least]. How
+## much of the width of the picture is left is [param wide], below 0 when it points the other way. It is mirrored
+## then if it [param has_top]. The neck stands up, so it has none, and would tear where half of it is mirrored.
+static func _shorten(bone: Transform2D, tip: Vector2, wide: float, least: float, has_top: bool) -> Transform2D:
 	var way: Vector2 = bone.basis_xform(tip).normalized()
 	var side: float = 1.0 if wide >= 0.0 else -1.0
-	var short: Vector2 = Vector2(way.x * side * maxf(absf(wide), SHORTEST), way.y)
+	var short: Vector2 = Vector2(way.x * side * maxf(absf(wide), least), way.y)
 	var turned: Vector2 = short.normalized()
 	var from: Transform2D = Transform2D(way, way.orthogonal(), Vector2.ZERO)
 	var to: Transform2D = Transform2D(short, turned.orthogonal() * (side if has_top else 1.0), Vector2.ZERO)

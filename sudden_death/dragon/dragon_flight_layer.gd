@@ -21,7 +21,7 @@ const WING_GLIDING: Vector3 = Vector3(10.0, 0.0, -4.0)
 const WING_FLARED: Vector3 = Vector3(46.0, 10.0, 6.0)
 const WING_FOLDED: Vector3 = Vector3(-24.0, -26.0, -40.0)
 const WING_PERCHED: Vector3 = Vector3(30.0, -34.0, -58.0)
-const WING_LIMP: Vector3 = Vector3(-10.0, 20.0, 20.0)
+const WING_LIMP: Vector3 = Vector3(2.0, 14.0, 14.0)
 ## Turn of the neck bones, in degrees.
 const NECK_STRETCH: Array[float] = [16.0, 22.0, 18.0]
 const NECK_COIL: Array[float] = [-26.0, -16.0, 26.0]
@@ -207,7 +207,9 @@ func _move_limb(
 
 ## Returns the turns of the three bones of a leg whose foot stays on its spot, with the body moved by
 ## [param offset] and turned by [param pitch].
-func _stand_on(limb: Array[String], side: StringName, offset: Vector2, pitch: float, lift: float) -> PackedFloat32Array:
+func _stand_on(
+	limb: Array[String], side: StringName, offset: Vector2, pitch: float, lift: float
+) -> PackedFloat32Array:
 	var joint: Vector2 = _rest[StringName(limb[0] + side)].origin
 	var knee: Vector2 = _rest[StringName(limb[1] + side)].origin
 	var foot: Vector2 = _rest[StringName(limb[2] + side)].origin

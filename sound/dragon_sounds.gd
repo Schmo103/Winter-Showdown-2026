@@ -3,13 +3,13 @@ extends Node
 ## Everything that a [Dragon] is heard doing. It looks at what the dragon does in every tick, after it has moved.
 
 ## The jaws open this long after it has started to roar, and what is left of the roar fades when they close.
-const ROARS_AFTER: float = 0.2 * Dragon.ROARS_FOR
-const ROAR_ENDS: float = 0.85 * Dragon.ROARS_FOR
+const ROARS_AFTER: float = 0.34 * Dragon.ROARS_FOR
+const ROAR_ENDS: float = 0.88 * Dragon.ROARS_FOR
 const ROAR_FADES: float = 0.7
 const FIRE_FADES: float = 0.3
 const BREAKS_OFF: float = 0.1
 ## The jaws are shut this long after it has started to bite.
-const SHUTS_AFTER: float = 0.5 * Dragon.BITES_FOR + 0.09
+const SHUTS_AFTER: float = Dragon.SHUTS_AT * Dragon.BITES_FOR + 0.12
 ## The claws are lowest at this share of a swoop.
 const LOWEST_AT: float = 0.5
 ## It pants this long after it has landed.
@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		Dragon.State.SWOOPS:
 			_lead_up_to(_dragon._swoop_time * LOWEST_AT - _dragon._age)
 		Dragon.State.SNAPS:
-			_lead_up_to(Dragon.SNAPS_FOR - _dragon._age + SHUTS_AFTER)
+			_lead_up_to(_dragon.get_snap_left() + SHUTS_AFTER)
 		Dragon.State.BITES:
 			_lead_up_to(SHUTS_AFTER - _dragon._age)
 		Dragon.State.RESTS:

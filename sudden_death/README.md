@@ -11,7 +11,7 @@ A stage lasts `STAGE_TIME`. What changes with it:
 | Skeletons at once | 2 | 3 from the third stage, but 2 with more than two fighters |
 | Who comes | risen | guards from the second stage, kings from the fourth |
 | Skeletons after the same fighter | 1 | 2 from the fourth stage |
-| Dragon | after 11 seconds | another 16 seconds after one falls |
+| Dragon | after 32 seconds | another 25 seconds after one falls |
 
 ## Skeletons
 
@@ -19,7 +19,7 @@ A stage lasts `STAGE_TIME`. What changes with it:
 
 ## Dragons
 
-`Dragon` decides what one does, `DragonPosture` is how it holds itself, `DragonFlightLayer` bends its bones that way. `DragonBody` and `DragonCharacter` are the parts of a fighter that a dragon has too, so weapons hit it like anybody.
+`Dragon` decides what one does, `DragonPosture` is how it holds itself, `DragonFlightLayer` bends its bones that way, and `DragonTurn` shows it from the front as it turns around. `sound/dragon_sounds.gd` is timed to these movements. `DragonBody` and `DragonCharacter` are the parts of a fighter that a dragon has too, so weapons hit it like anybody.
 
 It circles, breathes fire or swoops, and after two to four attacks it lands to catch its breath, which is when it can be hit. Everything it does can be seen coming. Fire and claws can be blocked by facing them, with any guard, and rolled through. A parry against the claws brings it down for longer. From `SNAPS_FROM` on it bites whoever stands in front of it while it rests.
 

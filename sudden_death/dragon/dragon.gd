@@ -7,7 +7,9 @@ extends CharacterBody2D
 
 signal fell
 
-enum State { AWAY, COMES, ROARS, CIRCLES, KINDLES, BREATHES, AIMS, SWOOPS, LANDS, RESTS, SNAPS, BITES, RISES, DIES, LEAVES }
+enum State {
+	AWAY, COMES, ROARS, CIRCLES, KINDLES, BREATHES, AIMS, SWOOPS, LANDS, RESTS, SNAPS, BITES, RISES, DIES, LEAVES,
+}
 
 const RULES: CombatRules = preload("res://combat/combat_rules.tres")
 const GROUND: int = 1
@@ -47,6 +49,9 @@ const RESTS_FOR: Vector2 = Vector2(3.6, 2.2)
 const STUNNED_FOR: float = 3.4
 ## How far from where it lands it starts to brake.
 const BRAKES_AT: float = 130.0
+const STANDS_FROM: float = 60.0
+## It gets there at least this fast.
+const SETTLES: float = 70.0
 const RESTS_BESIDE: float = 85.0
 const ROOM_TO_LAND: float = 60.0
 ## Losing this share of its health while it rests is enough to make it fly up again.
@@ -55,6 +60,8 @@ const HAS_ENOUGH: float = 0.4
 const SNAPS_FROM: float = 0.35
 const SNAPS_FOR: float = 0.42
 const BITES_FOR: float = 0.24
+## Its jaws begin to close at this share of a bite.
+const SHUTS_AT: float = 0.35
 const BITE_REACH: float = 40.0
 const BITE_DAMAGE: float = 20.0
 const NOTICES_AT: Vector2 = Vector2(135.0, 80.0)
@@ -117,6 +124,7 @@ var _weapon: ActionClip = ActionClip.new()
 var _faces: float = 1.0
 var _wants: float = 1.0
 var _behind_for: float = 0.0
+var _has_hit_ground: bool = false
 
 @onready var character: DragonCharacter = $Character
 @onready var body: DragonBody = $Body
@@ -403,14 +411,16 @@ func _start_landing() -> void:
 
 func _step_landing(delta: float) -> void:
 	_fly_to(_goal, FLIES * 0.8, delta)
+	global_position = global_position.move_toward(_goal, SETTLES * delta)
 	global_position.y = minf(global_position.y, _goal.y)
 	_look_at_target()
-	if global_position.distance_to(_goal) < 12.0 or _age > 2.5:
+	if global_position.distance_to(_goal) < 3.0 or _age > 2.5:
 		global_position = _goal
 		velocity = Vector2.ZERO
 		_health_before = body.vitals.health
 		_raise_dust(4)
-		_posture.push(&"crouch", 13.0)
+		_posture.planted = maxf(_posture.planted, 0.8)
+		_posture.push(&"crouch", 11.0)
 		_go(State.RESTS)
 
 
@@ -461,6 +471,7 @@ func _step_death(delta: float) -> void:
 	move_and_slide()
 	if is_on_floor() and was_flying:
 		_raise_dust(5)
+		_has_hit_ground = true
 		if fell_with > BOUNCES_FROM:
 			velocity.y = -fell_with * BOUNCE
 	modulate.a = clampf((LIES_FOR - _age) / FADES_FOR, 0.0, 1.0)
@@ -470,6 +481,7 @@ func _step_death(delta: float) -> void:
 
 func _on_died() -> void:
 	velocity = velocity.limit_length(220.0)
+	_has_hit_ground = false
 	_go(State.DIES)
 	fell.emit()
 
@@ -548,10 +560,23 @@ func is_turning() -> bool:
 	return _posture.turn > 0.0
 
 
+## Returns how many seconds are left until it bites, while it draws back for that.
+func get_snap_left() -> float:
+	return maxf(SNAPS_FOR - _age, get_turn_left())
+
+
+## Returns how many seconds it takes until it has turned around, 0 if it is not turning.
+func get_turn_left() -> float:
+	return (1.0 - _posture.turn) * _get_turn_time() if is_turning() else 0.0
+
+
+func _get_turn_time() -> float:
+	return TURNS_FAST if state in [State.AIMS, State.SNAPS, State.BREATHES] else TURNS_FOR
+
+
 func _step_turn(delta: float) -> void:
 	if is_turning():
-		var time: float = TURNS_FAST if state in [State.AIMS, State.SNAPS, State.BREATHES] else TURNS_FOR
-		_posture.turn += delta / time
+		_posture.turn += delta / _get_turn_time()
 		if DragonTurn.is_past_middle(_posture.turn):
 			character.aim = _faces
 		if _posture.turn >= 1.0:
@@ -675,6 +700,7 @@ func _strike_pose(delta: float) -> void:
 			_pose.beat = lerpf(_pose.beat, 0.8, near)
 			_pose.pace = lerpf(_pose.pace, 1.9, near)
 			_pose.coil = 0.4 * near
+			_pose.planted = 1.0 - clampf(global_position.distance_to(_goal) / STANDS_FROM, 0.0, 1.0)
 		State.RESTS:
 			_pose_on_ground()
 			_pose.stretch = 0.5
@@ -697,7 +723,7 @@ func _strike_pose(delta: float) -> void:
 			_pose.stretch = 1.35
 			_pose.lunge = 1.0
 			_pose.pitch = 0.1
-			_pose.jaw = 0.95 if _age < BITES_FOR * 0.5 else 0.0
+			_pose.jaw = 0.95 if _age < BITES_FOR * SHUTS_AT else 0.0
 			_pose.look = 0.25
 		State.RISES:
 			if _age < CROUCHES_FOR:
@@ -778,7 +804,7 @@ func _pose_swoop(share: float) -> void:
 func _pose_death() -> void:
 	_pose.beat = 0.0
 	_pose.jaw = 0.5
-	if is_on_floor():
+	if is_on_floor() or _has_hit_ground:
 		_pose.limp = 1.0
 		_pose.pitch = 0.0
 	else:
