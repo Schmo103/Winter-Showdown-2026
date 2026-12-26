@@ -27,6 +27,7 @@ func _ready() -> void:
 	if _mode is JoinScreen:
 		_look_at_seats(false)
 		_mode.tree_exiting.connect(_on_left)
+		(_mode as JoinScreen).refused.connect(_on_refused)
 
 
 func _process(_delta: float) -> void:
@@ -55,15 +56,19 @@ func _follow_duel(duel: Duel) -> void:
 			Sounds.main.tell(&"pa_draw")
 		Duel.Phase.ROUND_OVER, Duel.Phase.MATCH_OVER:
 			if duel._find_standing().size() == 1:
-				Sounds.main.tell(&"mo_win")
+				Sounds.main.tell(&"mo_match" if duel.phase == Duel.Phase.MATCH_OVER else &"mo_win")
 
 
 func _follow_survival(survival: Survival) -> void:
+	var is_back: bool = false
 	for index: int in survival._bodies.size():
 		var is_down: bool = survival._bodies[index].is_dead()
 		if is_down and not _down[index] and survival._bodies.size() > 1:
 			Sounds.main.tell(&"mo_down")
+		is_back = is_back or _down[index] and not is_down
 		_down[index] = is_down
+	if is_back:
+		Sounds.main.tell(&"mo_rez")
 	if survival.phase == _phase and survival.wave == _wave:
 		return
 	_phase = survival.phase
@@ -74,6 +79,10 @@ func _follow_survival(survival: Survival) -> void:
 				Sounds.main.tell(&"mo_boss")
 		Survival.Phase.WAVE:
 			Sounds.main.tell(&"pa_draw")
+			if not survival._plan.has_boss():
+				Sounds.main.tell(&"mo_wave")
+		Survival.Phase.WAVE_WON:
+			Sounds.main.tell(&"mo_clear")
 		Survival.Phase.LOST:
 			Sounds.main.tell(&"mo_lose")
 
@@ -96,6 +105,11 @@ func _look_at_seats(is_heard: bool) -> void:
 				Sounds.main.tell(key)
 		_seats[index] = fighter
 		_ready_seats[index] = is_ready_now
+
+
+func _on_refused() -> void:
+	if Sounds.main != null:
+		Sounds.main.tell(&"me_no")
 
 
 ## The fight begins when everyone was ready.

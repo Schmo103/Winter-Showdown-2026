@@ -24,10 +24,11 @@ A normal player node turns every sound up over its first 12 ms, which takes the 
 | `sound_bank.gd` | Opens the pack and picks a clip, never the same one twice in a row |
 | `sound_levels.gd` | How loud each sound is. **Turn things up or down here** |
 | `fighter_sounds.gd` | Swings, blows, blocks, armor, voices, steps, jumps, rolls, falls, climbing and wings of one fighter |
+| `dragon_sounds.gd`, `sudden_death_sounds.gd` | Dragons, and skeletons that climb out of the ground. The body of a skeleton is heard like any fighter, only that it is made of bones |
 | `finisher_sounds.gd`, `finisher_score.gd` | Finishers |
 | `landing_sounds.gd` | Bodies of the dead and loose pieces that hit the ground |
 | `ground.gd` | What is snow and what is stone. The hard bodies of a map are listed by name |
-| `map_sounds.gd` | Wind, fire, bell, ravens, the dragon's bones, dripping blood. A new map needs a line in `WINDS` |
+| `map_sounds.gd` | Wind, fire, bell, ravens, far away ice, the dragon's bones, dripping blood. A new map needs a line in `WINDS` |
 | `mode_sounds.gd`, `buff_sounds.gd` | Rounds, waves, the join screen and the choice of a buff |
 | `menu_sounds.gd` | Every button of every menu, without adding anything to them |
 

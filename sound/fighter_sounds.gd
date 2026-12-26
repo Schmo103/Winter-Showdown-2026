@@ -16,7 +16,7 @@ const WEAPONS: Dictionary[StringName, StringName] = {
 const SHAFTS: Array[StringName] = [&"axe", &"war_hammer", &"spear", &"scythe", &"mace"]
 const WOMEN: Array[String] = ["Huntress", "Shieldmaiden", "Storm Dancer"]
 const BRUTES: Array[String] = ["Orc Warlord", "Stonebound", "Ash Drake"]
-enum Throat { MAN, WOMAN, BRUTE, NONE }
+enum Throat { MAN, WOMAN, BRUTE, CRITTER, NONE }
 
 ## A swing is loudest this long before the blow lands, in seconds.
 const LEADS_BY: float = 0.02
@@ -47,6 +47,8 @@ const STEP_PAUSE: float = 0.09
 const LIES_BELOW: float = 11.0
 const DUCKS_BELOW: float = 27.0
 const STOOD_ABOVE: float = 34.0
+## How long the breath of someone who was tired takes to calm down.
+const CALMS_DOWN: float = 0.6
 ## Slower than this nobody hears a step, and from the second one on it is as loud as it gets.
 const STEP_SPEEDS: Vector2 = Vector2(15.0, 330.0)
 const LAUNCHES: float = 100.0
@@ -87,6 +89,8 @@ var _wing_rose: bool = false
 var _cracked: int = 0
 var _was_low: bool = false
 var _locked_on: FighterBody
+var _breath: Sounds.Voice
+var _was_tired: bool = false
 var _was_placed: Vector2
 
 
@@ -115,6 +119,7 @@ func _start_over() -> void:
 	_cracked = 0
 	_was_low = false
 	_was_up = [false, false]
+	_was_tired = false
 	_since_step = 0.0
 	_was_on_floor = true
 	_stood = true
@@ -131,6 +136,7 @@ func _physics_process(delta: float) -> void:
 	_since_step += delta
 	if body.is_dead():
 		_break_off(BREAKS_OFF)
+		_calm_down(BREAKS_OFF)
 		return
 	_step_swing(delta)
 	var place: Vector2 = _character.global_position
@@ -145,6 +151,7 @@ func _physics_process(delta: float) -> void:
 	_step_floor(delta)
 	_step_feet()
 	_step_wing()
+	_step_breath()
 	_step_player()
 
 
@@ -231,6 +238,11 @@ func _on_was_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool) -> void
 	if Sounds.main == null:
 		return
 	var by: FighterSounds = of(blow.attacker)
+	if _is_burned_by(blow):
+		# The fire roars by itself, and nothing strikes them.
+		if not was_blocked and not body.is_dead() and randf() < CRIES:
+			_cry()
+		return
 	match blow.result:
 		Blow.Result.PARRIED:
 			Sounds.main.play(&"pa_parry", blow.point, 0.0, "c")
@@ -264,6 +276,11 @@ func _play_block(blow: Blow, outcome: Vitals.Outcome) -> void:
 	Sounds.main.play(&"bl_wood" if is_shaft else &"bl_weapon", blow.point)
 
 
+## Returns whether [param blow] is the fire of a dragon.
+func _is_burned_by(blow: Blow) -> bool:
+	return blow.attacker is DragonBody and blow.blunt > blow.cut
+
+
 ## Plays what [param blow] hits: armor, or what is under it.
 func play_impact(blow: Blow, outcome: Vitals.Outcome) -> void:
 	var is_blunt: bool = blow.blunt > maxf(blow.cut, blow.stab)
@@ -274,9 +291,20 @@ func play_impact(blow: Blow, outcome: Vitals.Outcome) -> void:
 	var louder: float = clampf(outcome.health_lost * 0.15 - 2.0, -4.0, 1.5)
 	if outcome.stopped > outcome.health_lost:
 		louder -= 6.0
+	if not body.bleeds:
+		# Nothing but bones.
+		Sounds.main.play(&"d_bones", blow.point, louder - 8.0, "c")
+		return
+	play_wound(blow, louder, is_blunt)
+
+
+## Plays what [param blow] is struck with, in flesh.
+static func play_wound(blow: Blow, louder: float, is_blunt: bool) -> void:
 	var by: FighterSounds = of(blow.attacker)
 	var with: StringName = by.get_weapon() if by != null else &"sword"
-	if blow.kind == AttackBook.Kind.KICK:
+	if blow.attacker is DragonBody:
+		with = &"great"
+	elif blow.kind == AttackBook.Kind.KICK:
 		with = &"kick"
 	elif blow.clip != null and blow.clip.strikes_with != ActionClip.Striker.WEAPON:
 		with = &"fists"
@@ -310,7 +338,10 @@ func _play_harm(blow: Blow, outcome: Vitals.Outcome) -> void:
 		if body.vitals.armor[zone] < maxf(_character.armor_strengths[zone], 1.0) * CRACKS_BELOW:
 			_cracked |= 1 << zone
 			Sounds.main.play(&"ar_crack", blow.point)
-	if outcome.severed and Gore.cuts_off_limbs():
+	if not body.bleeds:
+		if outcome.severed and not outcome.died:
+			Sounds.main.play(&"d_bones", blow.point, -3.0, "b")
+	elif outcome.severed and Gore.cuts_off_limbs():
 		Sounds.main.play(&"go_head" if zone == BodyZone.Id.HEAD else &"go_limb", blow.point)
 	elif Gore.has_blood() and outcome.health_lost >= DEEP:
 		Sounds.main.play(&"go_splat", blow.point)
@@ -334,20 +365,30 @@ func _on_died() -> void:
 	_break_off(BREAKS_OFF)
 	if Sounds.main == null:
 		return
+	if not body.bleeds:
+		_play(&"d_bones")
+		return
 	# In a crowd not everyone gets a drum of their own.
 	var is_one_of_many: bool = _mover is WaveEnemy and not (_mover as WaveEnemy).kind.is_boss
 	_play(&"go_death", -10.0 if is_one_of_many else 0.0)
-	if _throat == Throat.WOMAN:
-		_play(&"vo_deathf")
-	elif _throat == Throat.BRUTE:
-		_play(&"vo_brute", 0.0, "a")
+	match _throat:
+		Throat.MAN:
+			_play(&"vo_deathm")
+		Throat.WOMAN:
+			_play(&"vo_deathf")
+		Throat.BRUTE:
+			_play(&"vo_brute", 0.0, "a")
+		Throat.CRITTER:
+			_play(&"vo_critter")
 
 
 # ---- Voices
 
 func _find_throat() -> Throat:
-	if not _character.has_human_body():
+	if not body.bleeds:
 		return Throat.NONE
+	if not _character.has_human_body():
+		return Throat.CRITTER
 	var definition: CharacterDefinition = _character.definition
 	var look: String = definition.get_meta(CharacterRecipe.LOOK, definition.display_name)
 	if _mover is WaveEnemy and (_mover as WaveEnemy).kind != null and (_mover as WaveEnemy).kind.is_boss:
@@ -362,6 +403,8 @@ func _shout() -> void:
 		_speak(&"vo_effortf")
 	elif _throat == Throat.BRUTE:
 		_speak(&"vo_brute")
+	elif _throat == Throat.CRITTER:
+		_speak(&"vo_critter")
 
 
 func _cry() -> void:
@@ -372,6 +415,8 @@ func _cry() -> void:
 			_speak(&"vo_painm")
 		Throat.BRUTE:
 			_speak(&"vo_brute")
+		Throat.CRITTER:
+			_speak(&"vo_critter")
 
 
 func _speak(key: StringName) -> void:
@@ -527,6 +572,22 @@ func _step_wing() -> void:
 		_wing_rose = false
 		_play(&"mv_wings")
 	_wing_at = at
+
+
+## Whoever runs out of stamina pants until they have caught their breath.
+func _step_breath() -> void:
+	var is_tired: bool = body.is_winded() and _throat in [Throat.MAN, Throat.WOMAN, Throat.BRUTE]
+	if is_tired and not _was_tired and not _mover is WaveEnemy:
+		_breath = Sounds.main.play(&"mv_breath", _middle())
+	elif _was_tired and not is_tired:
+		_calm_down(CALMS_DOWN)
+	_was_tired = is_tired
+
+
+func _calm_down(seconds: float) -> void:
+	if _breath != null:
+		_breath.fade(seconds)
+	_breath = null
 
 
 # ---- What only players hear about themselves

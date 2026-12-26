@@ -36,6 +36,9 @@ const PLACES: Array[String] = [
 ## What listens to whom, by class name.
 const LISTENERS: Dictionary[StringName, String] = {
 	&"FighterBody": "res://sound/fighter_sounds.gd",
+	&"SkeletonBody": "res://sound/fighter_sounds.gd",
+	&"Dragon": "res://sound/dragon_sounds.gd",
+	&"SuddenDeath": "res://sound/sudden_death_sounds.gd",
 	&"FinisherPlay": "res://sound/finisher_sounds.gd",
 	&"LoosePiece": "res://sound/landing_sounds.gd",
 	&"Ragdoll": "res://sound/landing_sounds.gd",

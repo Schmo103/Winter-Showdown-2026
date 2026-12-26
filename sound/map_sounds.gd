@@ -1,6 +1,6 @@
 class_name MapSounds
 extends Node
-## What a map sounds like: its wind, fires, bell, ravens and bones, and the drops of blood on its snow.
+## What a map sounds like: its wind, fires, bell, ravens, ice and bones, and the drops of blood on its snow.
 
 const WINDS: Dictionary[String, StringName] = {
 	"res://map/bell_gate/bell_gate.tscn": &"wo_bellgate",
@@ -14,6 +14,8 @@ const FIRE_PICTURE: String = "Brazier"
 ## Seconds between two calls of a raven, and two breaths of the dragon.
 const RAVEN: Vector2 = Vector2(22.0, 55.0)
 const DRAGON: Vector2 = Vector2(45.0, 100.0)
+## Seconds between two cracks of the ice far away.
+const ICE: Vector2 = Vector2(40.0, 95.0)
 ## The bell strikes at the far end of a swing in a strong gust, at most this often. See wind.gdshaderinc.
 const BELL_PAUSE: float = 14.0
 const BELL_LEANS: float = -0.86
@@ -58,6 +60,7 @@ var _bell: Node2D
 var _skull: Node2D
 var _raven_in: float = randf_range(RAVEN.x * 0.4, RAVEN.y)
 var _dragon_in: float = randf_range(DRAGON.x * 0.4, DRAGON.y)
+var _ice_in: float = randf_range(ICE.x * 0.4, ICE.y)
 var _bell_in: float = 4.0
 var _leaned: Vector2 = Vector2.ZERO
 var _since_drip: float = 0.0
@@ -117,6 +120,10 @@ func _process(delta: float) -> void:
 		if _raven_in <= 0.0:
 			_raven_in = randf_range(RAVEN.x, RAVEN.y)
 			Sounds.main.play(&"wo_raven", _find_middle() + Vector2(randf_range(-500.0, 500.0), 0.0))
+	_ice_in -= delta
+	if _ice_in <= 0.0:
+		_ice_in = randf_range(ICE.x, ICE.y)
+		Sounds.main.play(&"wo_ice", _find_middle() + Vector2(randf_range(-500.0, 500.0), 0.0))
 	if _skull != null:
 		_dragon_in -= delta
 		if _dragon_in <= 0.0:

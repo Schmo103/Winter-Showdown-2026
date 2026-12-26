@@ -8,6 +8,9 @@ extends Control
 ##
 ## Which fight that is, and how many it takes, is in [VersusSetup].
 
+## Somebody asked for what is not possible now, such as another character while ready.
+signal refused
+
 enum Command {
 	NONE, ACCEPT, BACK, PREVIOUS, NEXT, CREATE, STATS, COMPUTER, COMPUTER_PREVIOUS,
 	COMPUTER_NEXT, DIFFICULTY
@@ -227,7 +230,8 @@ func _obey(command: Command, kind: PlayerDevice.Kind, gamepad: int) -> void:
 	var computer: Place = _find_computer()
 	if own == null:
 		if command == Command.ACCEPT:
-			_join(kind, gamepad)
+			if not _join(kind, gamepad):
+				refused.emit()
 		elif command == Command.BACK:
 			_leave_to(VersusSetup.MENU)
 		elif command == Command.CREATE and _join(kind, gamepad):
@@ -245,7 +249,9 @@ func _obey(command: Command, kind: PlayerDevice.Kind, gamepad: int) -> void:
 		Command.BACK:
 			_step_back(own)
 		Command.PREVIOUS, Command.NEXT:
-			if not own.is_ready:
+			if own.is_ready:
+				refused.emit()
+			else:
 				_browse(own, 1 if command == Command.NEXT else -1)
 		Command.COMPUTER_PREVIOUS, Command.COMPUTER_NEXT:
 			if computer != null:
