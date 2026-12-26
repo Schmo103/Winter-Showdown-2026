@@ -41,6 +41,12 @@
 [ext_resource type="Texture2D" path="res://map/bell_gate/textures/crag.png" id="38_0jv75"]
 [ext_resource type="Texture2D" path="res://map/bell_gate/textures/terrace.png" id="39_ksmgj"]
 [ext_resource type="Shader" path="res://map/bell_gate/glow.gdshader" id="40_nojqx"]
+[ext_resource type="Script" path="res://map/red_moon/red_moon.gd" id="red_moon"]
+[ext_resource type="Shader" path="res://map/red_moon/red_moon.gdshader" id="red_moon_shader"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/sky.png" id="red_moon_sky"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/moon.png" id="red_moon_moon"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/clouds.png" id="red_moon_clouds"]
+[ext_resource type="Texture2D" path="res://map/red_moon/textures/land.png" id="red_moon_land"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kl1et"]
 shader = ExtResource("2_my3x5")
@@ -203,6 +209,13 @@ height = 8
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_red_moon"]
+shader = ExtResource("red_moon_shader")
+shader_parameter/sky = ExtResource("red_moon_sky")
+shader_parameter/moon = ExtResource("red_moon_moon")
+shader_parameter/clouds = ExtResource("red_moon_clouds")
+shader_parameter/land = ExtResource("red_moon_land")
 
 [node name="BellGate" type="Node2D" unique_id=15735458]
 texture_filter = 4
@@ -427,6 +440,11 @@ whole = Rect2(0, 0, 3600, 1472)
 pieces = PackedInt32Array(72, 48, 48, 1368, 48, 72, 24, 1344, 120, 72, 24, 1344, 24, 96, 24, 1320, 144, 96, 48, 1320, 3432, 96, 96, 1320, 0, 120, 24, 1296, 192, 120, 24, 1296, 3408, 120, 24, 1296, 3528, 120, 24, 1296, 216, 144, 24, 1272, 3360, 144, 48, 1272, 3552, 144, 24, 1272, 240, 168, 24, 1248, 3576, 168, 24, 1248, 264, 192, 24, 1224, 3336, 192, 24, 1224, 288, 216, 24, 1200, 3288, 216, 48, 1200, 312, 240, 24, 1176, 3264, 240, 24, 1176, 336, 264, 24, 1152, 3192, 264, 72, 1152, 360, 288, 48, 1128, 3168, 288, 24, 1128, 408, 312, 96, 1104, 3144, 312, 24, 1104, 504, 336, 24, 1080, 3072, 336, 72, 1080, 528, 360, 24, 1056, 552, 384, 72, 1032, 3024, 384, 48, 1032, 624, 408, 24, 1008, 3000, 408, 24, 1008, 648, 432, 24, 984, 2928, 432, 72, 984, 672, 480, 144, 936, 2712, 480, 48, 936, 2832, 480, 96, 936, 816, 504, 72, 912, 2664, 504, 48, 912, 2760, 504, 24, 912, 2808, 504, 24, 912, 888, 528, 72, 888, 2568, 528, 72, 888, 2784, 528, 24, 888, 960, 552, 96, 864, 2496, 552, 72, 864, 2640, 552, 24, 864, 1056, 576, 24, 840, 2472, 576, 24, 840, 1080, 600, 24, 816, 2448, 600, 24, 816, 1104, 624, 48, 792, 2304, 624, 144, 216, 1152, 648, 96, 696, 1968, 648, 48, 192, 2160, 648, 144, 192, 1248, 672, 72, 168, 1920, 672, 48, 168, 2016, 672, 48, 168, 2136, 672, 24, 168, 1320, 696, 48, 144, 1896, 696, 24, 144, 2064, 696, 72, 144, 1368, 720, 144, 120, 1848, 720, 48, 120, 1512, 744, 24, 96, 1608, 744, 48, 96, 1824, 744, 24, 96, 1536, 768, 72, 72, 1656, 768, 24, 72, 1800, 768, 24, 72, 1680, 792, 48, 48, 1752, 792, 48, 48, 1728, 816, 24, 24, 1248, 840, 24, 480, 2376, 840, 72, 528, 2352, 864, 24, 504, 2328, 888, 24, 456, 2280, 912, 48, 312, 2256, 936, 24, 240, 1272, 960, 48, 336, 1320, 984, 48, 264, 2304, 1224, 24, 96, 1320, 1248, 24, 24, 1272, 1296, 24, 24, 1152, 1344, 72, 72, 2400, 1368, 48, 48)
 seen_from = Rect2(-560, -480, 1120, 430)
 most_view = Vector2(980, 560)
+
+[node name="RedMoon" type="Node2D" parent="." node_paths=PackedStringArray("backdrop")]
+material = SubResource("ShaderMaterial_red_moon")
+script = ExtResource("red_moon")
+backdrop = NodePath("../Backdrop")
 
 [node name="Scenery" type="Node2D" parent="." unique_id=2005333293]
 

@@ -19,6 +19,15 @@ It is drawn behind the fighters. The backdrop follows whichever `Camera2D` is cu
 
 Its pieces are made with `map/tools/bake_wyrms_rest.gd` and its land with `map/tools/paint_wyrms_rest.py`, which work like the tools below. The rock is painted to fit the collision, so after moving ground change `GROUND` in the painting script as well. It borrows the sky, wind, fire, pines and snow from `bell_gate`, so keep that folder.
 
+## The night of the red moon
+
+Some finishers turn day into night, see the act `shade` in `combat/finishers`. `red_moon/red_moon.gd` (`RedMoon`) does it on both maps: the moon burns through the sky, the night bursts out of it over the whole screen, and it is sucked back in when the finisher ends or is stopped. Whoever wants it calls `come` and later `go`; it is night while anyone does.
+
+- It takes the place of the node set as `backdrop`, so by day it costs nothing. A new map needs one `RedMoon` right after its backdrop, set up like in the other two.
+- The night is one shader over four pictures: sky, moon, clouds and land. It keeps its size on the screen however close the camera is. `python map/tools/paint_red_moon.py` paints them, with the valley of the main menu.
+- Whatever has no material in the arena gets `night_paint.gdshader` for as long as it lasts. A shader of the arena has to include `night.gdshaderinc` and call `at_night`, like `flutter` and `swing`, and be in `RedMoon.KNOWING`. Fire, smoke and snow stay as they are.
+- `COMES_IN` and `GOES_IN` are its times. The shape and colors of its edge are in `night.gdshaderinc`.
+
 The rest of this page is about the Bell Gate.
 
 ## Backdrop
