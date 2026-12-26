@@ -29,7 +29,7 @@ const ACTS: Dictionary[StringName, StringName] = {
 	&"drop": &"_drop", &"throw": &"_drop", &"freeze": &"_freeze", &"things": &"_add_things",
 	&"stroke": &"_add_stroke", &"bolt": &"_add_bolts", &"chain": &"_add_chain", &"ghost": &"_leave_ghost",
 	&"trail": &"_start_trail", &"stream": &"_start_stream", &"fly_to": &"_fly_to", &"remove": &"_remove",
-	&"shade": &"_shade_to", &"order": &"_order", &"tint": &"_tint_streak", &"color": &"_color",
+	&"order": &"_order", &"tint": &"_tint_streak", &"color": &"_color",
 	&"weapon": &"_show_weapon", &"pause": &"_pause",
 	&"wolf": &"_call_wolf",
 }
@@ -92,8 +92,6 @@ var _ticks: int = 0
 var _front: FinisherEffects = FinisherEffects.new()
 var _back: FinisherEffects = FinisherEffects.new()
 var _ghosts: FinisherGhosts = FinisherGhosts.new()
-## The night of the map, if it has one.
-var _night: RedMoon
 var _wolf: SpiritWolf
 
 
@@ -130,7 +128,6 @@ func _ready() -> void:
 	_front.z_index = FRONT
 	_back.z_index = BACK
 	add_child(_ghosts)
-	_night = RedMoon.find(get_tree())
 	attacker.body.restored.connect(_let_go_of_all)
 	attacker.body.died.connect(_let_go_of_all)
 	attacker.take(self)
@@ -325,7 +322,6 @@ func _fade() -> void:
 	_next = finisher.cues.size()
 	_trails.clear()
 	_streams.clear()
-	_shade_to({"strength": 0.0})
 	_front.fade()
 	_back.fade()
 	if _wolf != null:
@@ -616,16 +612,6 @@ func _show_weapon(settings: Dictionary) -> void:
 		attacker.character.show_weapon_again()
 	else:
 		attacker.character.hide_weapon(settings.get("chain", false))
-
-
-## strength: brings the night of the [RedMoon], and takes it back at 0.
-func _shade_to(settings: Dictionary) -> void:
-	if _night == null:
-		return
-	if float(settings.strength) > 0.0:
-		_night.come(self)
-	else:
-		_night.go(self)
 
 
 # ---- Things and magic

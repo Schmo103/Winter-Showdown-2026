@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://survival/wave_enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://sudden_death/skeletons/skeleton.gd" id="2_skeleton"]
+[ext_resource type="Script" path="res://sudden_death/skeletons/skeleton_character.gd" id="3_char"]
+[ext_resource type="Script" path="res://sudden_death/skeletons/skeleton_body.gd" id="4_body"]
+
+[node name="Skeleton" instance=ExtResource("1_enemy")]
+script = ExtResource("2_skeleton")
+
+[node name="Character" parent="."]
+script = ExtResource("3_char")
+
+[node name="Body" parent="."]
+script = ExtResource("4_body")
+bleeds = false

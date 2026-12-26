@@ -3,7 +3,7 @@ extends RefCounted
 ## One kind of enemy: how it looks, and how strong, quick and clever it is.
 
 var label: String = ""
-## Characters it can look like, by their file name. Those with little cloth cost the least time.
+## Characters it can look like, by their file name, or by their whole path if they are not among the characters. Those with little cloth cost the least time.
 var looks: Array[String] = []
 var health: float = 50.0
 ## Share of the damage a player does with the same weapon.
@@ -28,7 +28,7 @@ static func all() -> Array[EnemyKind]:
 
 
 static func path_of(look: String) -> String:
-	return "res://characters/%s.tres" % look
+	return look if look.begins_with("res://") else "res://characters/%s.tres" % look
 
 
 static func raider() -> EnemyKind:

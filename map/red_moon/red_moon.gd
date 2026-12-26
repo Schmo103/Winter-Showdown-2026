@@ -1,6 +1,6 @@
 class_name RedMoon
 extends Node2D
-## The night with the red moon that some finishers bring, see [FinisherPlay].
+## The night with the red moon that sudden death brings, see [SuddenDeath].
 ##
 ## The moon burns through the sky, and the night bursts out of it over the whole screen. When nobody wants it any
 ## more it is sucked back into the moon, from wherever it had got to. A map has one, right behind its backdrop:

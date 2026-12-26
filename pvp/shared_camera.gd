@@ -6,6 +6,10 @@ extends Camera2D
 
 ## Room beside the outer fighters, and above and below them, in pixels.
 const ROOM: Vector2 = Vector2(210.0, 130.0)
+## How far around the fighters a guest makes the camera look, in pixels.
+const GUEST_ROOM: Vector2 = Vector2(260.0, 120.0)
+## How fast it turns to a guest and away again.
+const GUEST_RATE: float = 2.0
 ## From the feet of a fighter to the middle of the body.
 const MIDDLE: Vector2 = Vector2(0.0, -60.0)
 
@@ -19,10 +23,14 @@ const MIDDLE: Vector2 = Vector2(0.0, -60.0)
 @export_range(0.5, 30.0, 0.5) var zoom_in_stiffness: float = 2.0
 
 var targets: Array[Node2D] = []
+## Someone who should be seen too, as long as that does not take the camera far away from the targets.
+var guest: Node2D
 
 ## Where the targets stood in the last two physics steps.
 var _last_feet: PackedVector2Array = []
 var _feet: PackedVector2Array = []
+## What the guest adds to each side of the space of the fighters: left, top, right, bottom.
+var _guest_room: Vector4 = Vector4.ZERO
 
 
 func _ready() -> void:
@@ -35,6 +43,7 @@ func _ready() -> void:
 func snap() -> void:
 	_read_feet()
 	_last_feet = _feet
+	_guest_room = Vector4.ZERO
 	_look(1.0, 1.0)
 
 
@@ -46,6 +55,7 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
 	if _feet.is_empty() or _last_feet.size() != _feet.size():
 		return
+	_make_room_for_guest(1.0 - exp(-GUEST_RATE * delta))
 	var is_going_out: bool = _wanted_zoom(_find_box()) < zoom.x
 	var zoom_rate: float = zoom_out_stiffness if is_going_out else zoom_in_stiffness
 	_look(1.0 - exp(-stiffness * delta), 1.0 - exp(-zoom_rate * delta))
@@ -79,8 +89,24 @@ func _wanted_zoom(box: Rect2) -> float:
 	return clampf(minf(room.x, room.y), farthest_zoom, nearest_zoom)
 
 
-## Returns the space the fighters take up as they are drawn now.
+func _make_room_for_guest(share: float) -> void:
+	var wanted: Vector4 = Vector4.ZERO
+	if guest != null:
+		var box: Rect2 = _find_fighters()
+		var place: Vector2 = guest.global_position + MIDDLE
+		wanted.x = clampf(box.position.x - place.x, 0.0, GUEST_ROOM.x)
+		wanted.y = clampf(box.position.y - place.y, 0.0, GUEST_ROOM.y)
+		wanted.z = clampf(place.x - box.end.x, 0.0, GUEST_ROOM.x)
+	_guest_room = _guest_room.lerp(wanted, share)
+
+
+## Returns the space that has to be in the picture.
 func _find_box() -> Rect2:
+	return _find_fighters().grow_individual(_guest_room.x, _guest_room.y, _guest_room.z, _guest_room.w)
+
+
+## Returns the space the fighters take up as they are drawn now.
+func _find_fighters() -> Rect2:
 	var share: float = Engine.get_physics_interpolation_fraction()
 	var box: Rect2 = Rect2(_last_feet[0].lerp(_feet[0], share) + MIDDLE, Vector2.ZERO)
 	for index: int in range(1, _feet.size()):

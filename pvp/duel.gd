@@ -23,12 +23,17 @@ const START_SIGN_TIME: float = 0.7
 ## How long the controls stay on the screen in the first fight. After that, pausing shows them.
 const HELP_TIME: float = 6.0
 const ROUND_OVER_TIME: float = 3.2
+## How long the words stay that sudden death begins with.
+const SUDDEN_DEATH_SIGN_TIME: float = 2.2
+const SUDDEN_DEATH_CLOTH: Color = Color(0.5, 0.06, 0.09)
 ## Most ticks the game catches up at once after a slow frame. With more, the catching up makes the
 ## next frame slow too, and one hitch turns into a row of them.
 const MOST_TICKS_AT_ONCE: int = 4
 
 ## Below this height a fighter is lost.
 @export var fall_limit: float = 260.0
+## A fight that goes on for longer than this turns into [SuddenDeath].
+@export_range(5.0, 600.0, 1.0, "suffix:s") var sudden_death_after: float = 45.0
 
 var phase: Phase = Phase.COUNTDOWN
 var score: MatchScore
@@ -41,6 +46,7 @@ var _phase_time: float = 0.0
 ## Where the fighters start, from left to right.
 var _places: PackedVector2Array = []
 var _panels: Array[FighterPanel] = []
+var _sudden_death: SuddenDeath = SuddenDeath.new()
 var _usual_ticks_at_once: int = Engine.max_physics_steps_per_frame
 
 @onready var _camera: SharedCamera = $Camera
@@ -63,6 +69,8 @@ func _ready() -> void:
 	for seat: VersusSetup.Seat in VersusSetup.seats:
 		_add_panel()
 		_add_fighter(seat)
+	add_child(_sudden_death)
+	_sudden_death.build(_fighters, _bodies, fall_limit)
 	_pause_menu.opened.connect(_hit_view.let_go)
 	_pause_menu.opened.connect(_help.show)
 	_pause_menu.resumed.connect(_help.hide)
@@ -99,10 +107,12 @@ func _physics_process(delta: float) -> void:
 			if _phase_time >= COUNTDOWN_TIME:
 				_begin_fight()
 		Phase.FIGHT:
-			if _phase_time >= START_SIGN_TIME:
-				_banner.text = ""
+			_step_signs()
 			if _phase_time >= HELP_TIME:
 				_help.hide()
+			if _phase_time >= sudden_death_after and not _sudden_death.is_on:
+				_begin_sudden_death()
+			_camera.guest = _sudden_death.get_dragon()
 			_point_out_opponents()
 			if _find_standing().size() <= 1:
 				_end_round()
@@ -183,7 +193,7 @@ func _prepare_computer(dummy: Dummy) -> void:
 func _point_out_opponents() -> void:
 	for fighter: FighterController in _fighters:
 		if fighter is Dummy:
-			(fighter as Dummy).choose_opponent(_bodies)
+			(fighter as Dummy).choose_opponent(_bodies + _sudden_death.get_foes())
 
 
 ## Returns the players whose fighters are alive.
@@ -197,6 +207,7 @@ func _find_standing() -> Array[int]:
 
 func _start_round() -> void:
 	_set_phase(Phase.COUNTDOWN)
+	_sudden_death.clear()
 	_splatter.clear()
 	for piece: Node in get_tree().get_nodes_in_group(LoosePiece.GROUP):
 		piece.queue_free()
@@ -249,8 +260,24 @@ func _begin_fight() -> void:
 			(_fighters[index] as Dummy).mode = Dummy.Mode.ATTACK
 
 
+## The fight has gone on for too long. From now on nobody is safe.
+func _begin_sudden_death() -> void:
+	_sudden_death.begin()
+	_banner.tint = SUDDEN_DEATH_CLOTH
+	_banner.text = "Sudden death"
+
+
+## Takes the words away that a fight and sudden death begin with.
+func _step_signs() -> void:
+	var since: float = _phase_time - sudden_death_after
+	if _phase_time >= START_SIGN_TIME and (since < 0.0 or since >= SUDDEN_DEATH_SIGN_TIME):
+		_banner.text = ""
+
+
 func _end_round() -> void:
 	_help.hide()
+	_sudden_death.stand_down()
+	_camera.guest = null
 	var standing: Array[int] = _find_standing()
 	var winner: int = MatchScore.NOBODY if standing.is_empty() else standing[0]
 	score.finish_round(winner)

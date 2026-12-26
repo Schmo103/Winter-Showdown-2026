@@ -131,6 +131,8 @@ const CRACKS_BELOW: float = 0.5
 @export var rules: CombatRules
 ## Fighters of the same team can't hurt each other. Those of team 0 are on their own.
 @export var team: int = 0
+## Bones have no blood in them. Where they are hit, they chip.
+@export var bleeds: bool = true
 
 var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
@@ -1875,6 +1877,10 @@ func _show_blow(blow: Blow, outcome: Vitals.Outcome, on_armor: bool) -> void:
 	if wounds < (6.0 if on_armor else 1.0):
 		return
 	_open_zone = zone
+	if not bleeds:
+		if _splatter != null:
+			_splatter.chip(blow.point, blow.direction * 170.0 + Vector2(0.0, -70.0), clampi(roundi(wounds * 0.4), 4, 14))
+		return
 	if not Gore.has_blood():
 		if _splatter != null:
 			var count: int = clampi(roundi(wounds * 0.4), 4, 14)
@@ -1912,7 +1918,7 @@ func _lose_limb(blow: Blow) -> void:
 	else:
 		_drop_held(zone.id, blow, spin)
 		character.let_limb_hang(zone.id)
-	if _splatter != null:
+	if _splatter != null and bleeds:
 		_splatter.bleed(blow.point, blow.direction * 330.0 + Vector2(0.0, -120.0), 36, 1.3, 1.6)
 	var definition: CharacterDefinition = character.definition
 	if BodyZone.WEAPON_ARM.has(zone.id):
@@ -2021,7 +2027,7 @@ func _start_over() -> void:
 
 ## Blood that keeps coming: spurts from stumps and drips from wounds.
 func _show_bleeding(delta: float) -> void:
-	if _splatter == null:
+	if _splatter == null or not bleeds:
 		return
 	_spurt_time += delta
 	for zone: int in _spurts.keys():
