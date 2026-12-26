@@ -6,7 +6,7 @@ One to four players fight waves of enemies together. Start it with "Survive the 
 
 1. Everyone gets ready for two seconds, then the enemies come in, a few at a time.
 2. A player who dies stays down until the wave is over. Falling into the pit is death too.
-3. Once all enemies are dead, everyone picks one of three buffs with their own device. After 60 seconds the marked one is taken.
+3. Once all enemies are dead, everyone picks one of three buffs with their own device. After 60 seconds the marked one is taken. No enemy comes in until everyone has picked.
 4. The dead come back, everyone is healed and has their armor and limbs again, and the next wave starts.
 
 The run ends when all players are down. Players can't hurt each other, and neither can enemies.
