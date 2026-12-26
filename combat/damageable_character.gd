@@ -7,7 +7,8 @@ extends FighterCharacter
 ## It works on a copy of the [CharacterDefinition], so saved characters never change. What
 ## counts as armor is read from the drawing: every part in one of the colors in
 ## [member CombatRules.materials]. The part lowest down on each bone is the body itself and
-## stays, however it is colored. Everything over it comes off when the armor breaks.
+## stays, however it is colored. Everything over it comes off when the armor breaks, but never the
+## last thing that covers the chest.
 ##
 ## The addon has no way to change a single part of a built character, so this reaches into
 ## [member _layers] and the renderers. Look here first if an update of the addon breaks it.
@@ -1140,6 +1141,8 @@ func _find_armor() -> void:
 			elif is_metal:
 				plates.append(part)
 				is_below_plate = true
+		if zone.id == BodyZone.Id.TORSO:
+			_keep_chest(plates, mail)
 		if zone.id == BodyZone.Id.HEAD:
 			# A bare skull or beak is a face, not a helmet.
 			var face: Array[BodyPart] = plates.filter(
@@ -1159,6 +1162,30 @@ func _find_armor() -> void:
 		armor_strengths[zone.id] = strength
 		if body != null and not plates.is_empty():
 			_add_bare_limb(zone, body, plates)
+
+
+## Moves the innermost of [param plates] on the torso to [param mail], which stays on, if there would be
+## no chest without it. The hips are part of the torso, so they can be the lowest part of it.
+func _keep_chest(plates: Array[BodyPart], mail: Array[BodyPart]) -> void:
+	var torso: BodyZone = BodyZone.all()[BodyZone.Id.TORSO]
+	var middle: Vector2 = torso.start.lerp(torso.end, 0.5)
+	var side: Vector2 = Vector2(torso.radius * 0.45, 0.0)
+	var covers_chest: Callable = func(part: BodyPart) -> bool:
+		return [middle - side, middle, middle + side].all(
+			func(place: Vector2) -> bool: return _covers(part, torso.id, place)
+		)
+	for part: BodyPart in _zone_parts[torso.id]:
+		# Capes and the lining of coats hang behind the body. Those on the shoulders swing aside.
+		var is_chest: bool = part.group == &"torso" and part.z_index >= 0 and part.visible
+		if is_chest and not plates.has(part) and covers_chest.call(part):
+			return
+	var kept: int = plates.find_custom(covers_chest)
+	if kept < 0:
+		return
+	mail.append(plates.pop_at(kept))
+	# Its buckles and trims stay with it.
+	while kept < plates.size() and plates[kept].flush:
+		mail.append(plates.pop_at(kept))
 
 
 ## Adds a limb to show once [param plates] are gone, where nothing else is drawn under them.
