@@ -177,7 +177,7 @@ B shows the shapes that can be hit, the line of each weapon and where a blow is 
 - It punishes blows that missed, and anyone who was parried, kicked open or knocked down. It goes on after a hit and steps out after a blocked blow.
 - It answers blows with a block, a parry, a step back, or not at all, and backs off when it is tired. It is no wall: while nothing comes, its guard is up only now and then (`guard_shares`), it reads some blows wrong (`misread_share`), every block in a row makes the next one less likely (`BLOCKS_TIRE`), and it seldom gets out of a combo once the first blow hit (`escape_share`).
 - It kicks a guard open (`kick_share`) and follows up, and kicks back in time now and then (`kick_back_share`).
-- It goes on with the combos of its weapon after each hit (`combo_share`), up to the finisher. It reads the next button from `Combo.get_next`, so changed combos need nothing here, as long as every step is a blow or a kick.
+- It goes on with the combos of its weapon after each hit (`combo_share`), up to the finisher. Some combos begin with a block, and now and then it answers one that way (`counter_share`). It reads the next button from `Combo.get_next`, so changed combos need nothing here.
 - It runs after an opponent who is far away and follows them onto other platforms. It jumps, drops, climbs ladders and walls and pulls itself up on edges, and does not always take the same way.
 - It rolls or jumps past the opponent to strike from behind, more often if they block a lot or if it stands with its back to an edge. It also dodges blows that way, jumps back after an attack, and rolls away while it gets up.
 - In defend mode it holds its ground and only strikes back. It does not follow onto other platforms.

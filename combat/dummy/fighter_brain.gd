@@ -38,6 +38,10 @@ const GUARD_HEIGHTS: Vector3 = Vector3(22.0, 60.0, 88.0)
 ## fresh again.
 const BLOCKS_TIRE: float = 0.72
 const FRESH_AFTER: float = 2.5
+## The least and the most time that it takes to go on with a combo after a block.
+const COUNTERS_IN: Vector2 = Vector2(0.12, 0.35)
+## How much further than usual it does that from, in pixels, as whoever was blocked can't get away.
+const LUNGES: float = 25.0
 ## How much more it likes a blow that begins a combo.
 const LIKES_COMBOS: float = 1.35
 ## Distances from which it jumps over the opponent, in pixels.
@@ -93,6 +97,9 @@ class Sight:
 @export var longest_series: int = 3
 ## How often it goes on with a combo after each hit of it.
 @export_range(0.0, 1.0, 0.01) var combo_share: float = 0.5
+## How often it answers a block with the combo of its weapon that begins with one. Whoever was blocked can do
+## nothing about it.
+@export_range(0.0, 1.0, 0.01) var counter_share: float = 0.35
 ## How often it kicks someone who holds their guard up.
 @export_range(0.0, 1.0, 0.01) var kick_share: float = 0.5
 @export_group("Defending")
@@ -183,6 +190,8 @@ var _since_block: float = 0.0
 var _misread_as: int = -1
 ## Whether it goes on with its combo.
 var _goes_on: bool = false
+## Time until it goes on with a combo after a block, or below 0.
+var _counter_in: float = -1.0
 ## Time until it kicks back, or below 0.
 var _kick_back_in: float = -1.0
 ## True once it has thought again about the blow it chose, because of the guard in its way.
@@ -207,6 +216,7 @@ func reset() -> void:
 	_mood_left = 0.0
 	_blocks_in_a_row = 0
 	_goes_on = false
+	_counter_in = -1.0
 	_kick_back_in = -1.0
 	if footwork != null:
 		footwork.stop()
@@ -255,7 +265,7 @@ func think(delta: float, energy: float) -> void:
 		_go_on_with_combo(delta)
 		return
 	_goes_on = false
-	if _roll_up(sight):
+	if _counter(sight, gap, delta) or _roll_up(sight):
 		return
 	if _go_after(sight, gap, delta):
 		return
@@ -361,6 +371,20 @@ func _go_on_with_combo(delta: float) -> void:
 		return
 	next_in_combo = body.combo.get_next()
 	_move_mouse(other.get_zone_place(_target) + Vector2(0.0, _error), delta)
+
+
+## Goes on from a block with the combo that begins with one. Returns whether it is about to.
+func _counter(sight: Sight, gap: float, delta: float) -> bool:
+	if _counter_in < 0.0 or not body.combo.is_after_block() or gap > _reach_of(body) + LUNGES:
+		_counter_in = -1.0
+		return false
+	_move_mouse(_target_place(sight), delta)
+	_counter_in = maxf(_counter_in - delta, 0.0)
+	# It keeps its guard up until then.
+	blocks = true
+	if _counter_in <= 0.0:
+		next_in_combo = body.combo.get_next()
+	return true
 
 
 ## Thinks from time to time about whether to hold the guard up, and guesses how high.
@@ -765,23 +789,30 @@ func _on_landed(landed: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> v
 	match landed.result:
 		Blow.Result.HIT:
 			_in_a_row += 1
+			if _keeps_combo():
+				return
 			if landed.kind == AttackBook.Kind.KICK:
 				_follow_kick()
-				return
-			_goes_on = body.combo.get_next() >= 0 and randf() < combo_share * _traits.offense
-			if _goes_on:
-				_target = TARGETS.pick_random()
-				_plan = Plan.GO_IN
 				return
 			if _in_a_row < longest_series and randf() < follow_up_share:
 				_plan = Plan.GO_IN
 				return
 			_step_out()
 		Blow.Result.BROKE_GUARD:
-			_follow_kick()
+			if not _keeps_combo():
+				_follow_kick()
 		_:
 			_their_blocking = lerpf(_their_blocking, 1.0, 0.25)
 			_step_out()
+
+
+## Decides whether to go on with the combo that just hit.
+func _keeps_combo() -> bool:
+	_goes_on = body.combo.get_next() >= 0 and randf() < combo_share * _traits.offense
+	if _goes_on:
+		_target = TARGETS.pick_random()
+		_plan = Plan.GO_IN
+	return _goes_on
 
 
 ## Whoever is kicked can do nothing for a moment, which is the time for a combo.
@@ -797,6 +828,9 @@ func _on_struck(landed: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> v
 	if landed.result in [Blow.Result.BLOCKED, Blow.Result.PARRIED]:
 		_blocks_in_a_row += 1
 		_since_block = 0.0
+		if body.combo.is_after_block() and randf() < counter_share * _traits.offense:
+			_target = TARGETS.pick_random()
+			_counter_in = randf_range(COUNTERS_IN.x, COUNTERS_IN.y)
 	elif landed.kind == AttackBook.Kind.KICK and randf() < kick_back_share * _traits.offense:
 		var window: Vector2 = body.rules.kick_back_window
 		_kick_back_in = randf_range(window.x + 0.02, window.y - 0.03)

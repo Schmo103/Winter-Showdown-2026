@@ -209,7 +209,11 @@ func _go_on_with_combo() -> void:
 	if brain.next_in_combo == FighterBrain.NO_BLOW or body.combo.get_next() < 0:
 		_follow_up = null
 		return
-	if _follow_up == null and character.get_action_time() >= character.get_action().strike_from:
+	# After a block nothing plays that it would have to wait for.
+	var is_due: bool = body.combo.is_after_block()
+	if not is_due:
+		is_due = character.get_action_time() >= character.get_action().strike_from
+	if _follow_up == null and is_due:
 		var clip: ActionClip = body.pick_blow(brain.next_in_combo)
 		if _book.follows(clip):
 			_follow_up = clip

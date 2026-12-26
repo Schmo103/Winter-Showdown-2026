@@ -58,6 +58,7 @@ func become(new_kind: EnemyKind) -> void:
 	brain.mobility = kind.mobility
 	brain.attacker_answers = Vector3(0.45, 0.1 * kind.skill, 0.2) * kind.answers * 1.3
 	brain.combo_share = 0.7 * kind.skill
+	brain.counter_share = 0.5 * kind.skill
 	brain.kick_back_share = 0.4 * kind.skill
 	brain.escape_share = 0.4 * kind.answers
 	brain.defender_answers = Vector3(0.58, 0.2 * kind.skill, 0.1) * kind.answers * 1.1
