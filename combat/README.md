@@ -162,7 +162,7 @@ Whoever is hit loses the blow they were striking and can do nothing for a moment
 
 `FightCues` shows one sign for each blow, where it landed: a red splash for a hit, a wall of pale splinters for a block, a big blue star of ice for a parry, a ring with "Armor", "Guard broken" or "Stunned", and a small "Miss". They are painted strips in `effects/`, made by `tools/paint_effects.py`: thick ink, few big shapes and flat tones. The part that was hit lights up, and so does the weapon or shield that blocked.
 
-`ReachCursor` is the dot. It shows where the blow that the mouse picks would land on the opponent nearby, for a combo the next one. The ring is whole when the blow reaches them from here and broken when it does not. A claw above or below it stands for a heavy. From the first moment of a heavy a dark red band closes in around the ring, for every fighter whose dot is shown. `LockMark` is the bracket at the feet of the opponent they are locked on to.
+`ReachCursor` is the dot. It shows where the blow that the mouse picks would land on the opponent nearby, for a combo the next one. The ring is whole when the blow reaches them from here and broken when it does not. A claw above or below it stands for a heavy. From the first moment of a heavy a dark red band closes in around the ring, for every fighter whose dot is shown. On a phone or a tablet all of this is bigger, and the band starts from further out, than on a computer. `LockMark` is the bracket at the feet of the opponent they are locked on to.
 
 ## Seeing why
 

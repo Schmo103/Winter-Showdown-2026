@@ -27,6 +27,9 @@ enum Mark { NEAR, FAR, CLAW }
 ## that is on its way.
 const SIZE: float = 38.0
 const STRIKING_SIZE: float = 50.0
+## Those are for a phone or a tablet. Everywhere else, where the screen is much bigger, all of it is this much
+## smaller.
+const BIG_SCREEN_SHARE: float = 0.8
 ## The claw, compared to the ring, and how far from its middle it is.
 const CLAW_SIZE: float = 0.72
 const CLAW_AWAY: float = 0.86
@@ -36,6 +39,7 @@ const BAND_AWAY: float = 0.54
 const BAND_WIDTH: float = 0.09
 const BAND_EDGE: float = 0.05
 const BAND_FROM: float = 0.9
+const BIG_SCREEN_BAND_FROM: float = 0.4
 const BAND_CLOSES: float = 9.0
 const BAND: Color = Color(0.72, 0.13, 0.2)
 const INK: Color = Color(0.02, 0.02, 0.05, 0.95)
@@ -65,6 +69,8 @@ var _off: Vector2 = Vector2.ZERO
 var _lock_mark: LockMark
 ## How far the band of a heavy blow still is from closed, from 1 to 0.
 var _open: float = 0.0
+var _share: float = 1.0 if TouchScreen.is_main() else BIG_SCREEN_SHARE
+var _band_from: float = BAND_FROM if TouchScreen.is_main() else BIG_SCREEN_BAND_FROM
 ## Whether there was a tick since the place was looked for.
 var _is_late: bool = true
 
@@ -146,7 +152,7 @@ func _draw() -> void:
 	if not _is_shown:
 		return
 	var pixel: float = 1.0 / get_canvas_transform().get_scale().x
-	var size: float = (STRIKING_SIZE if _is_striking else SIZE) * pixel
+	var size: float = (STRIKING_SIZE if _is_striking else SIZE) * _share * pixel
 	_draw_mark(Mark.NEAR if _is_near else Mark.FAR, Vector2.ZERO, size)
 	if AttackBook.is_heavy(_kind):
 		_draw_band(size)
@@ -156,7 +162,7 @@ func _draw() -> void:
 
 ## A heavy blow is told from a light one at a glance, from the moment that it is wound up.
 func _draw_band(size: float) -> void:
-	var away: float = size * BAND_AWAY * (1.0 + _open * BAND_FROM)
+	var away: float = size * BAND_AWAY * (1.0 + _open * _band_from)
 	var width: float = size * BAND_WIDTH
 	var fade: Color = Color(1.0, 1.0, 1.0, 1.0 - _open * 0.6)
 	draw_arc(Vector2.ZERO, away, 0.0, TAU, 40, INK * fade, width + size * BAND_EDGE * 2.0, true)
