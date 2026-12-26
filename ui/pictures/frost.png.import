@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0fr2khpxik2q"
-path="res://.godot/imported/frost.png-1b9ce25ba5023c124bfe5e20aa8c12d4.ctex"
+path.bptc="res://.godot/imported/frost.png-1b9ce25ba5023c124bfe5e20aa8c12d4.bptc.ctex"
+path.astc="res://.godot/imported/frost.png-1b9ce25ba5023c124bfe5e20aa8c12d4.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://ui/pictures/frost.png"
-dest_files=["res://.godot/imported/frost.png-1b9ce25ba5023c124bfe5e20aa8c12d4.ctex"]
+dest_files=["res://.godot/imported/frost.png-1b9ce25ba5023c124bfe5e20aa8c12d4.bptc.ctex", "res://.godot/imported/frost.png-1b9ce25ba5023c124bfe5e20aa8c12d4.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

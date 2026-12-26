@@ -1,12 +1,14 @@
 class_name PauseMenu
 extends HungSlab
 ## Stops the fight and offers what can be done, also once the match is over. The mouse, the arrow
-## keys and every controller work in it. Frost creeps over the screen while the fight stands still.
+## keys and every controller work in it. Ice closes in on the screen while the fight stands still.
 
 signal resumed
 signal opened
 
-const FROST_TIME: float = 0.35
+const FREEZE_TIME: float = 0.7
+## The last ice has to lose its white too, see ice.gdshader.
+const FROZEN: float = 1.2
 
 @export var title: Label
 @export var resume_button: Button
@@ -70,8 +72,8 @@ func open(heading: String, is_final: bool = false) -> void:
 
 
 func _let_freeze() -> void:
-	frost.modulate.a = 0.0
-	create_tween().tween_property(frost, ^"modulate:a", 1.0, FROST_TIME)
+	var freeze: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	freeze.tween_property(frost.material, ^"shader_parameter/grown", FROZEN, FREEZE_TIME).from(0.0)
 
 
 func close() -> void:

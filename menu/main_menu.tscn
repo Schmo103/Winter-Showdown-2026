@@ -3,7 +3,9 @@
 [ext_resource type="Script" path="res://menu/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://ui/menu_scene.tscn" id="2_scene"]
 [ext_resource type="Texture2D" path="res://ui/pictures/title.png" id="3_title"]
-[ext_resource type="Texture2D" path="res://ui/pictures/rib.png" id="4_rib"]
+[ext_resource type="Script" path="res://ui/planted_rib.gd" id="4_rib"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_heap_left.png" id="8_left"]
+[ext_resource type="Texture2D" path="res://ui/pictures/menu_heap_right.png" id="9_right"]
 [ext_resource type="Script" path="res://ui/menu_plank.gd" id="5_plank"]
 [ext_resource type="Script" path="res://ui/hung_chains.gd" id="6_chains"]
 [ext_resource type="Script" path="res://ui/hung_slab.gd" id="7_slab"]
@@ -21,24 +23,24 @@ script = ExtResource("1_menu")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
-[node name="RibLeft" type="TextureRect" parent="Interface"]
+[node name="RibLeft" type="Control" parent="Interface"]
 offset_left = 2.0
 offset_top = 252.0
 offset_right = 192.0
 offset_bottom = 912.0
-expand_mode = 1
 mouse_filter = 2
-texture = ExtResource("4_rib")
+script = ExtResource("4_rib")
+heap = ExtResource("8_left")
 
-[node name="RibRight" type="TextureRect" parent="Interface"]
+[node name="RibRight" type="Control" parent="Interface"]
 offset_left = 398.0
 offset_top = 252.0
 offset_right = 588.0
 offset_bottom = 912.0
-expand_mode = 1
-flip_h = true
 mouse_filter = 2
-texture = ExtResource("4_rib")
+script = ExtResource("4_rib")
+heap = ExtResource("9_right")
+is_right = true
 
 [node name="Chains" type="Control" parent="Interface"]
 unique_name_in_owner = true
