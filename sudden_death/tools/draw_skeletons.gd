@@ -30,7 +30,7 @@ const NAMES: Dictionary[String, String] = {
 }
 ## Old bones, and metal that lay in the ground with them. Each gets its shade and light.
 const COLORS: Dictionary[StringName, Color] = {
-	&"bone": Color(0.80, 0.75, 0.63), &"steel": Color(0.46, 0.44, 0.43), &"iron": Color(0.31, 0.29, 0.3),
+	&"old_bone": Color(0.80, 0.75, 0.63), &"steel": Color(0.46, 0.44, 0.43), &"iron": Color(0.31, 0.29, 0.3),
 	&"gold": Color(0.60, 0.42, 0.17), &"leather": Color(0.29, 0.2, 0.15), &"mantle": Color(0.33, 0.12, 0.13),
 	&"coat": Color(0.24, 0.19, 0.2), &"wood": Color(0.3, 0.21, 0.15), &"wrap": Color(0.44, 0.38, 0.31),
 	&"ember": Color(1.0, 0.28, 0.12),
@@ -46,6 +46,7 @@ func _initialize() -> void:
 		_take_off(look, [&"arms", &"legs", &"head"])
 		_draw_skull(look)
 		_draw_limbs(look)
+		_rename_bone(look)
 		_dye(look)
 		_check_colors(look, id)
 		var error: Error = ResourceSaver.save(look, FOLDER % id)
@@ -198,7 +199,7 @@ func _add(
 	part.group = group
 	part.z_index = z
 	part.hidden_in_shadow = dark
-	part.color_slot = &"bone"
+	part.color_slot = &"old_bone"
 	part.smoothing = 2
 	part.outline_width = 0.7
 	part.outline_variation = 0.6
@@ -209,10 +210,27 @@ func _add(
 	look.parts = parts
 
 
+## Bone is armor on everyone else, see [member CombatRules.materials]. These have nothing under it.
+func _rename_bone(look: CharacterDefinition) -> void:
+	for part: BodyPart in look.parts:
+		if not part is FilledPart or part.group in [&"weapon", &"shield", &"horns", &"hair", &"shoulders"]:
+			continue
+		for slot: String in ["color_slot", "shade_slot", "shadow_slot", "light_slot"]:
+			part.set(slot, _old(part.get(slot)))
+		for detail: PartDetail in (part as FilledPart).details:
+			detail.color_slot = _old(detail.color_slot)
+
+
+func _old(slot: StringName) -> StringName:
+	return StringName("old_" + slot) if slot.begins_with("bone") else slot
+
+
 func _dye(look: CharacterDefinition) -> void:
 	var colors: Dictionary[StringName, Color] = look.palette.colors.duplicate()
-	for slot: StringName in COLORS:
-		var color: Color = COLORS[slot]
+	var dyes: Dictionary[StringName, Color] = COLORS.duplicate()
+	dyes[&"bone"] = COLORS[&"old_bone"]
+	for slot: StringName in dyes:
+		var color: Color = dyes[slot]
 		colors[slot] = color
 		colors[StringName(slot + "_shade")] = color.lerp(Color(0.05, 0.05, 0.13), 0.5)
 		colors[StringName(slot + "_light")] = color.lerp(Color(0.95, 0.9, 0.78), 0.35)

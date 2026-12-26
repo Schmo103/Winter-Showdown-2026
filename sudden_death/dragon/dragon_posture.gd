@@ -8,6 +8,8 @@ var beat: float = 0.6
 var pace: float = 1.3
 ## How far the wings are folded back, from 0 to 1, as in a dive.
 var fold: float = 0.0
+## How far the wings are half folded over its back, to stand on the ground.
+var perch: float = 0.0
 ## How far the mouth is open, from 0 to 1.
 var jaw: float = 0.0
 ## How far the neck is stretched out forward, from 0 (raised) to 1.

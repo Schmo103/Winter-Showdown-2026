@@ -3973,6 +3973,7 @@ hidden_in_shadow = 0.38
 [sub_resource type="Resource" id="Resource_m1axd"]
 script = ExtResource("11_pegdf")
 name = &"body"
+rest_position = Vector2(0, -33)
 tip = Vector2(16, -4)
 
 [sub_resource type="Resource" id="Resource_jqf1j"]

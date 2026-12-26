@@ -9,6 +9,8 @@ const WINGS: String = "res://addons/character_designer/presets/kits/wings/hero_b
 const SAVE: String = "res://sudden_death/looks/%s.tres"
 const FACE_SIZE: float = 1.45
 const WING_SIZE: float = 1.45
+## Its middle is this far above the ground when it stands there.
+const STANDS_AT: Vector2 = Vector2(0, -33)
 const FAR_DARK: float = 0.38
 
 const LOOKS: Dictionary[String, Dictionary] = {
@@ -57,7 +59,7 @@ func _initialize() -> void:
 
 
 func _build_bones() -> void:
-	_bone("body", "", Vector2.ZERO, Vector2(16, -4))
+	_bone("body", "", STANDS_AT, Vector2(16, -4))
 	_bone("hips", "body", Vector2(-3, 0), Vector2(-13, 0))
 	_bone("neck_1", "body", Vector2(18, -6), Vector2(8, -7))
 	_bone("neck_2", "neck_1", Vector2(8, -7), Vector2(5, -8))

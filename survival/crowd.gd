@@ -73,22 +73,27 @@ func fill(count: int) -> void:
 		(enemy.get_node(^"Character") as CrowdCharacter).definition = load(
 			EnemyKind.path_of(kind.looks[index % kind.looks.size()])
 		)
-		add_child(enemy)
-		(enemy.character as CrowdCharacter).rests_first = index % 2 == 0
-		enemy.become(kind)
-		# Deferred, because a body falls before it says who struck it.
-		enemy.body.died.connect(_on_died.bind(enemy), CONNECT_DEFERRED)
-		enemy.body.was_hit.connect(
-			func(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool) -> void:
-				enemy_was_hit.emit(enemy, blow, outcome, was_blocked)
-		)
-		if index == 0:
-			enemy.footwork.find_floor(enemy.position)
-		else:
-			# They all move alike, so one look at the level does for all.
-			enemy.footwork.level = _enemies[0].footwork.level
-		_enemies.append(enemy)
-		enemy.leave()
+		_add(enemy, kind)
+
+
+## Puts [param enemy], who looks like [param kind] already, among the others and off the map.
+func _add(enemy: WaveEnemy, kind: EnemyKind) -> void:
+	add_child(enemy)
+	(enemy.character as CrowdCharacter).rests_first = _enemies.size() % 2 == 0
+	enemy.become(kind)
+	# Deferred, because a body falls before it says who struck it.
+	enemy.body.died.connect(_on_died.bind(enemy), CONNECT_DEFERRED)
+	enemy.body.was_hit.connect(
+		func(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool) -> void:
+			enemy_was_hit.emit(enemy, blow, outcome, was_blocked)
+	)
+	if _enemies.is_empty():
+		enemy.footwork.find_floor(enemy.position)
+	else:
+		# They all move alike, so one look at the level does for all.
+		enemy.footwork.level = _enemies[0].footwork.level
+	_enemies.append(enemy)
+	enemy.leave()
 
 
 ## Gets ready for [param plan]. Its enemies dress one after the other, a frame apart. None of them

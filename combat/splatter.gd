@@ -31,6 +31,7 @@ const BLOOD: Array[Color] = [
 const STAIN: Color = Color(0.36, 0.035, 0.05, 0.92)
 const INK: Color = Color(0.09, 0.01, 0.02)
 const DUST: Array[Color] = [Color(0.78, 0.8, 0.84), Color(0.6, 0.62, 0.68), Color(0.42, 0.43, 0.5)]
+const BONE: Array[Color] = [Color(0.86, 0.81, 0.68), Color(0.68, 0.61, 0.48), Color(0.45, 0.39, 0.32)]
 const SPARK: Array[Color] = [Color(1.0, 0.86, 0.55), Color(1.0, 0.68, 0.3), Color(0.95, 0.95, 0.9)]
 ## Pieces of its way that a drop is followed along to find where it lands.
 const LOOK_AHEAD: int = 5
@@ -88,6 +89,14 @@ func puff(place: Vector2, speed: Vector2, count: int) -> void:
 		var drop: Drop = _throw(place, speed, 1.4, randf_range(0.1, 0.26))
 		drop.width = randf_range(0.9, 2.0)
 		drop.color = DUST.pick_random()
+
+
+## Chips knocked off a bone.
+func chip(place: Vector2, speed: Vector2, count: int) -> void:
+	for index: int in count:
+		var drop: Drop = _throw(place, speed, 1.1, randf_range(0.16, 0.4))
+		drop.width = randf_range(1.1, 2.4)
+		drop.color = BONE.pick_random()
 
 
 ## See [constant Gore.GROUP].
