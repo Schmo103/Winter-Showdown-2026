@@ -83,6 +83,11 @@ var _passes_for: float = 0.0
 var _is_ready: bool = false
 
 
+## Returns whether [param nodes] are the bones of a body with hips and two legs.
+static func fits(nodes: Dictionary[StringName, Node2D]) -> bool:
+	return nodes.has(HIPS) and nodes.has(THIGHS[0]) and nodes.has(THIGHS[1])
+
+
 func _init(rig: Array[BoneDefinition], nodes: Dictionary[StringName, Node2D]) -> void:
 	var places: Dictionary[StringName, int] = {}
 	for bone: BoneDefinition in rig:

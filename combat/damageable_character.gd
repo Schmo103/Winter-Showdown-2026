@@ -781,7 +781,8 @@ func _animate_quickly(delta: float) -> void:
 
 ## Takes the jerks out of what the layers made of the bones.
 func _smooth(delta: float) -> void:
-	if not is_smooth:
+	# A dragon has no hips.
+	if not is_smooth or not PoseSmoother.fits(_bones):
 		return
 	if _smoother == null:
 		_smoother = PoseSmoother.new(_context.bones_parent_first, _bones)
