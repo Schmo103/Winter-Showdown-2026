@@ -20,6 +20,7 @@ static func listen_to(button: BaseButton) -> void:
 	button.focus_entered.connect(_on_looked_at.bind(button))
 	button.mouse_entered.connect(_on_looked_at.bind(button))
 	button.pressed.connect(_on_pressed.bind(button))
+	button.gui_input.connect(_on_touched.bind(button))
 
 
 static func on_paused(menu: Node) -> void:
@@ -45,6 +46,15 @@ static func _on_pressed(button: BaseButton) -> void:
 		return
 	var is_back: bool = BACK.any(func(word: String) -> bool: return String(button.name).begins_with(word))
 	Sounds.main.tell(&"me_back" if is_back else &"me_ok")
+
+
+## A button that is off does not say so itself.
+static func _on_touched(event: InputEvent, button: BaseButton) -> void:
+	if button.disabled and Sounds.main != null and event.is_pressed() and not event.is_echo():
+		if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			Sounds.main.tell(&"me_no")
+		elif event.is_action(&"ui_accept"):
+			Sounds.main.tell(&"me_no")
 
 
 static func _is_on_seat(button: BaseButton) -> bool:
