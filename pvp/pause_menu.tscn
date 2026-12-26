@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://pvp/pause_menu.gd" id="1_pause"]
 [ext_resource type="Texture2D" path="res://ui/pictures/frost.png" id="2_frost"]
 
-[node name="PauseMenu" type="PanelContainer" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "gore_button", "menu_button", "frost")]
+[node name="PauseMenu" type="PanelContainer" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "gore_button", "difficulty_button", "menu_button", "frost")]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -21,6 +21,7 @@ resume_button = NodePath("Margin/List/Resume")
 rematch_button = NodePath("Margin/List/Rematch")
 characters_button = NodePath("Margin/List/Characters")
 gore_button = NodePath("Margin/List/Gore")
+difficulty_button = NodePath("Margin/List/Difficulty")
 menu_button = NodePath("Margin/List/Menu")
 frost = NodePath("Frost")
 
@@ -68,6 +69,11 @@ text = "Start over"
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Change players or characters"
+
+[node name="Difficulty" type="Button" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Computer fighters"
 
 [node name="Gore" type="Button" parent="Margin/List"]
 custom_minimum_size = Vector2(0, 42)

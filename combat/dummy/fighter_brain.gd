@@ -6,7 +6,11 @@ extends Node
 ## It sees its opponent a moment late, as people do, and aims by moving its mouse at a limited
 ## speed and a little off. It looks for parts of the body that the opponent's block leaves
 ## open, remembers how high they usually block and strike, punishes blows that missed or were
-## parried, and answers blows with a block, a parry, a step back, a roll or a jump over them.
+## parried, and answers blows with a block, a parry, a step back, a roll or a jump over them. It goes on
+## with the combos of its weapon, kicks a guard open and kicks back.
+##
+## It is no wall: its guard is up only now and then, it can read a blow wrong, and it gets sloppier the more
+## it had to block. [Difficulty] says how much of all that.
 ##
 ## [FighterFootwork] gets it to where the opponent is, also onto other platforms, and past them.
 
@@ -24,6 +28,18 @@ const KICKS_FROM: float = 98.0
 const ON_TARGET: float = 6.0
 ## Someone this much higher or lower is out of reach, in pixels.
 const LEVEL_WITH: float = 70.0
+## It can dash in if it has this much further to go than its blow reaches, in pixels.
+const DASH_FROM: Vector2 = Vector2(45.0, 120.0)
+## The least and the most time that it holds its guard up or down before it thinks again.
+const GUARD_MOOD: Vector2 = Vector2(0.45, 1.2)
+## How high it holds its mouse for a low, a middle and a high guard, in pixels above the feet.
+const GUARD_HEIGHTS: Vector3 = Vector3(22.0, 60.0, 88.0)
+## What each block in a row leaves of the chance for the next one, and how long without one it takes to be
+## fresh again.
+const BLOCKS_TIRE: float = 0.72
+const FRESH_AFTER: float = 2.5
+## How much more it likes a blow that begins a combo.
+const LIKES_COMBOS: float = 1.35
 ## Distances from which it jumps over the opponent, in pixels.
 const LEAP_FROM: Vector2 = Vector2(78.0, 125.0)
 ## How often it gets behind them with a jump rather than a roll, where there is room for both.
@@ -61,35 +77,47 @@ class Sight:
 
 
 ## How well it picks its blows, times its parries and sees through a block. 0 is a beginner.
-@export_range(0.0, 1.0, 0.01) var skill: float = 0.75
+@export_range(0.0, 1.0, 0.01) var skill: float = 0.6
 ## How long it takes to see what the opponent does.
-@export_range(0.0, 1.0, 0.01, "suffix:s") var reaction_time: float = 0.1
+@export_range(0.0, 1.0, 0.01, "suffix:s") var reaction_time: float = 0.22
 ## How far off its mouse is on average, and how fast it moves it.
 @export_range(0.0, 100.0, 0.5, "suffix:px") var aim_error: float = 4.0
 @export_range(50.0, 5000.0, 10.0, "suffix:px/s") var hand_speed: float = 650.0
 @export_group("Attacking")
 ## The least and the most time between two attacks.
-@export var attack_pause: Vector2 = Vector2(0.35, 1.0)
+@export var attack_pause: Vector2 = Vector2(0.4, 1.1)
 ## How long it holds a blow back, ready to strike. It does not when it punishes a mistake.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var tell: float = 0.16
 ## How often it goes on with another blow after one that hit, and how many in a row at most.
 @export_range(0.0, 1.0, 0.01) var follow_up_share: float = 0.6
 @export var longest_series: int = 3
+## How often it goes on with a combo after each hit of it.
+@export_range(0.0, 1.0, 0.01) var combo_share: float = 0.5
+## How often it kicks someone who holds their guard up.
+@export_range(0.0, 1.0, 0.01) var kick_share: float = 0.5
 @export_group("Defending")
 ## How often it blocks, parries and steps back from a blow, when it attacks and when it
 ## defends itself. What is missing to 1 is how often it does nothing.
-@export var attacker_answers: Vector3 = Vector3(0.45, 0.1, 0.2)
-@export var defender_answers: Vector3 = Vector3(0.58, 0.2, 0.1)
+@export var attacker_answers: Vector3 = Vector3(0.36, 0.06, 0.12)
+@export var defender_answers: Vector3 = Vector3(0.5, 0.12, 0.08)
 ## How far its mouse is off, up or down, on average, while it blocks. Near a border that is the wrong
 ## stance.
 @export_range(0.0, 100.0, 0.5, "suffix:px") var block_error: float = 8.0
-## How often it steps back from a kick that it sees.
-@export_range(0.0, 1.0, 0.01) var dodge_kick_share: float = 0.65
+## How often it holds its guard up near the opponent while no blow is coming, when it attacks and when it
+## defends itself.
+@export var guard_shares: Vector2 = Vector2(0.3, 0.65)
+## How often it blocks a blow the wrong way.
+@export_range(0.0, 1.0, 0.01) var misread_share: float = 0.25
+## How often it tries to get out of a combo, for each blow after the first one that hit it.
+@export_range(0.0, 1.0, 0.01) var escape_share: float = 0.22
+## How often it steps back from a kick that it sees, and kicks back after one that hit it.
+@export_range(0.0, 1.0, 0.01) var dodge_kick_share: float = 0.35
+@export_range(0.0, 1.0, 0.01) var kick_back_share: float = 0.25
 ## How often it strikes back after a block. After a parry it always does.
-@export_range(0.0, 1.0, 0.01) var riposte_share: float = 0.75
+@export_range(0.0, 1.0, 0.01) var riposte_share: float = 0.55
 ## How often it gets out of the way or behind the opponent with a roll or a jump, where it could
 ## also step back or stay. 0 only walks and runs.
-@export_range(0.0, 1.0, 0.01) var mobility: float = 0.6
+@export_range(0.0, 1.0, 0.01) var mobility: float = 0.45
 ## The least and the most time between two thoughts of getting behind the opponent.
 @export var move_pause: Vector2 = Vector2(0.7, 1.7)
 ## Shares of its stamina at which it backs off to rest, and comes back.
@@ -103,6 +131,12 @@ var blocks: bool = false
 var steps_back: bool = false
 ## An [enum AttackBook.Kind], or [constant NO_BLOW].
 var blow: int = NO_BLOW
+## The blow that goes on with the combo that is playing, or [constant NO_BLOW].
+var next_in_combo: int = NO_BLOW
+## The way it dashes, or 0.
+var dash: float = 0.0
+## True in the tick in which it kicks back.
+var kicks_back: bool = false
 
 var body: FighterBody
 var other: FighterBody
@@ -112,7 +146,6 @@ var footwork: FighterFootwork
 var is_attacker: bool = false
 
 var _seen: Array[Sight] = []
-var _time: float = 0.0
 var _plan: Plan = Plan.WATCH
 var _wait: float = 0.6
 ## The next blow: which one, at which part, and how high that is now.
@@ -139,6 +172,22 @@ var _their_floor: LevelMap.Floor
 var _their_blocking: float = 0.3
 var _their_stances: PackedFloat32Array = [0.25, 0.5, 0.25]
 var _their_aim: float = 62.0
+## Whether it feels like holding its guard up, how high, and for how long.
+var _has_guard_up: bool = false
+var _guard_guess: float = GUARD_HEIGHTS.y
+var _mood_left: float = 0.0
+## Blocks in a row, and the time since the last one.
+var _blocks_in_a_row: int = 0
+var _since_block: float = 0.0
+## Which stance it takes against the blow that it answers instead of the right one, or -1.
+var _misread_as: int = -1
+## Whether it goes on with its combo.
+var _goes_on: bool = false
+## Time until it kicks back, or below 0.
+var _kick_back_in: float = -1.0
+## True once it has thought again about the blow it chose, because of the guard in its way.
+var _thought_again: bool = false
+var _traits: Difficulty.Traits = Difficulty.get_traits()
 
 
 ## Forgets the fight, but not how the opponent fights.
@@ -154,6 +203,11 @@ func reset() -> void:
 	_gets_behind = false
 	_hops = false
 	_their_floor = null
+	_has_guard_up = false
+	_mood_left = 0.0
+	_blocks_in_a_row = 0
+	_goes_on = false
+	_kick_back_in = -1.0
 	if footwork != null:
 		footwork.stop()
 	_let_go()
@@ -174,19 +228,21 @@ func meet(me: FighterBody, opponent: FighterBody) -> void:
 ## Decides for this tick. [param energy] is its share of stamina left, or 0 out of breath.
 func think(delta: float, energy: float) -> void:
 	_let_go()
+	_traits = Difficulty.get_traits()
 	if other == null or other.is_dead() or other.vitals == null:
 		_seen.clear()
 		return
 	var sight: Sight = _look(delta)
 	_learn(sight, delta)
 	_wait -= delta
-	_time += delta
 	if energy <= rest_shares.x:
 		_is_resting = true
 	elif energy >= rest_shares.y:
 		_is_resting = false
 	_energy = energy
 	_move_wait -= delta
+	_step_guard_mood(delta)
+	_step_kick_back(delta)
 	var gap: float = absf(sight.place.x - _place().x)
 	if footwork.is_busy():
 		_move_mouse(sight.place - Vector2(0.0, _their_aim), delta)
@@ -195,7 +251,11 @@ func think(delta: float, energy: float) -> void:
 		_gets_behind = false
 		_plan = Plan.GO_IN
 		_next_blow = NO_BLOW
-	if _is_striking() or _roll_up(sight):
+	if _is_striking():
+		_go_on_with_combo(delta)
+		return
+	_goes_on = false
+	if _roll_up(sight):
 		return
 	if _go_after(sight, gap, delta):
 		return
@@ -295,12 +355,71 @@ func wants_tell() -> bool:
 	return not _punishes and _in_a_row == 0
 
 
+## Goes on with a combo that has hit so far, now and then.
+func _go_on_with_combo(delta: float) -> void:
+	if not _goes_on:
+		return
+	next_in_combo = body.combo.get_next()
+	_move_mouse(other.get_zone_place(_target) + Vector2(0.0, _error), delta)
+
+
+## Thinks from time to time about whether to hold the guard up, and guesses how high.
+func _step_guard_mood(delta: float) -> void:
+	_since_block += delta
+	if _since_block > FRESH_AFTER:
+		_blocks_in_a_row = 0
+	_mood_left -= delta
+	if _mood_left > 0.0:
+		return
+	_mood_left = randf_range(GUARD_MOOD.x, GUARD_MOOD.y)
+	var share: float = guard_shares.x if is_attacker else guard_shares.y
+	_has_guard_up = randf() < share * _traits.defense
+	var usual: GuardStance.Id = _stance_at(_their_aim)
+	_guard_guess = GUARD_HEIGHTS[usual if randf() < 0.5 else randi_range(0, 2)]
+
+
+## Lets its guard down for [param seconds].
+func _drop_guard(seconds: float) -> void:
+	_has_guard_up = false
+	_mood_left = seconds
+
+
+func _step_kick_back(delta: float) -> void:
+	if _kick_back_in < 0.0:
+		return
+	_kick_back_in -= delta
+	kicks_back = _kick_back_in < 0.0
+
+
+func _stance_at(height: float) -> GuardStance.Id:
+	if height < (GUARD_HEIGHTS.x + GUARD_HEIGHTS.y) * 0.5:
+		return GuardStance.Id.LOW
+	if height > (GUARD_HEIGHTS.y + GUARD_HEIGHTS.z) * 0.5:
+		return GuardStance.Id.HIGH
+	return GuardStance.Id.MID
+
+
+func _get_skill() -> float:
+	return clampf(skill + _traits.skill, 0.0, 1.0)
+
+
+func _get_reaction_time() -> float:
+	return reaction_time * _traits.reaction
+
+
+func _pick_pause() -> float:
+	return randf_range(attack_pause.x, attack_pause.y) * _traits.pause
+
+
 func _let_go() -> void:
 	walk = 0.0
 	runs = false
 	blocks = false
 	steps_back = false
 	blow = NO_BLOW
+	next_in_combo = NO_BLOW
+	dash = 0.0
+	kicks_back = false
 
 
 ## Remembers what the opponent does now and returns what they did a moment ago.
@@ -320,7 +439,7 @@ func _look(delta: float) -> Sight:
 	now.is_helpless = not now.is_untouchable and (other.is_staggered() or other.is_down())
 	now.is_open = not now.is_untouchable and other.is_open()
 	_seen.append(now)
-	var late: int = roundi(reaction_time / delta)
+	var late: int = roundi(_get_reaction_time() / delta)
 	while _seen.size() > late + 1:
 		_seen.remove_at(0)
 	return _seen[0]
@@ -355,14 +474,24 @@ func _notice_blow(sight: Sight) -> void:
 		return
 	_watched = clip
 	_error = randfn(0.0, block_error)
+	_misread_as = -1
 	var kind: AttackBook.Kind = body.rules.attacks.kind_of(clip)
 	if kind == AttackBook.Kind.KICK:
-		_answer = _pick_dodge(kind) if randf() < dodge_kick_share else Answer.NONE
+		var dodges: bool = randf() < dodge_kick_share * _traits.defense
+		_answer = _pick_dodge(kind) if dodges else Answer.NONE
 		return
 	_their_aim = lerpf(_their_aim, _height_of(_find_goal_of(sight)), 0.35)
-	var shares: Vector3 = attacker_answers if is_attacker else defender_answers
-	var luck: float = randf()
 	_answer = Answer.NONE
+	if body.rules.attacks.follows(clip):
+		# In the middle of a combo there is hardly time for more than a guard.
+		if randf() < escape_share * _traits.defense:
+			_answer = Answer.BLOCK
+			_misread(sight)
+		return
+	var shares: Vector3 = attacker_answers if is_attacker else defender_answers
+	shares *= _traits.defense * pow(BLOCKS_TIRE, _blocks_in_a_row)
+	_misread(sight)
+	var luck: float = randf()
 	if luck < shares.x:
 		_answer = Answer.BLOCK
 	elif luck < shares.x + shares.y:
@@ -371,10 +500,19 @@ func _notice_blow(sight: Sight) -> void:
 		_answer = _pick_dodge(kind)
 
 
+## Now and then it takes the blow for another one.
+func _misread(sight: Sight) -> void:
+	if randf() < misread_share * _traits.misreads:
+		var right: GuardStance.Id = _stance_at(_height_of(_find_goal_of(sight)))
+		_misread_as = (right + randi_range(1, 2)) % 3
+
+
 ## Returns where the opponent strikes: where they look, or where their heavy attack always goes.
 func _find_goal_of(sight: Sight) -> Vector2:
 	if sight.clip == null:
 		return sight.look
+	if other.finisher != null:
+		return Vector2(sight.look.x, _place().y - _guard_height(other.finisher.get_stance()))
 	match body.rules.attacks.kind_of(sight.clip):
 		AttackBook.Kind.OVERHEAD:
 			return Vector2(sight.look.x, body.get_zone_place(BodyZone.Id.HEAD).y)
@@ -392,15 +530,17 @@ func _pick_dodge(kind: AttackBook.Kind) -> Answer:
 
 func _do_answer(sight: Sight, gap: float, delta: float) -> void:
 	# Blocks go where the opponent aims, on the part of the body that is nearest to it.
-	var spot: Vector2 = body.nearest_to(_find_goal_of(sight)) + Vector2(0.0, _error)
-	_move_mouse(Vector2(_front(), spot.y), delta, 1.6)
+	var spot: float = body.nearest_to(_find_goal_of(sight)).y
+	if _misread_as >= 0:
+		spot = _place().y - _guard_height(_misread_as)
+	_move_mouse(Vector2(_front(), spot + _error), delta, 1.6)
 	match _answer:
 		Answer.BLOCK:
 			blocks = true
 		Answer.PARRY:
 			# It knows the blow, so it can tell when it will land.
 			var lands_in: float = (_watched.strike_from - _watched_time) / _watched.speed
-			blocks = lands_in - reaction_time < lerpf(-0.05, 0.03, skill)
+			blocks = lands_in - _get_reaction_time() < lerpf(-0.05, 0.03, _get_skill())
 		Answer.STEP_BACK:
 			steps_back = true
 			walk = -1.0
@@ -416,11 +556,11 @@ func _do_answer(sight: Sight, gap: float, delta: float) -> void:
 ## Keeps its block up near an opponent and lets them come.
 func _hold_ground(sight: Sight, gap: float, delta: float) -> void:
 	var reach: float = _reach_of(other)
-	_move_mouse(Vector2(_front(), _place().y - _guess_height()), delta)
+	_move_mouse(Vector2(_front(), _place().y - _guard_guess * body.get_size()), delta)
 	if sight.is_untouchable:
 		walk = -1.0 if gap < reach else 0.0
 		return
-	blocks = gap < reach + 30.0
+	blocks = _has_guard_up and gap < reach + 30.0
 	if gap < (body.rules.fighting_gap + 6.0) * body.get_size():
 		# Too near for a kick to be seen in time.
 		walk = -1.0
@@ -429,15 +569,14 @@ func _hold_ground(sight: Sight, gap: float, delta: float) -> void:
 ## Stays [param room] away from where the opponent can reach.
 func _keep_away(_sight: Sight, gap: float, room: float, delta: float) -> void:
 	var reach: float = _reach_of(other)
-	_move_mouse(Vector2(_front(), _place().y - _guess_height()), delta)
-	blocks = gap < reach + 5.0
+	_move_mouse(Vector2(_front(), _place().y - _guard_guess * body.get_size()), delta)
+	blocks = _has_guard_up and gap < reach + 5.0
 	if gap < reach + room:
 		walk = -1.0
 
 
-## Where it expects the next blow, when it does not see one.
-func _guess_height() -> float:
-	return _their_aim + sin(_time * 1.1) * 9.0
+func _guard_height(stance: int) -> float:
+	return GUARD_HEIGHTS[stance] * body.get_size()
 
 
 func _attack(sight: Sight, gap: float, delta: float) -> void:
@@ -452,8 +591,8 @@ func _attack(sight: Sight, gap: float, delta: float) -> void:
 			if _wait <= 0.0 or gap >= near + 4.0:
 				_plan = Plan.WATCH
 		Plan.WATCH:
-			_move_mouse(Vector2(_front(), _place().y - _guess_height()), delta)
-			blocks = gap < near and not sight.is_untouchable
+			_move_mouse(Vector2(_front(), _place().y - _guard_guess * body.get_size()), delta)
+			blocks = _has_guard_up and gap < near and not sight.is_untouchable
 			if gap > near + 10.0:
 				walk = 1.0
 				runs = gap > near + RUN_FROM and _can_run()
@@ -461,6 +600,7 @@ func _attack(sight: Sight, gap: float, delta: float) -> void:
 				walk = -0.6
 			if _wait <= 0.0 and not sight.is_untouchable:
 				_plan = Plan.GO_IN
+				_thought_again = false
 				_choose(sight, gap)
 		Plan.GO_IN:
 			if sight.is_untouchable:
@@ -479,11 +619,18 @@ func _go_for(sight: Sight, gap: float, delta: float) -> void:
 	if gap > reach:
 		walk = 1.0
 		runs = gap > reach + RUN_FROM and _can_run()
+		_dash_in(sight, gap - reach, delta)
 		return
 	if gap < CLOSEST * body.get_size() and not _punishes:
 		# Chest to chest there is no room to swing.
 		walk = -1.0
 		return
+	if sight.is_guarding and not is_kick and not _punishes and not _thought_again:
+		# They will block that. It looks for a way around or through the guard.
+		_thought_again = true
+		if randf() < _get_skill():
+			_choose(sight, gap)
+			return
 	if mouse.distance_to(_target_place(sight)) > ON_TARGET:
 		# The blow goes where the mouse is when it starts.
 		return
@@ -491,7 +638,16 @@ func _go_for(sight: Sight, gap: float, delta: float) -> void:
 	_last_blow = _next_blow
 	_next_blow = NO_BLOW
 	_plan = Plan.WATCH if is_attacker else Plan.BACK_OFF
-	_wait = randf_range(attack_pause.x, attack_pause.y)
+	_wait = _pick_pause()
+
+
+## Now and then covers the last bit of the way with a dash.
+func _dash_in(sight: Sight, way: float, delta: float) -> void:
+	if way < DASH_FROM.x or way > DASH_FROM.y or not sight.is_grounded or not _can_run():
+		return
+	# About twice a second at the most.
+	if randf() < mobility * 2.0 * delta:
+		dash = 1.0
 
 
 ## Returns whether the opponent is open and near enough to get there in time.
@@ -514,7 +670,7 @@ func _can_punish(sight: Sight, gap: float) -> bool:
 
 ## How likely it is each tick to notice an opening. The better it is, the sooner it does.
 func _notice_share() -> float:
-	return lerpf(0.02, 0.3, skill)
+	return lerpf(0.02, 0.3, _get_skill())
 
 
 ## Weighs every blow at every part of the body and takes the one that promises the most.
@@ -522,6 +678,10 @@ func _choose(sight: Sight, gap: float) -> void:
 	var rules: CombatRules = body.rules
 	var best: float = -INF
 	_error = randfn(0.0, aim_error)
+	if _is_time_to_kick(sight):
+		_next_blow = AttackBook.Kind.KICK
+		_target = BodyZone.Id.TORSO
+		return
 	for kind: int in BLOWS:
 		if rules.attacks.find_attack(body.character.definition, kind) == null:
 			continue
@@ -536,27 +696,35 @@ func _choose(sight: Sight, gap: float) -> void:
 				worth *= 1.0 - 0.6 * rules.kind_stopped[kind]
 			worth *= 1.0 - 0.9 * _blocked_share(sight, zone, kind)
 			worth *= _suits(kind, zone)
+			if rules.attacks.find_combo(body.character.definition, kind) != null:
+				worth *= LIKES_COMBOS
 			if kind == AttackBook.Kind.OVERHEAD and _punishes:
 				worth *= 1.15
 			if kind == _last_blow:
 				worth *= 0.7
-			worth *= randf_range(skill * 0.6, 1.0)
+			worth *= randf_range(_get_skill() * 0.6, 1.0)
 			if worth > best:
 				best = worth
 				_next_blow = kind
 				_target = zone
-	if rules.attacks.find_attack(body.character.definition, AttackBook.Kind.KICK) == null:
-		return
-	# A kick opens a block and stuns who does not block, so it is worth it even though
-	# it hardly hurts. It is no use on someone who is open already.
-	var kick: float = 0.5 + 0.55 * (1.0 if sight.is_guarding else _their_blocking * 0.5)
-	if _last_blow == AttackBook.Kind.KICK or _punishes:
-		kick *= 0.15
-	if gap > _reach_of(body) + 30.0:
-		kick *= 0.8
-	if best == -INF or kick * randf_range(skill * 0.6, 1.0) > best:
+	if best == -INF and _can_kick():
 		_next_blow = AttackBook.Kind.KICK
 		_target = BodyZone.Id.TORSO
+
+
+func _can_kick() -> bool:
+	var kick: ActionClip = body.rules.attacks.find_attack(
+		body.character.definition, AttackBook.Kind.KICK
+	)
+	return kick != null
+
+
+## A kick opens a guard and stuns who has none. It is no use on someone who is open already, and not twice
+## in a row.
+func _is_time_to_kick(sight: Sight) -> bool:
+	if _punishes or _last_blow == AttackBook.Kind.KICK or not _can_kick():
+		return false
+	return randf() < kick_share * (1.0 if sight.is_guarding else 0.2 + _their_blocking * 0.4)
 
 
 ## Returns how likely a block is in the way of a blow of [param kind] at [param zone].
@@ -597,31 +765,53 @@ func _on_landed(landed: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> v
 	match landed.result:
 		Blow.Result.HIT:
 			_in_a_row += 1
+			if landed.kind == AttackBook.Kind.KICK:
+				_follow_kick()
+				return
+			_goes_on = body.combo.get_next() >= 0 and randf() < combo_share * _traits.offense
+			if _goes_on:
+				_target = TARGETS.pick_random()
+				_plan = Plan.GO_IN
+				return
 			if _in_a_row < longest_series and randf() < follow_up_share:
 				_plan = Plan.GO_IN
 				return
 			_step_out()
 		Blow.Result.BROKE_GUARD:
-			_punishes = true
-			_plan = Plan.GO_IN
-			_next_blow = NO_BLOW
+			_follow_kick()
 		_:
 			_their_blocking = lerpf(_their_blocking, 1.0, 0.25)
 			_step_out()
 
 
+## Whoever is kicked can do nothing for a moment, which is the time for a combo.
+func _follow_kick() -> void:
+	_plan = Plan.GO_IN
+	_next_blow = NO_BLOW
+	_punishes = randf() < riposte_share * _traits.offense + 0.3
+
+
 func _on_struck(landed: Blow, _outcome: Vitals.Outcome, _was_blocked: bool) -> void:
 	_watched = null
+	_goes_on = false
+	if landed.result in [Blow.Result.BLOCKED, Blow.Result.PARRIED]:
+		_blocks_in_a_row += 1
+		_since_block = 0.0
+	elif landed.kind == AttackBook.Kind.KICK and randf() < kick_back_share * _traits.offense:
+		var window: Vector2 = body.rules.kick_back_window
+		_kick_back_in = randf_range(window.x + 0.02, window.y - 0.03)
 	match landed.result:
 		Blow.Result.PARRIED:
 			_punishes = true
 			_next_blow = NO_BLOW
 		Blow.Result.BLOCKED:
-			if randf() < riposte_share:
+			if randf() < riposte_share * _traits.offense:
 				_punishes = true
 				_plan = Plan.GO_IN
 				_next_blow = NO_BLOW
 		_:
+			_blocks_in_a_row = 0
+			_drop_guard(GUARD_MOOD.y)
 			_step_out()
 
 
@@ -630,7 +820,7 @@ func _step_out() -> void:
 	_plan = Plan.BACK_OFF
 	_next_blow = NO_BLOW
 	_hops = randf() < mobility * 0.35
-	_wait = randf_range(attack_pause.x, attack_pause.y)
+	_wait = _pick_pause()
 
 
 func _is_striking() -> bool:

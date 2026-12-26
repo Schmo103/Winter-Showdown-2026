@@ -12,6 +12,7 @@ const MODE_NAMES: Dictionary[Mode, String] = {
 	Mode.STAND: "stands still", Mode.ATTACK: "attacks", Mode.DEFEND: "defends itself"
 }
 const BACKSTEP: StringName = &"backstep"
+const DASH: StringName = &"dash"
 ## Someone else has to be nearer than this share of the way to its opponent to be worth turning to.
 const STAYS_WITH: float = 0.6
 ## How far a blow can carry it, in pixels.
@@ -40,6 +41,8 @@ var footwork: FighterFootwork
 var _down_time: float = 0.0
 ## True while the blow that is playing was not held back yet.
 var _is_telling: bool = false
+## The blow that goes on with the combo, until it can start.
+var _follow_up: ActionClip
 ## Whether it held the block button a tick ago. Only pressing it again can parry.
 var _was_blocking: bool = false
 ## Whoever hit it since it last chose an opponent.
@@ -154,6 +157,9 @@ func _face() -> void:
 ## Does what the brain wants, as far as it can.
 func _press_buttons() -> void:
 	_hold_back()
+	if brain.kicks_back:
+		body.kick_back()
+	_go_on_with_combo()
 	if footwork.is_busy() or footwork.move == FighterFootwork.Move.TRAVEL:
 		_lower_guard()
 		_was_blocking = false
@@ -169,6 +175,8 @@ func _press_buttons() -> void:
 				_strike(brain.blow)
 		elif brain.steps_back and _has_floor_behind():
 			character.play_action(character.definition.find_action(BACKSTEP))
+		elif brain.dash != 0.0:
+			_dash(brain.dash)
 	var side: float = signf(opponent.global_position.x - global_position.x) * brain.walk
 	if side == 0.0 or not character.can_act() and not body.is_guarding():
 		return
@@ -193,6 +201,30 @@ func _strike(kind: AttackBook.Kind) -> void:
 	var clip: ActionClip = body.pick_blow(kind)
 	if clip != null:
 		character.play_action(clip)
+
+
+## Strikes the next blow of a combo as soon as the one before lets it, as the player does with
+## [AttackControls].
+func _go_on_with_combo() -> void:
+	if brain.next_in_combo == FighterBrain.NO_BLOW or body.combo.get_next() < 0:
+		_follow_up = null
+		return
+	if _follow_up == null and character.get_action_time() >= character.get_action().strike_from:
+		var clip: ActionClip = body.pick_blow(brain.next_in_combo)
+		if _book.follows(clip):
+			_follow_up = clip
+	if _follow_up != null and body.combo.is_ready() and _has_breath() and is_on_floor():
+		var next: ActionClip = _follow_up
+		_follow_up = null
+		character.play_action(next)
+
+
+## Dashes toward the opponent, or away from them if [param way] is below 0.
+func _dash(way: float) -> void:
+	var clip: ActionClip = character.definition.find_action(DASH)
+	var side: float = signf(opponent.global_position.x - global_position.x) * way
+	if clip != null and can_start(clip) and _has_floor_at(side):
+		character.play_action(clip, side)
 
 
 ## Stops at the top of a blow for a moment.

@@ -4,7 +4,7 @@ extends Node
 ## this added.
 ##
 ## H puts the dummy back whole, J changes what it does, K gives it the next character's look, and L
-## gives it a shield or takes that away. On a phone or a tablet there are buttons for that.
+## gives it a shield or takes that away. N makes it easier or harder. On a phone or a tablet there are buttons for that.
 
 ## How long a dead player lies there, in seconds.
 const DOWN_TIME: float = 3.0
@@ -35,6 +35,8 @@ var _looks: Array[CharacterDefinition] = []
 var _look: int = 0
 ## The button that says what the dummy does, on a phone or a tablet.
 var _mode_button: Button
+## The one that says how well it fights.
+var _level_button: Button
 
 @onready var _demo: Node = get_parent()
 @onready var _body: FighterBody = player.get_node("Body")
@@ -64,7 +66,8 @@ func _add_touch_buttons() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.position = TOUCH_BUTTONS_AT
 	var actions: Dictionary[String, Callable] = {
-		"Heal": _put_back, "Next look": _change_look, "Shield": _toggle_shield, "": _change_mode
+		"Heal": _put_back, "Next look": _change_look, "Shield": _toggle_shield,
+		"Level": _change_difficulty, "Dummy": _change_mode
 	}
 	for text: String in actions:
 		var button: Button = Button.new()
@@ -73,7 +76,10 @@ func _add_touch_buttons() -> void:
 		button.text = text
 		button.pressed.connect(actions[text])
 		row.add_child(button)
-		_mode_button = button
+		if text == "Level":
+			_level_button = button
+		elif text == "Dummy":
+			_mode_button = button
 	_show_log()
 	player_plate.add_sibling(row)
 
@@ -91,6 +97,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_change_look()
 		KEY_L:
 			_toggle_shield()
+		KEY_N:
+			_change_difficulty()
 
 
 func _put_back() -> void:
@@ -100,6 +108,11 @@ func _put_back() -> void:
 
 func _change_mode() -> void:
 	dummy.mode = (dummy.mode + 1) % Dummy.Mode.size() as Dummy.Mode
+	_show_log()
+
+
+func _change_difficulty() -> void:
+	Difficulty.choose_next()
 	_show_log()
 
 
@@ -179,8 +192,9 @@ func _on_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool, who: String
 func _show_log() -> void:
 	if _mode_button != null:
 		_mode_button.text = "Dummy: %s" % Dummy.MODE_NAMES[dummy.mode]
+		_level_button.text = "Level: %s" % Difficulty.get_label()
 	log_label.text = (
 		"\n".join(_log)
-		+ "\nThe dummy (now %s) %s.   [H] put it back whole   [J] stand, attack or defend   [K] next look   [L] shield"
-		% [_looks[_look].display_name, Dummy.MODE_NAMES[dummy.mode]]
+		+ "\nThe dummy (now %s) %s.   [H] put it back whole   [J] stand, attack or defend   [K] next look   [L] shield   [N] fights: %s"
+		% [_looks[_look].display_name, Dummy.MODE_NAMES[dummy.mode], Difficulty.get_label()]
 	)
