@@ -16,6 +16,8 @@ const ONLINE_ARGUMENTS: Array[String] = ["--mode", "--debug-menu", "--join-serve
 @onready var _practice: Button = %Practice
 @onready var _creator: Button = %Creator
 @onready var _settings: Button = %Settings
+@onready var _whole_screen: Button = %WholeScreen
+@onready var _home_screen: Control = %HomeScreen
 @onready var _quit: Button = %Quit
 @onready var _chains: HungChains = %Chains
 @onready var _list: Control = %List
@@ -55,6 +57,9 @@ func _ready() -> void:
 	# A browser decides about this itself.
 	_sync.visible = not OS.has_feature("web")
 	_near_mouse.visible = not TouchScreen.is_main()
+	_fullscreen.visible = TouchScreen.has_fullscreen()
+	_whole_screen.visible = TouchScreen.needs_home_screen()
+	_whole_screen.pressed.connect(func() -> void: _home_screen.visible = not _home_screen.visible)
 	_back.pressed.connect(_close_settings)
 	get_viewport().size_changed.connect(_show_settings)
 	GameSettings.apply()
@@ -75,8 +80,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _open_settings() -> void:
 	_list.hide()
+	_home_screen.hide()
 	_settings_list.show()
-	(_fullscreen if TouchScreen.is_main() else _near_mouse).grab_focus()
+	(_detail if TouchScreen.is_main() else _near_mouse).grab_focus()
 	_hang(_settings_list)
 
 

@@ -30,9 +30,12 @@ static func set_synced(on: bool) -> void:
 
 
 ## Brings back what was chosen last time. A browser only allows fullscreen after a click, and
-## decides about the sync itself.
+## decides about the sync itself. On a phone or tablet the bar of the browser takes too much room,
+## so there the next touch makes it fullscreen, unless the player turned that off.
 static func apply() -> void:
 	if OS.has_feature("web"):
+		if TouchScreen.is_main() and not TouchScreen.is_apple() and _is_wanted_fullscreen():
+			JavaScriptBridge.eval("fillsScreenAtTouch = true", true)
 		return
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(FILE) != OK:
@@ -41,6 +44,11 @@ static func apply() -> void:
 		_show_fullscreen(file.get_value(SECTION, FULLSCREEN) == true)
 	if file.has_section_key(SECTION, SYNC):
 		_sync(file.get_value(SECTION, SYNC) == true)
+
+
+static func _is_wanted_fullscreen() -> bool:
+	var file: ConfigFile = ConfigFile.new()
+	return file.load(FILE) != OK or file.get_value(SECTION, FULLSCREEN, true) == true
 
 
 static func _show_fullscreen(on: bool) -> void:
