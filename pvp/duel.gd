@@ -71,6 +71,7 @@ func _ready() -> void:
 	_help.text = _describe_controls()
 	if _devices.any(func(device: PlayerDevice) -> bool: return device != null and device.is_touch()):
 		TouchControls.fit_between(_help)
+		TouchControls.make_room_for_pause(_panel_row)
 	StillPicture.keep(_help)
 	var has_mouse: bool = _devices.any(
 		func(device: PlayerDevice) -> bool:

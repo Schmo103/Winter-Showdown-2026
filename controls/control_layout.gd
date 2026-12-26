@@ -46,7 +46,7 @@ const KEYBOARD_HELP: String = (
 
 const TOUCH_HELP: String = (
 	"Push the stick past its ring to run, up to climb, down to crouch"
-	+ "\nTouch the sword high or low to aim there, and slide on the shield"
+	+ "\nSlide up on the sword or shield for the head, down for the legs"
 )
 
 

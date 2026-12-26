@@ -3,7 +3,7 @@ extends RefCounted
 ## The pictures on the buttons of the [TouchControls]. The blows look like those of the [ComboStrip], so
 ## that a combo can be read off the buttons.
 
-enum Icon { THRUST, OVERHEAD, UNDERHAND, BLOCK, KICK, JUMP, ROLL, DASH, THROW, LOCK, PAUSE }
+enum Icon { THRUST, HEAVY, OVERHEAD, UNDERHAND, BLOCK, KICK, JUMP, ROLL, DASH, LOCK, PAUSE }
 
 const INK: float = 5.0
 const STEEL: Color = ComboStrip.STEEL
@@ -17,6 +17,10 @@ const BLOWS: Dictionary[Icon, AttackBook.Kind] = {
 	Icon.OVERHEAD: AttackBook.Kind.OVERHEAD,
 	Icon.UNDERHAND: AttackBook.Kind.UNDERHAND,
 }
+## The two heavy blows on one button, above and below each other.
+const HEAVY_APART: Vector2 = Vector2(0.0, -23.0)
+const HEAVY_SIZE: float = 0.75
+const SHIELD_SIZE: float = 0.8
 const SHIELD: PackedVector2Array = [
 	Vector2(-17, -19), Vector2(0, -23), Vector2(17, -19), Vector2(16, 3), Vector2(0, 22), Vector2(-16, 3)
 ]
@@ -36,12 +40,6 @@ const CHEVRON: PackedVector2Array = [
 const CHEVRON_SHADE: PackedVector2Array = [
 	Vector2(0, -12), Vector2(19, 7), Vector2(12, 14), Vector2(0, 2)
 ]
-const DAGGER: PackedVector2Array = [
-	Vector2(26, 0), Vector2(14, -6), Vector2(-6, -5), Vector2(-6, -11), Vector2(-11, -11), Vector2(-11, -3),
-	Vector2(-25, -3), Vector2(-25, 3), Vector2(-11, 3), Vector2(-11, 11), Vector2(-6, 11), Vector2(-6, 5),
-	Vector2(14, 6),
-]
-const DAGGER_SHADE: PackedVector2Array = [Vector2(26, 0), Vector2(-6, 0), Vector2(-6, 5), Vector2(14, 6)]
 const BAR: PackedVector2Array = [Vector2(-5, -17), Vector2(5, -17), Vector2(5, 17), Vector2(-5, 17)]
 const BAR_SHADE: PackedVector2Array = [Vector2(1, -17), Vector2(5, -17), Vector2(5, 17), Vector2(1, 17)]
 const RING: Texture2D = ReachCursor.MARKS
@@ -59,7 +57,11 @@ static func draw(canvas: CanvasItem, icon: Icon, place: Vector2, grown: float) -
 		return
 	var where: Transform2D = Transform2D(0.0, Vector2.ONE * grown, 0.0, place)
 	match icon:
+		Icon.HEAVY:
+			ComboStrip.draw_blow(canvas, AttackBook.Kind.OVERHEAD, place + HEAVY_APART * grown, grown * HEAVY_SIZE)
+			ComboStrip.draw_blow(canvas, AttackBook.Kind.UNDERHAND, place - HEAVY_APART * grown, grown * HEAVY_SIZE)
 		Icon.BLOCK:
+			where = where.scaled_local(Vector2.ONE * SHIELD_SIZE)
 			_draw(canvas, where, SHIELD, SHIELD_SHADE, STEEL, STEEL_SHADE)
 		Icon.KICK:
 			_draw(canvas, where, BOOT, BOOT_SHADE, LEATHER, LEATHER_SHADE)
@@ -72,9 +74,6 @@ static func draw(canvas: CanvasItem, icon: Icon, place: Vector2, grown: float) -
 				_draw(canvas, turned, CHEVRON, CHEVRON_SHADE, BONE, BONE_SHADE)
 		Icon.ROLL:
 			_draw_roll(canvas, where, grown)
-		Icon.THROW:
-			var tilted: Transform2D = where.rotated_local(deg_to_rad(-35.0))
-			_draw(canvas, tilted, DAGGER, DAGGER_SHADE, STEEL, STEEL_SHADE)
 		Icon.LOCK:
 			var size: Vector2 = Vector2.ONE * RING_SIZE * grown
 			var frame: Vector2 = Vector2.ONE * ReachCursor.FRAME
