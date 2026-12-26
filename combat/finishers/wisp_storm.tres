@@ -10,14 +10,6 @@
 
 [sub_resource type="Resource" id="Cue_0"]
 script = ExtResource("cue")
-time = 0.2
-act = &"shade"
-settings = {
-"strength": 0.3
-}
-
-[sub_resource type="Resource" id="Cue_1"]
-script = ExtResource("cue")
 time = 0.22
 act = &"things"
 settings = {
@@ -34,7 +26,7 @@ settings = {
 "tag": "w0"
 }
 
-[sub_resource type="Resource" id="Cue_2"]
+[sub_resource type="Resource" id="Cue_1"]
 script = ExtResource("cue")
 time = 0.27
 act = &"things"
@@ -52,7 +44,7 @@ settings = {
 "tag": "w1"
 }
 
-[sub_resource type="Resource" id="Cue_3"]
+[sub_resource type="Resource" id="Cue_2"]
 script = ExtResource("cue")
 time = 0.32
 act = &"things"
@@ -70,7 +62,7 @@ settings = {
 "tag": "w2"
 }
 
-[sub_resource type="Resource" id="Cue_4"]
+[sub_resource type="Resource" id="Cue_3"]
 script = ExtResource("cue")
 time = 0.37
 act = &"things"
@@ -88,7 +80,7 @@ settings = {
 "tag": "w3"
 }
 
-[sub_resource type="Resource" id="Cue_5"]
+[sub_resource type="Resource" id="Cue_4"]
 script = ExtResource("cue")
 time = 0.42
 act = &"things"
@@ -106,7 +98,7 @@ settings = {
 "tag": "w4"
 }
 
-[sub_resource type="Resource" id="Cue_6"]
+[sub_resource type="Resource" id="Cue_5"]
 script = ExtResource("cue")
 time = 0.98
 act = &"fly_to"
@@ -116,7 +108,7 @@ settings = {
 "to": "v.head"
 }
 
-[sub_resource type="Resource" id="Cue_7"]
+[sub_resource type="Resource" id="Cue_6"]
 script = ExtResource("cue")
 time = 0.98
 act = &"stream"
@@ -131,7 +123,7 @@ settings = {
 "time": 0.19
 }
 
-[sub_resource type="Resource" id="Cue_8"]
+[sub_resource type="Resource" id="Cue_7"]
 script = ExtResource("cue")
 time = 1.08
 act = &"fly_to"
@@ -141,7 +133,7 @@ settings = {
 "to": "v.chest"
 }
 
-[sub_resource type="Resource" id="Cue_9"]
+[sub_resource type="Resource" id="Cue_8"]
 script = ExtResource("cue")
 time = 1.08
 act = &"stream"
@@ -156,7 +148,7 @@ settings = {
 "time": 0.19
 }
 
-[sub_resource type="Resource" id="Cue_10"]
+[sub_resource type="Resource" id="Cue_9"]
 script = ExtResource("cue")
 time = 1.165
 act = &"hit"
@@ -171,7 +163,7 @@ settings = {
 "zone": 0
 }
 
-[sub_resource type="Resource" id="Cue_11"]
+[sub_resource type="Resource" id="Cue_10"]
 script = ExtResource("cue")
 time = 1.17
 act = &"things"
@@ -189,7 +181,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_12"]
+[sub_resource type="Resource" id="Cue_11"]
 script = ExtResource("cue")
 time = 1.171
 act = &"remove"
@@ -197,7 +189,7 @@ settings = {
 "tag": "w0"
 }
 
-[sub_resource type="Resource" id="Cue_13"]
+[sub_resource type="Resource" id="Cue_12"]
 script = ExtResource("cue")
 time = 1.18
 act = &"fly_to"
@@ -207,7 +199,7 @@ settings = {
 "to": "v.belly"
 }
 
-[sub_resource type="Resource" id="Cue_14"]
+[sub_resource type="Resource" id="Cue_13"]
 script = ExtResource("cue")
 time = 1.18
 act = &"stream"
@@ -222,7 +214,7 @@ settings = {
 "time": 0.19
 }
 
-[sub_resource type="Resource" id="Cue_15"]
+[sub_resource type="Resource" id="Cue_14"]
 script = ExtResource("cue")
 time = 1.265
 act = &"hit"
@@ -237,7 +229,7 @@ settings = {
 "zone": 1
 }
 
-[sub_resource type="Resource" id="Cue_16"]
+[sub_resource type="Resource" id="Cue_15"]
 script = ExtResource("cue")
 time = 1.27
 act = &"things"
@@ -255,7 +247,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_17"]
+[sub_resource type="Resource" id="Cue_16"]
 script = ExtResource("cue")
 time = 1.271
 act = &"remove"
@@ -263,7 +255,7 @@ settings = {
 "tag": "w1"
 }
 
-[sub_resource type="Resource" id="Cue_18"]
+[sub_resource type="Resource" id="Cue_17"]
 script = ExtResource("cue")
 time = 1.28
 act = &"fly_to"
@@ -273,7 +265,7 @@ settings = {
 "to": "v.head"
 }
 
-[sub_resource type="Resource" id="Cue_19"]
+[sub_resource type="Resource" id="Cue_18"]
 script = ExtResource("cue")
 time = 1.28
 act = &"stream"
@@ -288,7 +280,7 @@ settings = {
 "time": 0.19
 }
 
-[sub_resource type="Resource" id="Cue_20"]
+[sub_resource type="Resource" id="Cue_19"]
 script = ExtResource("cue")
 time = 1.365
 act = &"hit"
@@ -303,7 +295,7 @@ settings = {
 "zone": 1
 }
 
-[sub_resource type="Resource" id="Cue_21"]
+[sub_resource type="Resource" id="Cue_20"]
 script = ExtResource("cue")
 time = 1.37
 act = &"things"
@@ -321,7 +313,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_22"]
+[sub_resource type="Resource" id="Cue_21"]
 script = ExtResource("cue")
 time = 1.371
 act = &"remove"
@@ -329,7 +321,7 @@ settings = {
 "tag": "w2"
 }
 
-[sub_resource type="Resource" id="Cue_23"]
+[sub_resource type="Resource" id="Cue_22"]
 script = ExtResource("cue")
 time = 1.38
 act = &"fly_to"
@@ -339,7 +331,7 @@ settings = {
 "to": "v.chest"
 }
 
-[sub_resource type="Resource" id="Cue_24"]
+[sub_resource type="Resource" id="Cue_23"]
 script = ExtResource("cue")
 time = 1.38
 act = &"stream"
@@ -354,7 +346,7 @@ settings = {
 "time": 0.19
 }
 
-[sub_resource type="Resource" id="Cue_25"]
+[sub_resource type="Resource" id="Cue_24"]
 script = ExtResource("cue")
 time = 1.465
 act = &"hit"
@@ -369,7 +361,7 @@ settings = {
 "zone": 0
 }
 
-[sub_resource type="Resource" id="Cue_26"]
+[sub_resource type="Resource" id="Cue_25"]
 script = ExtResource("cue")
 time = 1.47
 act = &"things"
@@ -387,7 +379,7 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_27"]
+[sub_resource type="Resource" id="Cue_26"]
 script = ExtResource("cue")
 time = 1.471
 act = &"remove"
@@ -395,7 +387,7 @@ settings = {
 "tag": "w3"
 }
 
-[sub_resource type="Resource" id="Cue_28"]
+[sub_resource type="Resource" id="Cue_27"]
 script = ExtResource("cue")
 time = 1.565
 act = &"hit"
@@ -412,7 +404,7 @@ settings = {
 "zone": 1
 }
 
-[sub_resource type="Resource" id="Cue_29"]
+[sub_resource type="Resource" id="Cue_28"]
 script = ExtResource("cue")
 time = 1.57
 act = &"things"
@@ -430,20 +422,12 @@ settings = {
 "vary": 0.35
 }
 
-[sub_resource type="Resource" id="Cue_30"]
+[sub_resource type="Resource" id="Cue_29"]
 script = ExtResource("cue")
 time = 1.571
 act = &"remove"
 settings = {
 "tag": "w4"
-}
-
-[sub_resource type="Resource" id="Cue_31"]
-script = ExtResource("cue")
-time = 1.7
-act = &"shade"
-settings = {
-"strength": 0.0
 }
 
 [resource]
@@ -462,4 +446,4 @@ zone = 0
 from_behind = false
 stabs = false
 power = 1.0
-cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15"), SubResource("Cue_16"), SubResource("Cue_17"), SubResource("Cue_18"), SubResource("Cue_19"), SubResource("Cue_20"), SubResource("Cue_21"), SubResource("Cue_22"), SubResource("Cue_23"), SubResource("Cue_24"), SubResource("Cue_25"), SubResource("Cue_26"), SubResource("Cue_27"), SubResource("Cue_28"), SubResource("Cue_29"), SubResource("Cue_30"), SubResource("Cue_31")])
+cues = Array[ExtResource("cue")]([SubResource("Cue_0"), SubResource("Cue_1"), SubResource("Cue_2"), SubResource("Cue_3"), SubResource("Cue_4"), SubResource("Cue_5"), SubResource("Cue_6"), SubResource("Cue_7"), SubResource("Cue_8"), SubResource("Cue_9"), SubResource("Cue_10"), SubResource("Cue_11"), SubResource("Cue_12"), SubResource("Cue_13"), SubResource("Cue_14"), SubResource("Cue_15"), SubResource("Cue_16"), SubResource("Cue_17"), SubResource("Cue_18"), SubResource("Cue_19"), SubResource("Cue_20"), SubResource("Cue_21"), SubResource("Cue_22"), SubResource("Cue_23"), SubResource("Cue_24"), SubResource("Cue_25"), SubResource("Cue_26"), SubResource("Cue_27"), SubResource("Cue_28"), SubResource("Cue_29")])
