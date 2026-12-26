@@ -1,3 +1,8 @@
+<!-- Opened from an icon on the Home Screen, it has the whole screen for itself, without the bar of the browser. -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Bloodrime">
 <style>
 /* A finger that rests on a button would otherwise select it or open a menu. */
 body {
@@ -28,6 +33,20 @@ body {
 window.addEventListener('pointermove', (event) => {
 	if (event.pointerType === 'touch') event.stopImmediatePropagation();
 }, true);
+// Only a touch may ask for the whole screen, so the game has to wait for the next one (menu/game_settings.gd).
+let fillsScreenAtTouch = false;
+window.addEventListener('touchend', () => {
+	const canvas = document.querySelector('canvas');
+	if (!fillsScreenAtTouch || document.fullscreenElement || !canvas.requestFullscreen) return;
+	fillsScreenAtTouch = false;
+	canvas.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}, true);
+// Fullscreen, a phone can stay sideways however it is held. Not every browser can do that.
+document.addEventListener('fullscreenchange', () => {
+	if (document.fullscreenElement && matchMedia('(pointer: coarse)').matches) {
+		screen.orientation?.lock?.('landscape').catch(() => {});
+	}
+});
 // No sharper than 1080 lines on phones and tablets and 1440 on anything else. More of them can't be told
 // apart, but would cost a weak graphics chip most of its time.
 (() => {
