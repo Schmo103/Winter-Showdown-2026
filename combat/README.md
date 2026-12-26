@@ -51,7 +51,7 @@ An attack set has two `combos` (`WeaponCombo`): a quick one of two steps, and on
 - Each hit pushes the opponent to where the next one lands (`FighterBody._go_to_next_spot`, `combo_push`), and the attacker's own steps carry them there.
 - A block, a parry, a miss or being hit ends it. The opponent can block, roll or hit back between the blows.
 - If all steps before it worked, the last press starts the finisher, which does `finisher_damage` times what a heavy does, times its own `power`, and knocks the opponent down. The `power` is higher at the end of three steps than of two. Nothing else in the game does more.
-- Someone with a lost arm, or with a body that is not human, ends the combo with the ordinary blow for that button instead, which then does `finisher_damage` times as much.
+- Someone with a lost arm, or with a body that is not human, ends the combo with the ordinary blow for that button instead, which also knocks down and at the end of three steps does `finisher_damage` times as much.
 
 ### Finishers
 

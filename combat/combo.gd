@@ -78,6 +78,11 @@ func began_with_block() -> bool:
 	return _is_open and _combo != null and _combo.buttons[0] == AttackBook.Kind.BLOCK
 
 
+## Returns whether it is the combo of three steps, which hits harder at the end than the one of two.
+func is_long() -> bool:
+	return _combo != null and _combo.buttons.size() > 2
+
+
 ## Returns whether [param clip] is the last blow of a combo of which all the others hit.
 func is_finisher(clip: ActionClip) -> bool:
 	return _is_open and _step > 0 and _step == _combo.buttons.size() - 1 and clip == _playing

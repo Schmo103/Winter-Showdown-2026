@@ -1466,7 +1466,7 @@ func take(blow: Blow) -> void:
 		and not (goes_on and blow.attacker.combo.began_with_block())
 	)
 	var is_finisher: bool = blow.attacker != null and blow.attacker.combo.is_finisher(blow.clip)
-	if is_finisher:
+	if is_finisher and blow.attacker.combo.is_long():
 		blow.cut *= rules.finisher_damage
 		blow.stab *= rules.finisher_damage
 		blow.blunt *= rules.finisher_damage
