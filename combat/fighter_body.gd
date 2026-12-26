@@ -11,6 +11,10 @@ signal was_hit(blow: Blow, outcome: Vitals.Outcome, was_blocked: bool)
 signal died
 ## Emitted when the fighter is whole again.
 signal restored
+## Emitted for both when their weapons throw each other off.
+signal clashed(place: Vector2)
+## Emitted when what the fighter strikes with hits a wall or the ground.
+signal hit_stone(blow: Blow)
 
 
 ## Where a blow will land, see [method find_landing].
@@ -1314,6 +1318,8 @@ func clash(other: FighterBody, place: Vector2) -> void:
 		_splatter.spark(place, Vector2(-150.0, -130.0), 12)
 		_splatter.spark(place, Vector2(150.0, -130.0), 12)
 	_show_cue(place, FightCues.PARRY, 22.0, "Clash")
+	clashed.emit(place)
+	other.clashed.emit(place)
 
 
 func _bounce_off(other: FighterBody) -> void:
@@ -1431,6 +1437,7 @@ func show_stone_hit(blow: Blow) -> void:
 	_pause_self(rules.hit_pause)
 	if _splatter != null:
 		_splatter.spark(blow.point, blow.normal * 230.0 + Vector2(0.0, -40.0), 10)
+	hit_stone.emit(blow)
 
 
 func _pause_self(seconds: float) -> void:
@@ -1982,6 +1989,8 @@ func _die(push: Vector2, zone: int, point: Vector2) -> void:
 	character.hit_layer.ragdoll = _ragdoll
 	if _ragdoll == null:
 		character.play_action_by_id(COLLAPSE)
+	else:
+		_ragdoll.is_armored = get_burden() > SoundLevels.HEAVY_ARMOR
 	shove = 0.0
 	_body.collision_layer = 0
 	died.emit()

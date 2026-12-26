@@ -24,6 +24,7 @@ config/windows_native_icon="res://windows/icon.ico"
 
 [autoload]
 
+SoundRoom="*res://sound/sounds.gd"
 Noray="*uid://gu4bv4tgms3x"
 PacketHandshake="*uid://tt3j25a05n7c"
 NetworkTime="*uid://cnqdxyjptkfvp"

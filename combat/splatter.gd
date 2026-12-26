@@ -5,6 +5,9 @@ extends Node2D
 ## Only for show. How much there can be at once is fixed, and what lands is worked out once,
 ## when a drop starts, so a big mess costs no more than a small one.
 
+## Emitted when a drop of blood arrives on the ground.
+signal landed(place: Vector2)
+
 
 class Drop:
 	extends RefCounted
@@ -165,6 +168,7 @@ func _physics_process(delta: float) -> void:
 			flying.append(drop)
 		elif drop.landing != Vector2.INF:
 			stain(drop.landing, drop.width * randf_range(1.2, 2.6))
+			landed.emit(drop.landing)
 	_drops = flying
 	queue_redraw()
 

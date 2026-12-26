@@ -130,7 +130,7 @@ offset_left = 78.0
 offset_top = 296.0
 offset_right = 538.0
 offset_bottom = 700.0
-theme_override_constants/separation = 3
+theme_override_constants/separation = -3
 
 [node name="Difficulty" type="Button" parent="Interface/SettingsList"]
 unique_name_in_owner = true
@@ -180,6 +180,13 @@ layout_mode = 2
 text = "Blood and gore"
 script = ExtResource("5_plank")
 piece = 6
+
+[node name="Sound" type="Button" parent="Interface/SettingsList"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sound"
+script = ExtResource("5_plank")
+piece = 2
 
 [node name="Back" type="Button" parent="Interface/SettingsList"]
 unique_name_in_owner = true

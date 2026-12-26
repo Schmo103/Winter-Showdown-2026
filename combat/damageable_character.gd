@@ -350,6 +350,11 @@ func is_on_armor(zone: int, point: Vector2) -> bool:
 	return false
 
 
+## Returns whether plates still protect [param zone]. Otherwise it is mail at the most.
+func has_plates(zone: int) -> bool:
+	return _plates[zone].any(func(part: BodyPart) -> bool: return not _gone.has(part))
+
+
 ## Draws what [param kind], a method of [DamageMarks], leaves on [param zone] at
 ## [param point], going [param way]. With [param on_plate] only on its armor.
 func mark(

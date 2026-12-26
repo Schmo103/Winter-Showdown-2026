@@ -11,7 +11,7 @@ shader = ExtResource("4_ice")
 shader_parameter/growth = ExtResource("3_growth")
 shader_parameter/grown = 1.2
 
-[node name="PauseMenu" type="PanelContainer" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "gore_button", "difficulty_button", "menu_button", "frost")]
+[node name="PauseMenu" type="PanelContainer" node_paths=PackedStringArray("title", "resume_button", "rematch_button", "characters_button", "gore_button", "sound_button", "difficulty_button", "menu_button", "frost")]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -29,6 +29,7 @@ resume_button = NodePath("Margin/List/Resume")
 rematch_button = NodePath("Margin/List/Rematch")
 characters_button = NodePath("Margin/List/Characters")
 gore_button = NodePath("Margin/List/Gore")
+sound_button = NodePath("Margin/List/Sound")
 difficulty_button = NodePath("Margin/List/Difficulty")
 menu_button = NodePath("Margin/List/Menu")
 frost = NodePath("Frost")
@@ -89,6 +90,11 @@ text = "Computer fighters"
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Blood and gore"
+
+[node name="Sound" type="Button" parent="Margin/List"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Sound"
 
 [node name="Menu" type="Button" parent="Margin/List"]
 custom_minimum_size = Vector2(0, 42)

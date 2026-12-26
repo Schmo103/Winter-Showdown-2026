@@ -150,6 +150,16 @@ func is_climbing() -> bool:
 	return state != State.NONE
 
 
+## Returns whether both hands and feet took hold between [param from] and [param to], two times of the clip.
+func passes_rest(from: float, to: float) -> bool:
+	if _move == null:
+		return false
+	for rest: float in _move.rests:
+		if from < rest and to >= rest:
+			return true
+	return false
+
+
 ## Gets down onto a ladder from its top, if there is one. [FighterController] calls it.
 func climb_down() -> bool:
 	if is_climbing() or not input_enabled or character.definition == null:
