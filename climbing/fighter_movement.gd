@@ -23,18 +23,13 @@ extends PlatformerMovement
 @export_range(0.5, 4.0, 0.05) var dodge_rate: float = 1.0
 
 @export_group("Wings")
-## Gravity on a fighter with wings, compared to others: while it rises, and while it falls.
-@export var wing_gravity: Vector2 = Vector2(0.7, 0.35)
-## Fastest fall with wings, unless down is held. Holding jump hovers, or glides once the
-## fighter is out of breath.
-@export_range(1.0, 2000.0, 1.0, "suffix:px/s") var wing_fall_speed: float = 170.0
-## How fast wings carry sideways in the air, compared to a run, and how much sooner they get to
-## that speed, stop and turn around.
-@export_range(0.5, 3.0, 0.05) var wing_speed: float = 0.68
+## How high a fighter with wings jumps and how far they dash, compared to others. They cannot fly.
+@export_range(0.5, 3.0, 0.05) var wing_jump: float = 1.3
+@export_range(0.5, 3.0, 0.05) var wing_dash: float = 1.4
+## Dashes that they have in the air before they must land.
+@export_range(0, 10, 1) var wing_air_dashes: int = 2
+## How much sooner they get to their speed, stop and turn around in the air.
 @export_range(0.5, 5.0, 0.05) var wing_control: float = 1.8
-## How fast a hovering fighter sinks, and how quickly wings catch a fall, as a share of gravity.
-@export_range(0.0, 200.0, 1.0, "suffix:px/s") var hover_fall_speed: float = 0.0
-@export_range(0.05, 5.0, 0.05) var hover_strength: float = 0.7
 
 ## True while a slide still carries the body. [FighterController] sets it just for its own step.
 var is_coasting: bool = false
@@ -48,8 +43,6 @@ var burden: float = 0.0
 var has_wings: bool = false
 ## True while the fighter walks backward away from an opponent. [FighterController] sets it too.
 var is_retreating: bool = false
-## True while the fighter has the breath to stay up with its wings. [FighterController] sets it too.
-var can_hover: bool = false
 ## Speed at which a blow carries the body along the ground, or 0. [FighterController] sets it too.
 var carried: float = 0.0
 
@@ -65,12 +58,8 @@ func next_speed(
 	run_speed = lerpf(fresh_walk * tired_walk, fresh_run, vigor)
 	walk_speed *= (1.0 - burden) * (back_speed if is_retreating and on_floor else 1.0)
 	run_speed *= 1.0 - burden
-	var is_flying: bool = has_wings and not on_floor
-	if is_flying:
-		run_speed *= wing_speed
-	# In the air wings are always as quick as a run.
-	var step: float = delta * wing_control if is_flying else delta
-	var next: float = super(speed, input, running or is_flying, on_floor, at_apex, step)
+	var step: float = delta * wing_control if has_wings and not on_floor else delta
+	var next: float = super(speed, input, running, on_floor, at_apex, step)
 	walk_speed = fresh_walk
 	run_speed = fresh_run
 	if on_floor and input * speed > 0.0 and absf(next) < absf(speed):
@@ -79,21 +68,3 @@ func next_speed(
 	if is_coasting and input * speed >= 0.0 and absf(next) < absf(speed):
 		return move_toward(speed, next, slide_friction * delta)
 	return next
-
-
-func gravity_for(velocity_y: float, jump_held: bool, down_held: bool) -> float:
-	var gravity: float = super(velocity_y, jump_held, down_held)
-	if not has_wings or velocity_y > 0.0 and down_held:
-		return gravity
-	return gravity * (wing_gravity.x if velocity_y < 0.0 else wing_gravity.y)
-
-
-func glide_speed(velocity_y: float, delta: float) -> float:
-	if not can_hover:
-		return super(velocity_y, delta)
-	return move_toward(velocity_y, hover_fall_speed, base_gravity() * hover_strength * delta)
-
-
-func fall_speed_limit(down_held: bool) -> float:
-	var limit: float = super(down_held)
-	return minf(limit, wing_fall_speed) if has_wings and not down_held else limit

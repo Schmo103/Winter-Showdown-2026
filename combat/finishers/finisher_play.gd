@@ -96,14 +96,14 @@ var _wolf: SpiritWolf
 
 
 ## Starts [param with], whose first clip [param by] plays already as [param opening]. [param at] is whom it is
-## for, or null. It does less if it was not [param is_earned] by the steps before it.
+## for, or null. It does [param share] of its damage.
 static func start(
-	with: Finisher, opening: ActionClip, by: FighterBody, at: FighterBody, is_earned: bool = true
+	with: Finisher, opening: ActionClip, by: FighterBody, at: FighterBody, share: float = 1.0
 ) -> FinisherPlay:
 	var play: FinisherPlay = FinisherPlay.new()
 	play.finisher = with
 	play._opening = opening
-	play._share = 1.0 if is_earned else by.rules.free_finisher_damage
+	play._share = share
 	play._kind = by.rules.attacks.kind_of(opening)
 	play.attacker = LedFighter.new(by)
 	if at != null:
@@ -151,6 +151,8 @@ func _physics_process(delta: float) -> void:
 	_time += delta * pace
 	if phase == Phase.WINDS_UP:
 		_follow_victim()
+		if victim != null and finisher.frees_at > 0.0 and _time >= finisher.frees_at:
+			victim.body.come_to()
 	if _wolf != null:
 		_wolf.step(delta * pace, phase == Phase.HAS_THEM)
 	_run_cues()
@@ -158,6 +160,11 @@ func _physics_process(delta: float) -> void:
 	_show_wolf()
 	_step_added()
 	_step_end(delta)
+
+
+## Returns in how many seconds it gets them, or INF if that is over.
+func get_time_left() -> float:
+	return (finisher.catches_at - _time) / finisher.hurry if phase == Phase.WINDS_UP else INF
 
 
 func is_led_by(body: FighterBody) -> bool:
@@ -277,6 +284,8 @@ func _can_get() -> bool:
 	# The attacker can be in the air right now.
 	if absf(_spot.y - _from.y) > HEIGHT * _unit * (2.0 if finisher.finds_them else 1.0):
 		return false
+	if finisher.jumped_at > 0.0 and _from.y - _spot.y > finisher.jumped_at * _unit:
+		return false
 	# Whoever has come from somewhere else is beside them now.
 	var ahead: float = absf(gap.x) if finisher.finds_them else gap.x * _side
 	var most: float = finisher.reach
@@ -306,24 +315,25 @@ func _is_stopped() -> bool:
 	if blow.result == Blow.Result.PARRIED:
 		attacker.body.be_parried(victim.body, 1.0)
 	elif clip != null:
-		attacker.body.lose_control(clip, 1.0, true)
+		attacker.body.lose_control(clip, 1.0, victim.body)
 	victim = null
 	return true
 
 
 func _miss() -> void:
 	phase = Phase.MISSED
-	_fade()
+	_fade(true)
 	victim = null
 
 
-func _fade() -> void:
+## Ends the show. If it [param missed], what was thrown flies on past them.
+func _fade(missed: bool = false) -> void:
 	phase = Phase.MISSED
 	_next = finisher.cues.size()
 	_trails.clear()
 	_streams.clear()
-	_front.fade()
-	_back.fade()
+	_front.fade(missed, _from.y - 8.0 * _unit)
+	_back.fade(missed, _from.y - 8.0 * _unit)
 	if _wolf != null:
 		_wolf.leave()
 	attacker.character.visible = true
@@ -741,9 +751,12 @@ func _fly_to(settings: Dictionary) -> void:
 		thing.speed = Vector2.ZERO
 		thing.gravity = 0.0
 		thing.life = minf(thing.life, thing.age + time + maxf(settings.get("stays", 0.0), 0.25))
+		# Something that flies level goes over whoever ducks and under whoever jumps.
+		var height: float = _from.y + HEIGHTS.chest * _unit if settings.get("level", false) else NAN
 		thing.follows = func() -> Vector2:
 			var share: float = clampf((thing.age - begins) / time, 0.0, 1.0)
-			return from.lerp(find_place(settings.to) + shift, share)
+			var goal: Vector2 = find_place(settings.to) + shift
+			return from.lerp(goal if is_nan(height) else Vector2(goal.x, height), share)
 
 
 ## Calls the [SpiritWolf], which knows by itself what to do and when.

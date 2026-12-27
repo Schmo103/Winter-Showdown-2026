@@ -59,6 +59,19 @@ const FADE_TIME: float = 0.14
 ## How long a jump off a wall gets away from it before the player steers again.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var kick_time: float = 0.16
 
+@export_group("Grabbing hold")
+## Whoever is busy with one of these grabs nothing: the hands are full in a fight.
+@export var busy_actions: Array[StringName] = [
+	ControlLayout.THRUST, ControlLayout.OVERHEAD, ControlLayout.UNDERHAND, ControlLayout.KICK,
+	ControlLayout.GUARD, ControlLayout.THROW, ControlLayout.DASH, ControlLayout.ROLL, ControlLayout.CROUCH,
+]
+## How long they stay busy after that, or after they were hit or did anything else.
+@export_range(0.0, 2.0, 0.01, "suffix:s") var busy_time: float = 0.25
+## How long up has to be held to get on a ladder or wall, standing still, and while walking or facing an
+## opponent.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var up_time: float = 0.1
+@export_range(0.0, 1.0, 0.01, "suffix:s") var moving_up_time: float = 0.28
+
 @export_group("Speed")
 ## How much faster than drawn the climbing plays on ladders and walls.
 @export_range(0.5, 6.0, 0.05) var climb_rate: float = 3.0
@@ -98,6 +111,9 @@ var _regrab_left: float = 0.0
 var _is_up_used: bool = false
 ## True from grabbing a ledge until it is clear whether the body hangs there or gets over it.
 var _can_hang: bool = false
+## Seconds that they are still busy with something else, and since when up is held without that.
+var _busy_for: float = 0.0
+var _up_for: float = 0.0
 ## The way the player steered into the climb, until they steer differently. A wall can be on the
 ## other side.
 var _entry_steering: float = 0.0
@@ -125,8 +141,9 @@ func _physics_process(delta: float) -> void:
 	_is_up_used = _is_up_used and _held(up_action)
 	if signf(_body.get_move_direction()) != _entry_steering:
 		_entry_steering = 0.0
+	_watch_hands(delta)
 	if state == State.NONE:
-		if character.can_act() and character.definition != null:
+		if _busy_for < busy_time and character.can_act() and character.definition != null:
 			_look_for_hold()
 	elif character.get_action() != _move.clip or not character.is_action_moving_body():
 		_on_move_over()
@@ -162,7 +179,7 @@ func passes_rest(from: float, to: float) -> bool:
 
 ## Gets down onto a ladder from its top, if there is one. [FighterController] calls it.
 func climb_down() -> bool:
-	if is_climbing() or not input_enabled or character.definition == null:
+	if is_climbing() or not input_enabled or character.definition == null or _busy_for > 0.0:
 		return false
 	return _grab_ladder(-1)
 
@@ -187,16 +204,35 @@ func let_go(speed: Vector2 = Vector2.ZERO) -> void:
 	_body.velocity = speed
 
 
+## Counts how long up is held by someone who does nothing else.
+func _watch_hands(delta: float) -> void:
+	var is_busy: bool = not is_climbing() and (
+		character.get_action() != null or not character.can_act() or busy_actions.any(_held)
+	)
+	_busy_for = busy_time if is_busy else _busy_for - delta
+	_up_for = _up_for + delta if _held(up_action) and _busy_for <= 0.0 else 0.0
+
+
+## Returns whether up is meant for climbing: it is held for long enough, and further than to the side.
+func _wants_up() -> bool:
+	var sideways: float = absf(_body.get_move_direction())
+	var is_occupied: bool = sideways > 0.0 or _body.faces_opponent
+	return _up_for >= (moving_up_time if is_occupied else up_time) and _body.pad.get_strength(up_action) >= sideways
+
+
 func _look_for_hold() -> void:
 	var on_floor: bool = _body.is_on_floor()
-	if not _held(up_action) or _is_up_used or _regrab_left > 0.0 or _grab_ladder(1):
+	if not _held(up_action) or _is_up_used or _regrab_left > 0.0:
+		return
+	var wants_up: bool = _wants_up()
+	if on_floor and not wants_up or wants_up and _grab_ladder(1):
 		return
 	var steering: float = signf(_body.get_move_direction())
 	if steering == 0.0:
 		var toward: float = _side_of_nearest_wall()
-		if not _grab_ledge(toward, on_floor):
+		if not _grab_ledge(toward, on_floor) and wants_up:
 			_grab_wall(toward, wall_reach)
-	elif not _grab_ledge(steering, on_floor) and not _grab_wall(steering, wall_reach):
+	elif not _grab_ledge(steering, on_floor) and wants_up and not _grab_wall(steering, wall_reach):
 		# On the way out from in front of a tower, its other edge is the one that comes next.
 		_grab_wall(-steering, 0.0)
 	if is_climbing():

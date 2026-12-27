@@ -188,7 +188,7 @@ situation = 2
 
 [sub_resource type="Resource" id="combo_out_of_the_grave"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(4, 2)
+buttons = PackedInt32Array(4, 0)
 finisher = ExtResource("out_of_the_grave")
 
 [sub_resource type="Resource" id="combo_graveyard"]
@@ -287,7 +287,7 @@ situation = 4
 
 [sub_resource type="Resource" id="combo_frost_palm"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(4, 2)
+buttons = PackedInt32Array(4, 0)
 finisher = ExtResource("frost_palm")
 
 [sub_resource type="Resource" id="combo_hundred_fists"]

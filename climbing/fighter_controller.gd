@@ -101,13 +101,15 @@ func _physics_process(delta: float) -> void:
 	if movement is FighterMovement:
 		(movement as FighterMovement).burden = burden
 		(movement as FighterMovement).carried = carried
-		(movement as FighterMovement).has_wings = character != null and character.has_wings()
-		(movement as FighterMovement).can_hover = stamina == null or not stamina.is_out_of_breath
+		(movement as FighterMovement).has_wings = _has_wings()
 		(movement as FighterMovement).is_retreating = faces_opponent and is_backing_away()
 	# The addon asks this to keep a body that backs away from running.
 	_is_moving = not faces_opponent
+	var stood: bool = is_on_floor()
 	super(delta)
 	_is_moving = false
+	if (stood or is_on_floor()) and movement is FighterMovement and _has_wings():
+		_air_dashes_left = (movement as FighterMovement).wing_air_dashes
 	_is_jump_taken = false
 	_was_climbing = is_climbing()
 	if movement is FighterMovement:
@@ -115,7 +117,6 @@ func _physics_process(delta: float) -> void:
 		(movement as FighterMovement).vigor = 1.0
 		(movement as FighterMovement).burden = 0.0
 		(movement as FighterMovement).carried = 0.0
-		(movement as FighterMovement).can_hover = false
 		(movement as FighterMovement).is_retreating = false
 		(movement as FighterMovement).has_wings = false
 
@@ -133,11 +134,13 @@ func get_climb_rate() -> float:
 	return lerpf(stamina_rules.tired_climb, 1.0, stamina.vigor) if stamina != null else 1.0
 
 
-## Returns whether the fighter stays up with its wings now, because jump is held in the air.
-func is_hovering() -> bool:
-	if is_on_floor() or is_climbing() or character == null or not character.has_wings():
-		return false
-	return velocity.y >= 0.0 and _pressed(jump_action) and not _pressed(move_down_action)
+## Wings carry a fighter higher and further in a jump or dash, but nobody flies.
+func _can_glide(_on_floor: bool, _is_floating: bool, _jump_down: bool, _down_held: bool) -> bool:
+	return false
+
+
+func _has_wings() -> bool:
+	return character != null and character.has_wings()
 
 
 func is_backing_away() -> bool:
@@ -154,6 +157,8 @@ func force_direction(side: float, seconds: float) -> void:
 func jump() -> void:
 	_since_jump = 0.0 if is_on_floor() else INF
 	super()
+	if movement is FighterMovement and _has_wings():
+		velocity.y *= sqrt((movement as FighterMovement).wing_jump)
 
 
 func _on_action_started(clip: ActionClip) -> void:
@@ -178,8 +183,6 @@ func _tire(delta: float) -> void:
 	var drain: float = 0.0
 	if is_climbing():
 		drain = stamina_rules.climb if climbing.is_climbing_up() else 0.0
-	elif is_hovering():
-		drain = stamina_rules.hover if not stamina.is_out_of_breath else 0.0
 	elif is_guarding:
 		drain = stamina_rules.guard if not stamina.is_out_of_breath else 0.0
 	elif _is_sprinting() and not stamina.is_out_of_breath:
@@ -341,7 +344,11 @@ func _move_with_clip(delta: float, on_floor: bool) -> void:
 ## Makes a roll, dash or backstep as fast as [param rules] say, or as the body already was.
 func _dodge(rules: FighterMovement, delta: float, on_floor: bool) -> void:
 	var clip: ActionClip = character.get_action()
-	if not on_floor or not clip.id in DODGE_CLIPS:
+	if not clip.id in DODGE_CLIPS:
+		return
+	var further: float = rules.wing_dash if _has_wings() and clip.id != ROLL_CLIP else 1.0
+	if not on_floor:
+		velocity.x *= further
 		return
 	var way: float = signf(velocity.x)
 	if way == 0.0 and _axis() * _speed_before >= 0.0:
@@ -349,7 +356,7 @@ func _dodge(rules: FighterMovement, delta: float, on_floor: bool) -> void:
 		way = signf(_speed_before)
 	var planned: float = absf(velocity.x)
 	if clip.id != ROLL_CLIP:
-		planned *= rules.dodge_rate
+		planned *= rules.dodge_rate * further
 	var kept: float = _speed_before * way - rules.slide_friction * delta
 	velocity.x = way * maxf(planned, minf(kept, rules.run_speed))
 

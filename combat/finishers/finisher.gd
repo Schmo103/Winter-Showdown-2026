@@ -18,6 +18,9 @@ extends Resource
 ## When it is decided whether it gets the opponent, and how much faster than drawn it plays until then.
 @export_range(0.0, 5.0, 0.005, "suffix:s") var catches_at: float = 0.6
 @export_range(0.5, 3.0, 0.05) var hurry: float = 1.0
+## Until this moment someone who was stunned stays so. Then they come to, in time to block or dodge. 0 leaves
+## them stunned.
+@export_range(0.0, 5.0, 0.005, "suffix:s") var frees_at: float = 0.0
 ## When the attacker is free again.
 @export_range(0.0, 6.0, 0.005, "suffix:s") var ends_at: float = 2.0
 ## How far away the opponent stands best when it starts, from middle to middle.
@@ -27,6 +30,8 @@ extends Resource
 ## It flies to them or appears beside them. Otherwise the attacker's own steps have to bring it there, and they
 ## get longer or shorter for that.
 @export var finds_them: bool = false
+## Whoever is this high above the attacker has jumped over it, in pixels. 0 is higher than anyone jumps.
+@export_range(0.0, 200.0, 1.0) var jumped_at: float = 0.0
 ## It is thrown, shot or called, so it also comes if the steps before it touched nothing. Then it does less, see
 ## [member CombatRules.free_finisher_damage]. All others need the hits and someone to get hold of.
 @export var comes_freely: bool = false

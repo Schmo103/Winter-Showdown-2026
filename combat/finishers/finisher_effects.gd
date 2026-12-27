@@ -40,6 +40,8 @@ class Thing:
 	## Return where it is and which way it is turned, instead of its speed.
 	var follows: Callable
 	var turns_with: Callable
+	## How fast it is where [member follows] takes it.
+	var flown: Vector2 = Vector2.ZERO
 
 	func step(delta: float) -> void:
 		if delay > 0.0:
@@ -51,13 +53,24 @@ class Thing:
 		place += speed * delta
 		angle += turning * delta
 		if follows.is_valid():
+			var before: Vector2 = place
 			place = follows.call()
+			flown = (place - before) / delta if delta > 0.0 else flown
 		if turns_with.is_valid():
 			angle = turns_with.call()
 		if place.y > floor_at and speed.y > 0.0:
 			place.y = floor_at
 			speed = Vector2(speed.x * 0.4, -speed.y * 0.3)
 			turning *= 0.4
+
+	## Nobody was there to stop it: it goes on the way it flew, down to the ground at [param ground].
+	func fly_on(ground: float) -> void:
+		follows = Callable()
+		speed = flown
+		gravity = FLIES_ON_GRAVITY
+		floor_at = ground
+		life = age + FLIES_ON_FOR
+		fades = FADES_SOON
 
 	func is_over() -> bool:
 		return age >= life
@@ -106,6 +119,9 @@ const LINK_GAP: float = 5.4
 const STROKE_ARRIVES: float = 0.3
 const STROKE_FOLLOWS: float = 0.25
 const FADES_SOON: float = 0.14
+## How long something that missed goes on, and how fast it falls meanwhile.
+const FLIES_ON_FOR: float = 0.6
+const FLIES_ON_GRAVITY: float = 700.0
 ## Most that is drawn at once. The oldest go first.
 const MOST_THINGS: int = 160
 
@@ -159,11 +175,14 @@ func is_empty() -> bool:
 	return _things.is_empty() and _strokes.is_empty() and _bolts.is_empty() and _chains.is_empty()
 
 
-## Lets everything that is there go in a moment, and what was still to come not come at all.
-func fade() -> void:
+## Lets everything that is there go in a moment, and what was still to come not come at all. If it [param missed],
+## what was on its way to them flies past, down to the ground at [param ground].
+func fade(missed: bool = false, ground: float = INF) -> void:
 	_things = _things.filter(func(thing: Thing) -> bool: return thing.delay <= 0.0)
 	for thing: Thing in _things:
-		if thing.life - thing.age > FADES_SOON:
+		if missed and thing.flown != Vector2.ZERO:
+			thing.fly_on(ground)
+		elif thing.life - thing.age > FADES_SOON:
 			thing.life = thing.age + FADES_SOON
 			thing.fades = FADES_SOON
 	for chain: Chain in _chains:

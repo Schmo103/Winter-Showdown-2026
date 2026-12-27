@@ -17,7 +17,6 @@ time_to_apex = 0.31
 max_fall_speed = 650.0
 apex_speed = 65.0
 fast_fall_max_speed = 900.0
-glide_fall_speed = 75.0
 corner_correction = 6.0
 slide_boost = 1.15
 slide_friction = 300.0

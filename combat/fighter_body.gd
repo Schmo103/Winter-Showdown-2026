@@ -138,6 +138,8 @@ var vitals: Vitals
 var parry: ParryTiming = ParryTiming.new()
 ## Who parried this fighter, until they can move again.
 var parried_by: FighterBody
+## Who blocked their blow, as long as they can do nothing because of that.
+var blocked_by: FighterBody
 ## Whom a player faces, whatever they press.
 var lock: LockOn = LockOn.new()
 ## Which blow of a combo comes next.
@@ -234,6 +236,8 @@ func _physics_process(delta: float) -> void:
 	_go_to_meet(delta)
 	_get_up(delta)
 	_pass_through()
+	if blocked_by != null:
+		_see_heavy()
 	_step_recoil(delta)
 	# Nobody bleeds to death halfway through a finisher.
 	if finisher == null and vitals.step(delta, rules):
@@ -695,7 +699,11 @@ func _start_finisher(signature: Finisher, clip: ActionClip) -> void:
 	combo.stop()
 	_steps_to = null
 	character.aim_layer.aim_at = Vector2.INF
-	FinisherPlay.start(signature, clip, self, _target, combo.is_earned())
+	var play: FinisherPlay = FinisherPlay.start(signature, clip, self, _target, combo.get_finisher_share())
+	if _target != null and _target.blocked_by == self and combo.is_counter():
+		# Whoever answers a block in time gets them.
+		var recoil: WeaponRecoil = _target.character.recoil
+		recoil.out_of_control = maxf(recoil.out_of_control, play.get_time_left() + 0.05)
 
 
 ## Leaves the fighter to [param play], or to themselves again if that is null.
@@ -1373,9 +1381,11 @@ func _bounce_off(other: FighterBody) -> void:
 
 
 ## Leaves the fighter open after [param clip] bounced off something with [param strength],
-## from 0 to 1. The next blow comes later than if it had not. After one that [param was_blocked]
-## the other fighter can strike first.
-func lose_control(clip: ActionClip, strength: float, was_blocked: bool = false) -> void:
+## from 0 to 1. The next blow comes later than if it had not. After one that [param blocker] blocked, they can
+## strike first, but only a light blow, see [method _see_heavy].
+func lose_control(clip: ActionClip, strength: float, blocker: FighterBody = null) -> void:
+	var was_blocked: bool = blocker != null
+	blocked_by = blocker
 	if was_blocked:
 		combo.stop()
 	var free_from: float = clip.next_from if clip.next_from > 0.0 else clip.length
@@ -1389,6 +1399,8 @@ func lose_control(clip: ActionClip, strength: float, was_blocked: bool = false) 
 		var least: float = rules.blocked_time.y if is_heavy else rules.blocked_time.x
 		character.recoil.out_of_control = maxf(seconds, least)
 		character.recoil.flight = rules.blocked_flight
+		# A kick does not stun them either, or a heavy blow could follow that.
+		steady = maxf(steady, character.recoil.out_of_control)
 	character.pause_action(character.recoil.flight + rules.hit_pause)
 	_broken_off = clip
 
@@ -1406,6 +1418,7 @@ func _stagger_for(seconds: float, pause: float, with: ActionClip = null) -> void
 	combo.stop()
 	_broken_off = null
 	parried_by = null
+	blocked_by = null
 	var clip: ActionClip = with if with != null else character.definition.find_action(STAGGER)
 	if clip != null:
 		character.play_action(clip)
@@ -1438,6 +1451,37 @@ func _regain(gain: float) -> void:
 	var stamina: Stamina = _body.get(&"stamina") as Stamina
 	if stamina != null:
 		stamina.regain(gain, _body.get(&"stamina_rules") as StaminaRules)
+
+
+## Whoever was blocked sees a heavy blow of the one who blocked them coming and gets hold of themselves in time to
+## block or dodge it.
+func _see_heavy() -> void:
+	if not is_instance_valid(blocked_by) or not character.recoil.is_stopped():
+		blocked_by = null
+		return
+	var left: float = maxf(blocked_by.get_heavy_time() - rules.heavy_warning, 0.0)
+	character.recoil.out_of_control = minf(character.recoil.out_of_control, left)
+
+
+## Returns in how many seconds the heavy blow lands that the fighter strikes now, or INF without one.
+func get_heavy_time() -> float:
+	var clip: ActionClip = character.get_action()
+	if clip == null or not AttackBook.is_heavy(rules.attacks.kind_of(clip)):
+		return INF
+	if finisher != null:
+		return finisher.get_time_left()
+	var left: float = (clip.strike_from - character.get_action_time()) / clip.speed
+	return left if left > 0.0 else INF
+
+
+## Ends whatever keeps the fighter from acting, such as a kick that stunned them.
+func come_to() -> void:
+	if not is_staggered():
+		return
+	character.recoil.out_of_control = 0.0
+	var clip: ActionClip = character.get_action()
+	if clip != null and not clip.strikes() and clip.kind != ActionClip.Kind.DEFENSE:
+		character.stop_action()
 
 
 func _step_recoil(delta: float) -> void:

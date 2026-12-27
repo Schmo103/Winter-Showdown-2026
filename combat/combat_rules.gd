@@ -63,7 +63,7 @@ extends Resource
 ## of that blow.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var combo_patience: float = 0.3
 ## How long after a block the next step of a combo that begins with one can follow.
-@export_range(0.0, 2.0, 0.01, "suffix:s") var combo_answer_time: float = 0.8
+@export_range(0.0, 2.0, 0.01, "suffix:s") var combo_answer_time: float = 0.45
 ## Below this share of their health a fighter counts as badly hurt, see [ComboSituation].
 @export_range(0.0, 1.0, 0.01) var hurt_below: float = 0.5
 ## The least and the most that a blow of a combo throws whoever it hits back, in pixels. In between it is as
@@ -141,8 +141,11 @@ extends Resource
 ## How soon after such a miss a block can come up already, or once the blow has played to its end if that is
 ## sooner. After a blow that landed it can as soon as the weapon has swung out.
 @export var missed_guard_time: Vector2 = Vector2(0.4, 0.55)
-## The same after a blow that was blocked, and how much of that the weapon flies back.
-@export var blocked_time: Vector2 = Vector2(1.2, 1.3)
+## The same after a blow that was blocked, and how much of that the weapon flies back. It is long enough for a
+## light blow of whoever blocked it. If they strike a heavy one instead, whoever was blocked can act again
+## [member heavy_warning] before that lands. Only a parry earns a heavy blow.
+@export var blocked_time: Vector2 = Vector2(1.05, 1.1)
+@export_range(0.0, 1.0, 0.01, "suffix:s") var heavy_warning: float = 0.3
 ## How they stand meanwhile, once the weapon has flown back, so that it shows.
 @export var blocked_clip: ActionClip = preload("res://combat/moves/blocked.tres")
 @export_range(0.0, 1.0, 0.01, "suffix:s") var blocked_flight: float = 0.3
@@ -152,6 +155,8 @@ extends Resource
 @export_range(1.0, 5.0, 0.05) var finisher_damage: float = 1.5
 ## The share of its damage that a finisher does which came although the steps before it hit nobody.
 @export_range(0.1, 1.0, 0.05) var free_finisher_damage: float = 0.6
+## The same for one that follows a block which was no parry. It hurts about as much as a light blow.
+@export_range(0.1, 1.0, 0.05) var blocked_finisher_damage: float = 0.55
 ## Speed that it gives whoever is knocked down.
 @export_range(0.0, 2000.0, 5.0, "suffix:px/s") var knockdown_push: float = 190.0
 ## How long they lie there, and how many times faster than drawn they get up.

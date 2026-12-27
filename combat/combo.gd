@@ -176,7 +176,21 @@ func is_after_block() -> bool:
 
 ## Returns whether the combo began with a block.
 func began_with_block() -> bool:
-	return _is_open and _combo != null and _combo.buttons[0] == AttackBook.Kind.BLOCK
+	return _is_open and is_counter()
+
+
+## Returns whether the combo began with a block, also when it is over.
+func is_counter() -> bool:
+	return _combo != null and _combo.buttons[0] == AttackBook.Kind.BLOCK
+
+
+## Returns which share of its damage its finisher does. A plain block only earns a light blow, and it comes for less
+## too if the steps before it touched nobody.
+func get_finisher_share() -> float:
+	var rules: CombatRules = _body.rules
+	if not _is_earned:
+		return rules.free_finisher_damage
+	return rules.blocked_finisher_damage if is_counter() and not _parried else 1.0
 
 
 ## Returns whether it is the combo that only works at certain moments, and hits harder at the end than the other.

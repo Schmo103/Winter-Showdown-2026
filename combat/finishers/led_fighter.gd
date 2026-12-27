@@ -127,7 +127,8 @@ func hang(delta: float, is_lifted: bool) -> void:
 	if frozen > 0.0:
 		frozen -= delta
 		return
-	animate(delta, Vector2.ZERO, is_lifted)
+	# Whoever is slammed down lies on the ground, although they are still held.
+	animate(delta, Vector2.ZERO, is_lifted and not mover.test_move(mover.global_transform, Vector2(0.0, 3.0)))
 
 
 ## Brings them [param by] pixels closer to what holds them, up in the air too if [param is_lifted].

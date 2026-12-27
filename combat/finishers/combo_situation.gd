@@ -14,7 +14,8 @@ enum Id {
 	HURT,
 	## The opponent is badly hurt.
 	THEY_ARE_HURT,
-	## The first blow hits someone who was blocked, parried, kicked or missed, and can't do anything yet.
+	## The first blow hits someone who was parried, kicked or missed, and can't do anything yet. After a mere block only
+	## a light blow comes in time.
 	OPEN,
 	## The first blow is too far away to touch anyone.
 	FAR,

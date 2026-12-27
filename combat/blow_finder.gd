@@ -479,7 +479,7 @@ func _react(touch: Touch) -> void:
 	if blow.result == Blow.Result.PARRIED:
 		body.be_parried(blow.defender, strength)
 	else:
-		body.lose_control(blow.clip, strength, blow.was_guarded)
+		body.lose_control(blow.clip, strength, blow.defender if blow.was_guarded else null)
 	body.shove += blow.normal.x * blow.push * rules.push_back
 
 
