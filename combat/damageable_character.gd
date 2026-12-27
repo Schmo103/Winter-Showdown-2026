@@ -71,6 +71,8 @@ var hit_layer: HitLayer
 var recoil: WeaponRecoil = WeaponRecoil.new()
 ## Seconds until a fighter whose blow missed can do something again.
 var open_for: float = 0.0
+## Seconds until they can block again after such a blow.
+var unguarded_for: float = 0.0
 ## Whether a [FinisherPlay] decides what the fighter does.
 var is_led: bool = false
 
@@ -256,7 +258,16 @@ func get_cloth_renderers() -> Array[SwiftClothRenderer]:
 
 ## A fighter whose weapon just bounced off something, or whose blow missed, is open for a moment.
 func can_act() -> bool:
-	return not is_led and not recoil.is_stopped() and open_for <= 0.0 and super()
+	return open_for <= 0.0 and _has_control()
+
+
+## Returns whether a block can come up now. It can before the fighter can strike again.
+func can_guard() -> bool:
+	return unguarded_for <= 0.0 and _has_control()
+
+
+func _has_control() -> bool:
+	return not is_led and not recoil.is_stopped() and super.can_act()
 
 
 ## Plays [param clip] from the pose of the one before it, also in this tick and while it is held still. Without
@@ -313,6 +324,7 @@ func _mend() -> void:
 	hit_layer.reset()
 	recoil.reset()
 	open_for = 0.0
+	unguarded_for = 0.0
 	meeting.reset()
 	_streak.clear()
 	for index: int in _own_and_shared_layers.size():
@@ -955,6 +967,7 @@ func _rebuild() -> void:
 	_measure_shield()
 	recoil.reset()
 	open_for = 0.0
+	unguarded_for = 0.0
 	meeting.reset()
 	definition = _own
 	super()

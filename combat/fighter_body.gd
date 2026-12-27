@@ -239,6 +239,7 @@ func _physics_process(delta: float) -> void:
 	if finisher == null and vitals.step(delta, rules):
 		_die(Vector2.ZERO, BodyZone.Id.TORSO, get_zone_place(BodyZone.Id.TORSO))
 	character.open_for = maxf(character.open_for - delta, 0.0)
+	character.unguarded_for = maxf(character.unguarded_for - delta, 0.0)
 	var is_stunned: bool = is_staggered() or is_down() and not character.can_act()
 	if is_stunned and _body.is_on_floor():
 		_body.velocity.x *= STUNNED_SPEED
@@ -326,13 +327,35 @@ func is_rolling() -> bool:
 	)
 
 
+func is_dashing() -> bool:
+	var clip: ActionClip = character.get_action()
+	return clip != null and clip.id == DASH and character.get_action_time() < clip.lead_out()
+
+
 ## Returns whether the fighter gets through others now, in a roll or a dash.
 func passes_others() -> bool:
+	return is_dashing() or is_rolling()
+
+
+## Returns whether the fighter runs or dashes the way they face.
+func is_running() -> bool:
+	if is_dashing():
+		return true
+	var controller: FighterController = _body as FighterController
+	if controller == null or character.get_action() != null or not controller.is_on_floor():
+		return false
+	return controller.is_running_forward()
+
+
+## Returns whether the fighter has lost much of their health.
+func is_hurt() -> bool:
+	return vitals.health <= get_most_health() * rules.hurt_below
+
+
+## Returns whether the fighter is winding up or swinging a blow that has not come to its end.
+func is_about_to_hit() -> bool:
 	var clip: ActionClip = character.get_action()
-	var is_dashing: bool = (
-		clip != null and clip.id == DASH and character.get_action_time() < clip.lead_out()
-	)
-	return is_dashing or is_rolling()
+	return clip != null and clip.strikes() and character.get_action_time() < clip.strike_to and not is_open()
 
 
 ## Returns whether the fighter still has what [param clip] hits with.
@@ -604,6 +627,7 @@ func _on_action_started(clip: ActionClip) -> void:
 	if rules.attacks.follows(clip):
 		# It follows right away, although the fighter could do nothing else yet.
 		character.open_for = 0.0
+		character.unguarded_for = 0.0
 	var signature: Finisher = rules.attacks.find_finisher(clip)
 	if signature != null:
 		_start_finisher(signature, clip)
@@ -684,6 +708,7 @@ func be_led(play: FinisherPlay) -> void:
 	parry.reset()
 	character.recoil.reset()
 	character.open_for = 0.0
+	character.unguarded_for = 0.0
 	_broken_off = null
 	parried_by = null
 	shove = 0.0
@@ -791,6 +816,7 @@ func miss_with(zone: int) -> void:
 	_show_cue(get_zone_place(zone) + Vector2(ahead, 0.0), FightCues.MISS, 5.0, "Miss")
 	character.stop_action()
 	character.open_for = rules.missed_time.y * MISSED_FINISHER
+	character.unguarded_for = character.open_for
 
 
 ## An overhead goes for the upper body and an underhand for the legs. The mouse only chooses within
@@ -1470,7 +1496,7 @@ func take(blow: Blow) -> void:
 		_block(blow)
 		return
 	if blow.attacker != null:
-		blow.attacker.combo.land(blow.clip)
+		blow.attacker.combo.land(blow.clip, self)
 	var was_open: bool = is_open()
 	var is_in_back: bool = blow.attacker != null and not is_facing(blow.attacker) and not is_down()
 	var goes_on: bool = blow.attacker != null and blow.attacker.combo.get_next() >= 0
@@ -1482,7 +1508,7 @@ func take(blow: Blow) -> void:
 		and not (goes_on and blow.attacker.combo.began_with_block())
 	)
 	var is_finisher: bool = blow.attacker != null and blow.attacker.combo.is_finisher(blow.clip)
-	if is_finisher and blow.attacker.combo.is_long():
+	if is_finisher and blow.attacker.combo.is_strong():
 		blow.cut *= rules.finisher_damage
 		blow.stab *= rules.finisher_damage
 		blow.blunt *= rules.finisher_damage
@@ -1632,6 +1658,7 @@ func kick_back() -> bool:
 		return false
 	character.recoil.reset()
 	character.open_for = 0.0
+	character.unguarded_for = 0.0
 	shove = 0.0
 	character.play_action(clip, character.get_facing())
 	_show_cue(get_zone_place(BodyZone.Id.TORSO), FightCues.PARRY, 26.0, "Kick back!")
@@ -1695,7 +1722,7 @@ func _parry(blow: Blow) -> void:
 	outcome.stopped = blow.total()
 	_pause(blow, rules.parry_pause)
 	_regain(rules.parry_breath)
-	combo.start_with_block()
+	combo.start_with_block(true)
 	if _splatter != null:
 		_splatter.spark(blow.point, blow.normal * 380.0 + Vector2(0.0, -110.0), 40)
 	character.flash_guard(PARRY_FLASH, rules.parry_pause, blow.on == Blow.On.SHIELD)
@@ -1706,7 +1733,7 @@ func _parry(blow: Blow) -> void:
 ## A kick opens the guard, whatever its height.
 func _break_guard(blow: Blow) -> void:
 	blow.result = Blow.Result.BROKE_GUARD
-	blow.attacker.combo.land(blow.clip)
+	blow.attacker.combo.land(blow.clip, self)
 	parry.reset()
 	_push_shield(blow)
 	blow.attacker.character.pause_action(rules.hit_pause)
@@ -1734,7 +1761,7 @@ func _show_cue(
 		cues.show_cue(place, color, size * get_size(), word, shape, way)
 
 
-## Leaves the fighter open after a blow that touched nothing. It ends as it was drawn, but nothing
+## Leaves the fighter open after a blow that touched nothing. It ends as it was drawn, but only a block
 ## can cut it short, so whoever is ready can strike back. With [param goes_on] the next blow of a combo plays by now.
 func miss(place: Vector2, goes_on: bool = false) -> void:
 	_show_cue(place, FightCues.MISS, 5.0, "Miss")
@@ -1746,6 +1773,8 @@ func miss(place: Vector2, goes_on: bool = false) -> void:
 	var is_heavy: bool = AttackBook.is_heavy(rules.attacks.kind_of(clip))
 	combo.miss()
 	character.open_for = rules.missed_time.y if is_heavy else rules.missed_time.x
+	var left: float = maxf(clip.length - character.get_action_time(), 0.0) / clip.speed
+	character.unguarded_for = minf(rules.missed_guard_time.y if is_heavy else rules.missed_guard_time.x, left)
 
 
 ## Returns whether the fighter struck and missed, or was blocked, and can't do anything yet.

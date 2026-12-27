@@ -171,8 +171,9 @@ finisher = ExtResource("flash_step")
 
 [sub_resource type="Resource" id="combo_falling_star"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 0, 1)
+buttons = PackedInt32Array(0, 1)
 finisher = ExtResource("falling_star")
+situation = 1
 
 [sub_resource type="Resource" id="combo_powder_and_steel"]
 script = ExtResource("weapon_combo")
@@ -181,8 +182,9 @@ finisher = ExtResource("powder_and_steel")
 
 [sub_resource type="Resource" id="combo_blade_of_three_ghosts"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 0, 2)
+buttons = PackedInt32Array(0, 2)
 finisher = ExtResource("blade_of_three_ghosts")
+situation = 2
 
 [sub_resource type="Resource" id="combo_out_of_the_grave"]
 script = ExtResource("weapon_combo")
@@ -191,8 +193,9 @@ finisher = ExtResource("out_of_the_grave")
 
 [sub_resource type="Resource" id="combo_graveyard"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 3, 2)
+buttons = PackedInt32Array(0, 2)
 finisher = ExtResource("graveyard")
+situation = 3
 
 [sub_resource type="Resource" id="combo_lightning_step"]
 script = ExtResource("weapon_combo")
@@ -201,8 +204,9 @@ finisher = ExtResource("lightning_step")
 
 [sub_resource type="Resource" id="combo_storm_wheel"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(1, 2, 0)
+buttons = PackedInt32Array(1, 0)
 finisher = ExtResource("storm_wheel")
+situation = 5
 
 [sub_resource type="Resource" id="combo_hook_haul_and_boot"]
 script = ExtResource("weapon_combo")
@@ -211,8 +215,9 @@ finisher = ExtResource("hook_haul_and_boot")
 
 [sub_resource type="Resource" id="combo_spirit_wolf"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 3, 1)
+buttons = PackedInt32Array(0, 1)
 finisher = ExtResource("spirit_wolf")
+situation = 6
 
 [sub_resource type="Resource" id="combo_boulder_batter"]
 script = ExtResource("weapon_combo")
@@ -221,8 +226,9 @@ finisher = ExtResource("boulder_batter")
 
 [sub_resource type="Resource" id="combo_choke_slam"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 0, 1)
+buttons = PackedInt32Array(0, 1)
 finisher = ExtResource("choke_slam")
+situation = 7
 
 [sub_resource type="Resource" id="combo_wisp_storm"]
 script = ExtResource("weapon_combo")
@@ -231,8 +237,9 @@ finisher = ExtResource("wisp_storm")
 
 [sub_resource type="Resource" id="combo_lanterns_breath"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 0, 1)
+buttons = PackedInt32Array(0, 1)
 finisher = ExtResource("lanterns_breath")
+situation = 2
 
 [sub_resource type="Resource" id="combo_mountain_breaker"]
 script = ExtResource("weapon_combo")
@@ -241,8 +248,9 @@ finisher = ExtResource("mountain_breaker")
 
 [sub_resource type="Resource" id="combo_kings_judgement"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(3, 0, 1)
+buttons = PackedInt32Array(3, 1)
 finisher = ExtResource("kings_judgement")
+situation = 8
 
 [sub_resource type="Resource" id="combo_vault_kick"]
 script = ExtResource("weapon_combo")
@@ -251,8 +259,9 @@ finisher = ExtResource("vault_kick")
 
 [sub_resource type="Resource" id="combo_pinned"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(2, 0, 1)
+buttons = PackedInt32Array(2, 1)
 finisher = ExtResource("pinned")
+situation = 6
 
 [sub_resource type="Resource" id="combo_reapers_pull"]
 script = ExtResource("weapon_combo")
@@ -261,8 +270,9 @@ finisher = ExtResource("reapers_pull")
 
 [sub_resource type="Resource" id="combo_death_at_your_back"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(4, 0, 1)
+buttons = PackedInt32Array(4, 1)
 finisher = ExtResource("death_at_your_back")
+situation = 9
 
 [sub_resource type="Resource" id="combo_leg_snare"]
 script = ExtResource("weapon_combo")
@@ -271,8 +281,9 @@ finisher = ExtResource("leg_snare")
 
 [sub_resource type="Resource" id="combo_death_knell"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(1, 3, 1)
+buttons = PackedInt32Array(1, 0)
 finisher = ExtResource("death_knell")
+situation = 4
 
 [sub_resource type="Resource" id="combo_frost_palm"]
 script = ExtResource("weapon_combo")
@@ -281,8 +292,9 @@ finisher = ExtResource("frost_palm")
 
 [sub_resource type="Resource" id="combo_hundred_fists"]
 script = ExtResource("weapon_combo")
-buttons = PackedInt32Array(0, 3, 0)
+buttons = PackedInt32Array(1, 0)
 finisher = ExtResource("hundred_fists")
+situation = 5
 
 [sub_resource type="Resource" id="Drawn_bare_low"]
 script = ExtResource("drawn_blow")

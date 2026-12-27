@@ -7,3 +7,5 @@ extends Resource
 @export var buttons: PackedInt32Array = []
 ## What the last one does. Empty strikes the usual blow of that button.
 @export var finisher: Finisher
+## When that comes. At any other moment the last button strikes the usual blow.
+@export var situation: ComboSituation.Id = ComboSituation.Id.ANY

@@ -21,7 +21,7 @@ func take(blow: Blow) -> void:
 	blow.defender = self
 	var goes_on: bool = false
 	if blow.attacker != null:
-		blow.attacker.combo.land(blow.clip)
+		blow.attacker.combo.land(blow.clip, self)
 		goes_on = blow.attacker.combo.get_next() >= 0
 		if not goes_on and rules.attacks.find_drawn(blow.clip) == null and _is_ram(blow):
 			blow.bounce = rules.body_bounce

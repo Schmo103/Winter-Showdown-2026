@@ -8,6 +8,9 @@ extends Node2D
 ## blow starts until it lands, it is where that one lands. A claw above or below shows a heavy one, which
 ## comes from there. While a combo can go on, it shows the blow that comes next in the same way.
 ##
+## When the moment for the strong finisher of a weapon has come, see [ComboSituation], the blow that brings it glows
+## above the mark. Only players see that.
+##
 ## A free mouse has a cursor of its own, which only aims. For a computer fighter this is only there while it
 ## fights a player.
 
@@ -43,6 +46,13 @@ const BIG_SCREEN_BAND_FROM: float = 0.4
 const BAND_CLOSES: float = 9.0
 const BAND: Color = Color(0.72, 0.13, 0.2)
 const INK: Color = Color(0.02, 0.02, 0.05, 0.95)
+## The picture of the blow that brings a strong finisher, compared to the ring: how big, how far above it, and the
+## glow behind it.
+const CHANCE_SIZE: float = 0.015
+const CHANCE_AWAY: float = 1.35
+const CHANCE_GLOW: float = 0.56
+const CHANCE_COLOR: Color = Color(1.0, 0.74, 0.25)
+const CHANCE_GROWS: float = 14.0
 ## How fast the mark moves to a new place, as a share of the way in a second, and how near counts as there.
 const FOLLOWS: float = 34.0
 const JUMPS_FROM: float = 90.0
@@ -69,6 +79,9 @@ var _off: Vector2 = Vector2.ZERO
 var _lock_mark: LockMark
 ## How far the band of a heavy blow still is from closed, from 1 to 0.
 var _open: float = 0.0
+## The blow that brings a strong finisher now, or -1, and how far its picture has grown.
+var _chance: int = -1
+var _grown: float = 0.0
 var _share: float = 1.0 if TouchScreen.is_main() else BIG_SCREEN_SHARE
 var _band_from: float = BAND_FROM if TouchScreen.is_main() else BIG_SCREEN_BAND_FROM
 ## Whether there was a tick since the place was looked for.
@@ -100,6 +113,7 @@ func _process(delta: float) -> void:
 	_off *= exp(-FOLLOWS * delta)
 	global_position = _under.find() + _spot + _off
 	_open *= exp(-BAND_CLOSES * delta)
+	_grown = lerpf(_grown, 0.0 if _chance < 0 else 1.0, 1.0 - exp(-CHANCE_GROWS * delta))
 	queue_redraw()
 
 
@@ -117,6 +131,7 @@ func _physics_process(_delta: float) -> void:
 func _find_place() -> void:
 	var was_shown: bool = _is_shown
 	_is_shown = false
+	_chance = body.combo.get_chance() if computer == null and not body.is_dead() else -1
 	if computer != null and not computer.shows_aim():
 		return
 	# A finisher finds its own way, there is nothing to aim.
@@ -154,10 +169,24 @@ func _draw() -> void:
 	var pixel: float = 1.0 / get_canvas_transform().get_scale().x
 	var size: float = (STRIKING_SIZE if _is_striking else SIZE) * _share * pixel
 	_draw_mark(Mark.NEAR if _is_near else Mark.FAR, Vector2.ZERO, size)
+	if _chance >= 0:
+		_draw_chance(size)
 	if AttackBook.is_heavy(_kind):
 		_draw_band(size)
 		var from: float = -1.0 if _kind == AttackBook.Kind.OVERHEAD else 1.0
 		_draw_mark(Mark.CLAW, Vector2(0.0, from * CLAW_AWAY * size), size * CLAW_SIZE, from > 0.0)
+
+
+func _draw_chance(size: float) -> void:
+	var place: Vector2 = Vector2(0.0, -CHANCE_AWAY * size)
+	var glow: float = CHANCE_GLOW * size * _grown
+	draw_circle(place, glow, INK, true, -1.0, true)
+	draw_circle(place, glow * 0.94, CHANCE_COLOR.darkened(0.62), true, -1.0, true)
+	draw_arc(place, glow * 0.92, 0.0, TAU, 32, CHANCE_COLOR, size * 0.07, true)
+	# Its outline shrinks with it.
+	draw_set_transform(place, 0.0, Vector2.ONE * CHANCE_SIZE * size * _grown)
+	ComboStrip.draw_blow(self, _chance, Vector2.ZERO, 1.0)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## A heavy blow is told from a light one at a glance, from the moment that it is wound up.

@@ -64,6 +64,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01, "suffix:s") var combo_patience: float = 0.3
 ## How long after a block the next step of a combo that begins with one can follow.
 @export_range(0.0, 2.0, 0.01, "suffix:s") var combo_answer_time: float = 0.8
+## Below this share of their health a fighter counts as badly hurt, see [ComboSituation].
+@export_range(0.0, 1.0, 0.01) var hurt_below: float = 0.5
 ## The least and the most that a blow of a combo throws whoever it hits back, in pixels. In between it is as
 ## far as the next one needs, see [method Combo.find_next_spot].
 @export var combo_push: Vector2 = Vector2(5.0, 130.0)
@@ -136,6 +138,9 @@ extends Resource
 ## How long after a light and after a heavy blow that touched nothing the fighter can do nothing. The
 ## end of the blow plays on meanwhile.
 @export var missed_time: Vector2 = Vector2(0.83, 0.87)
+## How soon after such a miss a block can come up already, or once the blow has played to its end if that is
+## sooner. After a blow that landed it can as soon as the weapon has swung out.
+@export var missed_guard_time: Vector2 = Vector2(0.4, 0.55)
 ## The same after a blow that was blocked, and how much of that the weapon flies back.
 @export var blocked_time: Vector2 = Vector2(1.2, 1.3)
 ## How they stand meanwhile, once the weapon has flown back, so that it shows.

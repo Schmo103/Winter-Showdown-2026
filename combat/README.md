@@ -41,18 +41,19 @@ Every weapon, and bare hands, has its own drawing for every attack instead of a 
 
 The attacker stops at the distance where the blade and not the handle hits (`meets_at`), and steps back a little if they stand too near. `FootingLayer` does the footwork: a foot that is on the ground stays exactly there, and when the body goes too far for it, it lifts and steps to where it will be needed. That goes for the steps drawn in a clip, for a run-in before it and for stepping back into the stance. The dot sits on the opponent where the blow will land (see `ReachCursor` below). A drawn blow does the same damage at any distance, wherever in the swing and along the weapon it lands, and armor does not throw it back, so it always plays to its end.
 
-An attack set has two `combos` (`WeaponCombo`): a quick one of two steps, and one of three steps that hurts clearly more. A step is a light, a heavy up or down, or a kick, and a combo can also begin with a block. The last step is a finisher, see below. `Combo` keeps track of them, and the first step decides which one it is, so the two of a weapon never begin the same way:
+An attack set has two `combos` (`WeaponCombo`): both of two steps. One always works. The other hurts clearly more, but only works at a certain moment (`ComboSituation`). A step is a light, a heavy up or down, or a kick, and a combo can also begin with a block. The last step is a finisher, see below. `Combo` keeps track of them, and the first step decides which one it is, so the two of a weapon never begin the same way:
 
-- Press the next step any time from the start of the last one until shortly after it (`combo_patience`). It waits for its moment by itself, and so does the one after that. Pressing the wrong one ends the combo, so that hammering buttons doesn't get through it. For the same reason no combo is the same button all the way.
+- Press the next step any time from the start of the last one until shortly after it (`combo_patience`). It waits for its moment by itself, and so does the one after that. Pressing the wrong one ends the combo, so that hammering buttons doesn't get through it. For the same reason no combo is the same button twice.
 - A light in a combo goes where the mouse is, so all of them can be blocked. A kick can't: it breaks the guard and the combo goes on.
 - A combo that begins with a block goes on from any blow that the fighter blocks or parries. The next step has to come within `combo_answer_time`, with the guard still up or not. Whoever was blocked can't act for most of that.
 - Whoever is kicked can still kick back (`kick_back_window`), which ends the combo.
 - A blow that follows starts sooner than usual (`DrawnBlow.follows_in`). `ComboLink` draws how one goes over into the next: the weapon swings on, the arm folds past the body and is wound up in the same sweep, and the rear foot steps through. Nobody goes back to the stance in between.
 - Each hit pushes the opponent to where the next one lands (`FighterBody._go_to_next_spot`, `combo_push`), and the attacker's own steps carry them there.
 - A block, a parry, a miss or being hit ends it. The opponent can block, roll or hit back between the blows.
-- If all steps before it hit, the last press starts the finisher, which does `finisher_damage` times what a heavy does, times its own `power`, and knocks the opponent down. The `power` is higher at the end of three steps than of two. Nothing else in the game does more. If a step touched nobody, or nobody is in reach, the last press strikes the ordinary blow for that button.
+- If all steps before it hit, the last press starts the finisher, which does `finisher_damage` times what a heavy does, times its own `power`, and knocks the opponent down. The `power` is highest for those that need a certain moment. Nothing else in the game does more. If a step touched nobody, nobody is in reach, or the moment is not there, the last press strikes the ordinary blow for that button.
+- When the moment for the strong finisher is there, the button for it glows above the dot on the opponent (`Combo.get_chance`, drawn by `ReachCursor`). The combos on character select say when that is.
 - Finishers that are thrown, shot or called (`Finisher.comes_freely`) also come if the steps before them touched nobody, but then they do only `free_finisher_damage` of their damage: Powder and steel, Graveyard, Spirit wolf, Boulder batter, Wisp storm, Lantern's breath, Mountain breaker, King's judgement, Pinned and Death knell. A block ends those combos like all others.
-- Someone with a lost arm, or with a body that is not human, ends the combo with the ordinary blow for that button instead, which also knocks down and at the end of three steps does `finisher_damage` times as much.
+- Someone with a lost arm, or with a body that is not human, ends the combo with the ordinary blow for that button instead, which also knocks down and at the end of the strong combo does `finisher_damage` times as much.
 
 ### Finishers
 
@@ -65,20 +66,20 @@ A finisher is an attack for two that is drawn as a whole: teleports, grabs, spel
 
 The pictures of the effects are in `finishers/pieces/` (drawn with the character shader and baked by `tools/bake_props.gd`) and `finishers/pictures/` (painted by `tools/paint_finishers.py`). `FinisherEffects` draws them, `FinisherGhosts` the ghosts of a fighter. The wolf of "Spirit wolf" is a puppet of its own: `SpiritWolf` bends the six `wolf_*` pictures along their bones, and holds its poses, its run and where it drags the opponent. Its times have to match the cues in `finishers/spirit_wolf.tres`.
 
-| | Two steps | Three steps |
-|---|---|---|
-| Sword | block, light: Flash step | light, light, up: Falling star |
-| Sabre | kick, light: Powder and steel | light, light, down: Blade of three ghosts |
-| Greatsword | block, down: Out of the grave | light, kick, down: Graveyard |
-| Twinblade | light, up: Lightning step | up, down, light: Storm wheel |
-| Axe | down, light: Hook, haul and boot | light, kick, up: Spirit wolf |
-| Cleaver | kick, down: Boulder batter | light, light, up: Choke slam |
-| Mace | block, light: Wisp storm | light, light, up: Lantern's breath |
-| War hammer | light, down: Mountain breaker | kick, light, up: King's judgement |
-| Spear | kick, light: Vault kick | down, light, up: Pinned |
-| Scythe | light, down: Reaper's pull | block, light, up: Death at your back |
-| Flail | light, down: Leg snare | up, kick, up: Death knell |
-| Bare hands | block, down: Frost palm | light, kick, light: Hundred fists |
+| | Always | At the right moment | Which moment |
+|---|---|---|---|
+| Sword | block, light: Flash step | light, up: Falling star | the light comes out of a run or a dash |
+| Sabre | kick, light: Powder and steel | light, down: Blade of three ghosts | right after a roll |
+| Greatsword | block, down: Out of the grave | light, down: Graveyard | the attacker is below half health |
+| Twinblade | light, up: Lightning step | up, light: Storm wheel | the opponent was blocked, parried, kicked or missed |
+| Axe | down, light: Hook, haul and boot | light, up: Spirit wolf | the light is too far away to touch them |
+| Cleaver | kick, down: Boulder batter | light, up: Choke slam | the light hits them while they strike |
+| Mace | block, light: Wisp storm | light, up: Lantern's breath | right after a roll |
+| War hammer | light, down: Mountain breaker | kick, up: King's judgement | the kick breaks their guard |
+| Spear | kick, light: Vault kick | down, up: Pinned | the first blow is too far away to touch them |
+| Scythe | light, down: Reaper's pull | block, up: Death at your back | the block is a parry |
+| Flail | light, down: Leg snare | up, light: Death knell | the opponent is below half health |
+| Bare hands | block, down: Frost palm | up, light: Hundred fists | the opponent was blocked, parried, kicked or missed |
 
 Computer fighters do them too, see [The dummy](#the-dummy).
 
@@ -141,13 +142,13 @@ The ball of the flail is a pendulum (`ChainLayer`). The haft leads it in a strik
 
 ## Blocks, parries and kicks
 
-- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. Only the stance for the part that a drawn blow is meant for stops it, whatever it touches on the way. In the air an arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. Whoever was blocked stands off balance (`blocked_clip`) and can do nothing for `blocked_time`, so the blocker can always strike first. It also costs them stamina (`blocked_cost`) and gives the blocker some back (`block_breath`), so throwing blows at a block tires the attacker. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change.
+- **Block**: hold right click, or LT on a gamepad. The height of the mouse picks one of three stances, and nothing in between: high covers the head, mid the torso and low the legs. Only the stance for the part that a drawn blow is meant for stops it, whatever it touches on the way. In the air an arm belongs to the stance at whose height it is held. The right stance stops every blow at its part, with a weapon as well as with a shield, and the wrong one stops none. The bright bar in front of a fighter shows which part is covered. Whoever was blocked stands off balance (`blocked_clip`) and can do nothing for `blocked_time`, so the blocker can always strike first. It also costs them stamina (`blocked_cost`) and gives the blocker some back (`block_breath`), so throwing blows at a block tires the attacker. The weapon or shield moves the last bit to the blow, crosses it and touches it, and both rest there for an instant (`GuardMeeting` says where, `GuardLayer` brings it there). Each kind of weapon has its own pose for each stance (`StanceLayer`). `GuardStance` has the rules, `stance_borders` and `stance_slack` where the stances change. While the button is held the block comes back by itself: right after a blow has swung out, or as soon as the fighter can act again after a hit, a roll or a dash. It can't come up while they swing, reel or are down, and not for `blocked_time` after their own blow was blocked.
 - **Parry**: raise the block, or bring it to the right stance, just before the blow lands (`parry_window`). Whoever was parried reels, wide open, for `parried_time`, with a ring of ice splinters over the head that go out one by one. If the one who parried hits them meanwhile, that knocks them down. It does the usual damage. A parry also gives stamina back (`parry_breath`). Holding the block never parries, and raising it again within `parry_rest` doesn't either.
-- **Hit**: shoves whoever was hit out of easy reach (`hit_push`), and the attacker can do nothing for `landed_time`. So the one who was hit gets to act before the next blow can land. With their back to a wall, it is the attacker who slides back. A blow at someone who was open, such as after they missed or were blocked, does neither: whoever earned that hit can go on.
+- **Hit**: shoves whoever was hit out of easy reach (`hit_push`), and the attacker can only block for `landed_time`. So the one who was hit gets to act before the next blow can land. With their back to a wall, it is the attacker who slides back. A blow at someone who was open, such as after they missed or were blocked, does neither: whoever earned that hit can go on.
 - **Kick**: opens any block for a moment. It always goes for the middle of the body, wherever the mouse is. Someone who does not block is stunned for `stun_time`. After that, or after an opened block, no kick stuns them for `steady_time`. Every kick shoves them back, with a block or without (`broken_push`, `kick_push`).
 - **Kicking back**: whoever was just kicked can press kick for a brief moment (`kick_back_window`). They step in and stun the first kicker instead (`FighterBody.kick_back`). Pressed too early or too late, they stay stunned.
 - **Knocked down**: they can be hit all the while. Shortly before they stand (`breaks_off`) they can already roll away, block or strike.
-- **Miss**: a blow that touches nothing plays to its end and can't be cut short (`missed_time`), long enough for a quick answer.
+- **Miss**: a blow that touches nothing plays to its end, long enough for a quick answer (`missed_time`). Only a block can cut it short, after `missed_guard_time` or once the blow has played out. Computer fighters wait the whole time.
 - **Running away**: a blow at someone takes along the speed with which its fighter comes at them, a little faster if it has to, and follows them until it lands (`FighterBody._chase`). One that misses slides on. It never carries anyone over an edge.
 - **In the back**: makes them stumble for `stumble_time`, but not twice in a row (`steady_time`).
 - **Backing up**: whoever faces an opponent nearby only backs away at a walk.

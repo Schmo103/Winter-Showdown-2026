@@ -2,14 +2,19 @@ class_name ComboStrip
 extends Control
 ## The combos of a weapon in pictures, one below the other: for each step a blade that stabs for a light blow, a
 ## red swing from above or from below for a heavy one, a boot for a kick or a shield for a block, with the button
-## for it beside it. The name of the
-## finisher that it ends in stands above.
+## for it beside it. Above stand the name of the finisher that it ends in and, if that only comes at certain
+## moments, when.
 
 const TITLE_SIZE: int = 17
 ## How far apart the two combos are, and where things are in each, from its top.
-const ROW: float = 47.0
+const ROW: float = 44.0
 const TITLE_AT: float = 14.0
-const ICON_AT: float = 32.0
+const ICON_AT: float = 31.0
+## Where the line about the moment is, and how far it moves the pictures down.
+const WORDS_AT: float = 28.0
+const WORDS_HIGH: float = 14.0
+const WORDS_SIZE: int = 15
+const WORDS_COLOR: Color = Color(0.98, 0.78, 0.36)
 ## How big the blade or swing is drawn, how much of the room of a blow it takes from the left, and where the
 ## button and the arrow to the next blow are.
 const ICON_SCALE: float = 0.56
@@ -96,7 +101,12 @@ func _step(kinds: PackedInt32Array) -> float:
 func _place_in(kinds: PackedInt32Array, row: int, index: int, share: float) -> Vector2:
 	var step: float = _step(kinds)
 	var left: float = (size.x - step * kinds.size()) * 0.5
-	return Vector2(left + (index + share) * step, row * ROW + ICON_AT)
+	var down: float = 0.0 if _words_of(_combos[row]).is_empty() else WORDS_HIGH
+	return Vector2(left + (index + share) * step, row * ROW + ICON_AT + down)
+
+
+func _words_of(combo: WeaponCombo) -> String:
+	return ComboSituation.WORDS[combo.situation]
 
 
 func _draw() -> void:
@@ -116,6 +126,17 @@ func _draw_combo(combo: WeaponCombo, row: int) -> void:
 			Ink.CREAM,
 			HORIZONTAL_ALIGNMENT_CENTER,
 			8
+		)
+	var words: String = _words_of(combo)
+	if not words.is_empty():
+		Ink.draw_text(
+			self,
+			Ink.TEXT_FONT,
+			Vector2(size.x * 0.5, row * ROW + WORDS_AT),
+			words,
+			WORDS_SIZE,
+			WORDS_COLOR,
+			HORIZONTAL_ALIGNMENT_CENTER
 		)
 	var has_buttons: bool = _is_pad or not TouchScreen.is_main()
 	for index: int in combo.buttons.size():

@@ -32,6 +32,8 @@ func _physics_process(delta: float) -> void:
 		_read_buttons()
 		_go_on_with_combo()
 	super(delta)
+	if input_enabled and character != null and character.definition != null:
+		_raise_guard()
 
 
 # The pad has the buttons.
@@ -51,6 +53,21 @@ func _read_buttons() -> void:
 		_press(action)
 
 
+## A block does not wait until the fighter could strike again.
+func _raise_guard() -> void:
+	var is_guard: bool = _waiting != null and _waiting == _held_clip and _held_action == guard_action
+	if is_guard and character.can_guard() and _has_footing(_waiting):
+		play(_waiting)
+
+
+## If the button is still held, the block comes back up at the end of a blow or a stagger, not only once that has
+## played out. The next blow of a combo goes first.
+func _hold_again() -> void:
+	super()
+	if _waiting == null and _is_held(guard_action) and character.can_guard() and not body.combo.is_waiting():
+		_press(guard_action)
+
+
 ## The next blow of a combo does not wait until the fighter could do something else. If the combo has ended,
 ## it never comes.
 func _go_on_with_combo() -> void:
@@ -58,7 +75,7 @@ func _go_on_with_combo() -> void:
 		return
 	if body.combo.is_ready():
 		if _has_footing(_waiting):
-			play(body.combo.settle(_waiting))
+			play(body.combo.settle())
 			var action: StringName = _after_next
 			if not action.is_empty():
 				_after_next = &""
@@ -90,9 +107,10 @@ func _press(action: StringName) -> void:
 		_waiting_time = LINK_MEMORY
 		return
 	var playing: ActionClip = character.get_action()
-	if _waiting == null or playing == null or not playing.strikes():
+	if _waiting == null or playing == null or not (playing.strikes() or character.open_for > 0.0):
 		return
 	var left: float = maxf(playing.next_from - character.get_action_time(), 0.0) / playing.speed
+	left = maxf(left, character.open_for)
 	left += character.recoil.out_of_control + body.rules.hit_pause + SPARE_TIME
 	_waiting_time = clampf(left, remember_time, LONGEST_MEMORY)
 

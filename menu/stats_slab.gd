@@ -17,7 +17,7 @@ const TITLE_SIZE: int = 25
 const TEXT_SIZE: int = 18
 const ROW_HIGH: float = 19.5
 const WORD_GAP: float = 7.0
-const COMBO: Rect2 = Rect2(13.0, 31.0, 0.0, 99.0)
+const COMBO: Rect2 = Rect2(13.0, 31.0, 0.0, 103.0)
 ## Base lines of the first row of the weapon, of the heading of the body and of its first row.
 const ROWS_AT: float = 148.0
 const BODY_AT: float = 235.0
