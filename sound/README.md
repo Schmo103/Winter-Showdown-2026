@@ -21,7 +21,7 @@ A normal player node turns every sound up over its first 12 ms, which takes the 
 | File | What it does |
 | --- | --- |
 | `sounds.gd` | The autoload `SoundRoom`. Plays clips, left or right of the middle and quieter further away, keeps the volume, and hangs the listeners below on whatever enters the tree |
-| `sound_bank.gd` | Opens the pack and picks a clip, never the same one twice in a row |
+| `sound_bank.gd` | Opens the pack and picks a clip, never the same one twice in a row. Menus always play the same one, listed in `ALWAYS` |
 | `sound_levels.gd` | How loud each sound is. **Turn things up or down here** |
 | `fighter_sounds.gd` | Swings, blows, blocks, armor, voices, steps, jumps, rolls, falls, climbing and wings of one fighter |
 | `dragon_sounds.gd`, `sudden_death_sounds.gd` | Dragons, and skeletons that climb out of the ground. The body of a skeleton is heard like any fighter, only that it is made of bones |

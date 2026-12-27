@@ -6,11 +6,27 @@ extends RefCounted
 ## repository is public. So they are never in it one by one, see sound/README.md.
 ##
 ## A sound has a key, such as [code]hit_axe[/code]. Under it are one or more choices that owen
-## approved, a, b and c, each with a few variations. [method pick] takes another one every time.
+## approved, a, b and c, each with a few variations. [method pick] takes another one every time, except
+## for menus, see [constant ALWAYS].
 
 const FILE: String = "res://sound/sounds.pack"
 const LOCK: String = "bloodrime, not for taking apart"
 const OPTIONS: String = "abc"
+## Menus always sound the same, so owen wants. This is the choice that plays, and the place to swap one.
+const ALWAYS: Dictionary[StringName, String] = {
+	&"me_move": "a",  # tiny ice tick
+	&"me_ok": "c",  # sword tap
+	&"me_back": "a",  # soft low knock
+	&"me_no": "a",  # locked bolt
+	&"me_char": "b",  # quick swish
+	&"me_ready": "b",  # quick freeze
+	&"me_unready": "a",  # thin ice breaks
+	&"me_pause": "b",  # freeze
+	&"me_start": "c",  # drum and blade
+	&"mo_offer": "a",  # icy shimmer
+	&"mo_buff": "b",  # forged steel
+	&"wo_menu": "a",  # calm winter wind
+}
 
 
 ## One recording.
@@ -73,6 +89,8 @@ func pick(key: StringName, option: String = "", most: float = INF) -> Clip:
 	var choices: Dictionary = _choices.get(key, {})
 	if choices.is_empty():
 		return null
+	if option.is_empty():
+		option = ALWAYS.get(key, "")
 	var letters: Array = choices.keys() if option.is_empty() else [option]
 	letters.shuffle()
 	var known: Array[Clip] = []
